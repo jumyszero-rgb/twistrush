@@ -8156,7 +8156,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.399';
+  const APP_VER = '0.9.400';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -11907,6 +11907,45 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   town.p.forEach(x => { if (x && (x.b === 'dojo' || x.b === 'trial') && x.crew && x.crew.length) x.crew = []; });   // 2026-11-28 道場・試練場は「置く」をやめて修行の枠に                          // 2026-11-28 本人「3000コインを与えるのではなく」
   if (town.meat) { setTimeout(() => { giveItem('r_meat_1', town.meat); town.meat = 0; saveTown(); saveInv(); }, 0); }   // 前の肉 → 肉 G1
   const meatN = (minG) => [1, 2, 3, 4, 5].filter(g => g >= (minG || 1)).reduce((a, g) => a + own('r_meat_' + g), 0);
+  // ---- 守り（2026-11-29 本人「城壁って耐久度あるでしょ」→ 守りは自動・負けると素材を取られる・第1章から）
+  //   家Lv2から、12時間ごとに敵が攻めてくる。壁（飾りの壁・門・見張り塔）の耐久度の合計で受け止める
+  //   守りきる → 壁の耐久度が減るだけ。突破される → 壁はぜんぶ耐久0、街の素材と肉を最大20%取られる（足りない分が多いほど多く取られる）
+  //   修理：減った耐久度10ごとに素材1個（どのグレードでもよい・低い順に使う）＋耐久度1ごとに街コイン1
+  const WALL = {wall1: {hp: 100, f: ['wood']}, wall2: {hp: 300, f: ['stone']}, wall3: {hp: 800, f: ['stone', 'metal']}, gate1: {hp: 600, f: ['wood', 'metal']}, tower1: {hp: 400, f: ['stone'], cut: .05}};
+  const RAID_H = 12, RAID_HOME = 2, RAID_BASE = 150, RAID_TAKE = .2;
+  const wKey = o => o.k + '@' + o.x + ',' + o.z, walls = () => (town.deco || []).filter(o => o && WALL[o.k]);
+  const wHp = o => { const v = town.whp && town.whp[wKey(o)]; return v == null ? WALL[o.k].hp : Math.max(0, v); };
+  const wSet = (o, v) => { town.whp = town.whp || {}; if (v >= WALL[o.k].hp) delete town.whp[wKey(o)]; else town.whp[wKey(o)] = Math.max(0, Math.round(v)); };
+  const raidSlot = (t) => Math.floor((t || Date.now()) / (RAID_H * 36e5));
+  const raidRnd = s => ((s * 9301 + 49297) % 233280) / 233280;
+  const raidPow = s => Math.round(RAID_BASE * homeLv() * (.8 + .4 * raidRnd(s)));
+  const towerCut = () => Math.min(.25, walls().filter(o => WALL[o.k].cut && wHp(o) > 0).length * .05);
+  const defNow = () => walls().reduce((a, o) => a + wHp(o), 0), defMax = () => walls().reduce((a, o) => a + WALL[o.k].hp, 0);
+  const rawN = f => [1, 2, 3, 4, 5].reduce((a, g) => a + own('r_' + f + '_' + g), 0);
+  function useRaw(f, n){ for (let g = 1; g <= 5 && n > 0; g++) { const k = 'r_' + f + '_' + g, u = Math.min(n, own(k)); if (u) { useMat(k, u); n -= u; } } }
+  function raidDo(sl){
+    const P = Math.round(raidPow(sl) * (1 - towerCut())), W = walls().filter(o => wHp(o) > 0), H = W.reduce((a, o) => a + wHp(o), 0), r = {t: (sl + 1) * RAID_H * 36e5, p: P, d: H, ok: H >= P, lost: {}};
+    if (r.ok) W.forEach(o => wSet(o, wHp(o) - P * wHp(o) / H));
+    else { W.forEach(o => wSet(o, 0)); const fr = RAID_TAKE * (P - H) / P;
+      Object.keys(inv).forEach(k => { if (!/^r_[a-z]+_[1-5]$/.test(k)) return; const n = Math.floor(own(k) * fr); if (n > 0) { useMat(k, n); r.lost[k] = n; } }); saveInv(); }
+    town.raidLog = [r].concat(town.raidLog || []).slice(0, 5); town.raidNew = (town.raidNew | 0) + 1; return r; }
+  function raidTick(){ const cur = raidSlot();
+    if (homeLv() < RAID_HOME || town.raidS == null) { if (town.raidS !== cur) { town.raidS = cur; saveTown(); } return; }
+    if (cur <= town.raidS) return; const n = Math.min(2, cur - town.raidS);   // 遊んでいない間は最大2回まで
+    for (let sl = cur - n; sl < cur; sl++) raidDo(sl); town.raidS = cur; saveTown(); }
+  const raidLostTxt = r => Object.entries(r.lost).map(([k, n]) => (EX_MAT[k] ? EX_MAT[k][0] : k) + '×' + n).join('・');
+  function wallFix(){ const L = walls().map(o => [o, WALL[o.k].hp - wHp(o)]).filter(x => x[1] > 0), need = {}; let tc = 0;
+    L.forEach(([o, m]) => { tc += m; WALL[o.k].f.forEach(f => { need[f] = (need[f] || 0) + Math.ceil(m / 10); }); });
+    return {L, need, tc, ok: L.length > 0 && tcN() >= tc && Object.entries(need).every(([f, n]) => rawN(f) >= n)}; }
+  const FAM_N = {wood: '木材', stone: '石材', metal: '金属'};
+  function guardHTML(){ const w = walls(), lv = homeLv(), fx = wallFix(), lg = town.raidLog || [], nx = (raidSlot() + 1) * RAID_H * 36e5, d = new Date(nx);
+    let h = '<div class="twsec"><h5>🛡 守り <small>家Lv' + RAID_HOME + 'から、' + RAID_H + '時間ごとに敵が攻めてくる。壁の耐久度で自動で守る。突破されると街の素材と肉を取られる（最大' + Math.round(RAID_TAKE * 100) + '%）</small></h5>';
+    if (town.raidNew && lg[0]) h += '<p class="twd"><b>' + (lg[0].ok ? '🛡 守りきりました！' : '⚠️ 突破されました…　' + (raidLostTxt(lg[0]) || '取られたものはありません')) + '</b></p>';
+    h += '<p class="twd">守りの力 ' + defNow().toLocaleString() + '／' + defMax().toLocaleString() + '（壁・門・塔 ' + w.length + '個' + (towerCut() ? '・見張り塔で敵 −' + Math.round(towerCut() * 100) + '%' : '') + '）<br>' +
+      (lv < RAID_HOME ? '家Lv' + RAID_HOME + 'になると敵が来はじめます。それまでに「3Dで見る」→「かざる」で壁を置いておこう' : '次の襲撃 ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.getHours() + ':00　敵の強さ めやす ' + Math.round(RAID_BASE * lv * .8) + '〜' + Math.round(RAID_BASE * lv * 1.2)) + '<br><small>耐久度：木の壁100・石の壁300・城壁800・門600・見張り塔400（1つで敵−5%、最大−25%）</small></p>';
+    if (lg.length) h += '<p class="twd"><small>' + lg.slice(0, 3).map(r => { const t = new Date(r.t); return (t.getMonth() + 1) + '/' + t.getDate() + ' ' + t.getHours() + '時　敵' + r.p + ' vs 守り' + r.d + '　' + (r.ok ? '守りきった' : '突破' + (raidLostTxt(r) ? '（' + raidLostTxt(r) + '）' : '')); }).join('<br>') + '</small></p>';
+    if (fx.L.length) h += '<div class="rents"><button data-wfix="1"' + (fx.ok ? '' : ' disabled') + '>修理する<small>' + Object.entries(fx.need).map(([f, n]) => (FAM_N[f] || f) + n).join('・') + '・街コイン' + fx.tc.toLocaleString() + '</small></button></div>' + (fx.ok ? '' : '<p class="twd"><small>素材か街コインが足りません（持っている数：' + Object.keys(fx.need).map(f => (FAM_N[f] || f) + rawN(f)).join('・') + '・街コイン' + tcN().toLocaleString() + '）</small></p>');
+    return h + '</div>'; }
   function useMeat(n, minG){ for (let g = minG || 1; g <= 5 && n > 0; g++) { const k = 'r_meat_' + g, u = Math.min(n, own(k)); if (u) { useMat(k, u); n -= u; } } saveInv(); }
   const tcN = () => town.tc | 0, addTc = n => { town.tc = Math.max(0, tcN() + n); saveTown(); };
   const homeLv = () => town.p[TOWN_HOME].lv;
@@ -12188,6 +12227,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     { const ld = Math.floor(town.larder || 0), st = townStat();   // 食料庫
       h += '<div class="twsec"><h5>' + ic('meat') + ' 食料庫 <small>肉を入れると、住める人の食べものになる（肉3個で1人分・家Lv×30人まで）。食べた分だけ減る</small></h5><p class="twd">いま 肉' + ld.toLocaleString() + '個 → 食べもの +' + st.meatCap + '人分　（持っている肉 ' + meatN().toLocaleString() + '個）</p><div class="rents">' +
         [50, 200, 500].map(n => '<button data-larder="' + n + '"' + (meatN() >= n ? '' : ' disabled') + '>肉を' + n + '入れる</button>').join('') + '</div></div>'; }
+    h += guardHTML(); town.raidNew = 0;
     if (officeTab === 'advice') h += '<ol class="ofadv">' + adv.slice(0, 5).map(t => '<li>' + t + '</li>').join('') + '</ol><button class="ofgo" data-of="build">' + ic('crane') + ' 建てに行く</button>';
     else if (officeTab === 'proc') h += procHTML();
     else if (officeTab === 'town') {
@@ -12210,6 +12250,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     return h + '</div>';
   }
   function drawTown(){
+    try { const n0 = town.raidNew | 0; raidTick(); if ((town.raidNew | 0) > n0 && town.raidLog && town.raidLog[0]) { const r = town.raidLog[0]; toast(r.ok ? '🛡 敵が攻めてきたけど、守りきりました' : '⚠️ 敵に突破されました…　管理事務所の「守り」を見てね', 5000); msgLog('get', r.ok ? '🛡 街の守り：守りきった' : '⚠️ 街の守り：突破された　' + raidLostTxt(r)); } } catch (e) { console.warn(e); }
     { const h2 = $('town').querySelector('h2'); if (h2) h2.textContent = townName(); }
     if (townSel === 'office') { $('townBody').innerHTML = twGotHTML() + officeHTML(); return; }
     const pd = townPending(), today = dmKey(), got = town.day === today ? town.got : 0, cap = tDayCap(homeLv()), cs = crewSet();
@@ -12271,7 +12312,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const TW_PRICE = {road: 30, move: 20, moveB: 200, bridge1: 2000, bridge2: 5000, tree1: 1000, tree2: 1000, tree3: 300, tree4: 600, bush1: 250, flower1: 400, rock1: 200, fence1: 150, bench1: 500, lamp1: 600, fountain1: 3000,
     wall1: 500, wall2: 1500, wall3: 4000, gate1: 3000, tower1: 6000};
   function town3DData(){
-    return {map: town.map == null ? null : town.map, deco: town.deco || [], roads: town.roads || null, price: TW_PRICE, coins: tcN(), order: plotOrder,
+    try { raidTick(); } catch (_) {}
+    return {map: town.map == null ? null : town.map, deco: (town.deco || []).map(o => WALL[o.k] ? Object.assign({}, o, {h: wHp(o) / WALL[o.k].hp}) : o), roads: town.roads || null, price: TW_PRICE, coins: tcN(), order: plotOrder,
       plots: town.p.map((x, i) => {
       if (!plotOk(i)) return {t: 'lock'};
       if (!x) return {t: 'empty'};
@@ -12299,10 +12341,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const fit = o => o && TW_PRICE[o.k] && typeof o.x === 'number' && typeof o.z === 'number' && Math.abs(o.x) < 80 && Math.abs(o.z) < 80;
     const same = (a, b) => a.k === b.k && Math.abs(a.x - b.x) < .01 && Math.abs(a.z - b.z) < .01;
     town.deco = town.deco || [];
-    if (d.op === 'pickMap') { if (!(d.map >= 0 && d.map < 5)) return {ok: false}; town.map = d.map; town.deco = []; town.roads = null; town.p.forEach(x => { if (x) { delete x.x; delete x.z; } }); delete town.office; saveTown(); return ok; }
+    if (d.op === 'pickMap') { if (!(d.map >= 0 && d.map < 5)) return {ok: false}; town.map = d.map; town.deco = []; town.whp = {}; town.roads = null; town.p.forEach(x => { if (x) { delete x.x; delete x.z; } }); delete town.office; saveTown(); return ok; }
     // 場所を決めた・置きなおした（お金はかからない）：建物の場所・飾り・道をまとめて保存
     if (d.op === 'layout') { (d.pos || []).forEach(o => { const x = town.p[o.i]; if (x && twInt(o.x) && twInt(o.z)) { x.x = o.x; x.z = o.z; } });
       if (Array.isArray(d.deco)) town.deco = d.deco.filter(o => o && TW_PRICE[o.k] && typeof o.x === 'number' && typeof o.z === 'number').slice(0, 300).map(o => ({k: o.k, x: o.x, z: o.z}));
+      if (town.whp) { const ks = new Set(walls().map(wKey)); Object.keys(town.whp).forEach(k => { if (!ks.has(k)) delete town.whp[k]; }); }
       if (Array.isArray(d.roads)) town.roads = d.roads.filter(k => /^-?\d+,-?\d+$/.test(k)).slice(0, 3000);
       if (d.office && twInt(d.office.x) && twInt(d.office.z)) town.office = {x: d.office.x, z: d.office.z};
       town.grid = 2; saveTown(); return ok; }
@@ -12320,9 +12363,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       x.x = d.x; x.z = d.z; saveTown(); return {ok: true, coins: tcN()}; }
     if (d.op === 'place') { if (!fit(d.d) || town.deco.length >= 300) return {ok: false, msg: '置けません'}; if (!pay(TW_PRICE[d.d.k])) return {ok: false, msg: '街コインが足りません'};
       town.deco.push({k: d.d.k, x: d.d.x, z: d.d.z}); saveTown(); return {ok: true, coins: tcN()}; }
-    if (d.op === 'unplace') { const i = town.deco.findIndex(o => same(o, d.d)); if (i >= 0) { town.deco.splice(i, 1); saveTown(); } return ok; }
+    if (d.op === 'unplace') { const i = town.deco.findIndex(o => same(o, d.d)); if (i >= 0) { if (WALL[town.deco[i].k] && town.whp) delete town.whp[wKey(town.deco[i])]; town.deco.splice(i, 1); saveTown(); } return ok; }
     if (d.op === 'move') { const i = town.deco.findIndex(o => same(o, d.d)); if (i < 0 || !fit(d.to)) return {ok: false}; if (!pay(TW_PRICE.move)) return {ok: false, msg: '街コインが足りません（うごかすのは ' + TW_PRICE.move + '）'};
-      town.deco[i] = {k: d.d.k, x: d.to.x, z: d.to.z}; saveTown(); return {ok: true, coins: tcN()}; }
+      { const o0 = town.deco[i], nw = {k: d.d.k, x: d.to.x, z: d.to.z}; if (WALL[o0.k]) { const v = wHp(o0); if (town.whp) delete town.whp[wKey(o0)]; town.deco[i] = nw; wSet(nw, v); } else town.deco[i] = nw; } saveTown(); return {ok: true, coins: tcN()}; }
     if (d.op === 'roads') { const L = Array.isArray(d.list) ? d.list.filter(k => /^-?\d+,-?\d+$/.test(k)).slice(0, 3000) : []; const n = Math.max(0, d.add | 0);
       if (n && !pay(n * TW_PRICE.road)) return {ok: false, msg: '街コインが足りません（道は1マス ' + TW_PRICE.road + '）'}; town.roads = L; saveTown(); return {ok: true, coins: tcN()}; }
     return {ok: false};
@@ -12356,6 +12399,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   $('townBody').addEventListener('click', e => {
     const q = (a) => e.target.closest('[' + a + ']'), now = Date.now();
     let t;
+    if ((t = q('data-wfix'))) { const fx = wallFix(); if (!fx.ok) return; return twAsk('壁・門・塔を修理しますか？', Object.entries(fx.need).map(([f, n]) => (FAM_N[f] || f) + '×' + n).join('・') + '・街コイン' + fx.tc.toLocaleString(), () => { const f2 = wallFix(); if (!f2.ok) return;
+      Object.entries(f2.need).forEach(([f, n]) => useRaw(f, n)); saveInv(); addTc(-f2.tc); f2.L.forEach(([o]) => wSet(o, WALL[o.k].hp)); saveTown(); toast('🛠 修理しました'); drawTown(); }); }
     if ((t = q('data-larder'))) { const n = +t.dataset.larder; if (meatN() < n) return; return twAsk('食料庫に肉を' + n + '個入れますか？<br><small>住める人の食べものになります（もどせません）</small>', '肉×' + n + '（低いグレードから）', () => { if (meatN() < n) return; townClaimQuiet(); popTick(); useMeat(n); town.larder = (town.larder || 0) + n; saveTown(); toast('食料庫に肉を' + n + '個入れました'); drawTown(); }); }
     if ((t = q('data-ofmk'))) { const [k, n0] = t.dataset.ofmk.split(':'), n = Math.min(+n0, Math.floor(own(k) / PROC_N)); if (n < 1) return; const f = k.split('_')[1], g = +k.split('_')[2], m = 'm_' + PROC[f] + '_' + (g - 1);
       return twAsk(EX_MAT[m][0] + ' を ' + n + '回 錬成しますか？（成功率' + Math.round((PROC_OK[g] || .35) * 100) + '%・失敗すると素材は消えます）', EX_MAT[k][0] + '×' + n * PROC_N, () => procDo(k, n)); }

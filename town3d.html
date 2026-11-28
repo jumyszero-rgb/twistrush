@@ -284,9 +284,14 @@ function makeBridge(d){
 const onBridge = (x, z) => decoS.some(s => { if (s.kind !== 'bridge') return false; const c = Math.cos(-s.ang + Math.PI / 2), sn = Math.sin(-s.ang + Math.PI / 2), dx = x - s.x, dz = z - s.z;
   const u = dx * c - dz * sn, w = dx * sn + dz * c; return Math.abs(u) < s.L / 2 + .3 && Math.abs(w) < s.W / 2; });
 // 飾り d = {k, x, z}：x,z は左奥のマス
+// 2026-11-29 壁・門・塔：本物の絵がとどくまで、似た絵で出す（守りの仕組みを第1章から使えるように）。絵が入ったらここから外す
+const WFB = {wall1: 'fence1', wall2: 'rock1', wall3: 'rock1', gate1: 'castle_2', tower1: 'castle_1'}, WHP = {wall1: 100, wall2: 300, wall3: 800, gate1: 600, tower1: 400};
+const decoUrl = k => 'img/town3d/' + (WFB[k] || k) + '.webp';
 function addDeco(d){ if (BRIDGE[d.k]) return makeBridge(d); const [w, dd, h] = dsz(d.k);
-  const s = billboard('img/town3d/' + d.k + '.webp', d.x + w / 2, d.z + dd * .72, h, {sw: .42, kind: 'deco', flip: d.k !== 'fence1' && ((d.x * 7 + d.z * 3) & 1) === 1});
-  Object.assign(s, {d, cx: d.x, cz: d.z, w, d2: dd}); const o = {kind: 'deco', s, cx: d.x, cz: d.z, w, d: dd}; s.o = o; claim(o); decoS.push(s); return s; }
+  const s = billboard(decoUrl(d.k), d.x + w / 2, d.z + dd * .72, h, {sw: .42, kind: 'deco', flip: d.k !== 'fence1' && ((d.x * 7 + d.z * 3) & 1) === 1});
+  Object.assign(s, {d, cx: d.x, cz: d.z, w, d2: dd}); const o = {kind: 'deco', s, cx: d.x, cz: d.z, w, d: dd}; s.o = o; claim(o); decoS.push(s);
+  if (d.h === 0) { s.mat.transparent = true; s.mat.opacity = .4; }   // 壊れた壁はうすく
+  return s; }
 function delDeco(s){ if (s.kind === 'bridge') world.remove(s.grp); else { unclaim(s.o); unbill(s); } decoS.splice(decoS.indexOf(s), 1); }
 
 function defaultRoad(hx, hz, s){
@@ -447,16 +452,16 @@ const TOOLS = [{k: 'road', n: '道', i: '<b class="sw road"></b>'},
   {k: 'tree3', n: 'もみ'}, {k: 'bush1', n: 'しげみ'}, {k: 'flower1', n: '花だん'}, {k: 'lamp1', n: '街灯'}, {k: 'bench1', n: 'ベンチ'}, {k: 'fence1', n: '柵'},
   {k: 'tree4', n: 'みかん'}, {k: 'rock1', n: '岩'}, {k: 'fountain1', n: '噴水'}, {k: 'tree1', n: 'りんごの大木'}, {k: 'tree2', n: 'さくら'},
   // 2026-11-26 本人「将来、敵が攻めてくる。街の壁や城壁も建てたい」：絵ができたものから出る（img/town3d/○○.webp があるもの）
-  {k: 'wall1', n: '木の壁', opt: 1}, {k: 'wall2', n: '石の壁', opt: 1}, {k: 'wall3', n: '城壁', opt: 1}, {k: 'gate1', n: '門', opt: 1}, {k: 'tower1', n: '見張り塔', opt: 1},
+  {k: 'wall1', n: '木の壁'}, {k: 'wall2', n: '石の壁'}, {k: 'wall3', n: '城壁'}, {k: 'gate1', n: '門'}, {k: 'tower1', n: '見張り塔'},
   {k: 'bridge1', n: '木の橋', i: '<b class="sw br1"></b>'}, {k: 'bridge2', n: '石の橋', i: '<b class="sw br2"></b>'},
   {k: 'erase', n: 'とりのぞく', i: '<b class="sw er"></b>'}, {k: 'map', n: '島をかえる', i: '<img alt="" src="img/town3d/ic/island.webp">'}];
 TOOLS.forEach(t => { if (!t.opt) return; t.hide = 1; const im = new Image(); im.onload = () => { t.hide = 0; if (edit) drawPal(); }; im.src = 'img/town3d/' + t.k + '.webp'; });
 let edit = false, tool = 'road', coins = 0, moving = null, placing = null, blist = null;
 const szTxt = k => DSZ[k] ? DSZ[k][0] + '×' + DSZ[k][1] : '';
 function drawPal(){
-  $('palrow').innerHTML = TOOLS.filter(t => !t.hide).map(t => '<button data-k="' + t.k + '"' + (t.k === tool ? ' class="sel"' : '') + '>' + (t.i ? t.i : '<img alt="" src="img/town3d/' + t.k + '.webp">') + t.n +
+  $('palrow').innerHTML = TOOLS.filter(t => !t.hide).map(t => '<button data-k="' + t.k + '"' + (t.k === tool ? ' class="sel"' : '') + '>' + (t.i ? t.i : '<img alt="" src="' + decoUrl(t.k) + '">') + t.n + (WHP[t.k] ? '<em>耐久' + WHP[t.k] + '</em>' : '') +
     (szTxt(t.k) ? '<em>' + szTxt(t.k) + 'マス</em>' : '') + (PRICE[t.k] ? '<small>' + IC('silver') + PRICE[t.k].toLocaleString() + '</small>' : '') + '</button>').join('');
-  $('palp').textContent = tool === 'road' ? '島をタップ・なぞると土の道ができる（1マス 街コイン' + (PRICE.road || 0) + '・川には橋を置いてね）' : tool === 'erase' ? '木・飾り・道をタップするとなくなる（お金はもどらない）' :  '置きたい場所をタップ'; }
+  $('palp').textContent = tool === 'road' ? '島をタップ・なぞると土の道ができる（1マス 街コイン' + (PRICE.road || 0) + '・川には橋を置いてね）' : tool === 'erase' ? '木・飾り・道をタップするとなくなる（お金はもどらない）' : WHP[tool] ? '置きたい場所をタップ。街の守りになる（耐久' + WHP[tool] + (tool === 'tower1' ? '・敵の強さ−5%' : '') + '）。減ったら管理事務所の「守り」で修理' : '置きたい場所をタップ'; }
 $('palrow').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return;
   if (b.dataset.k === 'map') { openMaps(true); return; } tool = b.dataset.k; if (moving) { moving.mat.opacity = 1; moving = null; } drawPal(); };
 const setEdit = on => { edit = on; $('pal').classList.toggle('on', on); $('ed').textContent = on ? 'おわる' : 'かざる'; $('hint').style.opacity = 0; if (moving) { moving.mat.opacity = 1; moving = null; } if (on) { endBuild(); drawPal(); if (cam.dist > 50) cam.dist = 34; } };
