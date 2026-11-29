@@ -4437,7 +4437,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (++bgmDog < 2) return;   // 4秒つづけて止まっていたら
     bgmDog = 0;
     const info = 'mode=' + bgmMode + ' idx=' + bgmIdx + ' els=' + bgmEls.map((e, i) => (e.paused ? 'P' : 'p') + (e.ended ? 'E' : '') + Math.round(e.currentTime) + '/' + Math.round(e.duration || 0) + ' g' + (bgmGain[i] ? bgmGain[i].gain.value.toFixed(2) : '-') + ' err' + (e.error ? e.error.code : 0) + ' ' + (e.src || '').slice(-12)).join(' | ') + ' actx=' + (actx ? actx.state : '-') + ' gm=' + gameMode;
-    if (!bgmDogSent && !TEST_HOST) { bgmDogSent = true; try { api('/api/report', {method: 'POST', body: JSON.stringify({cat: 'bug', body: '【自動】戦闘中にBGMが止まった（v' + APP_VER + '）\n' + info, meta: {ver: APP_VER, ua: navigator.userAgent.slice(0, 200)}}), tok: acctToken || guestTok || ''}).catch(() => {}); } catch (_) {} }
+    if (!bgmDogSent && !/^(localhost|127\.)/.test(location.hostname)) { bgmDogSent = true; try { api('/api/report', {method: 'POST', body: JSON.stringify({cat: 'bug', body: '【自動】戦闘中にBGMが止まった（v' + APP_VER + '）\n' + info, meta: {ver: APP_VER, ua: navigator.userAgent.slice(0, 200)}}), tok: acctToken || guestTok || ''}).catch(() => {}); } catch (_) {} }
     try { save('lastbgm', info); } catch (_) {}
     if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
     if (el && !el.ended && el.duration && el.duration - el.currentTime > BGM_TAIL + 1 && el.src) { el.play().catch(() => {}); bgmFade(bgmIdx, BGM_VOL * 0.3, 0.6); }
