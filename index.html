@@ -5341,7 +5341,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       else bossDrop();                                   // 2回目からは確率で、もう1体（限界突破の材料に）
       { const op = stOrbP(st, curVar); if (op && Math.random() < op) { const ok = 'st_' + bossAttrOf(st) + '_2', m = EX_MAT[ok]; giveItem(ok, 1); seqExtra.push('🔶 ' + m[0] + ' ×1'); coinNote += '　🔶 ' + m[0] + '×1'; } }   // 2026-11-26：氷・石のボスで宝珠
       if (Math.random() < stEvoP(st)) { giveItem('evo_c', 1); seqExtra.push('💠 進化の結晶 ×1'); coinNote += '　💠 進化の結晶×1'; }   // 2026-11-26：ボス戦でも進化素材
-      if (Math.random() < .4) { const n = 1 + (Math.random() < .3 ? 1 : 0) + (curVar | 0); giveItem('skb_f', n); seqExtra.push('📄 スキルブックの破片 ×' + n); coinNote += '　📄 スキルブックの破片×' + n; }   // 2026-11-29：ボス戦（氷・石は多め）
+      if (Math.random() < .25) { const n = 1 + (Math.random() < .3 ? 1 : 0) + (curVar | 0); giveItem('skb_f', n); seqExtra.push('📄 スキルブックの破片 ×' + n); coinNote += '　📄 スキルブックの破片×' + n; }   // 2026-11-29：ボス戦（氷・石は多め）
       try { const sd = enhStoneDrop(st.area, curVar); if (sd) { seqExtra.push(sd); coinNote += '　' + sd; } } catch (_) {}   // 強化石（ボス戦でごくまれ）
       try { bossBonus().forEach(x => { winGets.push(x.ci); seqExtra.push('確定ボーナス：' + x.why + ' → ' + CHARS[x.ci].name); coinNote += '　確定ボーナス：' + x.why + '（' + CHARS[x.ci].name + '）'; }); } catch(_) {}
       showResStars(lastStars);
@@ -8175,7 +8175,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.413';
+  const APP_VER = '0.9.414';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -10889,7 +10889,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     ['sync', '同時消しのダメージ', 5], ['atkP', '攻撃', 2], ['defP', '防御', 2], ['hpP', '体力', 2], ['spdP', 'スピード', 2]];
   EX_MAT.skb_f = ['スキルブックの破片', '📄', 'k', 1]; EX_MAT.skb = ['スキルブック', '📘', 'k', 2];
   SKB_BONUS.forEach(([k, n, v]) => { EX_MAT['skb_' + k] = ['スキルブック（おまけ：' + n + (n.endsWith('−') ? '' : '+') + v + '%）', '📙', 'k', 3]; });
-  const skbNeed = nx => Math.ceil(nx / 2);   // スキルLvを1つ上げるのに要る本の数（Lv2・3は1冊、Lv4・5は2冊…）
+  // 2026-11-29 本人「1章で終わりじゃない」：スキル★は第5章まで伸びる柱。章ごとに本の種類が上がる
+  //   第1章＝スキルブック（★はグレードの元の枠まで）／第2章＝上級スキルブック（覚醒で増えた★）／第3章＝極意の書（極）／第4〜5章＝秘伝書（転生）
+  //   本の数は上に行くほど増える（Lv2＝1冊、Lv3＝2冊、Lv4＝3冊…）。メインのキャラ1体で章ごとに1〜2か月の重さ
+  const skbNeed = nx => nx;
+  const skBaseMax = u => (STAR_MAX[CHAR_STAT[u.id].grade] || 4) + tierOf(u.id);   // ふつうのスキルブックで上げられる★
   const skbBonusOf = k => SKB_BONUS.find(b => 'skb_' + b[0] === k);
   // 2026-11-16 本人：強化石にグレード（N〜LR）をつけ、武器と同じグレードの強化石しか使えない
   const GN = ['N', 'R', 'SR', 'MR', 'LR'];
@@ -11130,7 +11134,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if (Math.random() < ENH_DROP_B[a.s] * mul * tm) { const k = 'enh_b_' + exTier(Math.min(5, a.s)); gv(k, 1); got.push('✨ ' + EX_MAT[k][0] + ' ×1！'); }
       if (!EVO_LOCK && Math.random() < EVO_DROP[a.s] * mul * tm) { gv('evo_c', 1); got.push('💠 進化素材「進化の結晶」×1'); }
       if (!EVO_LOCK && Math.random() < EVO_DROP2[a.s] * mul * tm) { gv('evo_g', 1); got.push('🔮 進化素材「進化の宝玉」×1'); }
-      { const n = exCnt((.3 + .08 * a.s) * mul * tm); if (n > 0) { gv('skb_f', n); got.push('📄 スキルブックの破片 ×' + n); } }   // 2026-11-29
+      { const n = exCnt((.2 + .05 * a.s) * mul * tm); if (n > 0) { gv('skb_f', n); got.push('📄 スキルブックの破片 ×' + n); } }   // 2026-11-29
       if (Math.random() < EX_LEGEND_P[a.s] * mul * tm) { const ks = Object.keys(LEGEND), k = 'lg_' + ks[Math.floor(Math.random() * ks.length)]; gv(k, 1); got.push('🌟 伝説素材「' + EX_MAT[k][0] + '」×1！'); }
       if (Math.random() < EX_GEAR_P[a.s] * mul * tm) { const t = exTier(a.s), ws = EQ_ALL.filter(w => GT[w.g] === t), w = ws[Math.floor(Math.random() * ws.length)]; if (w) { gearAdd(w.id); giv.push(['@' + w.id, 1]); got.push(EQ_ICON[w.s] + ' ' + EQ_KIND[w.s] + '「' + w.n + '」（' + w.g + '）を見つけた！'); } }
     }
@@ -13821,13 +13825,14 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     h += '<h4>必殺技</h4><p>' + skDescU(c.id, 'sp', u) + '</p>' + (FX_DEF[c.id] && FX_DEF[c.id].ougi ? '<h4>奥義</h4><p>' + skDescU(c.id, 'ougi', u) + '</p>' : '');
     if (u.sbx && Object.keys(u.sbx).length) h += '<p class="dnote">📙 スキルブックのおまけ：' + skBonusTxt(u.sbx) + '</p>';
     if (s >= sm) return h + '<p>スキルLvは最大です。</p></div>';
+    if (nx > skBaseMax(u)) return h + '<p>ここから先（スキルLv' + (nx + 1) + '〜）は「上級スキルブック」が要ります。第2章で登場します。</p></div>';
     const lvOk = u.lv >= needLv, plain = own('skb'), ok = lvOk && plain >= nb;
     h += '<p>スキルLv' + (nx + 1) + 'にするには：' + (lvOk ? '✅' : '❌') + ' キャラLV' + needLv + '以上（いま LV' + u.lv + '）　' + (plain >= nb ? '✅' : '❌') + ' 📘スキルブック ×' + nb + '（持っている ' + plain + '）</p>' +
       '<div class="skup"><button data-skup="skb"' + (ok ? '' : ' disabled') + '>' + ic('skb') + ' スキルブック' + nb + '冊で上げる</button>';
     SKB_BONUS.forEach(([k]) => { const bk = 'skb_' + k; if (own(bk) > 0) h += '<button data-skup="' + bk + '"' + (lvOk && plain >= nb - 1 ? '' : ' disabled') + '>' + ic('skb_plus') + ' おまけ付きを1冊まぜる<small>' + EX_MAT[bk][0].replace('スキルブック', '') + '（' + own(bk) + '冊）' + (nb > 1 ? '＋📘' + (nb - 1) + '冊' : '') + '</small></button>'; });
     return h + '</div><p class="dnote">📄 スキルブックの破片は、ボス戦・遠征で手に入ります。街の「図書館」「骨董品屋」で' + SKB_N + '個を1冊に製本します（いま破片 ' + own('skb_f') + '個）。</p></div>'; }
   function skUp(uid, key){ const u = unitOf(uid); if (!u) return; const sm = starMaxOf(u), s = skOf(u), nx = s + 1, nb = skbNeed(nx), bo = key !== 'skb' ? skbBonusOf(key) : null;
-    if (s >= sm || u.lv < 20 * nx || (key !== 'skb' && !bo)) return; const usePlain = bo ? nb - 1 : nb; if (own('skb') < usePlain || (bo && own(key) < 1)) return;
+    if (s >= sm || nx > skBaseMax(u) || u.lv < 20 * nx || (key !== 'skb' && !bo)) return; const usePlain = bo ? nb - 1 : nb; if (own('skb') < usePlain || (bo && own(key) < 1)) return;
     askYes('スキルLv' + (s + 1) + ' → ' + (nx + 1) + ' に上げますか？<br>使うもの：' + (usePlain ? '📘スキルブック ×' + usePlain : '') + (bo ? (usePlain ? '・' : '') + '📙' + EX_MAT[key][0] + ' ×1' : ''), () => {
       if (skOf(u) !== s || own('skb') < usePlain || (bo && own(key) < 1)) return;
       if (usePlain) useMat('skb', usePlain); if (bo) { useMat(key, 1); u.sbx = u.sbx || {}; u.sbx[bo[0]] = (u.sbx[bo[0]] || 0) + bo[2]; }
