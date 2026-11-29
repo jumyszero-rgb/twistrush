@@ -10400,7 +10400,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     return pb * 0.9 + (cb * 0.85 - pb * 0.9) * f;
   }
   const enCiOf = st => { if (st.kind === 'boss' || st.char != null) return st.char; const z = zakoAt(st); const ci = z ? ALLC_IDX.get('z_' + z.k) : null; return ci != null ? ci : null; };
-  const enStarOf = (st, ci) => { if (st.kind === 'boss') return ALLC[ci] ? skxBase(ALLC[ci].id) : 4;   // 2026-11-29 ボスは技を書いてあるとおり（元の★の最大）。★5だとスキル★の先が1段のってしまう const cs = ALLC[ci] && CHAR_STAT[ALLC[ci].id]; return cs ? (STAR_MAX[cs.grade] || 0) : 0; };
+  const enStarOf = (st, ci) => { if (st.kind === 'boss') return ALLC[ci] ? skxBase(ALLC[ci].id) : 4; /* 2026-11-29 ボスは技を書いてあるとおり（元の★の最大）。★5だとスキル★の先が1段のってしまう */ const cs = ALLC[ci] && CHAR_STAT[ALLC[ci].id]; return cs ? (STAR_MAX[cs.grade] || 0) : 0; };
   const enLvCache = {};
   function enemyLv(st, v){
     const ci = enCiOf(st), key = STORY.indexOf(st) + ':' + v + ':' + ci;
