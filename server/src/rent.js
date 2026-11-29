@@ -30,7 +30,7 @@ export async function rentAct(env, me, act, b, now) {
     if (!(slot >= 0 && slot < RENT_SLOTS)) return { error: '枠がちがいます' };
     const cid = String(b.cid || '').slice(0, 40), lv = Math.floor(Number(b.lv)), star = Math.floor(Number(b.star) || 0), evo = Math.floor(Number(b.evo) || 0);
     const st = Array.isArray(b.st) ? b.st.slice(0, 4).map(v => Math.floor(Number(v))) : [];
-    if (!/^[\w-]+$/.test(cid) || !(lv >= 1 && lv <= 200) || !(star >= 0 && star <= 20) || !(evo >= 0 && evo <= 2) || st.length !== 4 || st.some(v => !(v >= 0 && v <= 200000))) return { error: 'キャラの情報がおかしいです' };
+    if (!/^[\w-]+$/.test(cid) || !(lv >= 1 && lv <= 9999) || !(star >= 0 && star <= 20) || !(evo >= 0 && evo <= 2) || st.length !== 4 || st.some(v => !(v >= 0 && v <= 200000))) return { error: 'キャラの情報がおかしいです' };
     const old = await env.DB.prepare('SELECT cid, unpaid FROM rent WHERE owner = ? AND slot = ?').bind(me.id, slot).first();
     await env.DB.prepare('INSERT INTO rent (owner, slot, cid, lv, star, evo, st, pow, rid, uses, unpaid, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?) ON CONFLICT(owner, slot) DO UPDATE SET cid = excluded.cid, lv = excluded.lv, star = excluded.star, evo = excluded.evo, st = excluded.st, pow = excluded.pow, rid = excluded.rid, uses = 0, created_at = excluded.created_at')
       .bind(me.id, slot, cid, lv, star, evo, JSON.stringify(st), powOf(st), newRid(), old ? old.unpaid : 0, now).run();

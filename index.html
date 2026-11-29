@@ -8175,7 +8175,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.411';
+  const APP_VER = '0.9.412';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -10206,17 +10206,18 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const tierOf = id => (CHAR_STAT[id] && CHAR_STAT[id].grade === 'LR') ? (LR_TIER[id] || CHAR_STAT[id].tier || 0) : 0;
   // 2026-11-29 本人「上限開放は段数の制限なし。それじゃなきゃ100とかいかん」：レベルの上限は章で決まる（グレードごと）。上限開放で1段ごとに+10、章の上限まで何段でも
   //   進化はレベル上限を上げない（見た目・技・ステータス）。進化に要るレベルは、前の「グレードの最大」（SR50、極はその+20）
-  const CH_LV = {N: 60, R: 80, SR: 100, MR: 110, LR: 120};   // 第1章
-  const lvMaxOf = u => (CH_LV[CHAR_STAT[u.id].grade] || 100) + 10 * tierOf(u.id);
-  const capMaxOf = u => Math.max(0, Math.ceil((lvMaxOf(u) - 10) / 10));   // 上限開放の段数（章の上限まで）
+  // 2026-11-29 本人「LV上限いらない。上限開放はレベルを次のステージに上げるためのもの。次のステージに上がれば成長のスピードが上がる」
+  //   → レベルの最大はなし。10レベルごとに止まり、上限開放（◆）で次のステージへ。ステージが1つ上がるごとに、1レベルで上がる量が+10%
+  const LV_STEP = 10, LV_GROW = .1, LV_REF = 100;   // LV_REF：おすすめ編成などで「育てた先」を見るときの目安だけ
+  const lvMaxOf = u => LV_REF;
   const evoLvOf = (u, ev) => (LV_MAX[CHAR_STAT[u.id].grade] || 50) + 10 * tierOf(u.id) + (ev ? 20 : 0);   // 覚醒・進化はLV50（SR）、極はLV70
-  const capOf = u => u.rent ? u.lv : Math.min(lvMaxOf(u), 10 + 10 * (u.star || 0));   // 借りたキャラは成長しない
+  const capOf = u => u.rent ? u.lv : LV_STEP + LV_STEP * (u.star || 0);   // 借りたキャラは成長しない
   // 2026-11-29 技の強さは★ではなく「スキルLv」（u.sk・0から）。★はレベル上限の開放だけ。本人「今のキャラはスキルが弱くなるけど、しょうがないから合わせて。数値もある程度補正」→ skLevel の底上げ
   const skOf = u => u.rent ? (u.star || 0) : (u.sk | 0);
   const starMaxOf = u => (STAR_MAX[CHAR_STAT[u.id].grade] || 4) + tierOf(u.id) + EVO2_STAR[evoOf(u)];
   // 2026-11-29 本人「⭐︎はスキルでしょ？」：★＝スキルLv（スキルブック）、◆＝上限開放（レベル上限）
   const starsHTMLu = u => { let h = ''; for (let k = 0; k < starMaxOf(u); k++) h += k < skOf(u) ? '★' : '☆'; return '<span class="ustar">' + h + '</span>'; };
-  const capHTMLu = u => '<span class="ucap">◆' + (u.star || 0) + '<small> / ' + capMaxOf(u) + '段</small></span>';
+  const capHTMLu = u => '<span class="ucap">◆' + (u.star || 0) + '<small>（成長 ×' + (1 + LV_GROW * (u.star || 0)).toFixed(1) + '）</small></span>';
   const expNeed = lv => Math.round(20 * Math.pow(lv, 1.6));   // 次のレベルまでに必要な経験値
   // ---- 持ちキャラは1体ずつ（同じキャラでも別々。レベルも1体ごと） ----
   let units = loadJ('units', null);
@@ -10286,9 +10287,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const c = ALLC[ci], cs = c && CHAR_STAT[c.id]; if (!cs) return [10, 10, 10, 10];
     const lv = lvOver || 1, ti = TYPE_INFO[cs.type].i, em = (EVO2_STG[cs.grade] || EVO2_ST)[evo || 0] || 1;
     return cs.base.map(b0 => Math.round(b0 * em)).map((b, k) => {
-      if (k === ti) return b + 2 * (lv - 1);
-      let add = 0; for (let L = 2; L <= lv; L++) add += ((L + k + ci) % 2) ? 2 : 1;   // +1と+2が交互（平均1.5）
-      return b + add;
+      const gm = L => 1 + LV_GROW * Math.floor((L - 1) / LV_STEP);   // そのレベルのステージの伸び（LV11〜20は1.1倍、LV21〜30は1.2倍…）
+      let add = 0; for (let L = 2; L <= lv; L++) add += (k === ti ? 2 : ((L + k + ci) % 2) ? 2 : 1) * gm(L);   // 得意なステータスは+2、ほかは+1と+2が交互
+      return Math.round(b + add);
     });
   }
   const unitStats = u => { if (u.rs) return u.rs.slice(); const b = statsOf(ciOf(u), u.lv, evoOf(u)).map((v, k) => v + ((u.tr && u.tr[k]) | 0)); /* 試練場の＋（2026-11-26） */ try { const w = gearBonus(u), pc = eqPctOf(eqItemsOf(u), u); return b.map((v, k) => Math.round((v + w[k]) * (1 + pc[k] / 100))); } catch(_) { return b; } };
@@ -12786,13 +12787,13 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   function evo2HTML(u){
     const ev = evoOf(u); if (ev >= 2) return '<div class="dsec evo"><h4>進化 <span>極</span></h4><p>いちばん上まで進化しました。スキル★' + starMaxOf(u) + 'まで育てられます。</p></div>';
     const e = EVO2_COST[ev], at = attrOf(u.id), orb = 'st_' + at + '_2';
-    const ok = [u.lv >= evoLvOf(u, ev), true, own(e.mat) >= e.n, own(orb) >= e.orb, coins >= e.silver], all = ok.every(Boolean);
+    const ok = [u.lv >= evoLvOf(u, ev), skOf(u) >= starMaxOf(u), own(e.mat) >= e.n, own(orb) >= e.orb, coins >= e.silver], all = ok.every(Boolean);
     if (ok[0] && ok[1] && !ok[2] && !ev) setTimeout(() => offerPop('evofirst'), 700);   // はじめて「育てきったのに素材が足りない」になったとき1回だけ
     const it = (b, t) => '<li class="' + (b ? 'ok' : '') + '">' + (b ? '✔' : '□') + ' ' + t + '</li>';
     const to = ev ? '極（究極進化）' : '覚醒（進化）', gain = ev ? 'スキル★上限+3・LR5段くらいの強さ・常時スキル4〜7つ目' : 'スキル★上限+2・LR相当の強さ・常時スキル1〜3つ目';
     return '<div class="dsec evo"><h4>進化 <span>' + (ev ? '覚醒 → 極' : gradeU(u) + ' → 覚醒（LR）') + '</span></h4>' +
       '<p class="evogain">' + to + '：' + gain + '・新しい立ち絵</p>' +
-      '<ul class="evoreq">' + it(ok[0], 'LV' + evoLvOf(u, ev) + '以上（いま LV' + u.lv + '）') +
+      '<ul class="evoreq">' + it(ok[0], 'LV' + evoLvOf(u, ev) + '以上（いま LV' + u.lv + '）') + it(ok[1], 'スキル★最大（★' + skOf(u) + ' / ' + starMaxOf(u) + '）') +
         it(ok[2], EX_MAT[e.mat][1] + EX_MAT[e.mat][0] + ' ×' + e.n + '（所持 ' + own(e.mat) + '）') +
         it(ok[3], (EX_MAT[orb] ? EX_MAT[orb][1] + EX_MAT[orb][0] : ATTR[at].n + 'の宝珠') + ' ×' + e.orb + '（所持 ' + own(orb) + '）') +
         it(ok[4], 'シルバー ' + e.silver.toLocaleString() + '（所持 ' + coins.toLocaleString() + '）') + '</ul>' +
@@ -12801,7 +12802,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   function doEvo2(u){
     const ev = evoOf(u), e = EVO2_COST[ev], orb = 'st_' + attrOf(u.id) + '_2';
-    if (ev >= 2 || u.lv < evoLvOf(u, ev) || own(e.mat) < e.n || own(orb) < e.orb || coins < e.silver) return;
+    if (ev >= 2 || u.lv < evoLvOf(u, ev) || skOf(u) < starMaxOf(u) || own(e.mat) < e.n || own(orb) < e.orb || coins < e.silver) return;
     useMat(e.mat, e.n); useMat(orb, e.orb); addCoins(-e.silver); saveInv();
     u.evo = ev + 1; saveUnits();
     msgLog('get', (ev ? '🌈 ' : '✨ ') + evoName(u) + ' に進化しました');
@@ -12820,13 +12821,14 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   function evoHTML(u){
     if (evo2Of(u.id)) return evo2HTML(u);
     const cs = CHAR_STAT[u.id], e = EVO_GR[cs.grade], at = attrOf(u.id), orb = 'st_' + at + '_2';
-    const ok = [!!EVO_OPEN[u.id], u.lv >= evoLvOf(u, 0), true, own(e.mat) >= e.n, own(orb) >= e.orb, coins >= e.silver];
+    const ok = [!!EVO_OPEN[u.id], u.lv >= evoLvOf(u, 0), skOf(u) >= starMaxOf(u), own(e.mat) >= e.n, own(orb) >= e.orb, coins >= e.silver];
     const it = (b, t) => '<li class="' + (b ? 'ok' : '') + '">' + (b ? '✔' : '□') + ' ' + t + '</li>';
     return '<div class="dsec evo"><h4>進化 <span>' + cs.grade + ' → ' + e.to + '</span></h4>' +
       ''+
       '<ul class="evoreq">' +
         it(ok[0], ok[0] ? '進化が解放されている' : '進化の解放を待つ（準備ができたキャラから順に解放）') +
         it(ok[1], 'LV' + evoLvOf(u, 0) + '以上（いま LV' + u.lv + '）') +
+        it(ok[2], 'スキル★最大（★' + skOf(u) + ' / ' + starMaxOf(u) + '）') +
         it(ok[3], EX_MAT[e.mat][1] + EX_MAT[e.mat][0] + ' ×' + e.n + '（所持 ' + own(e.mat) + '）') +
         it(ok[4], (EX_MAT[orb] ? EX_MAT[orb][1] + EX_MAT[orb][0] : ATTR[at].n + 'の宝珠') + ' ×' + e.orb + '（所持 ' + own(orb) + '）') +
         it(ok[5], 'シルバー ' + e.silver.toLocaleString() + '（所持 ' + coins.toLocaleString() + '）') +
@@ -13650,7 +13652,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const GR5 = ['N', 'R', 'SR', 'MR', 'LR'];
   let boxOpt = false;                                     // 並べかえ・しぼりこみは、ふだんは折りたたむ
   let boxFS = 'all';                                        // 2026-11-28 本人「限界突破できるキャラ（レベルがMAXまでいってるキャラ）を抽出できるように」
-  const canLB = u => u.lv >= capOf(u) && (u.star || 0) < capMaxOf(u);
+  const canLB = u => u.lv >= capOf(u);
   let boxPage = 0, boxFG = 'all', boxFT = 'all', matPage = 0, matF = 'all', feedSel = new Set();
   function pagerHTML(page, total, per, key){
     const n = Math.max(1, Math.ceil(total / per)); if (n <= 1) return '';
@@ -13739,7 +13741,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
            '</div></div>' + pagerHTML(boxPage, list0.length, BOX_PER, 'box') + '<div class="cgrid">';
       if (!list.length) h += '<p>この条件のキャラはいません。</p>';
       list.forEach(u => {
-        const ci = ciOf(u), ti = t.indexOf(u.u), lb = cnt[u.id] > 1 && (u.star || 0) < capMaxOf(u);
+        const ci = ciOf(u), ti = t.indexOf(u.u), lb = cnt[u.id] > 1;
         const noMain = false;
         h += '<div class="ccell g-' + CHAR_STAT[u.id].grade + (boxSel === u.u ? ' sel' : '') + (u.lock ? ' locked' : '') + (noMain ? ' nomain' : '') + '" data-u="' + u.u + '">' + (noMain ? '<span class="nomk">①不可</span>' : '') +
              '<span class="cface" data-ci="' + ci + '"></span>' +
@@ -13944,9 +13946,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       const matsAll = units.filter(x => x.id === u.id && x.u !== u.u).sort((a, b) => (a.star || 0) - (b.star || 0) || a.lv - b.lv);
       const lpn = Math.max(1, Math.ceil(matsAll.length / MAT_PER)); if (matPage >= lpn) matPage = lpn - 1; if (matPage < 0) matPage = 0;
       const mats = matsAll.slice(matPage * MAT_PER, matPage * MAT_PER + MAT_PER);
-      const full = (u.star || 0) >= capMaxOf(u);
-      h += '<div class="dsec"><p>同じキャラ（' + fullName(c) + '）1体を材料にして、上限開放を1段進めます（◆）。1段でレベル上限が+10されます（この章はLV' + lvMaxOf(u) + 'まで＝' + capMaxOf(u) + '段）。材料にしたキャラはいなくなります。</p>' +
-        '<p>いま ' + capHTMLu(u) + '　レベル上限 LV' + capOf(u) + (full ? '（最大）' : ' → LV' + Math.min(lvMaxOf(u), capOf(u) + 10)) + '</p>' +
+      const full = false;
+      h += '<div class="dsec"><p>同じキャラ（' + fullName(c) + '）1体を材料にして、上限開放で次のステージへ進めます（◆）。レベル上限が+' + LV_STEP + 'され、レベルアップで上がるステータスが+' + Math.round(LV_GROW * 100) + '%ふえます（何段でもできます）。材料にしたキャラはいなくなります。</p>' +
+        '<p>いま ' + capHTMLu(u) + '　レベル上限 LV' + capOf(u) + ' → LV' + (capOf(u) + LV_STEP) + '</p>' +
         (!full && u.lv < capOf(u) ? '<p class="dwarn">上限開放は、レベルが上限（LV' + capOf(u) + '）に届いてからできます。いまは LV' + u.lv + '。先に「LVアップ（合成）」で上げてください。</p>' : '') +
         (full ? '<p>これ以上 上限開放できません。</p>' : mats.length ? '<div class="lbmats">' + mats.map(m => '<button data-mat="' + m.u + '"' + (m.lock ? ' class="lk"' : '') + '><span class="tic" data-ci="' + ci + '"></span>LV' + m.lv + (m.star ? ' ◆' + m.star : '') + (m.lock ? '<i>🔒ロック中</i>' : teams.some(tt => tt.includes(m.u)) ? '<i>編成中</i>' : '') + '</button>').join('') + '</div>' + pagerHTML(matPage, matsAll.length, MAT_PER, 'mat') : '<p>同じキャラがもう1体いると、上限開放できます。</p>') + '</div>';
       // 2026-11-28 本人「突破するキャラと同じキャラがいない時のみ、一覧で同グレードを並べて全て出して」
@@ -14082,7 +14084,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // ほかのキャラ：同じグレードなら材料にできる。3体で★+1（LRで中の段が違うキャラがまざると4体）。2026-11-13 に2体→3体
   const lbSel = new Set();
   // 下のグレードで★もレベルも最大まで育てたキャラ（MAX）は、1つ上のグレードの限界突破の材料にできる。使うと消えずに LV1・★1 に戻る
-  const isMaxed = u => (u.star || 0) >= capMaxOf(u) && u.lv >= lvMaxOf(u);
+  const isMaxed = u => u.lv >= LV_REF;
   const GRADE_DOWN = {R: 'N', SR: 'R', MR: 'SR', LR: 'MR'};
   const isUpMat = (u, m) => GRADE_DOWN[CHAR_STAT[u.id].grade] === CHAR_STAT[m.id].grade && isMaxed(m);
   const matTier = (u, m) => isUpMat(u, m) ? 0 : tierOf(m.id);
@@ -14100,7 +14102,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     [...lbSel].forEach(id => { if (!ot.some(m => m.u === id)) lbSel.delete(id); });
     const need = lbOtherNeed(u), pn = potNeed(u), have = own(potKey(g)), rd = u.lv >= capOf(u);
     let h = hasSame ? '<div class="dsec lbsub"><p><b>ほかのキャラで上限開放</b>：同じキャラがいるあいだは出ません（同じキャラ1体で1段進められます）</p>' : '<div class="dsec lbsub"><p><b>ほかのキャラで上限開放</b>：同じグレード（' + g + '）のほかのキャラ <b>' + need + '体</b>で1段（同じキャラの3倍以上かかります' + (g === 'LR' ? '。LRで中の段が違うキャラがまざると4体' : '') + '）。' +
-      (GRADE_DOWN[g] ? '<br><small>' + GRADE_DOWN[g] + 'で★もレベルも最大（<i class="maxmk">MAX</i>）まで育てたキャラも使えます。使うと消えずに LV1・★1 に戻ります。</small>' : '') + '</p>';
+      (GRADE_DOWN[g] ? '<br><small>' + GRADE_DOWN[g] + 'でLV' + LV_REF + 'まで育てたキャラ（<i class="maxmk">MAX</i>）も使えます。使うと消えずに LV1・◆1 に戻ります。</small>' : '') + '</p>';
     const grp = []; ot.forEach(m => { const key = (isUpMat(u, m) ? 'up:' : '') + m.id, last = grp[grp.length - 1]; if (last && last.key === key) last.list.push(m); else grp.push({key, m, list: [m]}); });
     h += ot.length ? '<div class="lbgrps">' + grp.map(G => '<div class="lbgrp"><div class="lbgh">' + fullName(ALLC[ciOf(G.m)]) + ' <small>×' + G.list.length + (isUpMat(u, G.m) ? '・' + CHAR_STAT[G.m.id].grade + ' MAX' : '') + '</small></div><div class="lbmats">' +
          G.list.map(m => { const inT = !isUpMat(u, m) && teams.some(t => t.includes(m.u)), warn = !isUpMat(u, m) && (m.lv > 1 || (m.star || 0) > 0);
@@ -14127,7 +14129,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     upFx(ciOf(u), mcis, 'LEVEL CAP UP!', '◆' + u.star + '　レベル上限 <b>LV' + capOf(u) + '</b>' + (label ? '<br><small>' + label + '</small>' : ''), 'limit');
   }
   function limitBreakOthers(uid){
-    const u = unitOf(uid); if (!u || (u.star || 0) >= capMaxOf(u) || !lbReady(u)) return;
+    const u = unitOf(uid); if (!u || !lbReady(u)) return;
     const need = lbOtherNeed(u), pick = [...lbSel].map(unitOf).filter(Boolean);
     if (pick.some(m => m.lock)) { toast('ロック中のキャラは材料にできません'); return; }
     if (pick.length < need) { toast('あと' + (need - pick.length) + '体選んでください'); return; }
@@ -14137,26 +14139,26 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     // 2026-11-28 本人「稀に間違って、ロックし忘れたキャラを入れる可能性があるため使う前に、確認を入れて」
     const odd = use.filter(id => { const m = unitOf(id); return !isUpMat(u, m) && (m.lv > 1 || (m.star || 0) > 0); });
     const lst = '<span class="lbconf">' + use.map(id => { const m = unitOf(id), o = odd.includes(id); return '<span class="lbc' + (o ? ' odd' : '') + '">' + (o ? '⚠ ' : '・') + fullName(ALLC[ciOf(m)]) + '　LV' + m.lv + (m.star ? ' ◆' + m.star : '') + (isUpMat(u, m) ? '（MAX・LV1に戻る）' : '') + '</span>'; }).join('') + '</span>';
-    askYes('この' + use.length + '体を材料にして、上限開放を1段進めますか？' + lst + (odd.length ? '<b class="lbwarn">⚠ LV1・上限開放なしでないキャラが' + odd.length + '体入っています。ロックし忘れていないか確認してください</b><br>' : '') + 'レベル上限 LV' + capOf(u) + ' → LV' + Math.min(lvMaxOf(u), capOf(u) + 10) +
+    askYes('この' + use.length + '体を材料にして、上限開放を1段進めますか？' + lst + (odd.length ? '<b class="lbwarn">⚠ LV1・上限開放なしでないキャラが' + odd.length + '体入っています。ロックし忘れていないか確認してください</b><br>' : '') + 'レベル上限 LV' + capOf(u) + ' → LV' + (capOf(u) + LV_STEP) +
       (nGone ? '<br>材料にしたキャラ（' + nGone + '体）はいなくなります。' : '') + (nKeep ? '<br>MAXのキャラ（' + nKeep + '体）は、いなくならずに LV1・◆1 に戻ります。' : ''), () => lbStarUp(u, use, 'ほかのキャラ ' + use.length + '体で突破'));
   }
   function limitBreakPot(uid){
-    const u = unitOf(uid); if (!u || (u.star || 0) >= capMaxOf(u) || !lbReady(u)) return;
+    const u = unitOf(uid); if (!u || !lbReady(u)) return;
     const g = CHAR_STAT[u.id].grade, k = potKey(g), pn = potNeed(u);
     if (isXpPot(g)) return;
     if (own(k) < pn) { toast(potName(g) + 'が足りません'); return; }
-    askYes(potName(g) + 'を' + pn + '個使って、上限開放を1段進めますか？<br>レベル上限 LV' + capOf(u) + ' → LV' + Math.min(lvMaxOf(u), capOf(u) + 10), () => {
+    askYes(potName(g) + 'を' + pn + '個使って、上限開放を1段進めますか？<br>レベル上限 LV' + capOf(u) + ' → LV' + (capOf(u) + LV_STEP), () => {
       inv[k] = own(k) - pn; saveInv(); lbStarUp(u, [], potName(g) + ' ×' + pn);
     });
   }
   // 限界突破：同じキャラ1体を材料にして★を1つ上げる（レベル上限+10）。材料にしたキャラは消え、チームからも外れる
   function limitBreak(uid, mid){
     const u = unitOf(uid), m = unitOf(mid);
-    if (!u || !m || u.id !== m.id || uid === mid || (u.star || 0) >= capMaxOf(u)) return;
+    if (!u || !m || u.id !== m.id || uid === mid) return;
     if (!lbReady(u)) return;
     if (m.lock) { toast('ロック中のキャラは材料にできません（詳細でロックを外せます）'); return; }
     if (guardLose([mid])) return;
-    askYes(fullName(ALLC[ciOf(m)]) + '（LV' + m.lv + '）を材料にして、上限開放を1段進めますか？<br>レベル上限 LV' + capOf(u) + ' → LV' + Math.min(lvMaxOf(u), capOf(u) + 10) + '<br>材料にしたキャラはいなくなります。', () => {
+    askYes(fullName(ALLC[ciOf(m)]) + '（LV' + m.lv + '）を材料にして、上限開放を1段進めますか？<br>レベル上限 LV' + capOf(u) + ' → LV' + (capOf(u) + LV_STEP) + '<br>材料にしたキャラはいなくなります。', () => {
       const mci = ciOf(m);
       units = units.filter(x => x.u !== mid);
       teams = teams.map(t => t.map(x => x === mid ? null : x));
@@ -14215,7 +14217,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   function growVal(u){
     const top = statsOf(ciOf(u), lvMaxOf(u)).reduce((a, b) => a + b, 0);
-    const room = 1 - u.lv / lvMaxOf(u), done = u.lv >= lvMaxOf(u) && (u.star || 0) >= capMaxOf(u);
+    const room = Math.max(0, 1 - u.lv / LV_REF), done = u.lv >= LV_REF;
     return top * (done ? 0.3 : 1 + 0.3 * room);
   }
   function teamPatterns(mode){
