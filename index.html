@@ -1585,8 +1585,8 @@ body.on-menu .battlemain{opacity:0;}
   @keyframes healUp{0%{transform:scale(.4);opacity:0}18%{transform:scale(1.25);opacity:1}35%{transform:scale(1)}80%{opacity:1}100%{transform:translateY(-40px);opacity:0}}
   @keyframes healSpark{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}25%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2) rotate(90deg);opacity:0}}
   #buffBar{position:absolute;z-index:12;display:flex;flex-wrap:wrap;gap:3px;justify-content:center;transform:translateY(4px);pointer-events:none;}
-  #buffBar .bf{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:900;color:#fff;background:rgba(0,0,0,.6);border:1.5px solid currentColor;white-space:nowrap;}
-  #buffBar .bf em{font-style:normal;} #buffBar .bf b{font-size:11px;}
+  #buffBar .bf{display:inline-flex;align-items:center;gap:2px;padding:1px 5px;border-radius:10px;font-size:11px;font-weight:900;color:#fff;background:rgba(0,0,0,.6);border:1.5px solid currentColor;white-space:nowrap;}
+  #buffBar .bf em{font-style:normal;font-size:12px;letter-spacing:-2px;margin-right:2px} #buffBar .bf i{font-style:normal;font-size:11px} #buffBar .bf b{font-size:9px;opacity:.75;font-weight:800}
   #buffBar .bf.atk{color:#ff8a7a;} #buffBar .bf.def{color:#7ac8ff;} #buffBar .bf.spd{color:#ffe27a;} #buffBar .bf.slow{color:#c9a2ff;} #buffBar .bf.stop{color:#9ff;} #buffBar .bf.heal{color:#7dffb0;}
   #buffBar .bf.end{animation:bfBlink .5s steps(2) infinite;}
   #buffBar .bf.deb{color:#ff6b8a;background:rgba(60,0,20,.75);} #buffBar .bf.en{color:#ffb35c;background:rgba(40,20,0,.7);}
@@ -8156,7 +8156,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.403';
+  const APP_VER = '0.9.404';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -14901,10 +14901,14 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     let el = $('buffBar');
     if (!el) { el = document.createElement('div'); el.id = 'buffBar'; canvas.parentElement.appendChild(el); }
     const L = [];
-    const add = (cls, ic, name, end, len) => { if (end && end > t) L.push({cls, ic, name, left: end - t, len}); };
-    add('atk', '⚔', '攻撃2倍', atkUntil, 0); add('def', '⛨', '防御2倍', defUntil, 0);
-    Object.keys(zbuf).forEach(k => { if (zbuf[k][1]) add(k, k === 'atk' ? '⚔' : k === 'def' ? '⛨' : '➶', ZST[k] + ' ' + Math.round(zbuf[k][0] * 100) + '%', zbuf[k][1], 0); });
-    if (ebuf[1]) add('slow', '🐢', '敵スピード −' + Math.round((1 - ebuf[0]) * 100) + '%', ebuf[1], 0);
+    // 2026-11-29 本人「スキルが増えると下のステータス変更の文言が増えて画面から消える。小さめのアイコンに+20%とか。防御ダウンは🛡️↓、スピードアップは👟↑」
+    //   名前は出さず「アイコン＋矢印＋数字」だけ。名前は長押しの説明（data-n）に残す
+    const SIC = {atk: '⚔️', def: '🛡️', spd: '👟'};
+    const num = n => { const m = String(n).match(/[+−-]?\d+%|×\d+/); return m ? m[0] : ''; };
+    const add = (cls, ic, name, end, len, v) => { if (end && end > t) L.push({cls, ic, name, v: v != null ? v : num(name), left: end - t, len}); };
+    add('atk', SIC.atk + '↑', '攻撃2倍', atkUntil, 0, '×2'); add('def', SIC.def + '↑', '防御2倍', defUntil, 0, '×2');
+    Object.keys(zbuf).forEach(k => { if (zbuf[k][1]) add(k, (SIC[k] || '➶') + '↑', ZST[k] + ' ' + Math.round(zbuf[k][0] * 100) + '%', zbuf[k][1], 0); });
+    if (ebuf[1]) add('en', '👹' + SIC.spd + '↓', '敵スピード −' + Math.round((1 - ebuf[0]) * 100) + '%', ebuf[1], 0);
     if (tslow[1]) add('slow', '⏳', '時間 −' + Math.round(tslow[0] * 100) + '%', tslow[1], 0);
     if (tstop) add('stop', '⏸', '時間停止', tstop, 0);
     regens.forEach(g => add('heal', '♥', 'じわじわ回復', g.end, 0));
@@ -14912,7 +14916,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (wPierce[1]) add('atk', '➹', '貫通 ' + Math.round(wPierce[0] * 100) + '%', wPierce[1], 0);
     if (wCrit[1]) add('atk', '✦', 'クリティカル率 +' + Math.round(wCrit[0] * 100) + '%', wCrit[1], 0);
     if (wDrain[1]) add('heal', '🩸', 'HPドレイン ' + Math.round(wDrain[0] * 100) + '%', wDrain[1], 0);
-    Object.keys(zbuf2).forEach(k => { if (on2(zbuf2[k])) add(k, '⏫', 'さらに' + ZST[k] + ' ' + Math.round(zbuf2[k][0] * 100) + '%', zbuf2[k][1], 0); });
+    Object.keys(zbuf2).forEach(k => { if (on2(zbuf2[k])) add(k, (SIC[k] || '⏫') + '⏫', 'さらに' + ZST[k] + ' ' + Math.round(zbuf2[k][0] * 100) + '%', zbuf2[k][1], 0); });
     if (on2(defPierce)) add('atk', '➹', '防御貫通 ' + Math.round(defPierce[0] * 100) + '%', defPierce[1], 0);
     if (on2(critUp)) add('atk', '✦', 'クリティカル ' + Math.round(critUp[0] * 100) + '%', critUp[2], 0);
     if (on2(flip)) add('atk', '🔄', '属性反転', flip[1], 0);
@@ -14920,22 +14924,22 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (on2(reflect)) add('def', '🔁', '反射 ' + Math.round(reflect[0] * 100) + '%', reflect[1], 0);
     if (on2(evade)) add('spd', '💨', '敵の命中 ' + Math.round(evade[0] * 100) + '%', evade[1], 0);
     if (on2(pfield)) add('heal', '🌀', '領域展開', pfield[1], 0);
-    if (parry > 0) L.push({cls: 'def', ic: '🗡', name: '見切り ×' + parry, left: 99000, len: 0, nos: 1});
+    if (parry > 0) L.push({cls: 'def', ic: '🗡', name: '見切り ×' + parry, v: '×' + parry, left: 99000, len: 0, nos: 1});
     // こちらにかかったデバフ（赤）
-    Object.keys(pdeb).forEach(k => { if (on2(pdeb[k])) add('deb', '⬇', ZST[k] + ' −' + Math.round((1 - pdeb[k][0]) * 100) + '%', pdeb[k][1], 0); });
+    Object.keys(pdeb).forEach(k => { if (on2(pdeb[k])) add('deb', (SIC[k] || '') + '↓', ZST[k] + ' −' + Math.round((1 - pdeb[k][0]) * 100) + '%', pdeb[k][1], 0); });
     pdots.forEach(g => add('deb', DOT_IC[g.nm] || '🔥', g.nm, g.end, 0));
     if (pshock[1] > t) add('deb', '⚡', '感電', pshock[1], 0);
     if (on2(pblind)) add('deb', '💫', '命中 ' + Math.round(pblind[0] * 100) + '%', pblind[1], 0);
     // 敵のようす（オレンジ）
-    Object.keys(enBuf).forEach(k => { if (on2(enBuf[k])) add('en', '⬆', '敵の' + ZST[k] + ' ' + Math.round(enBuf[k][0] * 100) + '%', enBuf[k][1], 0); });
-    Object.keys(enDeb).forEach(k => { if (on2(enDeb[k])) add('en', '⬇', '敵の' + ZST[k] + ' −' + Math.round((1 - enDeb[k][0]) * 100) + '%', enDeb[k][1], 0); });
-    if (eshock > t) add('en', '⚡', '敵が感電', eshock, 0);
-    enRegens.forEach(g => add('en', '♥', '敵がじわじわ回復', g.end, 0));
+    Object.keys(enBuf).forEach(k => { if (on2(enBuf[k])) add('en', '👹' + (SIC[k] || '') + '↑', '敵の' + ZST[k] + ' ' + Math.round(enBuf[k][0] * 100) + '%', enBuf[k][1], 0); });
+    Object.keys(enDeb).forEach(k => { if (on2(enDeb[k])) add('en', '👹' + (SIC[k] || '') + '↓', '敵の' + ZST[k] + ' −' + Math.round((1 - enDeb[k][0]) * 100) + '%', enDeb[k][1], 0); });
+    if (eshock > t) add('en', '👹⚡', '敵が感電', eshock, 0);
+    enRegens.forEach(g => add('en', '👹♥', '敵がじわじわ回復', g.end, 0));
     const on = running && L.length > 0;
     el.style.display = on ? '' : 'none'; if (!on) { buffKey = ''; return; }
     el.style.left = (canvas.offsetLeft + gm) + 'px'; el.style.width = (canvas.offsetWidth - gm * 2) + 'px'; el.style.top = (canvas.offsetTop + canvas.offsetHeight - gm) + 'px';
     const key = L.map(x => x.cls + x.name + Math.ceil(x.left / 1000)).join('|'); if (key === buffKey) return; buffKey = key;
-    el.innerHTML = L.map(x => { const s = Math.ceil(x.left / 1000); return '<span class="bf ' + x.cls + (s <= 3 && !x.nos ? ' end' : '') + '"><em>' + x.ic + '</em>' + x.name + (x.nos ? '' : '<b>' + s + '秒</b>') + '</span>'; }).join('');
+    el.innerHTML = L.map(x => { const s = Math.ceil(x.left / 1000); return '<span class="bf ' + x.cls + (s <= 3 && !x.nos ? ' end' : '') + '" title="' + String(x.name).replace(/["<>&]/g, '') + '"><em>' + x.ic + '</em>' + (x.v ? '<i>' + x.v + '</i>' : '') + (x.nos ? '' : '<b>' + s + '</b>') + '</span>'; }).join('');
   }
   function healPct(p, fx){
     if (fx && running) healFx((fx === 'tick' ? '+' + (Math.round(p * 1000) / 10) + '%' : '全色 ' + Math.round(p * 100) + '% ヒール'), fx === 'tick' ? 'tick' : 'big');
