@@ -1586,7 +1586,7 @@ body.on-menu .battlemain{opacity:0;}
   @keyframes healSpark{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}25%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2) rotate(90deg);opacity:0}}
   #buffBar{position:absolute;z-index:12;display:flex;flex-wrap:wrap;gap:3px;justify-content:center;transform:translateY(4px);pointer-events:none;}
   #buffBar .bf{display:inline-flex;align-items:center;gap:2px;padding:1px 5px;border-radius:10px;font-size:11px;font-weight:900;color:#fff;background:rgba(0,0,0,.6);border:1.5px solid currentColor;white-space:nowrap;}
-  #buffBar .bf em{font-style:normal;font-size:12px;letter-spacing:-2px;margin-right:2px} #buffBar .bf i{font-style:normal;font-size:11px} #buffBar .bf b{font-size:9px;opacity:.75;font-weight:800}
+  #buffBar .bf em{font-style:normal;font-size:12px;display:inline-flex;align-items:center;margin-right:1px} #buffBar .bfi{width:17px;height:17px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))} #buffBar .bfi+.bfi{margin-left:-5px;width:15px;height:15px} #buffBar u{text-decoration:none;font-size:8px;margin-left:-3px;align-self:flex-end} #buffBar u.up{color:#7dff8a} #buffBar u.dn{color:#ff6b8a} #buffBar .bf i{font-style:normal;font-size:11px} #buffBar .bf b{font-size:9px;opacity:.75;font-weight:800}
   #buffBar .bf.atk{color:#ff8a7a;} #buffBar .bf.def{color:#7ac8ff;} #buffBar .bf.spd{color:#ffe27a;} #buffBar .bf.slow{color:#c9a2ff;} #buffBar .bf.stop{color:#9ff;} #buffBar .bf.heal{color:#7dffb0;}
   #buffBar .bf.end{animation:bfBlink .5s steps(2) infinite;}
   #buffBar .bf.deb{color:#ff6b8a;background:rgba(60,0,20,.75);} #buffBar .bf.en{color:#ffb35c;background:rgba(40,20,0,.7);}
@@ -2255,7 +2255,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
           <section class="ht-card">
             <h3>👥 チームを組む</h3>
             <p>チームは<b>メイン1人＋サブ3人</b>。キャラには <b>HP型・攻撃型・防御型・スピード型</b> があります。<b>回復の技を持つキャラ</b>を1人入れると、ぐっと負けにくくなります。</p>
-            <p>レベルアップと<b>限界突破（★）</b>で強くなり、★が上がると技も強くなります。</p>
+            <p>レベルアップと<b>上限開放（★）</b>でレベルの上限が上がり、<b>スキルブック</b>で技が強くなります。</p>
           </section>
           <section class="ht-card">
             <h3>🧭 遠征</h3>
@@ -2303,7 +2303,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         <div class="coinchip headcoin" id="storyCoin"></div>
       </div>
       <div class="how-body">
-        <div class="maptools"><button data-mt="team">👥<span>チーム編成</span></button><button data-mt="feed">⬆<span>レベルアップ</span></button><button data-mt="lb">★<span>限界突破</span></button><button data-mt="item">🎒<span>アイテム</span></button><button data-mt="expd">🧭<span>遠征</span></button></div>
+        <div class="maptools"><button data-mt="team">👥<span>チーム編成</span></button><button data-mt="feed">⬆<span>レベルアップ</span></button><button data-mt="lb">★<span>上限開放</span></button><button data-mt="item">🎒<span>アイテム</span></button><button data-mt="expd">🧭<span>遠征</span></button></div>
         <div class="areabar">
           <button class="areanav" id="areaPrev" aria-label="前のエリア">‹</button>
           <div class="areatitle"><b id="areaName"></b><small id="areaStars"></small><small id="areaBonus" class="abonus"></small></div>
@@ -5323,6 +5323,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       else bossDrop();                                   // 2回目からは確率で、もう1体（限界突破の材料に）
       { const op = stOrbP(st, curVar); if (op && Math.random() < op) { const ok = 'st_' + bossAttrOf(st) + '_2', m = EX_MAT[ok]; giveItem(ok, 1); seqExtra.push('🔶 ' + m[0] + ' ×1'); coinNote += '　🔶 ' + m[0] + '×1'; } }   // 2026-11-26：氷・石のボスで宝珠
       if (Math.random() < stEvoP(st)) { giveItem('evo_c', 1); seqExtra.push('💠 進化の結晶 ×1'); coinNote += '　💠 進化の結晶×1'; }   // 2026-11-26：ボス戦でも進化素材
+      if (Math.random() < .4) { const n = 1 + (Math.random() < .3 ? 1 : 0) + (curVar | 0); giveItem('skb_f', n); seqExtra.push('📄 スキルブックの破片 ×' + n); coinNote += '　📄 スキルブックの破片×' + n; }   // 2026-11-29：ボス戦（氷・石は多め）
       try { const sd = enhStoneDrop(st.area, curVar); if (sd) { seqExtra.push(sd); coinNote += '　' + sd; } } catch (_) {}   // 強化石（ボス戦でごくまれ）
       try { bossBonus().forEach(x => { winGets.push(x.ci); seqExtra.push('確定ボーナス：' + x.why + ' → ' + CHARS[x.ci].name); coinNote += '　確定ボーナス：' + x.why + '（' + CHARS[x.ci].name + '）'; }); } catch(_) {}
       showResStars(lastStars);
@@ -8156,7 +8157,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.404';
+  const APP_VER = '0.9.405';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -9006,7 +9007,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     {k: 'b5', t: '60秒アタックを遊ぶ', ok: () => load('bplay_sixty', '') === '1', r: [['gticket', 2]]},
     {k: 'b6', t: 'サバイバルを遊ぶ', ok: () => load('bplay_endless', '') === '1', r: [['gticket', 2]]},
     {k: 'b7', t: 'ストーリーで仲間を3体ふやす', ok: () => units.filter(u => /^z_/.test(u.id) || STORY_IDS.has(u.id)).length >= 3, r: [['gticket', 3]]},
-    {k: 'b8', t: '限界突破を1回する', ok: () => units.some(u => (u.star || 0) >= 1), r: [['stampot', 1]]},
+    {k: 'b8', t: '上限開放を1回する', ok: () => units.some(u => (u.star || 0) >= 1), r: [['stampot', 1]]},
   ];
   const BEG_ALL = [['gticket_hi', 1]];                     // 全部達成のごほうび
   const begDone = () => loadJ('bmis', {}) || {};
@@ -10167,7 +10168,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if (used.has(n)) n = a + (PSK_N2[key] || PSK_N[key] + '・改'); used.add(n); return [n, f]; })); };
   const pskBase = u => (LV_MAX[CHAR_STAT[u.id].grade] || 50) + 10 * tierOf(u.id);
   const pskReq = (u, k) => k < 3 ? {ev: 1, lv: pskBase(u) + 10 * k} : {ev: 2, lv: pskBase(u) + 20 + 10 * (k - 3)};
-  const pskOn = u => pskList(u.id).filter((x, k) => { const r = pskReq(u, k); return evoOf(u) >= r.ev && u.lv >= r.lv; }).concat(u.psu && Object.keys(u.psu).length ? [['修行の成果', u.psu]] : [], u.psx || []);
+  const pskOn = u => pskList(u.id).filter((x, k) => { const r = pskReq(u, k); return evoOf(u) >= r.ev && u.lv >= r.lv; }).concat(u.psu && Object.keys(u.psu).length ? [['修行の成果', u.psu]] : [], u.sbx && Object.keys(u.sbx).length ? [['スキルブックのおまけ', u.sbx]] : [], u.psx || []);
   function pskTeam(us){ const T = {}; us.forEach(u => pskOn(u).forEach(x => Object.keys(x[1]).forEach(k => T[k] = (T[k] || 0) + x[1][k]))); return T; }
   const PSK_TXT = {hpP: '体力', atkP: '攻撃', defP: '防御', spdP: 'スピード'};
   function pskLine(f){ const L = [];
@@ -10186,6 +10187,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const tierOf = id => (CHAR_STAT[id] && CHAR_STAT[id].grade === 'LR') ? (LR_TIER[id] || CHAR_STAT[id].tier || 0) : 0;
   const lvMaxOf = u => (LV_MAX[CHAR_STAT[u.id].grade] || 50) + 10 * tierOf(u.id) + EVO2_LV[evoOf(u)];
   const capOf = u => u.rent ? u.lv : Math.min(lvMaxOf(u), 10 + 10 * (u.star || 0));   // 借りたキャラは成長しない
+  // 2026-11-29 技の強さは★ではなく「スキルLv」（u.sk・0から）。★はレベル上限の開放だけ。本人「今のキャラはスキルが弱くなるけど、しょうがないから合わせて。数値もある程度補正」→ skLevel の底上げ
+  const skOf = u => u.rent ? (u.star || 0) : (u.sk | 0);
   const starMaxOf = u => (STAR_MAX[CHAR_STAT[u.id].grade] || 4) + tierOf(u.id) + EVO2_STAR[evoOf(u)];
   const starsHTMLu = u => { let h = ''; for (let k = 0; k < starMaxOf(u); k++) h += k < (u.star || 0) ? '★' : '☆'; return '<span class="ustar">' + h + '</span>'; };
   const expNeed = lv => Math.round(20 * Math.pow(lv, 1.6));   // 次のレベルまでに必要な経験値
@@ -10327,7 +10330,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     let h = 0; const t = curTeam(), sk = teamSk[teamNo];
     t.forEach((uid, k) => { const u = unitOf(uid); if (!u || !FX_DEF[u.id]) return;
       const kinds = !FX_DEF[u.id].ougi ? ['sp'] : k === 0 ? ['sp', 'ougi'] : [sk[k] === 'ougi' ? 'ougi' : 'sp'];
-      kinds.forEach(kind => fxAt(u.id, kind, u.star || 0, starMaxOf(u)).forEach(f => {
+      kinds.forEach(kind => fxAt(u.id, kind, skOf(u), starMaxOf(u)).forEach(f => {
         const v = f[0] === 'heal' || f[0] === 'regen' ? f[1] : f[0] === 'gheart' ? 50 * f[1] : f[0] === 'heart' ? 10 * f[1] : f[0] === 'sheart' ? 30 * f[1] : 0;
         h += v * (kind === 'sp' ? 1.5 : 1); })); });
     return h;
@@ -10345,7 +10348,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const SK_POW_W = {N: 0.03, R: 0.05, SR: 0.09, MR: 0.13, LR: 0.16};
   function teamSkillMul(){
     let m = 1; teamMembers().forEach(u => { const g = CHAR_STAT[u.id] && gradeU(u), smax = starMaxOf(u) || 1;
-      m += (evoOf(u) === 2 ? 0.2 : SK_POW_W[g] || 0) * (0.5 + 0.5 * Math.min(1, (u.star || 0) / smax)); });
+      m += (evoOf(u) === 2 ? 0.2 : SK_POW_W[g] || 0) * (0.5 + 0.5 * Math.min(1, skOf(u) / smax)); });
     return m;
   }
   // ===== 戦闘力 v3（2026-11-22 本人と決めた）：ステータス4つだけ・敵もこちらも同じ式 =====
@@ -10849,6 +10852,17 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 2026-11-23 本人「進化は今は鍵つきにして伏せておく」：タブ・投票は🔒で押せない。進化素材は遠征・アイテムガチャで出さない
   const EVO_LOCK = false;   // 2026-11-25：いちご・モカの2段階の進化を入れたので、進化素材を出す
   EX_MAT.evo_c = ['進化の結晶', '💠', 'e', 2]; EX_MAT.evo_g = ['進化の宝玉', '🔮', 'e', 3];
+  // ===== スキルブック（2026-11-29 本人と決めた）=====
+  //   スキルアップグレード＝必殺技・奥義を強くする。ほかのキャラは使わず、スキルブックを使う。スキルLv2はキャラLv20、Lv3はLv40…（20ごと）
+  //   破片：ボス戦・遠征・ゴールドで買う（あとでハンター協会の依頼）。20個で1冊に製本：図書館は成功70%、骨董品屋は50%だけど「おまけ効果」が1つ付く。失敗したら破片の半分が戻る
+  EX_MAT_CAT.k = 'スキルブック';
+  const SKB_N = 20, SKB_GOLD = [10, 50];   // ゴールド50で破片10個
+  const SKB_BONUS = [['crit', '会心率', 2], ['chgSp', '必殺技のチャージ', 3], ['chgOg', '奥義のチャージ', 3], ['heart', 'ハートの回復量', 5], ['chainP', 'COMBOのダメージ', 5], ['cut', '受けるダメージ−', 2],
+    ['sync', '同時消しのダメージ', 5], ['atkP', '攻撃', 2], ['defP', '防御', 2], ['hpP', '体力', 2], ['spdP', 'スピード', 2]];
+  EX_MAT.skb_f = ['スキルブックの破片', '📄', 'k', 1]; EX_MAT.skb = ['スキルブック', '📘', 'k', 2];
+  SKB_BONUS.forEach(([k, n, v]) => { EX_MAT['skb_' + k] = ['スキルブック（おまけ：' + n + (n.endsWith('−') ? '' : '+') + v + '%）', '📙', 'k', 3]; });
+  const skbNeed = nx => Math.ceil(nx / 2);   // スキルLvを1つ上げるのに要る本の数（Lv2・3は1冊、Lv4・5は2冊…）
+  const skbBonusOf = k => SKB_BONUS.find(b => 'skb_' + b[0] === k);
   // 2026-11-16 本人：強化石にグレード（N〜LR）をつけ、武器と同じグレードの強化石しか使えない
   const GN = ['N', 'R', 'SR', 'MR', 'LR'];
   GN.forEach((g, t) => { EX_MAT['enh_n_' + t] = ['強化石［' + g + '］', '🔷', 'u', t]; EX_MAT['enh_b_' + t] = ['祝福の強化石［' + g + '］', '✨', 'u', t]; });
@@ -11088,6 +11102,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if (Math.random() < ENH_DROP_B[a.s] * mul * tm) { const k = 'enh_b_' + exTier(Math.min(5, a.s)); gv(k, 1); got.push('✨ ' + EX_MAT[k][0] + ' ×1！'); }
       if (!EVO_LOCK && Math.random() < EVO_DROP[a.s] * mul * tm) { gv('evo_c', 1); got.push('💠 進化素材「進化の結晶」×1'); }
       if (!EVO_LOCK && Math.random() < EVO_DROP2[a.s] * mul * tm) { gv('evo_g', 1); got.push('🔮 進化素材「進化の宝玉」×1'); }
+      { const n = exCnt((.3 + .08 * a.s) * mul * tm); if (n > 0) { gv('skb_f', n); got.push('📄 スキルブックの破片 ×' + n); } }   // 2026-11-29
       if (Math.random() < EX_LEGEND_P[a.s] * mul * tm) { const ks = Object.keys(LEGEND), k = 'lg_' + ks[Math.floor(Math.random() * ks.length)]; gv(k, 1); got.push('🌟 伝説素材「' + EX_MAT[k][0] + '」×1！'); }
       if (Math.random() < EX_GEAR_P[a.s] * mul * tm) { const t = exTier(a.s), ws = EQ_ALL.filter(w => GT[w.g] === t), w = ws[Math.floor(Math.random() * ws.length)]; if (w) { gearAdd(w.id); giv.push(['@' + w.id, 1]); got.push(EQ_ICON[w.s] + ' ' + EQ_KIND[w.s] + '「' + w.n + '」（' + w.g + '）を見つけた！'); } }
     }
@@ -11828,14 +11843,16 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     // 2026-11-26 本人「キャラのレベルを上げる道場、ステータスに+をつける試練場」：置いたキャラだけが育つ（8時間まで・ほかの建物と同じ）
     // 2026-11-28 作りなおし：本人「道場や試練場に入れたキャラはチームには入れられない。向いている仕事は必要ない。収益もなし、グレードに合わせて設置できる枠が増える」
     dojo:   {n: '道場', i: '🥋', apt: 'pow', d: 'キャラを修行に出す。師範代と戦って経験値（勝てないと少ない）。まれに技が強くなる。修行中はチームに入れられない。Lvで枠がふえる。家Lv2から', train: 'dojo', one: true, needHome: 2},
+    library:{n: '図書館', i: '📚', apt: 'tec', d: 'スキルブックの破片' + 20 + '個を、スキルブック1冊に製本する（成功70%・失敗すると破片の半分が戻る）。ゴールドで破片も買える', one: true},
+    antique:{n: '骨董品屋', i: '🏺', apt: 'biz', d: 'スキルブックの破片' + 20 + '個を、おまけ効果つきのスキルブックに製本する（成功50%・失敗すると破片の半分が戻る）', one: true},
     trial:  {n: '試練場', i: '⛩', apt: 'pol', d: 'キャラを試練に出す。経験値は少ないが、ステータスに＋がつくことがある（＋が大きいほど出にくい）。まれに技がふえる。試練中はチームに入れられない。Lvで枠がふえる。家Lv4から', train: 'trial', one: true, needHome: 4},
   };
-  const TB_ORDER = ['castle', 'house', 'farm', 'shop', 'tavern', 'lumber', 'quarry', 'iron', 'hunter', 'casino', 'petshop', 'alchemy', 'dojo', 'trial'];
+  const TB_ORDER = ['castle', 'house', 'farm', 'shop', 'tavern', 'lumber', 'quarry', 'iron', 'hunter', 'casino', 'petshop', 'alchemy', 'dojo', 'trial', 'library', 'antique'];
   //   道場：1人あたり 1時間に 25×Lv×(置いたキャラの向き) の経験値（Lv5でふつう1回の戦い1〜2回ぶん/時間）
   //   試練場：1人あたり 1時間に 0.05×Lv の「＋」（Lv1で20時間に1つ・Lv5で4時間に1つ）。＋は得意なステータスから順にふえる。1つのステータスは 4×Lv まで（Lv5で+20）
   const TR_XP = 25, TR_PT = 0.05, trCap = L => 4 * L;
   const TR_ORD = {hp: [0, 2, 1, 3], atk: [1, 3, 0, 2], def: [2, 0, 1, 3], spd: [3, 1, 0, 2]};   // 得意なステータスから（0体力・1攻撃・2防御・3スピード）
-  const TB_NOART = {}, bImg = k => TB_NOART[k] || k;   // 採石場の絵がとどくまで製鉄所の絵（とどいたら TB_NOART から消す）
+  const TB_NOART = {library: 'alchemy', antique: 'shop'}, bImg = k => TB_NOART[k] || k;   // 採石場の絵がとどくまで製鉄所の絵（とどいたら TB_NOART から消す）
   const famsOf = b => [].concat(TB[b].mat || []);
   // 2026-11-28 本人「木材が一括り、金属も…ってなによ？実際の素材と照らし合わせて、生産できるようにするのが普通」
   //   → 建物ごとに「作る素材」をえらぶ（かしの木・鉄鉱石・獣の牙…）。えらべるのは建物のレベルで決まる段まで（Lv1〜2＝1段目、3〜4＝2段目、5＝3段目）
@@ -11886,7 +11903,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 2026-11-28 本人「建物のグレードがあがるのに素材のグレードが上がらないのはおかしい」：LvLにするには G(L-1) と G(L) の街の素材（木材・石材・金属）
   const TB_RAW = {home: ['wood', 'stone', 'metal'], castle: ['stone', 'metal', 'wood'], house: ['wood', 'stone'], farm: ['wood', 'stone'], shop: ['wood', 'stone'], tavern: ['wood', 'stone'],
     lumber: ['stone', 'metal'], quarry: ['wood', 'metal'], iron: ['stone', 'wood'], hunter: ['wood', 'metal'], casino: ['stone', 'metal', 'wood'], petshop: ['wood', 'stone'], alchemy: ['stone', 'metal'],
-    dojo: ['wood', 'stone'], trial: ['stone', 'metal', 'wood']};
+    dojo: ['wood', 'stone'], trial: ['stone', 'metal', 'wood'], library: ['wood', 'stone'], antique: ['wood', 'metal']};
   // 同じ種類の生産の建物は2つまで（2026-11-29）。1つだけの建物（城・カジノなど）はそのまま
   const tIsProd = k => !!(TB[k] && (TB[k].raw || TB[k].meat)), tCount = k => town.p.filter(p => p && p.b === k).length;
   const tDup = k => (TB[k].one && tCount(k) >= 1) || (tIsProd(k) && tCount(k) >= 2), tDupTxt = k => TB[k].one ? '1つだけ' : '2つまで';
@@ -12250,6 +12267,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if (x.b === 'shop' && lvNow(x) >= 1) h += '<div class="twsec">' + shopHTML() + '</div>';
       if (x.b === 'tavern' && lvNow(x) >= 1) h += '<div class="twsec">' + rentHTML(lvNow(x)) + '</div>';
       if (x.b === 'alchemy' && lvNow(x) >= 1) h += '<div class="twsec">' + alcHTML(lvNow(x)) + '</div>';
+      if ((x.b === 'library' || x.b === 'antique') && lvNow(x) >= 1) h += '<div class="twsec">' + bindHTML(x.b) + '</div>';
       let upH = '';
       if (bld) upH += twWorkHTML(townSel);
       if (lvNow(x) < TOWN_MAXLV && !bld && !twCanStart()) upH += '<div class="twup"><b>Lv' + (x.lv + 1) + 'に上げる</b><p class="twd">※' + twBusyMsg() + '</p></div>' + twSlotHTML();
@@ -12280,7 +12298,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   // 2026-11-26 マス目：建物の場所（x,z＝左奥のマス）と広さのもとになるレベル（工事中は工事後のレベルで場所をとる）
   const twPlot = x => { const L = Math.max(1, Math.min(5, lvNow(x))), bld = isBuilding(x);
-    return {t: 'bld', b: x.b, lv: x.lv, x: x.x, z: x.z, img: 'img/town3d/' + x.b + '_' + L + '.webp', tag: TB[x.b].n + ' Lv' + L, busy: bld, done: bld ? x.done : 0, tot: bld ? Math.max(6e4, buildMs(x.lv)) : 0}; };   // 2026-11-28 本人「建てている間、マップ上にゲージと残り時間」
+    return {t: 'bld', b: x.b, lv: x.lv, x: x.x, z: x.z, img: 'img/town3d/' + bImg(x.b) + '_' + L + '.webp', tag: TB[x.b].n + ' Lv' + L, busy: bld, done: bld ? x.done : 0, tot: bld ? Math.max(6e4, buildMs(x.lv)) : 0}; };   // 2026-11-28 本人「建てている間、マップ上にゲージと残り時間」
   let twRoom = null;
   const twNoRoom = i => TOWN_ART && twRoom && twRoom[i] && twRoom[i].ok === false;   // 2026-11-26 本人「A：まわりを空けてね と出てレベルアップできない」                 // 3Dの島から：建物ごとに次のレベルの広さが空いているか {i: {ok, s}}
   const twInt = v => Number.isInteger(v) && Math.abs(v) < 80;
@@ -12357,6 +12375,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const q = (a) => e.target.closest('[' + a + ']'), now = Date.now();
     let t;
     if ((t = q('data-twgotx'))) { twGot = null; t.remove(); return; }
+    if ((t = q('data-bind'))) { const [kd, nn] = t.dataset.bind.split(':'), n = Math.min(+nn || 1, Math.floor(own('skb_f') / SKB_N)); if (n < 1) return;
+      return twAsk((kd === 'library' ? '図書館' : '骨董品屋') + 'で ' + n + '冊 製本しますか？（成功' + Math.round(BIND_P[kd] * 100) + '%・失敗すると破片の半分が戻る）', '📄スキルブックの破片 ×' + n * SKB_N, () => bindDo(kd, n)); }
+    if ((t = q('data-skbbuy'))) { return payAsk('ゴールド ' + SKB_GOLD[1] + ' で、スキルブックの破片を ' + SKB_GOLD[0] + '個 買いますか？', async () => { if (!(await spendGold(SKB_GOLD[1], 'skbook'))) return; giveItem('skb_f', SKB_GOLD[0]); saveInv(); refreshCoins(); toast('📄 スキルブックの破片 ×' + SKB_GOLD[0]); drawTown(); }); }
     if ((t = q('data-larder'))) { const n = +t.dataset.larder; if (meatN() < n) return; return twAsk('食料庫に肉を' + n + '個入れますか？<br><small>住める人の食べものになります（もどせません）</small>', '肉×' + n + '（低いグレードから）', () => { if (meatN() < n) return; townClaimQuiet(); popTick(); useMeat(n); town.larder = (town.larder || 0) + n; saveTown(); toast('食料庫に肉を' + n + '個入れました'); drawTown(); }); }
     if ((t = q('data-ofmk'))) { const [k, n0] = t.dataset.ofmk.split(':'), n = Math.min(+n0, Math.floor(own(k) / PROC_N)); if (n < 1) return; const f = k.split('_')[1], g = +k.split('_')[2], m = 'm_' + PROC[f] + '_' + (g - 1);
       return twAsk(EX_MAT[m][0] + ' を ' + n + '回 錬成しますか？（成功率' + Math.round((PROC_OK[g] || .35) * 100) + '%・失敗すると素材は消えます）', EX_MAT[k][0] + '×' + n * PROC_N, () => procDo(k, n)); }
@@ -12636,7 +12657,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (a === 'pick') { rentPickSlot = +v; return drawTown(); }
     if (a === 'team') { fixTeam(); const t = teams[teamNo]; let k = t.indexOf(null); if (k < 0) k = 3; t[k] = v; save('teams', JSON.stringify(teams)); fixTeam(); toast('チーム' + (teamNo + 1) + 'に入れました'); return drawTown(); }
     try {
-      if (a === 'put') { const u = unitOf(v); if (!u) return; const r = await post('put', {slot: rentPickSlot, cid: u.id, lv: u.lv, star: u.star || 0, evo: evoOf(u), st: unitStats(u)}); if (r.error) return toast(r.error); rentPickSlot = -1; toast(evoName(u) + 'を貸し出しました'); return rentLoad(); }
+      if (a === 'put') { const u = unitOf(v); if (!u) return; const r = await post('put', {slot: rentPickSlot, cid: u.id, lv: u.lv, star: skOf(u), evo: evoOf(u), st: unitStats(u)}); if (r.error) return toast(r.error); rentPickSlot = -1; toast(evoName(u) + 'を貸し出しました'); return rentLoad(); }
       if (a === 'del') { const r = await post('del', {slot: +v}); if (r.error) return toast(r.error); toast('貸すのをやめました'); return rentLoad(); }
       if (a === 'claim') { const r = await post('claim', {}); if (r.error) return toast(r.error); if (r.n) { giveItem('pot_N', r.n); toast('経験値ポット小 ×' + r.n + ' を受け取りました'); } return rentLoad(); }
       if (a === 'use') { const row = (rentData.list || []).find(r => r.rid === v); if (!row) return; const c = rentCost(row.pow); if (tcN() < c) return toast('街コインが足りません'); if (rentU.length >= rentMax(L)) return toast('いまは' + rentMax(L) + '人まで借りられます');
@@ -13618,6 +13639,17 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     return '<section class="bcaps">' + row('キャラ', u, cu, 'u') + row('装備', g, cg, 'g') + (az ? '<button class="azkbtn" data-azk="open">' + ic('box') + ' あずかり所 ' + az + '件<small>ボックスを空けて受け取ってね（30日まで）</small></button>' : '') +
       (azkOpen && az ? '<div class="azkl">' + azkNorm().map((a, i) => '<div>' + azkName(a) + '<small>あと' + Math.max(0, Math.ceil((a.at + AZK_DAYS * 864e5 - Date.now()) / 864e5)) + '日</small><button data-azk="' + i + '">受け取る</button></div>').join('') + '<button data-azk="all">まとめて受け取る</button></div>' : '') + '</section>'; }
   let azkOpen = false;
+  // ===== 製本（図書館・骨董品屋）=====
+  const BIND_P = {library: .7, antique: .5};
+  function bindHTML(kd){ const f = own('skb_f'), n = Math.floor(f / SKB_N);
+    return '<h5>📚 製本 <small>スキルブックの破片' + SKB_N + '個で1冊。' + (kd === 'library' ? '成功70%（ふつうのスキルブック）' : '成功50%・成功するとおまけ効果が1つ付く（会心率・必殺技のチャージなど、どれが付くかはランダム）') + '。失敗すると破片の半分（' + SKB_N / 2 + '個）が戻ります</small></h5>' +
+      '<p class="twd">📄 破片 ' + f + '個　📘 スキルブック ' + own('skb') + '冊' + (kd === 'antique' ? '　📙 おまけ付き ' + SKB_BONUS.reduce((a, [k]) => a + own('skb_' + k), 0) + '冊' : '') + '</p>' +
+      '<div class="rents"><button data-bind="' + kd + ':1"' + (n ? '' : ' disabled') + '>1冊 製本</button><button data-bind="' + kd + ':' + n + '"' + (n > 1 ? '' : ' disabled') + '>できるだけ<small>' + n + '冊</small></button>' +
+      (kd === 'library' ? '<button data-skbbuy="1">破片を買う<small>' + SKB_GOLD[0] + '個・ゴールド' + SKB_GOLD[1] + '</small></button>' : '') + '</div>'; }
+  function bindDo(kd, n){ n = Math.min(n, Math.floor(own('skb_f') / SKB_N)); if (n < 1) return; let ok = 0, back = 0; const got = {};
+    for (let i = 0; i < n; i++) { if (Math.random() < BIND_P[kd]) { ok++; const k = kd === 'antique' ? 'skb_' + SKB_BONUS[Math.floor(Math.random() * SKB_BONUS.length)][0] : 'skb'; got[k] = (got[k] || 0) + 1; } else back += SKB_N / 2; }
+    useMat('skb_f', n * SKB_N - back); Object.keys(got).forEach(k => giveItem(k, got[k])); saveInv();
+    toast('製本 ' + n + '冊：成功 ' + ok + '・失敗 ' + (n - ok) + (Object.keys(got).length ? '（' + Object.entries(got).map(([k, c]) => EX_MAT[k][1] + EX_MAT[k][0] + '×' + c).join('・') + '）' : '') + (back ? '　破片' + back + '個が戻りました' : '')); drawTown(); }
   // 2026-11-29 本人「お預かり所のアイテムの名前がおかしい。同じものはまとめて良い（装備などまとめられないもの以外）」
   //   ・前の版の名前（建物の名前・素材の種類だけ など）を今の素材に直す。直せない・こわれたものは消す
   //   ・アイテムは同じものを1つにまとめる（期限は新しいほう）。キャラと装備は1つずつのまま
@@ -13751,15 +13783,35 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const FEED_EXP = {N: 100, R: 300, SR: 1000, MR: 3000, LR: 10000};
   const feedExp = (u, m) => Math.round((FEED_EXP[CHAR_STAT[m.id].grade] || 1000) * (1 + (m.lv - 1) * 0.05) * (u.id === m.id ? 1.5 : 1));
   let detTab = 'info';
-  // 詳細画面の技の説明：いまの★での内容。育つ技は、★が最大のときの内容も出す
+  // ===== スキルアップグレード（詳細画面の「スキル」タブ）=====
+  const skBonusTxt = f => { const L = pskLine(f || {}); return L.length ? L.join('・') : ''; };
+  function skupHTML(u){ const c = ALLC[ciOf(u)], sm = starMaxOf(u), s = skOf(u), nx = s + 1, needLv = 20 * nx, nb = skbNeed(nx), hasSk = SKILLS[c.id] || (FX_DEF[c.id] && (FX_DEF[c.id].sp || FX_DEF[c.id].ougi));
+    let h = '<div class="dsec"><p>スキルブックで、必殺技・奥義を強くします（ほかのキャラは使いません）。スキルLv2はキャラLV20、Lv3はLV40…と、20ごとに上げられます。</p>' +
+      '<p>いま <b>スキルLv' + (s + 1) + '</b> / ' + (sm + 1) + '</p>';
+    if (!hasSk) return h + '<p>このキャラは技を持っていません。</p></div>';
+    h += '<h4>必殺技</h4><p>' + skDescU(c.id, 'sp', u) + '</p>' + (FX_DEF[c.id] && FX_DEF[c.id].ougi ? '<h4>奥義</h4><p>' + skDescU(c.id, 'ougi', u) + '</p>' : '');
+    if (u.sbx && Object.keys(u.sbx).length) h += '<p class="dnote">📙 スキルブックのおまけ：' + skBonusTxt(u.sbx) + '</p>';
+    if (s >= sm) return h + '<p>スキルLvは最大です。</p></div>';
+    const lvOk = u.lv >= needLv, plain = own('skb'), ok = lvOk && plain >= nb;
+    h += '<p>スキルLv' + (nx + 1) + 'にするには：' + (lvOk ? '✅' : '❌') + ' キャラLV' + needLv + '以上（いま LV' + u.lv + '）　' + (plain >= nb ? '✅' : '❌') + ' 📘スキルブック ×' + nb + '（持っている ' + plain + '）</p>' +
+      '<div class="skup"><button data-skup="skb"' + (ok ? '' : ' disabled') + '>📘 スキルブック' + nb + '冊で上げる</button>';
+    SKB_BONUS.forEach(([k]) => { const bk = 'skb_' + k; if (own(bk) > 0) h += '<button data-skup="' + bk + '"' + (lvOk && plain >= nb - 1 ? '' : ' disabled') + '>📙 おまけ付きを1冊まぜる<small>' + EX_MAT[bk][0].replace('スキルブック', '') + '（' + own(bk) + '冊）' + (nb > 1 ? '＋📘' + (nb - 1) + '冊' : '') + '</small></button>'; });
+    return h + '</div><p class="dnote">📄 スキルブックの破片は、ボス戦・遠征で手に入ります。街の「図書館」「骨董品屋」で' + SKB_N + '個を1冊に製本します（いま破片 ' + own('skb_f') + '個）。</p></div>'; }
+  function skUp(uid, key){ const u = unitOf(uid); if (!u) return; const sm = starMaxOf(u), s = skOf(u), nx = s + 1, nb = skbNeed(nx), bo = key !== 'skb' ? skbBonusOf(key) : null;
+    if (s >= sm || u.lv < 20 * nx || (key !== 'skb' && !bo)) return; const usePlain = bo ? nb - 1 : nb; if (own('skb') < usePlain || (bo && own(key) < 1)) return;
+    askYes('スキルLv' + (s + 1) + ' → ' + (nx + 1) + ' に上げますか？<br>使うもの：' + (usePlain ? '📘スキルブック ×' + usePlain : '') + (bo ? (usePlain ? '・' : '') + '📙' + EX_MAT[key][0] + ' ×1' : ''), () => {
+      if (skOf(u) !== s || own('skb') < usePlain || (bo && own(key) < 1)) return;
+      if (usePlain) useMat('skb', usePlain); if (bo) { useMat(key, 1); u.sbx = u.sbx || {}; u.sbx[bo[0]] = (u.sbx[bo[0]] || 0) + bo[2]; }
+      u.sk = nx; saveInv(); saveUnits(); toast('✨ スキルLv' + (nx + 1) + ' になりました' + (bo ? '（おまけ：' + bo[1] + '+' + bo[2] + '%）' : '')); drawBox(); }); }
+  // 詳細画面の技の説明：いまのスキルLvでの内容。育つ技は、最大のときの内容も出す
   function skDescU(id, kind, u){
     const base = SKILL_DESC[id] ? SKILL_DESC[id][kind] || '' : '';
     if (!FX_DEF[id] || !FX_DEF[id][kind]) return base;
-    const st = u.star || 0, sm = starMaxOf(u), now0 = fxDesc(fxAt(id, kind, st, sm));
-    if (st >= sm) return now0 + '<br><small class="lbmax">★最大：この技は最大まで育っています</small>';
+    const st = skOf(u), sm = starMaxOf(u), now0 = fxDesc(fxAt(id, kind, st, sm));
+    if (st >= sm) return now0 + '<br><small class="lbmax">スキルLv最大：この技は最大まで育っています</small>';
     let nx = st + 1; while (nx < sm && fxDesc(fxAt(id, kind, nx, sm)) === now0) nx++;
-    return now0 + '<br><small class="lbnext">★' + nx + 'で：' + fxDesc(fxAt(id, kind, nx, sm)) + '</small>' +
-      (nx < sm ? '<br><small class="lbnext">★' + sm + '（最大）で：' + fxDesc(fxAt(id, kind, sm, sm)) + '</small>' : '');
+    return now0 + '<br><small class="lbnext">スキルLv' + (nx + 1) + 'で：' + fxDesc(fxAt(id, kind, nx, sm)) + '</small>' +
+      (nx < sm ? '<br><small class="lbnext">スキルLv' + (sm + 1) + '（最大）で：' + fxDesc(fxAt(id, kind, sm, sm)) + '</small>' : '');
   }
   // 詳細画面：そのキャラの声を聞く（あるものだけボタンを出す）
   const PV_LABEL = [['special', '必殺技'], ['ougi', '奥義'], ['intro', '登場'], ['attack', '攻撃'], ['win', '勝ち'], ['lose', '負け']];
@@ -13811,8 +13863,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       '<div class="dname">' + (c.title ? '<small class="dttl">' + c.title + '</small>' : '') + (ev ? '<b class="evotag e' + ev + '">' + EVO2_TAG[ev].replace('・', '') + '</b>' : '') + c.name + (ti >= 0 ? ' <span class="cno">' + '①②③④'[ti] + '</span>' : '') + '</div>' +
       '<div class="dsub"><i class="dgr">' + gradeU(u) + '</i> ' + typeBadge(c.id).replace('tbadge', 'tbadge inl') + ' ' + tp.name + '　' + attrBadge(c.id, true) + ' ' + ATTR[attrOf(c.id)].n + '属性</div>' +
       '<div class="dlv">LV <b>' + u.lv + '</b> / ' + capOf(u) + '</div>' + starsHTMLu(u).replace('ustar', 'ustar big') +
-      '<div class="dexp">' + (atCap ? 'レベル上限です（限界突破で上限が上がります）' : '次のレベルまで ' + Math.max(0, expNeed(u.lv) - u.exp).toLocaleString()) + '</div></div></div>' +
-      '<div class="dtabs">' + [['info', 'ステータス・技'], ['equip', '装備'], ['feed', 'LVアップ'], ['lb', '限界突破'], ['evo', '進化']].filter(([k]) => (k !== 'equip' || featOk('forge')) && (k !== 'evo' || EVO_GR[cs.grade] || evo2Of(c.id))).map(([k, n]) => k === 'evo' && EVO_LOCK ? '<button class="lock" disabled>🔒 ' + n + '</button>' : '<button data-ftab="' + k + '" class="' + (detTab === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>';
+      '<div class="dexp">' + (atCap ? 'レベル上限です（上限開放で上限が上がります）' : '次のレベルまで ' + Math.max(0, expNeed(u.lv) - u.exp).toLocaleString()) + '</div></div></div>' +
+      '<div class="dtabs">' + [['info', 'ステータス・技'], ['equip', '装備'], ['feed', 'LVアップ'], ['lb', '上限開放'], ['sk', 'スキル'], ['evo', '進化']].filter(([k]) => (k !== 'equip' || featOk('forge')) && (k !== 'evo' || EVO_GR[cs.grade] || evo2Of(c.id))).map(([k, n]) => k === 'evo' && EVO_LOCK ? '<button class="lock" disabled>🔒 ' + n + '</button>' : '<button data-ftab="' + k + '" class="' + (detTab === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>';
     if (detTab === 'info') {
       h += '<div class="dsec"><div class="stt">' + ST_NAME.map((n, k) => '<div>' + n + '<b>' + st[k] + (u.tr && u.tr[k] ? '<small class="trp">（＋' + u.tr[k] + '）</small>' : '') + '</b></div>').join('') + '</div></div>' +
         (isZakoId(c.id) ? '<div class="dsec"><h4>必殺技 <span>' + (SPECIAL_NAME[c.id] || '').replace('！', '') + '</span><em>基準' + skBaseSec(c.id, 'sp') + '秒（スピードで変わる）</em></h4><p>' + skDescU(c.id, 'sp', u) + '</p>' +
@@ -13823,6 +13875,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         : '<div class="dsec"><h4>技</h4><p>このキャラは、まだ技を持っていません。サブ（②〜④）に入れて、ステータスでチームを強くします。メイン（①）にはなれません。</p></div>') +
         pskHTML(u) + voiceSecHTML(c.id) +
         '<div class="dsec"><h4>プロフィール</h4><p>' + (CHAR_BIO[c.id] || '') + '</p></div>';
+    } else if (detTab === 'sk') {
+      h += skupHTML(u);
     } else if (detTab === 'evo') {
       h += evoHTML(u);
     } else if (detTab === 'equip') {
@@ -13854,7 +13908,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       const pv = feedPreview(u);
       h += xpPotHTML(u, atCap);
       h += '<div class="dsec"><p>材料を押して選び（何体でもOK）、「まとめて合成」で経験値を入れます。材料にしたキャラはいなくなります。同じキャラは1.5倍。チームに入っているキャラとロック中のキャラ（🔒）は材料にできません。' + (nLock ? '（ロック中 ' + nLock + '体は一覧に出していません）' : '') + '</p>' +
-        (atCap ? '<p class="dwarn">今はレベル上限です。先に限界突破で上限を上げてください。</p>' : '') +
+        (atCap ? '<p class="dwarn">今はレベル上限です。先に上限開放で上限を上げてください。</p>' : '') +
         '<div class="cfilt"><b>しぼりこみ</b>' + [['all', '全部']].concat(GR5.map(g => [g, g]), [['same', '同じキャラ']]).map(([k, n]) => '<button data-mf="' + k + '" class="' + (matF === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>' +
         pagerHTML(matPage, mats.length, MAT_PER, 'mat') +
         (pg.length ? '<div class="lbmats">' + pg.map(m => '<button data-feed="' + m.u + '" class="' + (feedSel.has(m.u) ? 'sel' : '') + '"><span class="tic" data-ci="' + ciOf(m) + '"></span>' + CHAR_STAT[m.id].grade + ' LV' + m.lv + '<i>+' + feedExp(u, m).toLocaleString() + '</i></button>').join('') + '</div>' : '<p>材料にできるキャラがいません。</p>') +
@@ -13868,7 +13922,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       const full = (u.star || 0) >= starMaxOf(u);
       h += '<div class="dsec"><p>同じキャラ（' + fullName(c) + '）1体を材料にして、★を1つ上げます。★1つでレベル上限が+10されます（★' + starMaxOf(u) + 'まで）。材料にしたキャラはいなくなります。</p>' +
         '<p>いま ' + starsHTMLu(u) + '　レベル上限 LV' + capOf(u) + (full ? '（最大）' : ' → LV' + Math.min(lvMaxOf(u), capOf(u) + 10)) + '</p>' +
-        (!full && u.lv < capOf(u) ? '<p class="dwarn">限界突破は、レベルが上限（LV' + capOf(u) + '）に届いてからできます。いまは LV' + u.lv + '。先に「LVアップ（合成）」で上げてください。</p>' : '') +
+        (!full && u.lv < capOf(u) ? '<p class="dwarn">上限開放は、レベルが上限（LV' + capOf(u) + '）に届いてからできます。いまは LV' + u.lv + '。先に「LVアップ（合成）」で上げてください。</p>' : '') +
         (full ? '<p>これ以上★は上がりません。</p>' : mats.length ? '<div class="lbmats">' + mats.map(m => '<button data-mat="' + m.u + '"' + (m.lock ? ' class="lk"' : '') + '><span class="tic" data-ci="' + ci + '"></span>LV' + m.lv + (m.star ? ' ★' + m.star : '') + (m.lock ? '<i>🔒ロック中</i>' : teams.some(tt => tt.includes(m.u)) ? '<i>編成中</i>' : '') + '</button>').join('') + '</div>' + pagerHTML(matPage, matsAll.length, MAT_PER, 'mat') : '<p>同じキャラがもう1体いると、★を上げられます。</p>') + '</div>';
       // 2026-11-28 本人「突破するキャラと同じキャラがいない時のみ、一覧で同グレードを並べて全て出して」
       if (!full) h += lbExtraHTML(u, matsAll.length > 0);
@@ -14045,7 +14099,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     matIds.forEach(id => { lbSel.delete(id); feedSel.delete(id); });
     u.star = (u.star || 0) + 1;
     saveUnits(); fixTeam(); drawBox();
-    upFx(ciOf(u), mcis, 'LIMIT BREAK!', '★' + u.star + '　レベル上限 <b>LV' + capOf(u) + '</b>' + (label ? '<br><small>' + label + '</small>' : ''), 'limit');
+    upFx(ciOf(u), mcis, 'LEVEL CAP UP!', '★' + u.star + '　レベル上限 <b>LV' + capOf(u) + '</b>' + (label ? '<br><small>' + label + '</small>' : ''), 'limit');
   }
   function limitBreakOthers(uid){
     const u = unitOf(uid); if (!u || (u.star || 0) >= starMaxOf(u) || !lbReady(u)) return;
@@ -14084,7 +14138,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       u.star = (u.star || 0) + 1;
       saveUnits(); fixTeam();
       drawBox();
-      upFx(ciOf(u), [mci], 'LIMIT BREAK!', '★' + u.star + '　レベル上限 <b>LV' + capOf(u) + '</b>', 'limit');
+      upFx(ciOf(u), [mci], 'LEVEL CAP UP!', '★' + u.star + '　レベル上限 <b>LV' + capOf(u) + '</b>', 'limit');
     });
   }
   // 2つから選ぶダイアログ
@@ -14130,7 +14184,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 押すたびに次の組み合わせに変わる。いちばんの組み合わせがダントツ（2番目が9割未満）なら、その1つだけ
   const unitPw = u => unitStats(u).reduce((a, b) => a + b, 0);
   function skRate(u, kind, atMax){
-    const fx = fxAt(u.id, kind, atMax ? starMaxOf(u) : (u.star || 0), starMaxOf(u)); if (!fx) return 0;
+    const fx = fxAt(u.id, kind, atMax ? starMaxOf(u) : skOf(u), starMaxOf(u)); if (!fx) return 0;
     const st = atMax ? statsOf(ciOf(u), lvMaxOf(u)) : unitStats(u), avg = st.reduce((a, b) => a + b, 0) / 4;
     return fxPow(fx) / (SK_MS[kind] * skPowMul(u.id, kind) / 1000) * clampF(st[3] / Math.max(1, avg), 0.7, 1.4);
   }
@@ -14343,6 +14397,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         else if (a === 'go') { feedGo(boxDetail); return; }
         drawBox(); return;
       }
+      { const sk = e.target.closest('[data-skup]'); if (sk) { if (!sk.disabled) skUp(boxDetail, sk.dataset.skup); return; } }
       const ft = e.target.closest('[data-ftab]'); if (ft) { detTab = ft.dataset.ftab; matPage = 0; matF = 'all'; feedSel.clear(); lbSel.clear(); drawBox(); return; }
       return;
     }
@@ -14581,7 +14636,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     t.forEach((uid, k) => {
       const u = unitOf(uid); if (!u || !SKILLS[u.id]) return;
       const kinds = !SKILLS[u.id].ougi ? ['sp'] : k === 0 ? ['sp', 'ougi'] : [sk[k] === 'ougi' ? 'ougi' : 'sp'];
-      kinds.forEach(kind => skList.push({id: u.id, ci: ciOf(u), kind, main: k === 0, charge: 0, ready: false, star: u.star || 0, smax: starMaxOf(u), spd: unitStats(u)[3], w: wpnOfUnit(u), ar: armOfUnit(u)}));
+      kinds.forEach(kind => skList.push({id: u.id, ci: ciOf(u), kind, main: k === 0, charge: 0, ready: false, star: skOf(u), smax: starMaxOf(u), spd: unitStats(u)[3], w: wpnOfUnit(u), ar: armOfUnit(u)}));
     });
   }
   // 敵の技のたまり具合。ボスは必殺技と奥義、ザコは必殺技だけ
@@ -14896,6 +14951,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     setTimeout(() => el.remove(), 1500);
   }
   // 強化・弱体の残り時間を、盤面の上にバーで出す
+  // 2026-11-29 本人が作ったアイコン（img/ui/bf/）に置きかえる。矢印↑↓と数字は文字のまま重ねる
+  const BF_EMO = [['⚔️', 'atk'], ['🛡️', 'def'], ['👟', 'spd'], ['👹', 'enemy'], ['♥', 'regen'], ['⏸', 'stop'], ['⏳', 'slow'], ['🐢', 'slow'], ['➹', 'pierce'], ['✦', 'crit'],
+    ['🩸', 'hp'], ['🔄', 'flip'], ['🪨', 'guard'], ['🔁', 'reflect'], ['💨', 'eva'], ['🌀', 'field'], ['🗡', 'parry'], ['⚡', 'shock'], ['💫', 'blind'], ['🔥', 'burn'], ['☠', 'poison'], ['💀', 'poison'], ['➶', 'spd'], ['⏫', '']];
+  const bfIc = s => { s = String(s); BF_EMO.forEach(([e, k]) => { s = s.split(e).join(k ? '<img class="bfi" alt="" src="img/ui/bf/' + k + '.webp">' : '⇈'); }); return s.replace(/↑/g, '<u class="up">▲</u>').replace(/↓/g, '<u class="dn">▼</u>'); };
   let buffKey = '';
   function drawBuffs(t){
     let el = $('buffBar');
@@ -14939,7 +14998,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     el.style.display = on ? '' : 'none'; if (!on) { buffKey = ''; return; }
     el.style.left = (canvas.offsetLeft + gm) + 'px'; el.style.width = (canvas.offsetWidth - gm * 2) + 'px'; el.style.top = (canvas.offsetTop + canvas.offsetHeight - gm) + 'px';
     const key = L.map(x => x.cls + x.name + Math.ceil(x.left / 1000)).join('|'); if (key === buffKey) return; buffKey = key;
-    el.innerHTML = L.map(x => { const s = Math.ceil(x.left / 1000); return '<span class="bf ' + x.cls + (s <= 3 && !x.nos ? ' end' : '') + '" title="' + String(x.name).replace(/["<>&]/g, '') + '"><em>' + x.ic + '</em>' + (x.v ? '<i>' + x.v + '</i>' : '') + (x.nos ? '' : '<b>' + s + '</b>') + '</span>'; }).join('');
+    el.innerHTML = L.map(x => { const s = Math.ceil(x.left / 1000); return '<span class="bf ' + x.cls + (s <= 3 && !x.nos ? ' end' : '') + '" title="' + String(x.name).replace(/["<>&]/g, '') + '"><em>' + bfIc(x.ic) + '</em>' + (x.v ? '<i>' + x.v + '</i>' : '') + (x.nos ? '' : '<b>' + s + '</b>') + '</span>'; }).join('');
   }
   function healPct(p, fx){
     if (fx && running) healFx((fx === 'tick' ? '+' + (Math.round(p * 1000) / 10) + '%' : '全色 ' + Math.round(p * 100) + '% ヒール'), fx === 'tick' ? 'tick' : 'big');
@@ -15203,7 +15262,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // ===== 限界突破で技が育つ：★が最大のときが、書いてある内容そのもの =====
   // 必殺技は★1から、奥義は★2から強くなる。★0は数値が半分くらい。2つ目の効果は途中の★で追加される
   const FX_DEF = {};
-  function skLevel(kind, star, smax){
+  function skLevel(kind, star, smax){ const lv = skLevel0(kind, star, smax); return lv >= 1 ? 1 : .3 + .7 * lv; }   // 2026-11-29 スキルLv1でも前の★0より強く（最大は同じ）
+  function skLevel0(kind, star, smax){
     if (smax <= 0) return 1;
     if (kind === 'sp') return Math.min(1, star / smax);
     return smax <= 1 ? Math.min(1, star) : Math.min(1, Math.max(0, star - 1) / (smax - 1));
