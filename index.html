@@ -8157,7 +8157,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.405';
+  const APP_VER = '0.9.406';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -11852,7 +11852,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   //   試練場：1人あたり 1時間に 0.05×Lv の「＋」（Lv1で20時間に1つ・Lv5で4時間に1つ）。＋は得意なステータスから順にふえる。1つのステータスは 4×Lv まで（Lv5で+20）
   const TR_XP = 25, TR_PT = 0.05, trCap = L => 4 * L;
   const TR_ORD = {hp: [0, 2, 1, 3], atk: [1, 3, 0, 2], def: [2, 0, 1, 3], spd: [3, 1, 0, 2]};   // 得意なステータスから（0体力・1攻撃・2防御・3スピード）
-  const TB_NOART = {library: 'alchemy', antique: 'shop'}, bImg = k => TB_NOART[k] || k;   // 採石場の絵がとどくまで製鉄所の絵（とどいたら TB_NOART から消す）
+  const TB_NOART = {}, bImg = k => TB_NOART[k] || k;   // 採石場の絵がとどくまで製鉄所の絵（とどいたら TB_NOART から消す）
   const famsOf = b => [].concat(TB[b].mat || []);
   // 2026-11-28 本人「木材が一括り、金属も…ってなによ？実際の素材と照らし合わせて、生産できるようにするのが普通」
   //   → 建物ごとに「作る素材」をえらぶ（かしの木・鉄鉱石・獣の牙…）。えらべるのは建物のレベルで決まる段まで（Lv1〜2＝1段目、3〜4＝2段目、5＝3段目）
@@ -12068,10 +12068,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   let townSel = -1, townPick = null;
   // 2026-11-28 本人「街のアイコンとか画像で出した方がよいよ。端末によって表示が違う」：絵文字をやめて絵にする
   //   コイン・建物は今ある絵。素材などは img/town3d/ic/<k>.webp（2枚のシートで描いてもらう）。絵がとどくまでは TWIC_ART=false で絵文字のまま
-  const TWIC_ART = true, TWIC_HAS = new Set(["angle", "beast", "book", "box", "bulb", "chart", "clock", "cloth", "craft", "crane", "crew", "day", "evo_c", "evo_g", "gem", "hammer", "hide", "island", "list", "meat", "mech", "metal", "polish", "pop", "rush", "tag", "tr", "tree", "twslot", "twtime", "wood", "xp"]);   // 2026-11-28 アイコン2枚をもらって切った
+  const TWIC_ART = true, TWIC_HAS = new Set(["skb_f", "skb", "skb_plus", "angle", "beast", "book", "box", "bulb", "chart", "clock", "cloth", "craft", "crane", "crew", "day", "evo_c", "evo_g", "gem", "hammer", "hide", "island", "list", "meat", "mech", "metal", "polish", "pop", "rush", "tag", "tr", "tree", "twslot", "twtime", "wood", "xp"]);   // 2026-11-28 アイコン2枚をもらって切った
   const TWIC_EMO = {silver: '🪙', gold: '🟡', pop: '👥', meat: '🍖', wood: '🪵', metal: '⛏', beast: '🦴', mech: '⚙️', polish: '🔨', hide: '🧣', cloth: '🧵', gem: '💎', craft: '🔗',
     evo_c: '💠', evo_g: '🔮', xp: '🥋', tr: '⛩', box: '📦', twtime: '⏱', twslot: '📜', hammer: '🔨', clock: '⏱', rush: '⚡', bulb: '💡', chart: '📊', book: '📖', tag: '🏷',
-    crane: '🏗', tree: '🌳', stone: '🪨', island: '🏝', crew: '👤', day: '📅', bld: '🏘', lock: '🔒'};
+    skb_f: '📄', skb: '📘', skb_plus: '📙', crane: '🏗', tree: '🌳', stone: '🪨', island: '🏝', crew: '👤', day: '📅', bld: '🏘', lock: '🔒'};
   function ic(k){ if (k === 'tc') return '<img class="ic tcn" alt="街コイン" src="' + gImg('coin_silver') + '">';   // 街コインの絵がとどくまで：銀コインを銅色にして見分ける
     if (k === 'silver' || k === 'gold') return '<img class="ic" alt="" src="' + gImg(k === 'silver' ? 'coin_silver' : 'coin_gold') + '">';
     if (k === 'office') return '<img class="ic" alt="" src="img/town3d/office.webp">';
@@ -12079,7 +12079,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (TB[k]) return '<img class="ic" alt="" src="img/town3d/' + bImg(k) + '_' + (k === 'home' ? 1 : 3) + '.webp">';
     if (MAT_FAM[k] || TWIC_EMO[k]) return TWIC_ART && TWIC_HAS.has(k) ? '<img class="ic" alt="" src="img/town3d/ic/' + k + '.webp">' : '<i class="ice">' + (TWIC_EMO[k] || MAT_FAM[k].i) + '</i>';
     return ''; }
-  const icMat = k => EX_MAT[k] ? (/^f_/.test(k) ? ic('meat') : /^[mr]_/.test(k) ? ic(k.split('_')[1]) : k === 'evo_c' || k === 'evo_g' ? ic(k) : '<i class="ice">' + EX_MAT[k][1] + '</i>') : '';
+  const icMat = k => EX_MAT[k] ? (/^f_/.test(k) ? ic('meat') : /^[mr]_/.test(k) ? ic(k.split('_')[1]) : k === 'evo_c' || k === 'evo_g' || k === 'skb_f' || k === 'skb' ? ic(k) : /^skb_/.test(k) ? ic('skb_plus') : '<i class="ice">' + EX_MAT[k][1] + '</i>') : '';
   function tCostHTML(b, lv){
     const sv = tSilverCost(b, lv), mc = tMatCost(b, lv);
     return '<span class="tcost' + (tHave(lv) >= sv ? '' : ' ng') + '">' + ic(tCur(lv)) + sv.toLocaleString() + '</span>' + mc.map(([k, n]) => '<span class="tcost' + (own(k) >= n ? '' : ' ng') + '">' + icMat(k) + EX_MAT[k][0] + '×' + n + '（' + own(k) + '）</span>').join('') +
@@ -13643,7 +13643,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const BIND_P = {library: .7, antique: .5};
   function bindHTML(kd){ const f = own('skb_f'), n = Math.floor(f / SKB_N);
     return '<h5>📚 製本 <small>スキルブックの破片' + SKB_N + '個で1冊。' + (kd === 'library' ? '成功70%（ふつうのスキルブック）' : '成功50%・成功するとおまけ効果が1つ付く（会心率・必殺技のチャージなど、どれが付くかはランダム）') + '。失敗すると破片の半分（' + SKB_N / 2 + '個）が戻ります</small></h5>' +
-      '<p class="twd">📄 破片 ' + f + '個　📘 スキルブック ' + own('skb') + '冊' + (kd === 'antique' ? '　📙 おまけ付き ' + SKB_BONUS.reduce((a, [k]) => a + own('skb_' + k), 0) + '冊' : '') + '</p>' +
+      '<p class="twd">' + ic('skb_f') + ' 破片 ' + f + '個　' + ic('skb') + ' スキルブック ' + own('skb') + '冊' + (kd === 'antique' ? '　' + ic('skb_plus') + ' おまけ付き ' + SKB_BONUS.reduce((a, [k]) => a + own('skb_' + k), 0) + '冊' : '') + '</p>' +
       '<div class="rents"><button data-bind="' + kd + ':1"' + (n ? '' : ' disabled') + '>1冊 製本</button><button data-bind="' + kd + ':' + n + '"' + (n > 1 ? '' : ' disabled') + '>できるだけ<small>' + n + '冊</small></button>' +
       (kd === 'library' ? '<button data-skbbuy="1">破片を買う<small>' + SKB_GOLD[0] + '個・ゴールド' + SKB_GOLD[1] + '</small></button>' : '') + '</div>'; }
   function bindDo(kd, n){ n = Math.min(n, Math.floor(own('skb_f') / SKB_N)); if (n < 1) return; let ok = 0, back = 0; const got = {};
@@ -13794,8 +13794,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (s >= sm) return h + '<p>スキルLvは最大です。</p></div>';
     const lvOk = u.lv >= needLv, plain = own('skb'), ok = lvOk && plain >= nb;
     h += '<p>スキルLv' + (nx + 1) + 'にするには：' + (lvOk ? '✅' : '❌') + ' キャラLV' + needLv + '以上（いま LV' + u.lv + '）　' + (plain >= nb ? '✅' : '❌') + ' 📘スキルブック ×' + nb + '（持っている ' + plain + '）</p>' +
-      '<div class="skup"><button data-skup="skb"' + (ok ? '' : ' disabled') + '>📘 スキルブック' + nb + '冊で上げる</button>';
-    SKB_BONUS.forEach(([k]) => { const bk = 'skb_' + k; if (own(bk) > 0) h += '<button data-skup="' + bk + '"' + (lvOk && plain >= nb - 1 ? '' : ' disabled') + '>📙 おまけ付きを1冊まぜる<small>' + EX_MAT[bk][0].replace('スキルブック', '') + '（' + own(bk) + '冊）' + (nb > 1 ? '＋📘' + (nb - 1) + '冊' : '') + '</small></button>'; });
+      '<div class="skup"><button data-skup="skb"' + (ok ? '' : ' disabled') + '>' + ic('skb') + ' スキルブック' + nb + '冊で上げる</button>';
+    SKB_BONUS.forEach(([k]) => { const bk = 'skb_' + k; if (own(bk) > 0) h += '<button data-skup="' + bk + '"' + (lvOk && plain >= nb - 1 ? '' : ' disabled') + '>' + ic('skb_plus') + ' おまけ付きを1冊まぜる<small>' + EX_MAT[bk][0].replace('スキルブック', '') + '（' + own(bk) + '冊）' + (nb > 1 ? '＋📘' + (nb - 1) + '冊' : '') + '</small></button>'; });
     return h + '</div><p class="dnote">📄 スキルブックの破片は、ボス戦・遠征で手に入ります。街の「図書館」「骨董品屋」で' + SKB_N + '個を1冊に製本します（いま破片 ' + own('skb_f') + '個）。</p></div>'; }
   function skUp(uid, key){ const u = unitOf(uid); if (!u) return; const sm = starMaxOf(u), s = skOf(u), nx = s + 1, nb = skbNeed(nx), bo = key !== 'skb' ? skbBonusOf(key) : null;
     if (s >= sm || u.lv < 20 * nx || (key !== 'skb' && !bo)) return; const usePlain = bo ? nb - 1 : nb; if (own('skb') < usePlain || (bo && own(key) < 1)) return;
