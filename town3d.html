@@ -163,7 +163,9 @@ function tex(url, paper){ if (typeof url !== 'string') return url; const key = u
     g.globalAlpha = .25; g.drawImage(k, p * .6, p * .9); g.globalAlpha = 1; g.filter = 'brightness(0)'; g.globalAlpha = .18; g.drawImage(k, p * .6, p * .9); g.filter = 'none'; g.globalAlpha = 1;
     g.drawImage(k, 0, 0); g.drawImage(im, 0, 0); t.dispose(); t.image = c; t.needsUpdate = true;
     // 絵の中で実際に描かれている一番上の位置（名前の札をその上に出すため。下からの割合）
-    try { const d = kg.getImageData(0, 0, W, H).data, st = Math.max(1, W >> 6); let top = H; for (let y = 0; y < H && top === H; y += 2) for (let x = 0; x < W; x += st) if (d[(y * W + x) * 4 + 3] > 40) { top = y; break; } t.userData.topFrac = 1 - top / H; } catch (_) {} };
+    try { const d = kg.getImageData(0, 0, W, H).data, st = Math.max(1, W >> 6); let top = H; for (let y = 0; y < H && top === H; y += 2) for (let x = 0; x < W; x += st) if (d[(y * W + x) * 4 + 3] > 40) { top = y; break; } t.userData.topFrac = 1 - top / H;
+      // 2026-11-30 本人「図書館をクリックすると商店になる」：タップの当たりを、絵が描かれているところだけにする（透明なところは後ろの建物へ）
+      const MS = 48, mk = document.createElement('canvas'); mk.width = mk.height = MS; const mg = mk.getContext('2d'); mg.drawImage(im, 0, 0, MS, MS); const md = mg.getImageData(0, 0, MS, MS).data, mask = new Uint8Array(MS * MS); for (let i = 0; i < MS * MS; i++) mask[i] = md[i * 4 + 3] > 60 ? 1 : 0; t.userData.mask = mask; t.userData.ms = MS; } catch (_) {} };
   im.onerror = () => { const fb = TEX_FB[url] || (/\/quarry_\d/.test(url) ? url.replace('quarry_', 'iron_') : null); /* 採石場の絵がとどくまで製鉄所の絵 */ if (fb && im.src.indexOf(fb) < 0) im.src = fb; }; im.src = url; return TEX[key] = t; }
 const TEX_FB = {'img/town3d/office.webp': 'img/town3d/house_2.webp'};   // 管理事務所の絵がとどくまでは民家の絵
 const radial = (c0, c1) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); const gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, c0); gr.addColorStop(1, c1); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); };
@@ -563,8 +565,16 @@ function focusHome(){ const h = blds.find(o => o.p.b === 'home'); cam.tx = h ? h
 const pts = new Map(); let drag = null, pinch = null, moved = 0; const el = renderer.domElement;
 function tap(cx, cy){
   let best = null;
-  sprites.forEach(s => { if (s.plot == null) return; const [x0, y0] = scr(s.x - s.h * .4, GY, s.z), [x1, y1] = scr(s.x + s.h * .4, GY + s.h * .9, s.z);
+  const hit = s => { const u = s.mat.map && s.mat.map.userData; if (!u || !u.mask) return null;   // 絵の描かれているところに当たったか（まわり1マスも見る）
+    const [X0, Yb] = scr(s.x - s.h / 2, GY, s.z), [X1, Yt] = scr(s.x + s.h / 2, GY + s.h, s.z), uu = (cx - X0) / (X1 - X0), vv = (cy - Yt) / (Yb - Yt);
+    if (!(uu >= 0 && uu <= 1 && vv >= 0 && vv <= 1)) return false; const n = u.ms, px = Math.min(n - 1, Math.floor(uu * n)), py = Math.min(n - 1, Math.floor(vv * n));
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = px + dx, y = py + dy; if (x >= 0 && y >= 0 && x < n && y < n && u.mask[y * n + x]) return true; } return false; };
+  sprites.forEach(s => { if (s.plot == null) return; const hm = hit(s);
+    if (hm === true) { if (!best || !best.__hm || s.z > best.z) { best = s; best.__hm = true; } return; }
+    if (hm === false || (best && best.__hm)) return;
+    const [x0, y0] = scr(s.x - s.h * .4, GY, s.z), [x1, y1] = scr(s.x + s.h * .4, GY + s.h * .9, s.z);
     if (cx >= Math.min(x0, x1) && cx <= Math.max(x0, x1) && cy >= Math.min(y0, y1) && cy <= Math.max(y0, y1) && (!best || s.z > best.z)) best = s; });
+  sprites.forEach(s => { delete s.__hm; });
   if (!best) { const [x, z] = groundAt(cx, cy), o = occ.get(ck(Math.floor(x), Math.floor(z))); if (o && (o.kind === 'bld' || o.kind === 'ofc')) best = o.spr; }
   if (best && best.plot === 'office') return send({type: 'office'});
   if (best) send({type: 'tap', i: best.plot, room: roomAll()});
