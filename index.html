@@ -8183,7 +8183,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.431';
+  const APP_VER = '0.9.432';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -10376,7 +10376,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const PET_BT = {koro: ['hpP', '体力'], rubi: ['atkP', '攻撃'], kururi: ['spdP', 'スピード'], purupi: ['defP', '防御'], hane: ['chgSp', '必殺技ゲージ'], octan: ['crit', '会心']};
   let teamPets = loadJ('teampets', null); if (!Array.isArray(teamPets) || teamPets.length !== 4) teamPets = [null, null, null, null];
   const petLvOf = k => (typeof town !== 'undefined' && town && town.pets && town.pets[k]) || 0;
-  function petFx(t){ const k = teamPets[t == null ? teamNo : t], L = k ? petLvOf(k) : 0; return L && PET_BT[k] ? {[PET_BT[k][0]]: L * PET_TEAM_P} : {}; }   // 2026-11-28 本人：チームの効果は1Lv +0.5%
+  // 2026-12-01：戦闘時ペット枠追加券で、チームのペット枠がふえる（1→最大3）。teamPets[t] は キー1つ か キーの配列
+  const tpList = t => [].concat(teamPets[t == null ? teamNo : t] || []).filter(Boolean);
+  const petSlots = () => 1 + Math.min(2, +load('pslot', '0') || 0);
+  function petFx(t){ const o = {}; tpList(t).slice(0, petSlots()).forEach(k => { const L = petLvOf(k); if (L && PET_BT[k]) o[PET_BT[k][0]] = (o[PET_BT[k][0]] || 0) + L * PET_TEAM_P * (() => { try { return petM(k); } catch (_) { return 1; } })(); }); return o; }   // 2026-11-28 本人：チームの効果は1Lv +0.5%
   function teamStats(){
     const sum = [0, 0, 0, 0];
     const ms = teamMembers(); ms.forEach(u => unitStats(u).forEach((v, k) => sum[k] += v));
@@ -10958,7 +10961,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 2026-11-23 本人「進化は今は鍵つきにして伏せておく」：タブ・投票は🔒で押せない。進化素材は遠征・アイテムガチャで出さない
   const EVO_LOCK = false;   // 2026-11-25：いちご・モカの2段階の進化を入れたので、進化素材を出す
   EX_MAT.opx = ['賞味期限切れのポッド', '🧪', 'q', 2]; EX_MAT.fixx = ['修復剤', '🩹', 'q', 1];
-  const OP_PRICE = 10000, FIX_PRICE = 100;
+  const OP_PRICE = 10000, FIX_PRICE = 100, PSUM_PRICE = 10000; EX_MAT.psum = ['ボロボロのペット召喚券', '🎫', 'q', 2];
   Object.keys(inv).forEach(k => { if (k.startsWith('op_')) opReg(k); });
   // 2026-12-01 本人「シルバー3000は貰える額。貰える相当数で価格を決めて。券はランダムで、洗浄剤を使って招待券になる。骨董品屋は全てランダム」
   //   汚れて読めない招待券（骨董品屋で街コイン10,000）＋洗浄剤（商店で街コイン100）→ 招待券（ノーマル〜ゴッド）のどれか
@@ -12026,6 +12029,27 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     {k: 'hane',   n: 'はねうさ',   i: '🐇', d: '小さな羽で飛ぶうさぎ',               fx: 'hunt',  t: 'ハンター協会の取れる量', need: 4, sv: 15000},
     {k: 'octan',  n: 'オクタン',   i: '🐙', d: 'オクタブロックから生まれた8本足の子', fx: 'luck',  t: 'カジノのもうけ・税金',   need: 5, sv: 25000},
   ];
+  // ===== 骨董品屋③：ボロボロのペット召喚券（2026-12-01 本人）=====
+  //   骨董品屋で街コイン10,000。修復剤で直すと、干支のノーマルペット〜ドラゴン・キマイラ・フェンリルなど幻想のペットのどれか（ハズレもある）。ごく稀に「戦闘時ペット枠追加券」
+  //   ペットショップではお迎えできない子。幻想のペットは効果が2倍（m: 2）。同じ子がまた出たら、なつき度 +5
+  const PET_FXT = {pop: '人口', biz: '商店・酒場のもうけ', build: '工事の時間を短く', mat: '伐採所・製鉄所の素材', hunt: 'ハンター協会の取れる量', luck: 'カジノのもうけ・税金'};
+  const PET_BTN = {hpP: '体力', atkP: '攻撃', spdP: 'スピード', defP: '防御', chgSp: '必殺技ゲージ', crit: '会心'};
+  // [キー, 名前, 絵, 説明, 街の効果, チームの効果, 出る率%, 幻想]
+  const ANT_PETS = [
+    ['z_ne', 'ちゅうすけ', '🐭', '子（ね）のねずみ。小さな金貨を集めるのが好き', 'biz', 'spdP', 5.5], ['z_ushi', 'もーもー', '🐮', '丑（うし）のこうし。力持ちでのんびり', 'mat', 'hpP', 5.5],
+    ['z_tora', 'とらまる', '🐯', '寅（とら）の子トラ。狩りが得意', 'hunt', 'atkP', 5.5], ['z_u', 'うさぴょん', '🐰', '卯（う）のうさぎ。耳が長くて足が速い', 'build', 'spdP', 5.5],
+    ['z_tatsu', 'ちびたつ', '🐲', '辰（たつ）のちいさな竜の子。雲に乗る', 'luck', 'chgSp', 5.5], ['z_mi', 'にょろん', '🐍', '巳（み）のへび。白くて縁起がいい', 'luck', 'crit', 5.5],
+    ['z_uma', 'ぽにた', '🐴', '午（うま）の子馬。たてがみがふわふわ', 'build', 'spdP', 5.5], ['z_hitsuji', 'めえこ', '🐑', '未（ひつじ）の子ひつじ。もこもこ', 'pop', 'defP', 5.5],
+    ['z_saru', 'さるきち', '🐵', '申（さる）の子ざる。手先が器用', 'mat', 'chgSp', 5.5], ['z_tori', 'こけまる', '🐔', '酉（とり）のひよこ。朝いちばんに鳴く', 'pop', 'hpP', 5.5],
+    ['z_inu', 'わんた', '🐶', '戌（いぬ）の子犬。家を守る', 'pop', 'defP', 5.5], ['z_i', 'うりぼう', '🐗', '亥（い）のうりぼう。まっすぐ突進', 'hunt', 'atkP', 5.5],
+    ['f_unicorn', 'ユニコーン', '🦄', '虹のたてがみの一角獣。けがれを清める', 'mat', 'defP', 3, 1], ['f_griffon', 'グリフォン', '🦅', '鷲と獅子の幻獣。空から宝を見つける', 'build', 'chgSp', 3, 1],
+    ['f_chimera', 'キマイラ', '🦁', '獅子・山羊・蛇の三つの頭を持つ幻獣', 'biz', 'crit', 2.5, 1], ['f_fenrir', 'フェンリル', '🐺', '氷の息を吐く巨大な狼', 'hunt', 'spdP', 2, 1],
+    ['f_phoenix', 'フェニックス', '🔥', '炎の中からよみがえる不死鳥', 'pop', 'hpP', 1.5, 1], ['f_dragon', 'ドラゴン', '🐉', '伝説の竜。ひと吠えで山が動く', 'luck', 'atkP', 1, 1]];
+  ANT_PETS.forEach(([k, n, i, d, fx, bt, w, f]) => { PETS.push({k, n, i, d, fx, t: PET_FXT[fx], need: 1, sv: 0, ant: 1, m: f ? 2 : 1, fan: f ? 1 : 0}); PET_BT[k] = [bt, PET_BTN[bt]]; });
+  const PSUM_ODDS = [['junk', 'ハズレ（ただの紙くず）', 20]].concat(ANT_PETS.map(a => [a[0], a[1], a[6]]), [['pslot', '戦闘時ペット枠追加券', 1]]);
+  const PET_IMG_HAS = new Set(['koro', 'rubi', 'kururi', 'purupi', 'hane', 'octan']);
+  const petPic = (k, cls) => { const p = PETS.find(x => x.k === k); return PET_ART && PET_IMG_HAS.has(k) ? '<img' + (cls ? ' class="' + cls + '"' : '') + ' alt="" src="img/pet/' + k + '.webp">' : '<i' + (cls ? ' class="ice"' : '') + '>' + (p ? p.i : '🐾') + '</i>'; };
+  const petM = k => { const p = PETS.find(x => x.k === k); return (p && p.m) || 1; };
   // 2026-11-28 本人「ペット簡単に上がりすぎ。1日でマックスってそりゃない」：
   //   ・ごはんはペットごとに1日1回（2回目からはゴールドで。早く進めるのはゴールド）
   //   ・肉の数は 50×Lv（本人「1日100こ作るなら、もっと必要数上げてもいい」20→50）・お迎えは30、Lv5からはG2以上・Lv8からはG3以上の肉、街コインも 300×Lv
@@ -12041,7 +12065,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const petFedToday = k => { const f = town.petFed; return !!(f && f.d === dmKey() && (f.k || []).includes(k)); };
   const petFedMark = k => { if (!town.petFed || town.petFed.d !== dmKey()) town.petFed = {d: dmKey(), k: []}; if (!town.petFed.k.includes(k)) town.petFed.k.push(k); };
 
-  const petBonus = fx => PETS.reduce((a, p) => a + (p.fx === fx && town.pets && town.pets[p.k] ? town.pets[p.k] * PET_TOWN_P : 0), 0) / 100;   // 街の効果は1Lv +1.5%
+  const petBonus = fx => PETS.reduce((a, p) => a + (p.fx === fx && town.pets && town.pets[p.k] ? town.pets[p.k] * PET_TOWN_P * (p.m || 1) : 0), 0) / 100;   // 街の効果は1Lv +1.5%
   const TAPT = {pol: '政治', biz: '商売', tec: '技術', cha: '魅力', pow: '力仕事'};
   const TYPE_APT = {atk: 'pow', spd: 'biz', hp: 'cha', def: 'tec'};
   const BUILD_MIN = [0, 10, 30, 60, 180, 480];                // 2026-11-27 本人「簡単に建てられすぎ」「1⇨10分」（Lv2も10→30分に）                 // そのレベルにするのにかかる分（くるリスで短くなる）
@@ -12550,6 +12574,19 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         saveInv(); drawTown(); }); }
     if ((t = q('data-fixbuy'))) { const n = +t.dataset.fixbuy || 1, c = FIX_PRICE * n; if (tcN() < c) return;
       return twAsk('修復剤を' + n + '個 買いますか？', '街コイン ' + c.toLocaleString(), () => { if (tcN() < c) return; addTc(-c); giveItem('fixx', n); saveInv(); toast('🩹 修復剤 ×' + n); drawTown(); }); }
+    if ((t = q('data-psbuy'))) { if (tcN() < PSUM_PRICE) return;
+      return twAsk('ボロボロのペット召喚券を買いますか？', '街コイン ' + PSUM_PRICE.toLocaleString(), () => { if (tcN() < PSUM_PRICE) return; addTc(-PSUM_PRICE); giveItem('psum', 1); saveInv(); toast('🎫 ボロボロのペット召喚券を買いました。修復剤で直すと使えます'); drawTown(); }); }
+    if ((t = q('data-psfix'))) { if (!own('psum') || !own('fixx')) return;
+      return twAsk('ボロボロのペット召喚券を修復剤で直しますか？', '修復剤 ×1', () => { if (!own('psum') || !own('fixx')) return; useMat('psum', 1); useMat('fixx', 1); saveInv();
+        const tot = PSUM_ODDS.reduce((a, o) => a + o[2], 0); let r = Math.random() * tot, o = PSUM_ODDS[0]; for (const x of PSUM_ODDS) { r -= x[2]; if (r < 0) { o = x; break; } }
+        if (o[0] === 'pslot' && petSlots() >= 3) o = ANT_PETS.filter(a => a[7]).map(a => [a[0], a[1]])[Math.floor(Math.random() * 6)];   // 枠がもう最大のときは幻想のペット
+        if (o[0] === 'junk') toast('🗑 直してみたら、ただの紙くずだった…');
+        else if (o[0] === 'pslot') { save('pslot', String((+load('pslot', '0') || 0) + 1)); toast('🌟 大当たり！ 戦闘時ペット枠追加券！ チームのペット枠が ' + petSlots() + ' になった'); msgLog('get', '🌟 戦闘時ペット枠追加券（ペット枠 ' + petSlots() + '）'); }
+        else { const p = PETS.find(x => x.k === o[0]); town.pets = town.pets || {};
+          if (town.pets[p.k]) { town.petAff = town.petAff || {}; town.petAff[p.k] = (town.petAff[p.k] || 0) + 5; toast(p.i + ' ' + p.n + 'がまた来た！ なつき度 +5'); }
+          else { town.pets[p.k] = 1; toast((p.fan ? '✨ 幻想のペット！ ' : '🐾 ') + p.i + ' ' + p.n + 'がやってきた！'); msgLog('get', '🐾 ペット：' + p.n + '（召喚券）'); }
+          saveTown(); }
+        drawTown(); }); }
     if ((t = q('data-ivclean'))) { if (!own('ivt') || !own('washx')) return;
       return twAsk('汚れて読めない招待券を洗浄剤で洗いますか？', '洗浄剤 ×1', () => { if (!own('ivt') || !own('washx')) return; const tot = IV_G.reduce((a, x) => a + x[1], 0); let r = Math.random() * tot, g = 0; while (g < 5 && r >= IV_G[g][1]) { r -= IV_G[g][1]; g++; }
         useMat('ivt', 1); useMat('washx', 1); giveItem('ivt_' + g, 1); saveInv(); toast('💌 招待券（' + IV_G[g][0] + '）が読めるようになった！' + (g >= 4 ? ' 大当たり！' : '')); drawTown(); }); }
@@ -12652,11 +12689,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       '<button data-cook="' + k + '"' + (meatN(g) >= m && tcN() >= tc ? '' : ' disabled') + '>作る</button></div>').join('') + '</div>'; }
   function petHTML(L){
     const ps = town.pets || {};
-    return '<h5>ペット <small>肉 ' + meatN() + '（ハンター協会で取れる）・ごはんは1日1回でなつき度+1（2回目からはゴールド）・なつき度がたまるとLvアップ・第1章はLv' + petMaxNow() + 'まで・街の効果は全部のペットが効く</small></h5><div class="petlist">' + PETS.map(p => {
-      const lv = ps[p.k] || 0, pic = PET_ART ? '<img alt="" src="img/pet/' + p.k + '.webp">' : '<i>' + p.i + '</i>';
+    return '<h5>ペット <small>肉 ' + meatN() + '（ハンター協会で取れる）・ごはんは1日1回でなつき度+1（2回目からはゴールド）・なつき度がたまるとLvアップ・第1章はLv' + petMaxNow() + 'まで・街の効果は全部のペットが効く</small></h5><div class="petlist">' + PETS.filter(p => !p.ant || ps[p.k]).map(p => {
+      const lv = ps[p.k] || 0, pic = petPic(p.k);
       if (!lv) return '<div class="petrow' + (L < p.need ? ' lock' : '') + '">' + pic + '<div><b>' + p.n + '</b><small>' + p.d + '<br>街：' + p.t + ' 1Lvごとに+' + PET_TOWN_P + '%／チーム：' + PET_BT[p.k][1] + ' 1Lvごとに+' + PET_TEAM_P + '%</small></div>' +
         (L < p.need ? '<em>店Lv' + p.need + 'で</em>' : '<button data-petget="' + p.k + '"' + (tcN() >= p.sv && meatN() >= petAdoptMeat ? '' : ' disabled') + '>お迎え<small>' + ic('tc') + '' + p.sv.toLocaleString() + '・' + ic('meat') + petAdoptMeat + '</small></button>') + '</div>';
-      return '<div class="petrow on">' + pic + '<div><b>' + p.n + ' <span>Lv' + lv + ' / ' + petMaxNow() + '</span></b><small>街：' + p.t + ' +' + (lv * PET_TOWN_P) + '%／チーム：' + PET_BT[p.k][1] + ' +' + (lv * PET_TEAM_P) + '%' + (lv < petMaxNow() ? '<br>なつき度 ' + petAff(p.k) + ' / ' + petNeed(lv) : '') + '</small></div>' +
+      return '<div class="petrow on">' + pic + '<div><b>' + p.n + ' <span>Lv' + lv + ' / ' + petMaxNow() + '</span></b><small>' + (p.fan ? '✨幻想のペット（効果2倍）<br>' : p.ant ? '骨董品屋の召喚券で来た子<br>' : '') + '街：' + p.t + ' +' + (lv * PET_TOWN_P * (p.m || 1)) + '%／チーム：' + PET_BT[p.k][1] + ' +' + (lv * PET_TEAM_P * (p.m || 1)) + '%' + (lv < petMaxNow() ? '<br>なつき度 ' + petAff(p.k) + ' / ' + petNeed(lv) : '') + '</small></div>' +
         (lv >= petMaxNow() ? '<em>' + (lv >= PET_MAX ? 'MAX' : '第2章で<br>上限アップ') + '</em>' : '<button data-petfeed="' + p.k + '"' + (meatN(petMinG(lv)) >= petMeat(lv) && tcN() >= petTc(lv) ? '' : ' disabled') + '>' + (petFedToday(p.k) ? '今日はあげた<small>' + ic('gold') + petGold(lv) + 'でもう1回</small>' : 'ごはん<small>' + ic('meat') + 'G' + petMinG(lv) + '+×' + petMeat(lv) + '・' + ic('tc') + petTc(lv).toLocaleString() + '</small>') + '</button>') + '</div>'; }).join('') + '</div>';
   }
   // カジノのルーレット：1日にカジノのレベルの回数だけ無料（シルバーをかけるものではない）
@@ -13850,6 +13887,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     h += '<p class="twd"><b>錆びた装備</b>：街コイン' + ANT_PRICE.toLocaleString() + '。研磨剤（商店で街コイン' + POLISH_PRICE + '）で磨くと装備になる<br><small>出るグレード：' + rate(RUST_G) + '<br>強化値：' + rate(RUST_P) + '（+1〜5はどれも同じ確率）</small></p><div class="bindl">';
     Object.entries(RUST).forEach(([k, [n, , e]]) => { h += '<div class="bindr"><span>' + e + ' ' + n + ' <small>持っている' + own(k) + '</small></span><button data-antbuy="' + k + '"' + (tcN() >= ANT_PRICE ? '' : ' disabled') + '>買う</button><button data-rustuse="' + k + '"' + (own(k) && own('polishx') ? '' : ' disabled') + '>磨く<small>研磨剤' + own('polishx') + '</small></button></div>'; });
     h += '</div><p class="twd" style="margin-top:8px"><b>🧪 賞味期限切れのポッド</b>：街コイン' + OP_PRICE.toLocaleString() + '。修復剤（商店で街コイン' + FIX_PRICE + '）で直すと、ここでしか出ないポッドのどれかになる（ふつうのポット・ゴミも多い）<br><small>出るもの：' + OP.map(o => o[1].replace('（ふつう）', '') + ' ' + o[2] + '%').join('・') + '<br>数値は ' + OP.filter(o => o[3] != null && o[0] !== 'death').map(o => o[1] + ' ' + opRng(o)).join('／') + '（大きいほど出にくい）。戦いのポッドは「持っていくアイテム」に入れると自動で使う（10秒）</small></p><div class="bindl"><div class="bindr"><span>' + ic('opx') + ' 賞味期限切れのポッド <small>持っている' + own('opx') + '</small></span><button data-opbuy="1"' + (tcN() >= OP_PRICE ? '' : ' disabled') + '>買う</button><button data-opfix="1"' + (own('opx') && own('fixx') ? '' : ' disabled') + '>直す<small>修復剤' + own('fixx') + '</small></button></div></div>';
+    h += '<p class="twd" style="margin-top:8px"><b>🎫 ボロボロのペット召喚券</b>：街コイン' + PSUM_PRICE.toLocaleString() + '。修復剤で直すと、ペットショップにはいない子を呼べる（干支のペット〜幻想のペット。幻想のペットは効果2倍。同じ子が出たら、なつき度+5）<br><small>出るもの：' + PSUM_ODDS.map(o => o[1] + ' ' + o[2] + '%').join('・') + '</small></p><div class="bindl"><div class="bindr"><span>🎫 ボロボロのペット召喚券 <small>持っている' + own('psum') + '・ペット枠 ' + petSlots() + '</small></span><button data-psbuy="1"' + (tcN() >= PSUM_PRICE ? '' : ' disabled') + '>買う</button><button data-psfix="1"' + (own('psum') && own('fixx') ? '' : ' disabled') + '>直す<small>修復剤' + own('fixx') + '</small></button></div></div>';
     h += '<div class="bindl"></div><p class="twd" style="margin-top:8px"><b>✉️ 汚れて読めない招待券</b>：街コイン' + IV_PRICE.toLocaleString() + '。洗浄剤（商店で街コイン' + WASH_PRICE + '）で洗うと、どれかの招待券になる。遠征の「' + EX_STAGES.find(x => x.inv).n + '」に行ける（券1枚で1チーム・同時に' + IV_MAX + 'チームまで）<br><small>出る券：' + rate(IV_G) + '<br>もらえるもの：シルバー ' + IV_SV[0].toLocaleString() + '（ノーマル）〜' + IV_SV[5].toLocaleString() + '（ゴッド）・経験値 +110%〜+500%・アイテムが出る率と個数 ×1.3〜×1.8</small></p><div class="bindl"><div class="bindr"><span>✉️ 汚れて読めない招待券 <small>持っている' + own('ivt') + '</small></span><button data-ivbuy="1"' + (tcN() >= IV_PRICE ? '' : ' disabled') + '>買う</button><button data-ivclean="1"' + (own('ivt') && own('washx') ? '' : ' disabled') + '>洗う<small>洗浄剤' + own('washx') + '</small></button></div>' +
       '<div class="bindr"><span>💌 持っている券 <small>' + IV_G.map(([n], g) => n + ' ' + own('ivt_' + g)).join('・') + '</small></span></div>';
     return h + '</div>'; }
@@ -13897,8 +13935,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         (boxPick ? '<div class="pickbar">' + (boxPick === 'feed' ? '⬆ レベルアップするキャラを選んでください' : '◆ 上限開放するキャラを選んでください（レベル上限に届いたキャラ）') + '<button data-unpick="1">やめる</button></div>' : '') +
         '<section class="teamsec"><h3>チーム編成（4つまで保存）</h3>' + teamTabs() + '<div class="tgrid">';
       t.forEach((uid, k) => { h += slotHTML(uid, k, boxSlot === k); });
-      { const have = PETS.filter(p => petLvOf(p.k)), cur = teamPets[teamNo];
-        h += '</div><div class="tpet"><b>🐾 ペット</b>' + (have.length ? have.map(p => '<button data-tpet="' + p.k + '"' + (cur === p.k ? ' class="on"' : '') + '><img class="ic" alt="" src="img/pet/' + p.k + '.webp"> ' + p.n + '<small>Lv' + petLvOf(p.k) + '・' + PET_BT[p.k][1] + '+' + petLvOf(p.k) + '%</small></button>').join('') : '<small>街のペットショップでお迎えすると、ここに入れられます（ストーリーで強くなる）</small>') + '</div>'; }
+      { const have = PETS.filter(p => petLvOf(p.k)), cur = tpList(teamNo);
+        h += '</div><div class="tpet"><b>🐾 ペット' + (petSlots() > 1 ? '（' + cur.length + ' / ' + petSlots() + '枠）' : '') + '</b>' + (have.length ? have.map(p => '<button data-tpet="' + p.k + '"' + (cur.includes(p.k) ? ' class="on"' : '') + '>' + petPic(p.k, 'ic') + ' ' + p.n + '<small>Lv' + petLvOf(p.k) + '・' + PET_BT[p.k][1] + '+' + (petLvOf(p.k) * PET_TEAM_P * (p.m || 1)) + '%</small></button>').join('') : '<small>街のペットショップでお迎えすると、ここに入れられます（ストーリーで強くなる）</small>') + '</div>'; }
       h += '<div class="tsum">' + ST_NAME.map((n, k) => n + ' <b>' + sum[k] + '</b>').join('　') + '</div>' +
            '<div class="tacts"><button data-tact="best">おすすめ</button><button data-tact="grow" class="grow">育成おすすめ</button><button data-tact="clear" class="gray"' + (t.some(Boolean) ? '' : ' disabled') + '>空にする</button></div>' +
            helpFold('team', '<b>枠をタップ</b>＝下の一覧から選んで入れる（入れかえ）　<b>ダブルタップ</b>＝外す　<b>長押し</b>＝詳細<br>持ちキャラ：<b>タップ</b>＝詳細　<b>ダブルタップ</b>＝ロック・解除　<b>長押し</b>＝かんたんステータス<br>①（メイン）は必殺技と奥義の両方。サブは枠の下の「必殺技」「奥義」から1つ選びます。', '操作の説明') + '<p class="thint">' + (boxPut ? '入れる枠を押してください（' + ALLC[ciOf(unitOf(boxPut))].name + '）' : boxSlot >= 0 ? '下の一覧から、入れるキャラを選んでください' + (boxSlot >= 0 && t[boxSlot] ? '（<button data-clear="1">外す</button>）' : '') : '') + '</p></section>';
@@ -14577,7 +14615,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (e.target.closest('[data-creset]')) { boxSort = 'grade'; boxAsc = false; boxFG = 'all'; boxFT = 'all'; boxFS = 'all'; boxPage = 0; save('boxsort2', 'grade'); save('boxasc', '0'); drawBox(); toast('並べかえ・しぼりこみを元に戻しました'); return; }
     const fgb = e.target.closest('[data-fg]'); if (fgb) { boxFG = fgb.dataset.fg; boxPage = 0; drawBox(); return; }
     const ftb = e.target.closest('[data-ft]'); if (ftb) { boxFT = ftb.dataset.ft; boxPage = 0; drawBox(); return; }
-    const tpb = e.target.closest('[data-tpet]'); if (tpb) { const k = tpb.dataset.tpet; teamPets[teamNo] = teamPets[teamNo] === k ? null : k; save('teampets', JSON.stringify(teamPets)); drawBox(); return; }
+    const tpb = e.target.closest('[data-tpet]'); if (tpb) { const k = tpb.dataset.tpet, L = tpList(teamNo); if (L.includes(k)) L.splice(L.indexOf(k), 1); else { if (L.length >= petSlots()) L.pop(); L.push(k); } teamPets[teamNo] = petSlots() > 1 ? L : (L[0] || null); save('teampets', JSON.stringify(teamPets)); drawBox(); return; }
     const fsb = e.target.closest('[data-fs]'); if (fsb) { boxFS = fsb.dataset.fs; boxPage = 0; drawBox(); return; }
     const so = e.target.closest('[data-sort]');
     if (so) { const k = so.dataset.sort; if (boxSort === k) boxAsc = !boxAsc; else { boxSort = k; boxAsc = false; } save('boxsort2', boxSort); save('boxasc', boxAsc ? '1' : '0'); boxPage = 0; drawBox(); return; }
