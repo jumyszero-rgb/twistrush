@@ -6682,7 +6682,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const sl = stamSilverLeft(), md = rankTok() ? stamMedal : null;
     o.innerHTML = '<div class="ss-card"><h3>⚡ スタミナ回復</h3><p class="ss-now">いま ⚡<b>' + stamNow() + '</b> / ' + stamMax() + '（上限をこえて回復できます）</p>' +
       (stamPots() > 0 ? '<button class="ss-pot" data-sb="pot:0"><img src="' + STAMPOT_IMG + '" alt="">スタミナポットを使う（+' + STAM_POT + '）<small>のこり ' + stamPots() + '個</small></button>' : '') +
-      (stxF() > 1 ? '<p class="ss-now">🧪 スタミナの回復 ×' + stxF() + '（のこり ' + mmss(loadJ('stamx', {end: 0}).end - Date.now()) + '）</p>' : '') + Object.keys(inv).filter(k => /^op_stamx?_/.test(k) && own(k) > 0).map(k => '<button class="ss-pot" data-sb="op:' + k + '">🧪 ' + opName(k) + 'を使う<small>のこり ' + own(k) + '個</small></button>').join('') +
+      (stxF() > 1 ? '<p class="ss-now">🧪 スタミナの回復 ×' + stxF() + '（のこり ' + mmss(loadJ('stamx', {end: 0}).end - Date.now()) + '）</p>' : '') + Object.keys(inv).filter(k => /^op_stamx?_/.test(k) && own(k) > 0).map(k => '<button class="ss-pot" data-sb="op:' + k + '"><img src="img/town3d/ic/op_' + k.split('_')[1] + '.webp" alt="">' + opName(k) + 'を使う<small>のこり ' + own(k) + '個</small></button>').join('') +
       FOOD.filter(f => own(f[0]) > 0).map(f => '<button class="ss-pot" data-sb="food:' + f[0] + '">' + ic('meat') + f[1] + 'を食べる（+' + f[2] + '）<small>のこり ' + own(f[0]) + '個</small></button>').join('') +
       '<div class="ss-wal"><span>🟡 ゴールド ' + gold.toLocaleString() + '</span><span>⚪ シルバー ' + coins.toLocaleString() + '</span><span>🏅 メダル ' + (md == null ? '—' : md.toLocaleString()) + '</span></div>' +
       STAM_PACKS.map((pk, k) => '<div class="ss-row"><b>⚡+' + pk.n + '</b>' +
@@ -8183,7 +8183,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.430';
+  const APP_VER = '0.9.431';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -8994,9 +8994,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const opName = k => { const o = opOf(k); if (!o) return k; return o.d[1] + (o.d[7] && o.kind !== 'death' ? '（' + o.d[7](o.v).replace(/（.*）/, '') + '）' : ''); };
   const opRng = o => { const u = {stam: ['+', ''], stamx: ['×', ''], heal: ['', '%'], dmg: ['', '%'], spd: ['+', '%'], def: ['', '%'], atk: ['', '%'], spdD: ['−', '%'], defD: ['−', '%'], atkD: ['−', '%']}[o[0]] || ['', '']; const f = v => u[0] + (o[0] === 'stamx' ? v / 10 : v) + u[1]; return f(o[3]) + '〜' + f(o[4]); };
   const opBat = k => { const o = opOf(k); return !!(o && o.d[6]); };
-  const OP_IMG = {heal: 'refresh', dmg: 'bomb', spd: 'speedup', def: 'shield', atk: 'star9', spdD: 'slow', defD: 'ice', atkD: 'slow', death: 'bomb'};
+  const OP_IMG = {};   // 2026-12-01 本人が作った絵（img/item/op_<種類>.webp）
   function opReg(k){ const o = opOf(k); if (!o) return;
-    if (o.d[6]) ITEMS[k] = {name: opName(k), price: 0, desc: o.d[7](o.v) + '（骨董品屋のポッド）', img: OP_IMG[o.kind], op: 1};
+    if (o.d[6]) ITEMS[k] = {name: opName(k), price: 0, desc: o.d[7](o.v) + '（骨董品屋のポッド）', img: OP_IMG[o.kind] || 'op_' + o.kind, op: 1};
     try { EX_MAT[k] = [opName(k), o.kind === 'junk' ? '🗑' : o.kind === 'death' ? '💀' : '🧪', 'q', o.kind === 'junk' ? 0 : 3]; } catch (_) {} }
   Object.keys(inv).forEach(k => { if (k.startsWith('op_')) opReg(k); });
   function opRoll(){   // 修復したときの中身
@@ -12223,7 +12223,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   let townSel = -1, townPick = null;
   // 2026-11-28 本人「街のアイコンとか画像で出した方がよいよ。端末によって表示が違う」：絵文字をやめて絵にする
   //   コイン・建物は今ある絵。素材などは img/town3d/ic/<k>.webp（2枚のシートで描いてもらう）。絵がとどくまでは TWIC_ART=false で絵文字のまま
-  const TWIC_ART = true, TWIC_HAS = new Set(["skb_f", "skb", "skb_plus", "angle", "beast", "book", "box", "bulb", "chart", "clock", "cloth", "craft", "crane", "crew", "day", "evo_c", "evo_g", "gem", "hammer", "hide", "island", "list", "meat", "mech", "metal", "polish", "pop", "rush", "tag", "tr", "tree", "twslot", "twtime", "wood", "xp"]);   // 2026-11-28 アイコン2枚をもらって切った
+  const TWIC_ART = true, TWIC_HAS = new Set(["opx", "fixx", "washx", "op_junk", "op_stam", "op_stamx", "op_heal", "op_dmg", "op_spd", "op_def", "op_atk", "op_spdD", "op_defD", "op_atkD", "op_death", "skb_f", "skb", "skb_plus", "angle", "beast", "book", "box", "bulb", "chart", "clock", "cloth", "craft", "crane", "crew", "day", "evo_c", "evo_g", "gem", "hammer", "hide", "island", "list", "meat", "mech", "metal", "polish", "pop", "rush", "tag", "tr", "tree", "twslot", "twtime", "wood", "xp"]);   // 2026-11-28 アイコン2枚をもらって切った
   const TWIC_EMO = {silver: '🪙', gold: '🟡', pop: '👥', meat: '🍖', wood: '🪵', metal: '⛏', beast: '🦴', mech: '⚙️', polish: '🔨', hide: '🧣', cloth: '🧵', gem: '💎', craft: '🔗',
     evo_c: '💠', evo_g: '🔮', xp: '🥋', tr: '⛩', box: '📦', twtime: '⏱', twslot: '📜', hammer: '🔨', clock: '⏱', rush: '⚡', bulb: '💡', chart: '📊', book: '📖', tag: '🏷',
     skb_f: '📄', skb: '📘', skb_plus: '📙', crane: '🏗', tree: '🌳', stone: '🪨', island: '🏝', crew: '👤', day: '📅', bld: '🏘', lock: '🔒'};
@@ -12232,9 +12232,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (k === 'office') return '<img class="ic" alt="" src="img/town3d/office.webp">';
     if (k === 'stone' && !TWIC_HAS.has('stone')) return '<img class="ic" alt="" src="img/town3d/quarry_3.webp">';   // 石の絵がとどくまで：採石場の絵
     if (TB[k]) return '<img class="ic" alt="" src="img/town3d/' + bImg(k) + '_' + (k === 'home' ? 1 : 3) + '.webp">';
+    if (TWIC_ART && TWIC_HAS.has(k) && /^(op_|opx|fixx|washx)/.test(k)) return '<img class="ic" alt="" src="img/town3d/ic/' + k + '.webp">';
     if (MAT_FAM[k] || TWIC_EMO[k]) return TWIC_ART && TWIC_HAS.has(k) ? '<img class="ic" alt="" src="img/town3d/ic/' + k + '.webp">' : '<i class="ice">' + (TWIC_EMO[k] || MAT_FAM[k].i) + '</i>';
     return ''; }
-  const icMat = k => EX_MAT[k] ? (/^f_/.test(k) ? ic('meat') : /^[mr]_/.test(k) ? ic(k.split('_')[1]) : k === 'evo_c' || k === 'evo_g' || k === 'skb_f' || k === 'skb' ? ic(k) : /^skb\d+$/.test(k) ? ic('skb') : /^skb\d+_/.test(k) ? ic('skb_plus') : /^skb_/.test(k) ? ic('skb_plus') : '<i class="ice">' + EX_MAT[k][1] + '</i>') : '';
+  const icMat = k => EX_MAT[k] ? (/^f_/.test(k) ? ic('meat') : /^op_/.test(k) ? ic('op_' + k.split('_')[1]) : k === 'opx' || k === 'fixx' || k === 'washx' ? ic(k) : /^[mr]_/.test(k) ? ic(k.split('_')[1]) : k === 'evo_c' || k === 'evo_g' || k === 'skb_f' || k === 'skb' ? ic(k) : /^skb\d+$/.test(k) ? ic('skb') : /^skb\d+_/.test(k) ? ic('skb_plus') : /^skb_/.test(k) ? ic('skb_plus') : '<i class="ice">' + EX_MAT[k][1] + '</i>') : '';
   function tCostHTML(b, lv){
     const sv = tSilverCost(b, lv), mc = tMatCost(b, lv);
     return '<span class="tcost' + (tHave(lv) >= sv ? '' : ' ng') + '">' + ic(tCur(lv)) + sv.toLocaleString() + '</span>' + mc.map(([k, n]) => '<span class="tcost' + (own(k) >= n ? '' : ' ng') + '">' + icMat(k) + EX_MAT[k][0] + '×' + n + '（' + own(k) + '）</span>').join('') +
@@ -13848,7 +13849,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     let h = '<h5>🏺 骨董品の買い物 <small>どれも高いけど「可能性を買う」品。街コイン ' + tcN().toLocaleString() + '</small></h5>';
     h += '<p class="twd"><b>錆びた装備</b>：街コイン' + ANT_PRICE.toLocaleString() + '。研磨剤（商店で街コイン' + POLISH_PRICE + '）で磨くと装備になる<br><small>出るグレード：' + rate(RUST_G) + '<br>強化値：' + rate(RUST_P) + '（+1〜5はどれも同じ確率）</small></p><div class="bindl">';
     Object.entries(RUST).forEach(([k, [n, , e]]) => { h += '<div class="bindr"><span>' + e + ' ' + n + ' <small>持っている' + own(k) + '</small></span><button data-antbuy="' + k + '"' + (tcN() >= ANT_PRICE ? '' : ' disabled') + '>買う</button><button data-rustuse="' + k + '"' + (own(k) && own('polishx') ? '' : ' disabled') + '>磨く<small>研磨剤' + own('polishx') + '</small></button></div>'; });
-    h += '</div><p class="twd" style="margin-top:8px"><b>🧪 賞味期限切れのポッド</b>：街コイン' + OP_PRICE.toLocaleString() + '。修復剤（商店で街コイン' + FIX_PRICE + '）で直すと、ここでしか出ないポッドのどれかになる（ふつうのポット・ゴミも多い）<br><small>出るもの：' + OP.map(o => o[1].replace('（ふつう）', '') + ' ' + o[2] + '%').join('・') + '<br>数値は ' + OP.filter(o => o[3] != null && o[0] !== 'death').map(o => o[1] + ' ' + opRng(o)).join('／') + '（大きいほど出にくい）。戦いのポッドは「持っていくアイテム」に入れると自動で使う（10秒）</small></p><div class="bindl"><div class="bindr"><span>🧪 賞味期限切れのポッド <small>持っている' + own('opx') + '</small></span><button data-opbuy="1"' + (tcN() >= OP_PRICE ? '' : ' disabled') + '>買う</button><button data-opfix="1"' + (own('opx') && own('fixx') ? '' : ' disabled') + '>直す<small>修復剤' + own('fixx') + '</small></button></div></div>';
+    h += '</div><p class="twd" style="margin-top:8px"><b>🧪 賞味期限切れのポッド</b>：街コイン' + OP_PRICE.toLocaleString() + '。修復剤（商店で街コイン' + FIX_PRICE + '）で直すと、ここでしか出ないポッドのどれかになる（ふつうのポット・ゴミも多い）<br><small>出るもの：' + OP.map(o => o[1].replace('（ふつう）', '') + ' ' + o[2] + '%').join('・') + '<br>数値は ' + OP.filter(o => o[3] != null && o[0] !== 'death').map(o => o[1] + ' ' + opRng(o)).join('／') + '（大きいほど出にくい）。戦いのポッドは「持っていくアイテム」に入れると自動で使う（10秒）</small></p><div class="bindl"><div class="bindr"><span>' + ic('opx') + ' 賞味期限切れのポッド <small>持っている' + own('opx') + '</small></span><button data-opbuy="1"' + (tcN() >= OP_PRICE ? '' : ' disabled') + '>買う</button><button data-opfix="1"' + (own('opx') && own('fixx') ? '' : ' disabled') + '>直す<small>修復剤' + own('fixx') + '</small></button></div></div>';
     h += '<div class="bindl"></div><p class="twd" style="margin-top:8px"><b>✉️ 汚れて読めない招待券</b>：街コイン' + IV_PRICE.toLocaleString() + '。洗浄剤（商店で街コイン' + WASH_PRICE + '）で洗うと、どれかの招待券になる。遠征の「' + EX_STAGES.find(x => x.inv).n + '」に行ける（券1枚で1チーム・同時に' + IV_MAX + 'チームまで）<br><small>出る券：' + rate(IV_G) + '<br>もらえるもの：シルバー ' + IV_SV[0].toLocaleString() + '（ノーマル）〜' + IV_SV[5].toLocaleString() + '（ゴッド）・経験値 +110%〜+500%・アイテムが出る率と個数 ×1.3〜×1.8</small></p><div class="bindl"><div class="bindr"><span>✉️ 汚れて読めない招待券 <small>持っている' + own('ivt') + '</small></span><button data-ivbuy="1"' + (tcN() >= IV_PRICE ? '' : ' disabled') + '>買う</button><button data-ivclean="1"' + (own('ivt') && own('washx') ? '' : ' disabled') + '>洗う<small>洗浄剤' + own('washx') + '</small></button></div>' +
       '<div class="bindr"><span>💌 持っている券 <small>' + IV_G.map(([n], g) => n + ' ' + own('ivt_' + g)).join('・') + '</small></span></div>';
     return h + '</div>'; }
