@@ -519,7 +519,7 @@ body.on-menu .battlemain{opacity:0;}
 
   #expd.overlay{position:fixed;inset:0;z-index:23;border-radius:0;padding:0;gap:0;justify-content:flex-start;text-align:left;color:#f6f0ff;background:linear-gradient(180deg, rgba(22,10,44,.94), rgba(22,10,44,.97)), var(--title-img, url('img/title.jpg')) center / cover no-repeat, #1f1236;}
   .excard,.exact{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px;margin:8px 0;}
-  .excard.exlock{opacity:.55;} .exinvn{margin:6px 0;padding:6px 8px;border-radius:9px;background:rgba(199,155,255,.16);border:1px solid rgba(199,155,255,.45);font-size:11px;line-height:1.5;} .exhrs{display:flex;gap:6px;margin:6px 0 4px;} .exhrs button{flex:1;padding:6px 0;border-radius:9px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:inherit;font-weight:800;font-size:12px;} .exgrs{display:grid;grid-template-columns:repeat(3,1fr);} .exst10{color:#ff7ad9;font-weight:900;text-shadow:0 0 6px rgba(255,122,217,.6);} .exhrs button small{display:block;font-size:9px;opacity:.8;} .exhrs button:disabled{opacity:.45;} .exhrs.exgrs button.on{background:linear-gradient(135deg,#c79bff,#7a5cff);color:#fff;} .exhrs button.on{background:linear-gradient(135deg,#ffd24a,#ff8a3d);color:#3a1a00;border-color:transparent;} .excard.went{opacity:.55;} .exhd{display:flex;align-items:center;gap:8px;} .exhd b{font-size:15px;flex:1;} .exst{color:#ffd24a;font-size:12px;} .exh{font-size:11px;padding:1px 7px;border-radius:8px;background:rgba(255,255,255,.14);}
+  .excard.exlock{opacity:.55;} .cxt,.cmt{font-style:normal;font-size:10px;padding:1px 5px;border-radius:6px;margin-left:3px;} .cxt{background:#5a2a8a;color:#ffd24a;} .cmt{background:#5a1a1a;color:#ff9a9a;} .exinvn{margin:6px 0;padding:6px 8px;border-radius:9px;background:rgba(199,155,255,.16);border:1px solid rgba(199,155,255,.45);font-size:11px;line-height:1.5;} .exhrs{display:flex;gap:6px;margin:6px 0 4px;} .exhrs button{flex:1;padding:6px 0;border-radius:9px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:inherit;font-weight:800;font-size:12px;} .exgrs{display:grid;grid-template-columns:repeat(3,1fr);} .exst10{color:#ff7ad9;font-weight:900;text-shadow:0 0 6px rgba(255,122,217,.6);} .exhrs button small{display:block;font-size:9px;opacity:.8;} .exhrs button:disabled{opacity:.45;} .exhrs.exgrs button.on{background:linear-gradient(135deg,#c79bff,#7a5cff);color:#fff;} .exhrs button.on{background:linear-gradient(135deg,#ffd24a,#ff8a3d);color:#3a1a00;border-color:transparent;} .excard.went{opacity:.55;} .exhd{display:flex;align-items:center;gap:8px;} .exhd b{font-size:15px;flex:1;} .exst{color:#ffd24a;font-size:12px;} .exh{font-size:11px;padding:1px 7px;border-radius:8px;background:rgba(255,255,255,.14);}
   .excnd{list-style:none;margin:6px 0;padding:0;font-size:12.5px;} .excnd li{padding:2px 0;} .excnd li.ok{color:#7ff0a8;} .excnd li.ng{color:#ff9db0;}
   .exrw{font-size:11px;opacity:.8;margin-bottom:6px;} .exnote{font-size:12px;color:#ffd0dc;margin-top:4px;}
   .exteam{display:flex;gap:5px;margin:6px 0;} .exteam button{flex:1;font-size:11.5px;padding:5px 0;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#f6f0ff;line-height:1.15;}
@@ -6667,6 +6667,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         const b = e.target.closest('[data-sb]'); if (!b || b.disabled) return;
         const [cur, k] = b.dataset.sb.split(':'), pk = STAM_PACKS[+k];
         if (cur === 'food') { const f = FOOD.find(x => x[0] === k); if (!f || own(k) <= 0) return; useMat(k, 1); saveInv(); stamAdd(f[2], f[1] + 'を食べた！ スタミナ +' + f[2] + '（のこり ' + own(k) + '個）'); return; }
+        if (cur === 'stamfull') { if (ownAny('stamfull') <= 0) return; const add = Math.max(0, stamMax() - stamNow()); save('stamfull', String(ownAny('stamfull') - 1)); stamAdd(add, 'スタミナ全回復チケットを使った！ スタミナ +' + add); drawStamShop(); return; }
         if (cur === 'op') { const o = opOf(k); if (!o || own(k) <= 0) return; useMat(k, 1); saveInv();
           if (o.kind === 'stam') stamAdd(o.v, opName(k) + 'を使った！ スタミナ +' + o.v);
           else { stamNow(); save('stamx', JSON.stringify({f: o.v / 10, end: Date.now() + 3600000})); toast('1時間、スタミナの回復が ×' + o.v / 10 + ' になりました'); drawStam(); }
@@ -6688,7 +6689,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const sl = stamSilverLeft(), md = rankTok() ? stamMedal : null;
     o.innerHTML = '<div class="ss-card"><h3>⚡ スタミナ回復</h3><p class="ss-now">いま ⚡<b>' + stamNow() + '</b> / ' + stamMax() + '（上限をこえて回復できます）</p>' +
       (stamPots() > 0 ? '<button class="ss-pot" data-sb="pot:0"><img src="' + STAMPOT_IMG + '" alt="">スタミナポットを使う（+' + STAM_POT + '）<small>のこり ' + stamPots() + '個</small></button>' : '') +
-      (stxF() > 1 ? '<p class="ss-now">🧪 スタミナの回復 ×' + stxF() + '（のこり ' + mmss(loadJ('stamx', {end: 0}).end - Date.now()) + '）</p>' : '') + Object.keys(inv).filter(k => /^op_stamx?_/.test(k) && own(k) > 0).map(k => '<button class="ss-pot" data-sb="op:' + k + '"><img src="img/town3d/ic/op_' + k.split('_')[1] + '.webp" alt="">' + opName(k) + 'を使う<small>のこり ' + own(k) + '個</small></button>').join('') +
+      (ownAny('stamfull') > 0 ? '<button class="ss-pot" data-sb="stamfull:1">🎟 スタミナ全回復チケットを使う<small>のこり ' + ownAny('stamfull') + '枚</small></button>' : '') + (stxF() > 1 ? '<p class="ss-now">🧪 スタミナの回復 ×' + stxF() + '（のこり ' + mmss(loadJ('stamx', {end: 0}).end - Date.now()) + '）</p>' : '') + Object.keys(inv).filter(k => /^op_stamx?_/.test(k) && own(k) > 0).map(k => '<button class="ss-pot" data-sb="op:' + k + '"><img src="img/town3d/ic/op_' + k.split('_')[1] + '.webp" alt="">' + opName(k) + 'を使う<small>のこり ' + own(k) + '個</small></button>').join('') +
       FOOD.filter(f => own(f[0]) > 0).map(f => '<button class="ss-pot" data-sb="food:' + f[0] + '">' + ic('meat') + f[1] + 'を食べる（+' + f[2] + '）<small>のこり ' + own(f[0]) + '個</small></button>').join('') +
       '<div class="ss-wal"><span>🟡 ゴールド ' + gold.toLocaleString() + '</span><span>⚪ シルバー ' + coins.toLocaleString() + '</span><span>🏅 メダル ' + (md == null ? '—' : md.toLocaleString()) + '</span></div>' +
       STAM_PACKS.map((pk, k) => '<div class="ss-row"><b>⚡+' + pk.n + '</b>' +
@@ -7914,7 +7915,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   // 月間ランキングのごほうび：先月の順位でアイテムがもらえる（起動したとき・登録したときに確認）
   const RW_MODE = {sixty: '60秒アタック', rank: 'エンドレス', ta: 'タイムアタック（前の記録）', sv: 'サバイバル'};
-  const TICKET_LABEL = {gticket: 'ガチャチケット', gticket_hi: 'SR以上確定チケット', aticket: 'スキップチケット', stampot: 'スタミナポット', exticket: '遠征すぐ帰る券', twtime: '建築時短券（1時間）', twslot: '建築許可証（工事枠+1）'};
+  const TICKET_LABEL = {gticket: 'ガチャチケット', gticket_hi: 'SR以上確定チケット', aticket: 'スキップチケット', stampot: 'スタミナポット', exticket: '遠征すぐ帰る券', twtime: '建築時短券（1時間）', twslot: '建築許可証（工事枠+1）', exnow: '遠征すぐ帰還券', twnow: '工事すぐ完成券', stamfull: 'スタミナ全回復チケット'};
   // スタミナポットの絵（まだ画像がないので図で描く：黄色い薬びんに⚡）
   const STAMPOT_IMG = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff59a"/><stop offset="1" stop-color="#ffb21e"/></linearGradient></defs>' +
     '<rect x="25" y="6" width="14" height="9" rx="3" fill="#b8742a"/><path d="M27 15h10v8l11 14c4 6 0 21-16 21S12 43 16 37l11-14z" fill="url(#g)" stroke="#8a4b00" stroke-width="3"/>' +
@@ -8191,7 +8192,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.438';
+  const APP_VER = '0.9.439';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -11183,7 +11184,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     exData.active.forEach((a, i) => {
       const left = exLeft(a);
       h += '<div class="exact"><div><b>' + a.name + '</b> <small>チーム' + (a.team + 1) + '</small><div class="exmini">' + a.uids.map(uid => { const u = unitOf(uid); return u ? '<span class="cface" data-ci="' + ciOf(u) + '"></span>' : ''; }).join('') + '</div></div>' +
-        (left > 0 ? '<div class="exleft">のこり<br><b>' + exHM(left) + '</b><button class="exrush" data-rush="' + i + '">⚡ すぐ帰る<small>ゴールド ' + exRushCost(a) + '</small></button>' + (ownAny('exticket') > 0 ? '<button class="exrush extk" data-extk="' + i + '">🎫 すぐ帰る券<small>4時間はやく（のこり' + ownAny('exticket') + '枚）</small></button>' : '') + '</div>' : '<button class="exget" data-get="' + i + '">受け取る<small>達成率 ' + exPct(a.rate) + '</small></button>') + '</div>';
+        (left > 0 ? '<div class="exleft">のこり<br><b>' + exHM(left) + '</b><button class="exrush" data-rush="' + i + '">⚡ すぐ帰る<small>ゴールド ' + exRushCost(a) + '</small></button>' + (ownAny('exticket') > 0 ? '<button class="exrush extk" data-extk="' + i + '">🎫 すぐ帰る券<small>4時間はやく（のこり' + ownAny('exticket') + '枚）</small></button>' : '') + (ownAny('exnow') > 0 ? '<button class="exrush extk" data-exnow="' + i + '">🎟 すぐ帰還券<small>すぐ帰る（のこり' + ownAny('exnow') + '枚）</small></button>' : '') + '</div>' : '<button class="exget" data-get="' + i + '">受け取る<small>達成率 ' + exPct(a.rate) + '</small></button>') + '</div>';
     });
     h += '</section><section><h3>遠征先 <small>（条件は毎日0時に入れかわり）</small></h3>';
     const ULv = userLv();
@@ -11436,6 +11437,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const g = e.target.closest('[data-go]'); if (g) { exGo(+g.dataset.go); return; }
     const r = e.target.closest('[data-get]'); if (r) { exGet(+r.dataset.get); return; }
     const ru = e.target.closest('[data-rush]'); if (ru) { exRush(+ru.dataset.rush); return; }
+    const xn = e.target.closest('[data-exnow]'); if (xn) { const i = +xn.dataset.exnow, a = exData.active[i]; if (!a || ownAny('exnow') <= 0) return; askYes('遠征すぐ帰還券を使って「' + a.name + '」からすぐ帰らせますか？（のこり' + ownAny('exnow') + '枚）', () => { if (ownAny('exnow') <= 0) return; save('exnow', String(ownAny('exnow') - 1)); a.end = Date.now() - 1; exSave(); exGet(exData.active.indexOf(a)); }); const ab = $('askBox'); if (ab) ab.style.zIndex = 9600; return; }
     const xt = e.target.closest('[data-extk]'); if (xt) { exTicket(+xt.dataset.extk); return; }
     if (e.target.closest('[data-slotbuy]')) exSlotBuy();
   });
@@ -11608,7 +11610,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   };
   const RES_N = {stun: 'スタン', poison: '毒', bleed: '出血'};
   function eqFxLines(e){
-    const f = e && EQ_FX[e.id]; if (!f) return [];
+    const f = e && (e._fx || EQ_FX[e.id]); if (!f) return [];
     const L = [];
     if (f.allP) L.push('全ステータス+' + f.allP + '%'); if (f.atkP) L.push('攻撃+' + f.atkP + '%'); if (f.spdP) L.push('スピード+' + f.spdP + '%');
     if (f.cut) L.push('受けるダメージ−' + f.cut + '%'); if (f.heart) L.push('ハートの回復量+' + f.heart + '%'); if (f.regen) L.push('10秒ごとに全色のカラーHPを' + f.regen + '%回復');
@@ -11622,10 +11624,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const eqFxLine = e => e.s === 'w' ? [wfxLine(e), e.fx].filter(Boolean).join('・') : eqFxLines(e).join('・');
   // ステータスの%アップ（武器・防具・アクセぜんぶ。いつでも効く）
-  function eqPctOf(list, u){ const p = [0, 0, 0, 0]; list.forEach(e => { const f = EQ_FX[e.id]; if (!f) return; const a = f.allP || 0; p[0] += a; p[1] += a + (f.atkP || 0) + (f.typeSpd && u && CHAR_STAT[u.id] && CHAR_STAT[u.id].type === 'spd' ? f.typeSpd : 0); p[2] += a; p[3] += a + (f.spdP || 0); }); return p; }
+  function eqPctOf(list, u){ const p = [0, 0, 0, 0]; list.forEach(e => { const f = e._fx || EQ_FX[e.id]; if (!f) return; const a = f.allP || 0; p[0] += a; p[1] += a + (f.atkP || 0) + (f.typeSpd && u && CHAR_STAT[u.id] && CHAR_STAT[u.id].type === 'spd' ? f.typeSpd : 0); p[2] += a; p[3] += a + (f.spdP || 0); }); return p; }
   // チームでまとめた効果（ストーリーの戦いで使う）。上限をつける
   function eqTeamFx(us){
-    const T = {}; us.forEach(u => eqItemsOf(u).forEach(e => { const f = EQ_FX[e.id]; if (!f) return; Object.keys(f).forEach(k => { if (typeof f[k] === 'number') T[k] = (T[k] || 0) + f[k]; }); }));
+    const T = {}; us.forEach(u => eqItemsOf(u).forEach(e => { const f = e._fx || EQ_FX[e.id]; if (!f) return; Object.keys(f).forEach(k => { if (typeof f[k] === 'number') T[k] = (T[k] || 0) + f[k]; }); }));
     const ps = pskTeam(us); Object.keys(ps).forEach(k => { if (!/^(hp|atk|def|spd)P$/.test(k)) T[k] = (T[k] || 0) + ps[k]; });   // 常時スキル（ステータス+%は teamStats で入れる）
     ['cut', 'chgSp', 'chgOg'].forEach(k => { if (T[k]) T[k] = Math.min(50, T[k]); }); if (T.crit) T.crit = Math.min(60, T.crit); if (T.regen) T.regen = Math.min(10, T.regen);
     return T;
@@ -11753,13 +11755,16 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 付けているもの（武器・防具・ひらいている枠のアクセ）：[{e: 装備, g: 持ち物}]
   function eqGearsOf(u){
     const L = []; if (!u) return L;
-    [u.wp, u.ar].concat((u.ac || []).slice(0, accN(u))).forEach(gid => { const g = gid ? gearOf(gid) : null; if (g && EQ_BY[g.k]) L.push({e: EQ_BY[g.k], g}); });
+    [u.wp, u.ar].concat((u.ac || []).slice(0, accN(u))).forEach(gid => { const g = gid ? gearOf(gid) : null; if (g && EQ_BY[g.k]) L.push({e: gE(g), g}); });
     return L;
   }
   const eqItemsOf = u => eqGearsOf(u).map(x => x.e);
+  // 2026-12-01 呪われた装備品：解呪すると「+スキルセット」（g.cx：効果がふえる）か「ステータスダウン」（g.cm：ステータス −%）の装備になることがある
+  function gE(g){ const e = EQ_BY[g.k]; if (!e || !g.cx) return e; const f = Object.assign({}, EQ_FX[g.k] || {}); Object.keys(g.cx).forEach(k => { f[k] = (f[k] || 0) + g.cx[k]; }); return Object.assign({}, e, {_fx: f}); }
+  const gTag = g => g.cx ? ' <em class="cxt">✨スキル付き</em>' : g.cm ? ' <em class="cmt">⚠ステータス' + Math.round(g.cm * 100) + '%</em>' : '';
   function unequip(gid){ units.forEach(u => { if (u.wp === gid) delete u.wp; if (u.ar === gid) delete u.ar; if (u.ac) { u.ac = u.ac.map(x => x === gid ? null : x); if (!u.ac.some(Boolean)) delete u.ac; } }); }
   // 武器・防具・アクセのステータスを足したもの（同じ属性は1.2倍）
-  function gearBonus(u){ const s = [0, 0, 0, 0]; eqGearsOf(u).forEach(({e, g}) => { const m = attrOf(u.id) === e.a ? 1.2 : 1; wpnStOf(e, g.p).forEach((v, k) => { s[k] += Math.round(v * m); }); }); return s; }
+  function gearBonus(u){ const s = [0, 0, 0, 0]; eqGearsOf(u).forEach(({e, g}) => { const m = attrOf(u.id) === e.a ? 1.2 : 1; wpnStOf(e, g.p).forEach((v, k) => { s[k] += Math.round(v * m * (1 + (g.cm || 0))); }); }); return s; }
   // ===== 武器の強化（2026-11-16）：＋0〜＋10。1つ上がるごとに武器のステータス＋8%（＋10で×1.8）=====
   //   2026-11-16 本人：強化石（ふつう）＝成功率50%・失敗するとランクダウン（−1）／祝福の強化石＝成功率100%。成功で武器の輝きが変わる
   //   使う数：N・R＝1／SR＝2／MR・LR＝3個。ほかにシルバー。（大成功＝一気に＋2 は入れない：2026-11-23 本人）
@@ -12360,7 +12365,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 工事まわりのボタン（建物の画面・管理事務所で使う）
   function twWorkHTML(i){ const x = town.p[i], tm = ownAny('twtime');
     let h = '<div class="twwork">';
-    if (isBuilding(x)) h += '<b>' + ic('hammer') + ' 工事中（あと' + tLeft(x) + '）</b><div class="twwb"><button data-twtime="' + i + '"' + (tm ? '' : ' disabled') + '>' + ic('twtime') + ' 時短券（1時間）<small>のこり' + tm + '枚</small></button><button class="g" data-twrush="' + i + '">' + ic('rush') + ' すぐ完成<small>' + ic('gold') + twRushGold(x) + '</small></button></div>';
+    if (isBuilding(x)) h += '<b>' + ic('hammer') + ' 工事中（あと' + tLeft(x) + '）</b><div class="twwb"><button data-twtime="' + i + '"' + (tm ? '' : ' disabled') + '>' + ic('twtime') + ' 時短券（1時間）<small>のこり' + tm + '枚</small></button>' + (ownAny('twnow') > 0 ? '<button data-twnow="' + i + '">🎟 すぐ完成券<small>のこり' + ownAny('twnow') + '枚</small></button>' : '') + '<button class="g" data-twrush="' + i + '">' + ic('rush') + ' すぐ完成<small>' + ic('gold') + twRushGold(x) + '</small></button></div>';
     return h + '</div>'; }
   function twSlotHTML(){ const n = twSlots(), it = ownAny('twslot');
     return '<div class="twwork"><b>' + ic('crane') + ' 工事枠 ' + twBusy() + ' / ' + n + '（同時に工事できる数）</b>' + (n < TW_SLOT_MAX ? '<div class="twwb">' + (it ? '<button data-twslot="item">' + ic('twslot') + ' 建築許可証を使う<small>のこり' + it + '枚</small></button>' : '') +
@@ -12644,8 +12649,24 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         if (k === 'stampot') { save('stampot', String((+load('stampot', '0') || 0) + 1)); toast('🧪 ふつうのスタミナポットだった'); }
         else { opReg(k); giveItem(k, 1); const nm = k === 'pot_N' ? 'ふつうの' + potName('N') : opName(k), o = opOf(k); toast((o && o.kind === 'junk' ? '🗑 ' : o && o.kind === 'death' ? '💀 ' : '🧪 ') + nm + (o && o.kind === 'junk' ? '…ハズレ' : o && o.kind === 'death' ? '…持っていくと戦いが終わる' : 'になった！')); }
         saveInv(); drawTown(); }); }
+    if ((t = q('data-ucbuy'))) { const n = +t.dataset.ucbuy || 1, c = UNCURSE_PRICE * n; if (tcN() < c) return;
+      return twAsk('解呪の薬を' + n + '個 買いますか？', '街コイン ' + c.toLocaleString(), () => { if (tcN() < c) return; addTc(-c); giveItem('uncurse', n); saveInv(); toast('⚗️ 解呪の薬 ×' + n); drawTown(); }); }
+    if ((t = q('data-twnow'))) { const i = +t.dataset.twnow; return twAsk('工事すぐ完成券を使って、工事をすぐ終わらせますか？', '工事すぐ完成券×1（のこり' + ownAny('twnow') + '枚）', () => { const x = town.p[i]; if (!isBuilding(x) || ownAny('twnow') <= 0) return; save('twnow', String(ownAny('twnow') - 1)); x.done = Date.now() - 1; saveTown(); toast('⚡ 工事が終わりました！'); twRefresh(); }); }
     if ((t = q('data-fixbuy'))) { const n = +t.dataset.fixbuy || 1, c = FIX_PRICE * n; if (tcN() < c) return;
       return twAsk('修復剤を' + n + '個 買いますか？', '街コイン ' + c.toLocaleString(), () => { if (tcN() < c) return; addTc(-c); giveItem('fixx', n); saveInv(); toast('🩹 修復剤 ×' + n); drawTown(); }); }
+    if ((t = q('data-cubuy'))) { if (tcN() < CURSE_PRICE) return;
+      return twAsk('呪われた装備品を買いますか？', '街コイン ' + CURSE_PRICE.toLocaleString(), () => { if (tcN() < CURSE_PRICE) return; addTc(-CURSE_PRICE); giveItem('cursex', 1); saveInv(); toast('👿 呪われた装備品を買いました。解呪の薬で呪いをとくと使えます'); drawTown(); }); }
+    if ((t = q('data-cuopen'))) { if (!own('cursex') || !own('uncurse')) return;
+      return twAsk('解呪の薬で、呪われた装備品の呪いをときますか？', '解呪の薬 ×1', () => { const r = curseOpen(); if (!r) return;
+        toast((r.ty === '✨スキル付き' ? '✨ スキル付き！ ' : r.ty === '⚠ステータスダウン' ? '⚠ 呪いが残った… ' : '') + EQ_ICON[r.e.s] + ' ' + r.e.n + '（' + r.e.g + '）' + (r.g.cx ? '：' + eqFxLines(gE(r.g)).slice(-Object.keys(r.g.cx).length).join('・') : r.g.cm ? '：ステータス' + Math.round(r.g.cm * 100) + '%' : ''));
+        msgLog('get', '👿 解呪：' + r.e.n + '（' + r.e.g + '・' + r.ty + '）'); drawTown(); }); }
+    if ((t = q('data-otbuy'))) { if (tcN() < OLDTK_PRICE) return;
+      return twAsk('古びたチケットを買いますか？', '街コイン ' + OLDTK_PRICE.toLocaleString(), () => { if (tcN() < OLDTK_PRICE) return; addTc(-OLDTK_PRICE); giveItem('oldtk', 1); saveInv(); toast('🎟 古びたチケットを買いました。修復剤で直すと読めるようになります'); drawTown(); }); }
+    if ((t = q('data-otfix'))) { if (!own('oldtk') || !own('fixx')) return;
+      return twAsk('古びたチケットを修復剤で直しますか？', '修復剤 ×1', () => { if (!own('oldtk') || !own('fixx')) return; useMat('oldtk', 1); useMat('fixx', 1); const k = pickW(OLDTK.map(o => [o[0], o[2]])), o = OLDTK.find(x => x[0] === k);
+        if (k === 'junk') toast('🗑 直してみたら…ただの紙切れだった');
+        else { const n = k === 'gticket' ? 1 + Math.floor(Math.random() * 3) : 1; giveItem(k, n); toast('🎟 ' + o[1].replace(/ 1〜3枚/, '') + ' ×' + n + ' になった！'); msgLog('get', '🎟 古びたチケット：' + o[1].replace(/ 1〜3枚/, '') + ' ×' + n); }
+        saveInv(); drawTown(); }); }
     if ((t = q('data-lbbuy'))) { if (tcN() < LB_PRICE) return;
       return twAsk('変色した召喚券を買いますか？', '街コイン ' + LB_PRICE.toLocaleString(), () => { if (tcN() < LB_PRICE) return; addTc(-LB_PRICE); giveItem('lbx', 1); saveInv(); toast('📜 変色した召喚券を買いました。修復剤で直すと読めるようになります'); drawTown(); }); }
     if ((t = q('data-lbfix'))) { if (!own('lbx') || !own('fixx')) return;
@@ -13963,12 +13984,32 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const RUST_G = [['N', 45], ['R', 30], ['SR', 17], ['MR', 6], ['LR', 2]];   // 上のグレードほど出にくい（%）
   const RUST_P = [['+0', 65], ['+1〜5', 30], ['+10', 5]];                       // 強化値（%）
   const pickW = L => { let r = Math.random() * L.reduce((a, x) => a + x[1], 0); for (const x of L) { r -= x[1]; if (r < 0) return x[0]; } return L[0][0]; };
+  // 2026-12-01 本人「⑦古びたチケット：ゴミあり、遠征即時戻りとか、他にも該当があれば」
+  //   骨董品屋で街コイン10,000。修復剤で直すと下のどれか
+  EX_MAT.oldtk = ['古びたチケット', '🎟', 'q', 2];
+  const OLDTK_PRICE = 10000;
+  const OLDTK = [['junk', 'ゴミ（ただの紙切れ）', 30], ['exticket', '遠征すぐ帰る券（4時間）', 20], ['exnow', '遠征すぐ帰還券（すぐ帰る）', 8], ['twtime', '建築時短券（1時間）', 15], ['twnow', '工事すぐ完成券', 5],
+    ['stamfull', 'スタミナ全回復チケット', 10], ['gticket', 'ガチャチケット 1〜3枚', 8], ['twslot', '建築許可証（工事枠+1）', 2], ['psum', 'ボロボロのペット召喚券', 1], ['ivt', '汚れて読めない招待券', 1]];
+  // 2026-12-01 本人「呪われた装備品：解呪の薬が必要。+スキルセット装備が出る。逆にステータスダウンの武器もでる」
+  //   骨董品屋で街コイン30,000（仮）。解呪の薬（商店で街コイン500）で呪いをとくと、武器・防具・アクセのどれか（N〜LR）
+  //   ✨スキル付き（効果が1〜2つふえる）40%／ふつう 25%／⚠ステータスダウン（−10〜−50%）35%
+  EX_MAT.cursex = ['呪われた装備品', '👿', 'q', 3]; EX_MAT.uncurse = ['解呪の薬', '⚗️', 'q', 1];
+  const CURSE_PRICE = 30000, UNCURSE_PRICE = 500;
+  const CURSE_G = [['N', 30], ['R', 30], ['SR', 25], ['MR', 11], ['LR', 4]], CURSE_T = [['✨スキル付き', 40], ['ふつう', 25], ['⚠ステータスダウン', 35]];
+  const CURSE_FX = [['crit', 3, 10], ['critDmg', 10, 40], ['chgSp', 5, 15], ['chgOg', 5, 15], ['cut', 5, 12], ['heart', 5, 20], ['atkP', 5, 15], ['spdP', 5, 15], ['allP', 3, 8], ['sync', 5, 20], ['low', 10, 25], ['regen', 1, 3]];
+  function curseOpen(){ if (!own('cursex') || !own('uncurse')) return null; const sl = ['w', 'a', 'x'][Math.floor(Math.random() * 3)], g = pickW(CURSE_G), ty = pickW(CURSE_T);
+    const ws = EQ_ALL.filter(e => (e.s || 'w') === sl && e.g === g), e = ws[Math.floor(Math.random() * ws.length)]; if (!e) return null;
+    const x = {}; if (ty === '✨スキル付き') { x.cx = {}; const L = CURSE_FX.slice().sort(() => Math.random() - .5).slice(0, Math.random() < .35 ? 2 : 1); L.forEach(([k, a, b]) => { x.cx[k] = a + Math.floor(Math.random() * (b - a + 1)); }); }
+    else if (ty === '⚠ステータスダウン') x.cm = -(1 + Math.floor(Math.random() * 5)) / 10;
+    useMat('cursex', 1); useMat('uncurse', 1); const gg = gearAdd(e.id, x); saveInv(); return {e, ty, g: gg}; }
   function rustOpen(k){ const sl = RUST[k][1], g = pickW(RUST_G), pz = pickW(RUST_P), p = pz === '+0' ? 0 : pz === '+10' ? 10 : 1 + Math.floor(Math.random() * 5);
     const ws = EQ_ALL.filter(e => (e.s || 'w') === sl && e.g === g), e = ws[Math.floor(Math.random() * ws.length)]; if (!e) return null;
     useMat(k, 1); useMat('polishx', 1); gearAdd(e.id, p ? {p} : {}); saveInv(); return {e, p}; }
   function antShopHTML(){ const rate = L => L.map(([a, b]) => a + ' ' + b + '%').join('・');
     let h = '<h5>🏺 骨董品の買い物 <small>どれも高いけど「可能性を買う」品。街コイン ' + tcN().toLocaleString() + '</small></h5>';
-    h += '<p class="twd"><b>錆びた装備</b>：街コイン' + ANT_PRICE.toLocaleString() + '。研磨剤（商店で街コイン' + POLISH_PRICE + '）で磨くと装備になる<br><small>出るグレード：' + rate(RUST_G) + '<br>強化値：' + rate(RUST_P) + '（+1〜5はどれも同じ確率）</small></p><div class="bindl">';
+    h += '<p class="twd"><b>👿 呪われた装備品</b>：街コイン' + CURSE_PRICE.toLocaleString() + '。解呪の薬（商店で街コイン' + UNCURSE_PRICE + '）で呪いをとくと、武器・防具・アクセのどれかになる<br><small>グレード：' + rate(CURSE_G) + '<br>中身：' + rate(CURSE_T) + '（スキル付きは効果が1〜2つふえる。ステータスダウンは −10〜−50%）</small></p><div class="bindl"><div class="bindr"><span>👿 呪われた装備品 <small>持っている' + own('cursex') + '</small></span><button data-cubuy="1"' + (tcN() >= CURSE_PRICE ? '' : ' disabled') + '>買う</button><button data-cuopen="1"' + (own('cursex') && own('uncurse') ? '' : ' disabled') + '>解呪<small>解呪の薬' + own('uncurse') + '</small></button></div></div>';
+    h += '<p class="twd" style="margin-top:8px"><b>🎟 古びたチケット</b>：街コイン' + OLDTK_PRICE.toLocaleString() + '。修復剤で直すと、どれかのチケットになる<br><small>出るもの：' + rate(OLDTK.map(o => [o[1], o[2]])) + '</small></p><div class="bindl"><div class="bindr"><span>🎟 古びたチケット <small>持っている' + own('oldtk') + '</small></span><button data-otbuy="1"' + (tcN() >= OLDTK_PRICE ? '' : ' disabled') + '>買う</button><button data-otfix="1"' + (own('oldtk') && own('fixx') ? '' : ' disabled') + '>直す<small>修復剤' + own('fixx') + '</small></button></div></div>';
+    h += '<p class="twd" style="margin-top:8px"><b>錆びた装備</b>：街コイン' + ANT_PRICE.toLocaleString() + '。研磨剤（商店で街コイン' + POLISH_PRICE + '）で磨くと装備になる<br><small>出るグレード：' + rate(RUST_G) + '<br>強化値：' + rate(RUST_P) + '（+1〜5はどれも同じ確率）</small></p><div class="bindl">';
     Object.entries(RUST).forEach(([k, [n, , e]]) => { h += '<div class="bindr"><span>' + e + ' ' + n + ' <small>持っている' + own(k) + '</small></span><button data-antbuy="' + k + '"' + (tcN() >= ANT_PRICE ? '' : ' disabled') + '>買う</button><button data-rustuse="' + k + '"' + (own(k) && own('polishx') ? '' : ' disabled') + '>磨く<small>研磨剤' + own('polishx') + '</small></button></div>'; });
     h += '</div><p class="twd" style="margin-top:8px"><b>🧪 賞味期限切れのポッド</b>：街コイン' + OP_PRICE.toLocaleString() + '。修復剤（商店で街コイン' + FIX_PRICE + '）で直すと、ここでしか出ないポッドのどれかになる（ふつうのポット・ゴミも多い）<br><small>出るもの：' + OP.map(o => o[1].replace('（ふつう）', '') + ' ' + o[2] + '%').join('・') + '<br>数値は ' + OP.filter(o => o[3] != null && o[0] !== 'death').map(o => o[1] + ' ' + opRng(o)).join('／') + '（大きいほど出にくい）。戦いのポッドは「持っていくアイテム」に入れると自動で使う（10秒）</small></p><div class="bindl"><div class="bindr"><span>' + ic('opx') + ' 賞味期限切れのポッド <small>持っている' + own('opx') + '</small></span><button data-opbuy="1"' + (tcN() >= OP_PRICE ? '' : ' disabled') + '>買う</button><button data-opfix="1"' + (own('opx') && own('fixx') ? '' : ' disabled') + '>直す<small>修復剤' + own('fixx') + '</small></button></div></div>';
     h += '<p class="twd" style="margin-top:8px"><b>🎫 ボロボロのペット召喚券</b>：街コイン' + PSUM_PRICE.toLocaleString() + '。修復剤で直すと、ペットショップにはいない子を呼べる（干支のペット〜幻想のペット。幻想のペットは効果2倍。同じ子が出たら、なつき度+5）<br><small>出るもの：' + psumOdds().map(o => o[1] + ' ' + o[2] + '%').join('・') + '</small></p><div class="bindl"><div class="bindr"><span>🎫 ボロボロのペット召喚券 <small>持っている' + own('psum') + '・ペット枠 ' + petSlots() + ' / 3' + (petSlots() >= 3 ? '（最大なので追加券は出ません）' : '') + '</small></span><button data-psbuy="1"' + (tcN() >= PSUM_PRICE ? '' : ' disabled') + '>買う</button><button data-psfix="1"' + (own('psum') && own('fixx') ? '' : ' disabled') + '>直す<small>修復剤' + own('fixx') + '</small></button></div></div>';
@@ -13979,7 +14020,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     h += '<div class="bindl"></div><p class="twd" style="margin-top:8px"><b>✉️ 汚れて読めない招待券</b>：街コイン' + IV_PRICE.toLocaleString() + '。洗浄剤（商店で街コイン' + WASH_PRICE + '）で洗うと、どれかの招待券になる。遠征の「' + EX_STAGES.find(x => x.inv).n + '」に行ける（券1枚で1チーム・同時に' + IV_MAX + 'チームまで）<br><small>出る券：' + rate(IV_G) + '<br>もらえるもの：シルバー ' + IV_SV[0].toLocaleString() + '（ノーマル）〜' + IV_SV[5].toLocaleString() + '（ゴッド）・経験値 +110%〜+500%・アイテムが出る率と個数 ×1.3〜×1.8</small></p><div class="bindl"><div class="bindr"><span>✉️ 汚れて読めない招待券 <small>持っている' + own('ivt') + '</small></span><button data-ivbuy="1"' + (tcN() >= IV_PRICE ? '' : ' disabled') + '>買う</button><button data-ivclean="1"' + (own('ivt') && own('washx') ? '' : ' disabled') + '>洗う<small>洗浄剤' + own('washx') + '</small></button></div>' +
       '<div class="bindr"><span>💌 持っている券 <small>' + IV_G.map(([n], g) => n + ' ' + own('ivt_' + g)).join('・') + '</small></span></div>';
     return h + '</div>'; }
-  function polishHTML(){ return polishHTML0() + '<h5>🩹 修復剤 <small>骨董品屋の賞味期限切れのポッドを直すのに使う。1個 街コイン' + FIX_PRICE + '</small></h5><p class="twd">持っている ' + own('fixx') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-fixbuy="' + n + '"' + (tcN() >= FIX_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (FIX_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>' + '<h5>🧽 洗浄剤 <small>骨董品屋の汚れて読めない招待券を洗うのに使う。1個 街コイン' + WASH_PRICE + '</small></h5><p class="twd">持っている ' + own('washx') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-washbuy="' + n + '"' + (tcN() >= WASH_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (WASH_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>'; }
+  function polishHTML(){ return polishHTML0() + '<h5>⚗️ 解呪の薬 <small>骨董品屋の呪われた装備品の呪いをとく。1個 街コイン' + UNCURSE_PRICE + '</small></h5><p class="twd">持っている ' + own('uncurse') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-ucbuy="' + n + '"' + (tcN() >= UNCURSE_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (UNCURSE_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>' + '<h5>🩹 修復剤 <small>骨董品屋の賞味期限切れのポッドを直すのに使う。1個 街コイン' + FIX_PRICE + '</small></h5><p class="twd">持っている ' + own('fixx') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-fixbuy="' + n + '"' + (tcN() >= FIX_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (FIX_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>' + '<h5>🧽 洗浄剤 <small>骨董品屋の汚れて読めない招待券を洗うのに使う。1個 街コイン' + WASH_PRICE + '</small></h5><p class="twd">持っている ' + own('washx') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-washbuy="' + n + '"' + (tcN() >= WASH_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (WASH_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>'; }
   function polishHTML0(){ return '<h5>🧴 研磨剤 <small>骨董品屋の錆びた装備を磨くのに使う。1個 街コイン' + POLISH_PRICE + '</small></h5><p class="twd">持っている ' + own('polishx') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-polbuy="' + n + '"' + (tcN() >= POLISH_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (POLISH_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>'; }
   function bindDo(kd, T, n){ const c = skbCost(kd, T), p = bindP(kd, T), loss = kd === 'antique' ? .5 : .2; let ok = 0, ng = 0, used = 0;
     for (let i = 0; i < n; i++) { if (own('skb_f') - used < c) break; if (Math.random() < p) { ok++; used += c; } else { ng++; used += Math.max(1, Math.round(c * loss)); } }
@@ -14218,19 +14259,19 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     } else if (detTab === 'evo') {
       h += evoHTML(u);
     } else if (detTab === 'equip') {
-      const acc = accN(u), eqSt = (e, g) => { const m = attrOf(c.id) === e.a ? 1.2 : 1; return wpnStOf(e, g.p | 0).map(v => Math.round(v * m)); };
+      const acc = accN(u), eqSt = (e, g) => { const m = attrOf(c.id) === e.a ? 1.2 : 1; return wpnStOf(e, g.p | 0).map(v => Math.round(v * m * (1 + (g.cm || 0)))); };
       const stTxt = (e, g) => ST_NAME.map((n, k) => { const v = eqSt(e, g)[k]; return v ? n + '+' + v : ''; }).filter(Boolean).join('　');
-      const slot = (gid, offAttr) => { const g = gid ? gearOf(gid) : null, e = g ? EQ_BY[g.k] : null; if (!e) return '<div class="eqslot">なし</div>';
+      const slot = (gid, offAttr) => { const g = gid ? gearOf(gid) : null, e = g ? gE(g) : null; if (!e) return '<div class="eqslot">なし</div>';
         const fx = eqFxLine(e);
-        return '<div class="eqslot on">' + wpnPic(e, 'big', g.p | 0) + '<b>' + e.n + plusTxt(g.p | 0) + '</b> <small>' + e.g + '・' + e.t + '・' + ATTR[e.a].n + '属性' + (attrOf(c.id) === e.a ? '（同じ属性 ×1.2）' : '') + '</small><div>' + stTxt(e, g) + '</div>' +
+        return '<div class="eqslot on">' + wpnPic(e, 'big', g.p | 0) + '<b>' + e.n + plusTxt(g.p | 0) + '</b>' + gTag(g) + ' <small>' + e.g + '・' + e.t + '・' + ATTR[e.a].n + '属性' + (attrOf(c.id) === e.a ? '（同じ属性 ×1.2）' : '') + '</small><div>' + stTxt(e, g) + '</div>' +
           (fx ? '<div class="eqfx">' + fx + (e.s === 'w' && !canMainId(c.id) ? '<br><small>このキャラは奥義がないので発動しません</small>' : '') + '</div>' : '') + '<button ' + offAttr + '>外す</button></div>'; };
       const ogArm = armOfUnit(u) && EQ_FX[armOfUnit(u).id] && EQ_FX[armOfUnit(u).id].og && !canMainId(c.id);
       h += '<div class="dsec"><h4>武器</h4>' + slot(u.wp, 'data-eq="off"') + '</div>' +
         '<div class="dsec"><h4>防具</h4>' + slot(u.ar, 'data-eqa="off"') + (ogArm ? '<p class="dnote">このキャラは奥義がないので、「奥義のとき」の効果は発動しません</p>' : '') + '</div>' +
         '<div class="dsec"><h4>アクセ（' + acc + ' / 2枠）</h4>' + (acc ? [0, 1].slice(0, acc).map(i => slot((u.ac || [])[i], 'data-eqx="off:' + i + '"')).join('') : '<div class="eqslot">LV10で1つ目、LV30で2つ目の枠がひらきます</div>') + (acc === 1 ? '<p class="dnote">2つ目の枠はLV30でひらきます</p>' : '') + '</div>';
       const listOf = (s2, attr, cur) => { const mine = gear.filter(g => EQ_BY[g.k] && EQ_BY[g.k].s === s2).sort((a, b) => GT[EQ_BY[b.k].g] - GT[EQ_BY[a.k].g] || (b.p | 0) - (a.p | 0));
-        return mine.length ? mine.map(g => { const ww = EQ_BY[g.k], us = gearUser(g.g), on = cur(g.g), fx = eqFxLine(ww);
-          return '<button class="eqitem' + (on ? ' on' : '') + '" ' + attr + '="' + g.g + '">' + wpnPic(ww, '', g.p | 0) + '<b>' + ww.n + plusTxt(g.p | 0) + '</b><small>' + ww.g + '・' + ww.t + '・' + ATTR[ww.a].n + (ww.a === attrOf(c.id) ? '★' : '') + '　' + wpnLineP(ww, g.p | 0) + (fx ? '<br>' + fx : '') + '</small>' + (us ? '<em>' + (us.u === u.u ? '装備中' : fullName(ALLC[ciOf(us)]) + 'が装備中') + '</em>' : '') + '</button>'; }).join('') : '<p>まだ持っていません。</p>'; };
+        return mine.length ? mine.map(g => { const ww = EQ_BY[g.k], us = gearUser(g.g), on = cur(g.g), fx = eqFxLine(gE(g));
+          return '<button class="eqitem' + (on ? ' on' : '') + '" ' + attr + '="' + g.g + '">' + wpnPic(ww, '', g.p | 0) + '<b>' + ww.n + plusTxt(g.p | 0) + gTag(g) + '</b><small>' + ww.g + '・' + ww.t + '・' + ATTR[ww.a].n + (ww.a === attrOf(c.id) ? '★' : '') + '　' + wpnLineP(ww, g.p | 0) + (fx ? '<br>' + fx : '') + '</small>' + (us ? '<em>' + (us.u === u.u ? '装備中' : fullName(ALLC[ciOf(us)]) + 'が装備中') + '</em>' : '') + '</button>'; }).join('') : '<p>まだ持っていません。</p>'; };
       h += '<div class="dsec"><h4>持っている武器</h4>' + listOf('w', 'data-eq', gid => u.wp === gid) + '</div>' +
         '<div class="dsec"><h4>持っている防具</h4>' + listOf('a', 'data-eqa', gid => u.ar === gid) + '</div>' +
         '<div class="dsec"><h4>持っているアクセ</h4><p class="dnote">押すと空いている枠に付けます。付けているものをもう一度押すと外れます。</p>' + listOf('x', 'data-eqx', gid => (u.ac || []).includes(gid)) +
