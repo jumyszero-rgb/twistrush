@@ -6580,6 +6580,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (slowUntil) { slowUntil += d; slowLast += d; }
     if (atkUntil) atkUntil += d; if (defUntil) defUntil += d; skLast += d;
     Object.values(zbuf).forEach(b => { if (b[1]) b[1] += d; });
+    try { Object.values(potb).forEach(b => { if (b[1]) b[1] += d; }); if (potDD[1]) potDD[1] += d; } catch (_) {}
     if (ebuf[1]) ebuf[1] += d; if (tslow[1]) tslow[1] += d; if (tstop) tstop += d;
     lapStart += d; lastStackTick += d; runStart += d; if (confirmUntil) confirmUntil += d; if (rushFrom) rushFrom += d;
     if (warnNext) warnNext += d;
@@ -6621,7 +6622,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   let stam;                                     // 読み込みは初めて使うときに（loadJ はこのあとで決まるため）
   function stamNow(){
     if (stam === undefined) stam = loadJ('stam', null);
-    const mx = stamMax(), gi = gradeIdx(), t = Date.now(), step = STAM_REGEN_MIN * 60000;
+    const mx = stamMax(), gi = gradeIdx(), t = Date.now(), step = STAM_REGEN_MIN * 60000 / stxF();
     if (!stam || typeof stam.v !== 'number') stam = {v: mx * STAM_FIRST, t, g: gi, first: 1};   // はじめての人：上限の10倍をプレゼント（上限をこえた分は回復しないで減っていく）
     if (gi < (stam.g | 0)) stam.g = gi;           // グレードの決め方が変わって下がったときは合わせる
     if (gi > (stam.g | 0)) { stam.v = Math.max(stam.v, mx); stam.g = gi; stam.t = t; toast('グレードアップ！スタミナが満タンになりました（上限 ' + mx + '）'); }   // グレードが上がったら満タン
@@ -6630,7 +6631,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     save('stam', JSON.stringify(stam));
     return stam.v;
   }
-  const stamWait = () => { const v = stamNow(); if (v >= stamMax()) return 0; return Math.max(0, STAM_REGEN_MIN * 60000 - (Date.now() - stam.t)); };
+  const stamWait = () => { const v = stamNow(); if (v >= stamMax()) return 0; return Math.max(0, STAM_REGEN_MIN * 60000 / stxF() - (Date.now() - stam.t)); };
+  function stxF(){ try { const x = loadJ('stamx', null); return x && x.end > Date.now() ? x.f : 1; } catch (_) { return 1; } }
   const mmss = ms => { const s2 = Math.ceil(ms / 1000); return Math.floor(s2 / 60) + ':' + String(s2 % 60).padStart(2, '0'); };
   function drawStam(){
     const el = $('storyStam'); if (!el) return;
@@ -6659,6 +6661,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         const b = e.target.closest('[data-sb]'); if (!b || b.disabled) return;
         const [cur, k] = b.dataset.sb.split(':'), pk = STAM_PACKS[+k];
         if (cur === 'food') { const f = FOOD.find(x => x[0] === k); if (!f || own(k) <= 0) return; useMat(k, 1); saveInv(); stamAdd(f[2], f[1] + 'を食べた！ スタミナ +' + f[2] + '（のこり ' + own(k) + '個）'); return; }
+        if (cur === 'op') { const o = opOf(k); if (!o || own(k) <= 0) return; useMat(k, 1); saveInv();
+          if (o.kind === 'stam') stamAdd(o.v, opName(k) + 'を使った！ スタミナ +' + o.v);
+          else { stamNow(); save('stamx', JSON.stringify({f: o.v / 10, end: Date.now() + 3600000})); toast('1時間、スタミナの回復が ×' + o.v / 10 + ' になりました'); drawStam(); }
+          drawStamShop(); return; }
         if (cur === 'pot') { if (stamPots() <= 0) return; save('stampot', String(stamPots() - 1)); stamAdd(STAM_POT, 'スタミナ +' + STAM_POT + '（スタミナポット のこり ' + stamPots() + '個）'); return; }
         b.disabled = true;
         if (cur === 'gold') { if (await spendGold(pk.gold, 'stamina')) stamAdd(pk.n); else drawStamShop(); return; }
@@ -6676,6 +6682,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const sl = stamSilverLeft(), md = rankTok() ? stamMedal : null;
     o.innerHTML = '<div class="ss-card"><h3>⚡ スタミナ回復</h3><p class="ss-now">いま ⚡<b>' + stamNow() + '</b> / ' + stamMax() + '（上限をこえて回復できます）</p>' +
       (stamPots() > 0 ? '<button class="ss-pot" data-sb="pot:0"><img src="' + STAMPOT_IMG + '" alt="">スタミナポットを使う（+' + STAM_POT + '）<small>のこり ' + stamPots() + '個</small></button>' : '') +
+      (stxF() > 1 ? '<p class="ss-now">🧪 スタミナの回復 ×' + stxF() + '（のこり ' + mmss(loadJ('stamx', {end: 0}).end - Date.now()) + '）</p>' : '') + Object.keys(inv).filter(k => /^op_stamx?_/.test(k) && own(k) > 0).map(k => '<button class="ss-pot" data-sb="op:' + k + '">🧪 ' + opName(k) + 'を使う<small>のこり ' + own(k) + '個</small></button>').join('') +
       FOOD.filter(f => own(f[0]) > 0).map(f => '<button class="ss-pot" data-sb="food:' + f[0] + '">' + ic('meat') + f[1] + 'を食べる（+' + f[2] + '）<small>のこり ' + own(f[0]) + '個</small></button>').join('') +
       '<div class="ss-wal"><span>🟡 ゴールド ' + gold.toLocaleString() + '</span><span>⚪ シルバー ' + coins.toLocaleString() + '</span><span>🏅 メダル ' + (md == null ? '—' : md.toLocaleString()) + '</span></div>' +
       STAM_PACKS.map((pk, k) => '<div class="ss-row"><b>⚡+' + pk.n + '</b>' +
@@ -8176,7 +8183,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.429';
+  const APP_VER = '0.9.430';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -8966,6 +8973,39 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   if (inv.charm) { coins += 200 * (inv.charm | 0); save('coins', String(coins)); delete inv.charm; save('inv', JSON.stringify(inv)); setTimeout(() => { try { toast('「お守り」はなくなりました。持っていた分はシルバーでお返ししました'); } catch (_) {} }, 3000); }
   let loadout = (loadJ('loadout', []) || []).map(k => k === 'refresh' ? 'refresh50' : k).filter(k => ITEMS[k]).slice(0, LOAD_MAX);
   const own = k => Math.max(0, inv[k] | 0);
+  // ===== 骨董品屋②：賞味期限切れのポッド（2026-12-01 本人）=====
+  //   骨董品屋で街コイン10,000。修復剤（商店で街コイン100）で直すと、ここでしか出ないオーバー性能のポッドのどれかになる（ふつうのポット・ゴミも多い）
+  //   キー：op_<種類>_<数値>。戦いのポッドは「持っていくアイテム」に入れると自動で使う（効果は10秒）。デスポッドを持って戦いに行くと即時終了
+  //   [種類, 名前, 出る率%, 最小, 最大, きざみ, 戦いで使う, 説明（v→文字）]
+  const OP = [
+    ['junk', 'ゴミポッド', 30], ['stampot', 'スタミナポット（ふつう）', 12], ['pot_N', '経験値ポット（小）（ふつう）', 10],
+    ['stam', 'スタミナポッド', 10, 10, 1000, 10, 0, v => 'スタミナ +' + v],
+    ['stamx', 'スタミナ回復上昇ポッド', 5, 15, 100, 5, 0, v => '1時間 スタミナの回復が ×' + v / 10],
+    ['heal', '回復ポッド', 7, 10, 100, 5, 1, v => 'カラーHPを' + v + '%回復（すぐ）'],
+    ['dmg', 'ダメージポッド', 5, 5, 30, 1, 1, v => '敵の全色に' + v + '%ダメージ（すぐ）'],
+    ['spd', 'スピードポッド', 4, 5, 50, 5, 1, v => '10秒 スピード +' + v + '%'],
+    ['def', '防御アップポッド', 3, 110, 3000, 10, 1, v => '10秒 防御 ' + v + '%（受けるダメージ ÷' + (v / 100) + '）'],
+    ['atk', '攻撃アップポッド', 3, 110, 1000, 10, 1, v => '10秒 攻撃 ' + v + '%'],
+    ['spdD', 'スピードダウンポッド', 3, 5, 50, 5, 1, v => '10秒 スピード −' + v + '%（自分に）'],
+    ['defD', '防御ダウンポッド', 3, 10, 200, 10, 1, v => '10秒 防御 −' + v + '%（受けるダメージ ×' + (1 + v / 100) + '）'],
+    ['atkD', '攻撃ダウンポッド', 3, 10, 90, 10, 1, v => '10秒 攻撃 −' + v + '%（自分に）'],
+    ['death', 'デスポッド', 2, 0, 0, 1, 1, () => '持って戦いに行くと、その場で戦いが終わる（負け）']];
+  const opOf = k => { const m = /^op_([a-zA-Z]+)_?(\d*)$/.exec(k || ''); if (!m) return null; const d = OP.find(o => o[0] === m[1]); return d ? {d, kind: m[1], v: +m[2] || 0} : null; };
+  const opName = k => { const o = opOf(k); if (!o) return k; return o.d[1] + (o.d[7] && o.kind !== 'death' ? '（' + o.d[7](o.v).replace(/（.*）/, '') + '）' : ''); };
+  const opRng = o => { const u = {stam: ['+', ''], stamx: ['×', ''], heal: ['', '%'], dmg: ['', '%'], spd: ['+', '%'], def: ['', '%'], atk: ['', '%'], spdD: ['−', '%'], defD: ['−', '%'], atkD: ['−', '%']}[o[0]] || ['', '']; const f = v => u[0] + (o[0] === 'stamx' ? v / 10 : v) + u[1]; return f(o[3]) + '〜' + f(o[4]); };
+  const opBat = k => { const o = opOf(k); return !!(o && o.d[6]); };
+  const OP_IMG = {heal: 'refresh', dmg: 'bomb', spd: 'speedup', def: 'shield', atk: 'star9', spdD: 'slow', defD: 'ice', atkD: 'slow', death: 'bomb'};
+  function opReg(k){ const o = opOf(k); if (!o) return;
+    if (o.d[6]) ITEMS[k] = {name: opName(k), price: 0, desc: o.d[7](o.v) + '（骨董品屋のポッド）', img: OP_IMG[o.kind], op: 1};
+    try { EX_MAT[k] = [opName(k), o.kind === 'junk' ? '🗑' : o.kind === 'death' ? '💀' : '🧪', 'q', o.kind === 'junk' ? 0 : 3]; } catch (_) {} }
+  Object.keys(inv).forEach(k => { if (k.startsWith('op_')) opReg(k); });
+  function opRoll(){   // 修復したときの中身
+    const tot = OP.reduce((a, o) => a + o[2], 0); let r = Math.random() * tot, d = OP[0]; for (const o of OP) { r -= o[2]; if (r < 0) { d = o; break; } }
+    if (d[0] === 'stampot' || d[0] === 'pot_N') return d[0];
+    if (d[3] == null || d[0] === 'death') return 'op_' + d[0] + (d[0] === 'death' ? '' : '');
+    const v = Math.round((d[3] + (d[4] - d[3]) * Math.pow(Math.random(), 3)) / d[5]) * d[5];   // 大きい数ほど出にくい
+    return 'op_' + d[0] + '_' + Math.min(d[4], Math.max(d[3], v));
+  }
   function saveInv(){ save('inv', JSON.stringify(inv)); }
   function useInv(k){ inv[k] = Math.max(0, own(k) - 1); saveInv(); }
   // ユーザー経験値：はじめて読むとき、前のデータはクリアした面の数から決める（ふつう10・ボス20）
@@ -9673,7 +9713,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const box = $('loadout'); if (!box) return;
     loadout = loadout.filter(k => own(k) > 0);
     box.innerHTML = '<div class="lh"><span>持っていくアイテム（' + LOAD_MAX + '種類まで・各1個。ピンチのとき自動で使う）</span><button id="loadShop">ショップ</button></div>' +
-      '<div class="grid">' + ITEM_KEYS.map(k => '<div class="lslot' + (loadout.includes(k) ? ' on' : '') + (own(k) ? '' : ' zero') + '" data-k="' + k + '" role="button" aria-label="' + ITEMS[k].name + '">' +
+      '<div class="grid">' + ITEM_KEYS.concat(Object.keys(inv).filter(k => opBat(k) && own(k) > 0 && ITEMS[k])).map(k => '<div class="lslot' + (loadout.includes(k) ? ' on' : '') + (own(k) ? '' : ' zero') + '" data-k="' + k + '" role="button" aria-label="' + ITEMS[k].name + '">' +
         '<img src="' + itemImg(k) + '" alt=""><b>' + own(k) + '</b>' + (ITEMS[k].pct ? '<i>' + Math.round(ITEMS[k].pct * 100) + '%</i>' : '') + '</div>').join('') + '</div>' +
       '<div class="lt">' + (loadTip || (loadout.length ? '持っていく：' + loadout.map(k => ITEMS[k].name).join('・') : 'アイテムを押すと選べます。使ったときだけ1個減ります。')) + '</div>';
     $('loadShop').addEventListener('click', openShop);
@@ -9695,6 +9735,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     itemsStop();
     runItems = gameMode === 'story' ? loadout.filter(k => own(k) > 0) : [];
     drawItemBar(); skillReset();
+    const dk = runItems.find(k => /^op_death/.test(k));
+    if (dk) setTimeout(() => { if (!running || gameMode !== 'story' || usedItems.has(dk)) return; spend(dk); toast('💀 デスポッドが割れた…！ 戦いが終わりました'); stacks = stacks.map(() => CFG.STACK_MAX); updateGauges(); finish(); }, 1500);
   }
   function itemsStop(){
     slowUntil = 0; bombPick = false; atkUntil = 0; defUntil = 0;
@@ -9718,12 +9760,22 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     useItem(b.dataset.k);
   });
   function spend(k){ useInv(k); usedItems.add(k); drawItemBar(); }
+  function opUse(k, t){ const o = opOf(k); if (!o) return; const v = o.v, end = t + 10000;
+    if (o.kind === 'heal') { const was = stacks.slice(); stacks = stacks.map(x => Math.max(0, x - Math.ceil(x * v / 100 - 1e-9))); updateGauges(); was.forEach((x, i) => { const d = x - stacks[i]; if (d) { popMinus(i, d); bump(i); } }); }
+    else if (o.kind === 'dmg') directDmg(v / 100);
+    else if (o.kind === 'spd') potb.spd = [1 + v / 100, end]; else if (o.kind === 'spdD') potb.spd = [1 - v / 100, end];
+    else if (o.kind === 'atk') potb.atk = [v / 100, end]; else if (o.kind === 'atkD') potb.atk = [1 - v / 100, end];
+    else if (o.kind === 'def') potb.def = [v / 100, end]; else if (o.kind === 'defD') potDD = [1 + v / 100, end];
+    else return;
+    pops.push({text: '🧪 ' + o.d[1] + '！', style: 'special', r: 2.4, c: 2.5, row: 0, n: 1, t, big: true});
+    sndSpeed(); spend(k); }
   function useItem(k){
     if (!running || !ITEMS[k]) return;
     if (k === 'bomb' && bombPick) { bombPick = false; document.body.classList.remove('bombpick'); resumeClock(); drawItemBar(); toast('カラーボムをやめました'); return; }
     if (usedItems.has(k) || own(k) <= 0) { toast('このアイテムはもう使いました'); return; }
     const t = now();
     if (k === 'charm') { toast('お守りは負けそうなときに自動で使われます'); return; }
+    if (ITEMS[k].op) { opUse(k, t); return; }
     if (ITEMS[k].pct) {                                  // リフレッシュ30/50/80/100：たまった分をその割合だけ減らす
       const was = stacks.slice(), p = ITEMS[k].pct;
       stacks = stacks.map(v => Math.max(0, v - Math.ceil(v * p - 1e-9))); updateGauges();
@@ -9770,7 +9822,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (phase !== 'idle' || confirmUntil || bombPick || t - autoLast < 2500) return;
     const mx = Math.max(...stacks);
     for (const k of runItems) {
-      if (usedItems.has(k) || own(k) <= 0 || AUTO_TH[k] == null || mx < AUTO_TH[k]) continue;
+      const th = AUTO_TH[k] != null ? AUTO_TH[k] : opBat(k) ? (opOf(k).kind === 'heal' ? 22 : opOf(k).kind === 'death' ? null : 15) : null;
+      if (usedItems.has(k) || own(k) <= 0 || th == null || mx < th) continue;
       autoLast = t;
       if (k === 'bomb') {   // いちばんたまっている色で、盤面にあるもの
         const have = new Set(); for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const v = grid[r][c]; if (v != null && v !== GOLD && v !== HEART && v !== GHEART) have.add(v); }
@@ -10524,11 +10577,13 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const BOSS_AD = 0.17;   // 2026-11-27 本人「ボス戦は2〜3分」：0.5→0.17（試し戦いで必要戦闘力ちょうどのとき2〜3分）
   const adMul = () => curStage && curStage.kind === 'boss' ? BOSS_AD : 1;
   const storyV3 = () => gameMode === 'story' && !!curStage;
-  function incoming(n){ if (!statOn()) return n;
+  function incoming(n){ return incoming0(n) * (statOn() ? potIn() : 1); }
+  function incoming0(n){ if (!statOn()) return n;
     if (storyV3()) { const ea = runEn[1] * ebm() * adMul() * enK('atk'), md = myDef() * adMul(); return n * ea * ratioC(ea / Math.max(1, md)) * runAttr.inn * (1 - (eqT.cut || 0) / 100) * (on2(guard) ? 1 - guard[0] : 1) * rampMul() / Math.max(1, runMy[0]) * STACK_K; }
     const pts = n * runEn[1] * corr(runEn[1], myDef()) * runAttr.inn * (1 - (eqT.cut || 0) / 100); return pts / unitPts() / (gameMode === 'story' ? FIGHT_T : 1); }
   // 与えるダメージ：敵のHPの1目もり＝敵の体力（同じステータスならブロック1個で1目もり）
-  function outgoing(d){ if (!statOn()) return d * atkMul(); if (storyV3()) { const ma = myAtk() * adMul(), ed = runEn[2] * adMul() * enK('def') * (on2(defPierce) ? 1 - defPierce[0] : 1); return d * ma * ratioC(ma / Math.max(1, ed)) * attrOut() * rampMul() / Math.max(1, runEn[0]); } return d * myAtk() * corr(myAtk(), runEn[2]) * runAttr.out / Math.max(1, runEn[0]); }
+  function outgoing(d){ return outgoing0(d) * potM('atk'); }
+  function outgoing0(d){ if (!statOn()) return d * atkMul(); if (storyV3()) { const ma = myAtk() * adMul(), ed = runEn[2] * adMul() * enK('def') * (on2(defPierce) ? 1 - defPierce[0] : 1); return d * ma * ratioC(ma / Math.max(1, ed)) * attrOut() * rampMul() / Math.max(1, runEn[0]); } return d * myAtk() * corr(myAtk(), runEn[2]) * runAttr.out / Math.max(1, runEn[0]); }
   const enUnitPts = () => statOn() ? Math.max(1, runEn[0]) : 1;
   // スピード：自分が速いほど、外周の光とカラーHPの時計がゆっくりになる
   // 2026-11-20 本人：1エリアのふつうルートは、強さ（戦闘力）はそのままで、敵の速さだけ下げる（練習用。弱すぎると案内の途中で勝ってしまうため）
@@ -10902,6 +10957,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const EX_MAT_CAT = {f: '料理', r: '街の素材', w: '武器素材', a: '防具素材', x: 'アクセ素材', s: '属性石', l: '伝説素材', e: '進化素材', u: '強化素材'};
   // 2026-11-23 本人「進化は今は鍵つきにして伏せておく」：タブ・投票は🔒で押せない。進化素材は遠征・アイテムガチャで出さない
   const EVO_LOCK = false;   // 2026-11-25：いちご・モカの2段階の進化を入れたので、進化素材を出す
+  EX_MAT.opx = ['賞味期限切れのポッド', '🧪', 'q', 2]; EX_MAT.fixx = ['修復剤', '🩹', 'q', 1];
+  const OP_PRICE = 10000, FIX_PRICE = 100;
+  Object.keys(inv).forEach(k => { if (k.startsWith('op_')) opReg(k); });
   // 2026-12-01 本人「シルバー3000は貰える額。貰える相当数で価格を決めて。券はランダムで、洗浄剤を使って招待券になる。骨董品屋は全てランダム」
   //   汚れて読めない招待券（骨董品屋で街コイン10,000）＋洗浄剤（商店で街コイン100）→ 招待券（ノーマル〜ゴッド）のどれか
   //   グレードで：シルバー3,000〜12,000（12時間のとき）・経験値+110%〜+500%・アイテムが出る率と個数 ×1.3〜×1.8。ほかの遠征の枠とは別に3チームまで
@@ -12482,6 +12540,15 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       return twAsk(RUST[k][0] + 'を買いますか？', '街コイン ' + ANT_PRICE.toLocaleString(), () => { if (tcN() < ANT_PRICE) return; addTc(-ANT_PRICE); giveItem(k, 1); saveInv(); toast(RUST[k][2] + ' ' + RUST[k][0] + 'を買いました'); drawTown(); }); }
     if ((t = q('data-ivbuy'))) { if (tcN() < IV_PRICE) return;
       return twAsk('汚れて読めない招待券を買いますか？', '街コイン ' + IV_PRICE.toLocaleString(), () => { if (tcN() < IV_PRICE) return; addTc(-IV_PRICE); giveItem('ivt', 1); saveInv(); toast('✉️ 汚れて読めない招待券を買いました。洗浄剤で洗うと読めるようになります'); drawTown(); }); }
+    if ((t = q('data-opbuy'))) { if (tcN() < OP_PRICE) return;
+      return twAsk('賞味期限切れのポッドを買いますか？', '街コイン ' + OP_PRICE.toLocaleString(), () => { if (tcN() < OP_PRICE) return; addTc(-OP_PRICE); giveItem('opx', 1); saveInv(); toast('🧪 賞味期限切れのポッドを買いました。修復剤で直すと中身がわかります'); drawTown(); }); }
+    if ((t = q('data-opfix'))) { if (!own('opx') || !own('fixx')) return;
+      return twAsk('賞味期限切れのポッドを修復剤で直しますか？', '修復剤 ×1', () => { if (!own('opx') || !own('fixx')) return; const k = opRoll(); useMat('opx', 1); useMat('fixx', 1);
+        if (k === 'stampot') { save('stampot', String((+load('stampot', '0') || 0) + 1)); toast('🧪 ふつうのスタミナポットだった'); }
+        else { opReg(k); giveItem(k, 1); const nm = k === 'pot_N' ? 'ふつうの' + potName('N') : opName(k), o = opOf(k); toast((o && o.kind === 'junk' ? '🗑 ' : o && o.kind === 'death' ? '💀 ' : '🧪 ') + nm + (o && o.kind === 'junk' ? '…ハズレ' : o && o.kind === 'death' ? '…持っていくと戦いが終わる' : 'になった！')); }
+        saveInv(); drawTown(); }); }
+    if ((t = q('data-fixbuy'))) { const n = +t.dataset.fixbuy || 1, c = FIX_PRICE * n; if (tcN() < c) return;
+      return twAsk('修復剤を' + n + '個 買いますか？', '街コイン ' + c.toLocaleString(), () => { if (tcN() < c) return; addTc(-c); giveItem('fixx', n); saveInv(); toast('🩹 修復剤 ×' + n); drawTown(); }); }
     if ((t = q('data-ivclean'))) { if (!own('ivt') || !own('washx')) return;
       return twAsk('汚れて読めない招待券を洗浄剤で洗いますか？', '洗浄剤 ×1', () => { if (!own('ivt') || !own('washx')) return; const tot = IV_G.reduce((a, x) => a + x[1], 0); let r = Math.random() * tot, g = 0; while (g < 5 && r >= IV_G[g][1]) { r -= IV_G[g][1]; g++; }
         useMat('ivt', 1); useMat('washx', 1); giveItem('ivt_' + g, 1); saveInv(); toast('💌 招待券（' + IV_G[g][0] + '）が読めるようになった！' + (g >= 4 ? ' 大当たり！' : '')); drawTown(); }); }
@@ -13781,10 +13848,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     let h = '<h5>🏺 骨董品の買い物 <small>どれも高いけど「可能性を買う」品。街コイン ' + tcN().toLocaleString() + '</small></h5>';
     h += '<p class="twd"><b>錆びた装備</b>：街コイン' + ANT_PRICE.toLocaleString() + '。研磨剤（商店で街コイン' + POLISH_PRICE + '）で磨くと装備になる<br><small>出るグレード：' + rate(RUST_G) + '<br>強化値：' + rate(RUST_P) + '（+1〜5はどれも同じ確率）</small></p><div class="bindl">';
     Object.entries(RUST).forEach(([k, [n, , e]]) => { h += '<div class="bindr"><span>' + e + ' ' + n + ' <small>持っている' + own(k) + '</small></span><button data-antbuy="' + k + '"' + (tcN() >= ANT_PRICE ? '' : ' disabled') + '>買う</button><button data-rustuse="' + k + '"' + (own(k) && own('polishx') ? '' : ' disabled') + '>磨く<small>研磨剤' + own('polishx') + '</small></button></div>'; });
-    h += '</div><p class="twd" style="margin-top:8px"><b>✉️ 汚れて読めない招待券</b>：街コイン' + IV_PRICE.toLocaleString() + '。洗浄剤（商店で街コイン' + WASH_PRICE + '）で洗うと、どれかの招待券になる。遠征の「' + EX_STAGES.find(x => x.inv).n + '」に行ける（券1枚で1チーム・同時に' + IV_MAX + 'チームまで）<br><small>出る券：' + rate(IV_G) + '<br>もらえるもの：シルバー ' + IV_SV[0].toLocaleString() + '（ノーマル）〜' + IV_SV[5].toLocaleString() + '（ゴッド）・経験値 +110%〜+500%・アイテムが出る率と個数 ×1.3〜×1.8</small></p><div class="bindl"><div class="bindr"><span>✉️ 汚れて読めない招待券 <small>持っている' + own('ivt') + '</small></span><button data-ivbuy="1"' + (tcN() >= IV_PRICE ? '' : ' disabled') + '>買う</button><button data-ivclean="1"' + (own('ivt') && own('washx') ? '' : ' disabled') + '>洗う<small>洗浄剤' + own('washx') + '</small></button></div>' +
+    h += '</div><p class="twd" style="margin-top:8px"><b>🧪 賞味期限切れのポッド</b>：街コイン' + OP_PRICE.toLocaleString() + '。修復剤（商店で街コイン' + FIX_PRICE + '）で直すと、ここでしか出ないポッドのどれかになる（ふつうのポット・ゴミも多い）<br><small>出るもの：' + OP.map(o => o[1].replace('（ふつう）', '') + ' ' + o[2] + '%').join('・') + '<br>数値は ' + OP.filter(o => o[3] != null && o[0] !== 'death').map(o => o[1] + ' ' + opRng(o)).join('／') + '（大きいほど出にくい）。戦いのポッドは「持っていくアイテム」に入れると自動で使う（10秒）</small></p><div class="bindl"><div class="bindr"><span>🧪 賞味期限切れのポッド <small>持っている' + own('opx') + '</small></span><button data-opbuy="1"' + (tcN() >= OP_PRICE ? '' : ' disabled') + '>買う</button><button data-opfix="1"' + (own('opx') && own('fixx') ? '' : ' disabled') + '>直す<small>修復剤' + own('fixx') + '</small></button></div></div>';
+    h += '<div class="bindl"></div><p class="twd" style="margin-top:8px"><b>✉️ 汚れて読めない招待券</b>：街コイン' + IV_PRICE.toLocaleString() + '。洗浄剤（商店で街コイン' + WASH_PRICE + '）で洗うと、どれかの招待券になる。遠征の「' + EX_STAGES.find(x => x.inv).n + '」に行ける（券1枚で1チーム・同時に' + IV_MAX + 'チームまで）<br><small>出る券：' + rate(IV_G) + '<br>もらえるもの：シルバー ' + IV_SV[0].toLocaleString() + '（ノーマル）〜' + IV_SV[5].toLocaleString() + '（ゴッド）・経験値 +110%〜+500%・アイテムが出る率と個数 ×1.3〜×1.8</small></p><div class="bindl"><div class="bindr"><span>✉️ 汚れて読めない招待券 <small>持っている' + own('ivt') + '</small></span><button data-ivbuy="1"' + (tcN() >= IV_PRICE ? '' : ' disabled') + '>買う</button><button data-ivclean="1"' + (own('ivt') && own('washx') ? '' : ' disabled') + '>洗う<small>洗浄剤' + own('washx') + '</small></button></div>' +
       '<div class="bindr"><span>💌 持っている券 <small>' + IV_G.map(([n], g) => n + ' ' + own('ivt_' + g)).join('・') + '</small></span></div>';
     return h + '</div>'; }
-  function polishHTML(){ return polishHTML0() + '<h5>🧽 洗浄剤 <small>骨董品屋の汚れて読めない招待券を洗うのに使う。1個 街コイン' + WASH_PRICE + '</small></h5><p class="twd">持っている ' + own('washx') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-washbuy="' + n + '"' + (tcN() >= WASH_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (WASH_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>'; }
+  function polishHTML(){ return polishHTML0() + '<h5>🩹 修復剤 <small>骨董品屋の賞味期限切れのポッドを直すのに使う。1個 街コイン' + FIX_PRICE + '</small></h5><p class="twd">持っている ' + own('fixx') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-fixbuy="' + n + '"' + (tcN() >= FIX_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (FIX_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>' + '<h5>🧽 洗浄剤 <small>骨董品屋の汚れて読めない招待券を洗うのに使う。1個 街コイン' + WASH_PRICE + '</small></h5><p class="twd">持っている ' + own('washx') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-washbuy="' + n + '"' + (tcN() >= WASH_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (WASH_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>'; }
   function polishHTML0(){ return '<h5>🧴 研磨剤 <small>骨董品屋の錆びた装備を磨くのに使う。1個 街コイン' + POLISH_PRICE + '</small></h5><p class="twd">持っている ' + own('polishx') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-polbuy="' + n + '"' + (tcN() >= POLISH_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (POLISH_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>'; }
   function bindDo(kd, T, n){ const c = skbCost(kd, T), p = bindP(kd, T), loss = kd === 'antique' ? .5 : .2; let ok = 0, ng = 0, used = 0;
     for (let i = 0; i < n; i++) { if (own('skb_f') - used < c) break; if (Math.random() < p) { ok++; used += c; } else { ng++; used += Math.max(1, Math.round(c * loss)); } }
@@ -14753,7 +14821,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   let regens = [];                                       // 時間をかけて回復：{per: 1秒ごとの%, end: 終わる時刻, next: 次に回復する時刻, total}
   // ===== 2026-11-27 スキル作りなおし：新しい効果（本人と決めた。Notion「スキル作りなおし案（2026-11-27）」）=====
   let zbuf2 = {atk: [1, 0], def: [1, 0], spd: [1, 0]};                         // さらに〇%アップ（重ねがけ）
-  let pdeb = {atk: [1, 0], def: [1, 0], spd: [1, 0]};                          // 敵の技で、こちらにかかったステータスダウン
+  let pdeb = {atk: [1, 0], def: [1, 0], spd: [1, 0]};
+  let potb = {atk: [1, 0], def: [1, 0], spd: [1, 0]}, potDD = [1, 0];   // 骨董品屋のポッド（10秒・上限をこえるオーバー性能）
+  const potM = k => on2(potb[k]) ? potb[k][0] : 1, potIn = () => (1 / potM('def')) * (on2(potDD) ? potDD[0] : 1);                          // 敵の技で、こちらにかかったステータスダウン
   let pdots = [], pshock = [0, 0], pblind = [1, 0], pfield = [0, 0];          // こちらへの継続ダメージ／感電[始まり, 終わり]／命中ダウン／領域展開
   let enBuf = {atk: [1, 0], def: [1, 0], spd: [1, 0]}, enDeb = {atk: [1, 0], def: [1, 0]}, enRegens = [];   // 敵のバフ・デバフ・じわじわ回復
   let eshock = 0, evade = [1, 0], defPierce = [0, 0], reflect = [0, 0], critUp = [0, 1.5, 0], flip = [0, 0], guard = [0, 0], parry = 0;
@@ -14767,9 +14837,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 属性反転（本人「有利なら重ねがけ。不利の場合は110%相当」）
   const attrOut = () => { const b = runAttr.out; if (!on2(flip)) return b; return b > 1.001 ? b * flip[0] : b < 0.999 ? 1.1 : flip[0]; };
   const ebm = () => (ebuf[1] && now() < ebuf[1]) ? ebuf[0] : 1;
-  const bm = k => clampF(((zbuf[k][1] && now() < zbuf[k][1]) ? zbuf[k][0] : 1) * (on2(zbuf2[k]) ? zbuf2[k][0] : 1) * (on2(pdeb[k]) ? pdeb[k][0] : 1), 0.2, 4);   // 重ねても4倍まで
+  const bm = k => (k === 'spd' ? potM('spd') : 1) * clampF(((zbuf[k][1] && now() < zbuf[k][1]) ? zbuf[k][0] : 1) * (on2(zbuf2[k]) ? zbuf2[k][0] : 1) * (on2(pdeb[k]) ? pdeb[k][0] : 1), 0.2, 4);   // 重ねても4倍まで
   const atkMul = () => ((atkUntil && now() < atkUntil) ? 2 : 1) * bm('atk');
-  function defCut(n){ const m = ((defUntil && now() < defUntil) ? 2 : 1) * bm('def'); return m > 1 ? Math.max(0, Math.round(n / m)) : n; }
+  function defCut(n){ const p = potIn(); return p === 1 ? defCut0(n) : Math.max(0, Math.round(defCut0(n) * p)); }
+  function defCut0(n){ const m = ((defUntil && now() < defUntil) ? 2 : 1) * bm('def'); return m > 1 ? Math.max(0, Math.round(n / m)) : n; }
   const myId = () => (CHARS[myChar] ? CHARS[myChar].id : null);
   const skillOn = () => (gameMode === 'story' || (gameMode === 'online' && onl && onl.kind === 'chara')) && skList.length > 0;
   function buildSkills(){
@@ -14849,7 +14920,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   function skillReset(){
     buildSkills(); skLast = now(); skShown = ''; enSkReset(); heartStock = []; drawHearts(true);
-    atkUntil = 0; defUntil = 0; zbuf = {atk: [1, 0], def: [1, 0], spd: [1, 0]};
+    atkUntil = 0; defUntil = 0; zbuf = {atk: [1, 0], def: [1, 0], spd: [1, 0]}; potb = {atk: [1, 0], def: [1, 0], spd: [1, 0]}; potDD = [1, 0];
     ebuf = [1, 0]; tslow = [0, 0]; tstop = 0; octaPend = 0; regens = [];
     document.body.classList.remove('tstop', 'slowmo');        // 時止めの途中で戦いが終わっても、次の戦いに残さない
     wdots = []; wPierce = [0, 0]; wCrit = [0, 0]; wDrain = [0, 0];
@@ -15117,6 +15188,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const add = (cls, ic, name, end, len, v) => { if (end && end > t) L.push({cls, ic, name, v: v != null ? v : num(name), left: end - t, len}); };
     add('atk', SIC.atk + '↑', '攻撃2倍', atkUntil, 0, '×2'); add('def', SIC.def + '↑', '防御2倍', defUntil, 0, '×2');
     Object.keys(zbuf).forEach(k => { if (zbuf[k][1]) add(k, (SIC[k] || '➶') + '↑', ZST[k] + ' ' + Math.round(zbuf[k][0] * 100) + '%', zbuf[k][1], 0); });
+    Object.keys(potb).forEach(k => { if (on2(potb[k])) { const m = potb[k][0]; add(m >= 1 ? k : 'deb', SIC[k] + (m >= 1 ? '↑' : '↓'), 'ポッド ' + ZST[k] + ' ' + Math.round(m * 100) + '%', potb[k][1], 0, m >= 1 ? '×' + (Math.round(m * 10) / 10) : '−' + Math.round((1 - m) * 100) + '%'); } });
+    if (on2(potDD)) add('deb', SIC.def + '↓', 'ポッド 受けるダメージ ×' + potDD[0], potDD[1], 0, '×' + potDD[0]);
     if (ebuf[1]) add('en', '👹' + SIC.spd + '↓', '敵スピード −' + Math.round((1 - ebuf[0]) * 100) + '%', ebuf[1], 0);
     if (tslow[1]) add('slow', '⏳', '時間 −' + Math.round(tslow[0] * 100) + '%', tslow[1], 0);
     if (tstop) add('stop', '⏸', '時間停止', tstop, 0);
