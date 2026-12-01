@@ -8176,7 +8176,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.426';
+  const APP_VER = '0.9.427';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -12352,6 +12352,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if (x.b === 'tavern' && lvNow(x) >= 1) h += '<div class="twsec">' + rentHTML(lvNow(x)) + '</div>';
       if (x.b === 'alchemy' && lvNow(x) >= 1) h += '<div class="twsec">' + alcHTML(lvNow(x)) + '</div>';
       if ((x.b === 'library' || x.b === 'antique') && lvNow(x) >= 1) h += '<div class="twsec">' + bindHTML(x.b) + '</div>';
+      if (x.b === 'antique' && lvNow(x) >= 1) h += '<div class="twsec">' + antShopHTML() + '</div>';
+      if (x.b === 'shop' && lvNow(x) >= 1) h += '<div class="twsec">' + polishHTML() + '</div>';
       let upH = '';
       if (bld) upH += twWorkHTML(townSel);
       if (lvNow(x) < maxLvB(x.b) && !bld && !twCanStart()) upH += '<div class="twup"><b>Lv' + (x.lv + 1) + 'に上げる</b><p class="twd">※' + twBusyMsg() + '</p></div>' + twSlotHTML();
@@ -12463,6 +12465,12 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if ((t = q('data-twgotx'))) { twGot = null; t.remove(); return; }
     if ((t = q('data-bind'))) { const [kd, Ts, nn] = t.dataset.bind.split(':'), T = +Ts, c = skbCost(kd, T), n = Math.min(+nn || 1, Math.floor(own('skb_f') / c)); if (n < 1) return;
       return twAsk((kd === 'library' ? '図書館' : '骨董品屋') + 'で ★' + T + 'の本を ' + n + '回 復元しますか？（成功' + Math.round(bindP(kd, T) * 100) + '%・失敗すると破片の' + (kd === 'antique' ? '半分' : '2割') + 'がなくなる）', '📄スキルブックの破片 最大' + n * c + '個', () => bindDo(kd, T, n)); }
+    if ((t = q('data-antbuy'))) { const k = t.dataset.antbuy; if (!RUST[k] || tcN() < ANT_PRICE) return;
+      return twAsk(RUST[k][0] + 'を買いますか？', '街コイン ' + ANT_PRICE.toLocaleString(), () => { if (tcN() < ANT_PRICE) return; addTc(-ANT_PRICE); giveItem(k, 1); saveInv(); toast(RUST[k][2] + ' ' + RUST[k][0] + 'を買いました'); drawTown(); }); }
+    if ((t = q('data-rustuse'))) { const k = t.dataset.rustuse; if (!RUST[k] || !own(k) || !own('polishx')) return;
+      return twAsk(RUST[k][0] + 'を研磨剤で磨きますか？', '研磨剤 ×1', () => { const r = rustOpen(k); if (!r) return; toast('✨ ' + r.e.g + '「' + r.e.n + '」' + (r.p ? ' +' + r.p : '') + ' が出てきた！'); drawTown(); }); }
+    if ((t = q('data-polbuy'))) { const n = +t.dataset.polbuy || 1, c = POLISH_PRICE * n; if (tcN() < c) return;
+      return twAsk('研磨剤を' + n + '個 買いますか？', '街コイン ' + c.toLocaleString(), () => { if (tcN() < c) return; addTc(-c); giveItem('polishx', n); saveInv(); toast('🧴 研磨剤 ×' + n); drawTown(); }); }
     if ((t = q('data-skbbuy'))) { const dk = 'skbbuy_' + new Date().toDateString(), nb = +load(dk, '0') || 0; if (nb >= SKB_BUY_DAY) return toast('破片を買えるのは1日' + SKB_BUY_DAY + '回までです');
       return payAsk('ゴールド ' + SKB_GOLD[1] + ' で、スキルブックの破片を ' + SKB_GOLD[0] + '個 買いますか？', async () => { if (!(await spendGold(SKB_GOLD[1], 'skbook'))) return; giveItem('skb_f', SKB_GOLD[0]); save(dk, String(nb + 1)); saveInv(); refreshCoins(); toast('📄 スキルブックの破片 ×' + SKB_GOLD[0]); drawTown(); }); }
     if ((t = q('data-larder'))) { const n = +t.dataset.larder; if (meatN() < n) return; return twAsk('食料庫に肉を' + n + '個入れますか？<br><small>住める人の食べものになります（もどせません）</small>', '肉×' + n + '（低いグレードから）', () => { if (meatN() < n) return; townClaimQuiet(); popTick(); useMeat(n); town.larder = (town.larder || 0) + n; saveTown(); toast('食料庫に肉を' + n + '個入れました'); drawTown(); }); }
@@ -13737,6 +13745,24 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     for (let T = 2; T <= 10; T++) { const c = skbCost(kd, T), n = Math.floor(f / c);
       h += '<div class="bindr"><span>★' + T + 'の本 <small>破片' + c + '・' + Math.round(bindP(kd, T) * 100) + '%・持っている' + (own(skbKey(T)) + SKB_BONUS.reduce((a, [k]) => a + own(skbKey(T) + '_' + k), 0)) + '</small></span><button data-bind="' + kd + ':' + T + ':1"' + (n ? '' : ' disabled') + '>1冊</button><button data-bind="' + kd + ':' + T + ':' + n + '"' + (n > 1 ? '' : ' disabled') + '>できるだけ</button></div>'; }
     return h + '</div>' + (lib ? '<div class="rents"><button data-skbbuy="1">破片を買う<small>' + SKB_GOLD[0] + '個・ゴールド' + SKB_GOLD[1] + '（1日' + SKB_BUY_DAY + '回まで）</small></button></div>' : ''); }
+  // ===== 骨董品の買い物（2026-12-01 本人）：基本すごく高いけど「可能性を買う」 =====
+  //   ① 錆びた装備（武器・防具・アクセ）：街コイン10,000。研磨剤（商店で街コイン100）で磨くとN〜LRの装備になる。強化値もランダム
+  EX_MAT_CAT.q = '骨董品';
+  const RUST = {rust_w: ['錆びた武器', 'w', '🗡'], rust_a: ['錆びた防具', 'a', '🛡'], rust_x: ['錆びたアクセサリー', 'x', '💍']};
+  Object.entries(RUST).forEach(([k, [n, , e]]) => { EX_MAT[k] = [n, e, 'q', 1]; }); EX_MAT.polishx = ['研磨剤', '🧴', 'q', 1];
+  const ANT_PRICE = 10000, POLISH_PRICE = 100;
+  const RUST_G = [['N', 45], ['R', 30], ['SR', 17], ['MR', 6], ['LR', 2]];   // 上のグレードほど出にくい（%）
+  const RUST_P = [['+0', 65], ['+1〜5', 30], ['+10', 5]];                       // 強化値（%）
+  const pickW = L => { let r = Math.random() * L.reduce((a, x) => a + x[1], 0); for (const x of L) { r -= x[1]; if (r < 0) return x[0]; } return L[0][0]; };
+  function rustOpen(k){ const sl = RUST[k][1], g = pickW(RUST_G), pz = pickW(RUST_P), p = pz === '+0' ? 0 : pz === '+10' ? 10 : 1 + Math.floor(Math.random() * 5);
+    const ws = EQ_ALL.filter(e => (e.s || 'w') === sl && e.g === g), e = ws[Math.floor(Math.random() * ws.length)]; if (!e) return null;
+    useMat(k, 1); useMat('polishx', 1); gearAdd(e.id, p ? {p} : {}); saveInv(); return {e, p}; }
+  function antShopHTML(){ const rate = L => L.map(([a, b]) => a + ' ' + b + '%').join('・');
+    let h = '<h5>🏺 骨董品の買い物 <small>どれも高いけど「可能性を買う」品。街コイン ' + tcN().toLocaleString() + '</small></h5>';
+    h += '<p class="twd"><b>錆びた装備</b>：街コイン' + ANT_PRICE.toLocaleString() + '。研磨剤（商店で街コイン' + POLISH_PRICE + '）で磨くと装備になる<br><small>出るグレード：' + rate(RUST_G) + '<br>強化値：' + rate(RUST_P) + '（+1〜5はどれも同じ確率）</small></p><div class="bindl">';
+    Object.entries(RUST).forEach(([k, [n, , e]]) => { h += '<div class="bindr"><span>' + e + ' ' + n + ' <small>持っている' + own(k) + '</small></span><button data-antbuy="' + k + '"' + (tcN() >= ANT_PRICE ? '' : ' disabled') + '>買う</button><button data-rustuse="' + k + '"' + (own(k) && own('polishx') ? '' : ' disabled') + '>磨く<small>研磨剤' + own('polishx') + '</small></button></div>'; });
+    return h + '</div>'; }
+  function polishHTML(){ return '<h5>🧴 研磨剤 <small>骨董品屋の錆びた装備を磨くのに使う。1個 街コイン' + POLISH_PRICE + '</small></h5><p class="twd">持っている ' + own('polishx') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-polbuy="' + n + '"' + (tcN() >= POLISH_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (POLISH_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>'; }
   function bindDo(kd, T, n){ const c = skbCost(kd, T), p = bindP(kd, T), loss = kd === 'antique' ? .5 : .2; let ok = 0, ng = 0, used = 0;
     for (let i = 0; i < n; i++) { if (own('skb_f') - used < c) break; if (Math.random() < p) { ok++; used += c; } else { ng++; used += Math.max(1, Math.round(c * loss)); } }
     if (!ok && !ng) return; useMat('skb_f', used); const got = {};
