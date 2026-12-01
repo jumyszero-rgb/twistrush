@@ -8176,7 +8176,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.428';
+  const APP_VER = '0.9.429';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -10902,9 +10902,13 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const EX_MAT_CAT = {f: '料理', r: '街の素材', w: '武器素材', a: '防具素材', x: 'アクセ素材', s: '属性石', l: '伝説素材', e: '進化素材', u: '強化素材'};
   // 2026-11-23 本人「進化は今は鍵つきにして伏せておく」：タブ・投票は🔒で押せない。進化素材は遠征・アイテムガチャで出さない
   const EVO_LOCK = false;   // 2026-11-25：いちご・モカの2段階の進化を入れたので、進化素材を出す
-  // 招待券（骨董品屋でシルバー3,000）：グレード（ノーマル〜ゴッド）で経験値+110%〜+500%、アイテムが出る率・個数 ×1.3〜×1.8。ほかの遠征の枠とは別に3チームまで
-  EX_MAT.ivt = ['汚れて読めない招待券', '✉️', 'q', 2];
-  const IV_PRICE = 3000, IV_MAX = 3, ivXb = g => 1 + (110 + 78 * g) / 100, ivDb = g => 1.3 + .1 * g;
+  // 2026-12-01 本人「シルバー3000は貰える額。貰える相当数で価格を決めて。券はランダムで、洗浄剤を使って招待券になる。骨董品屋は全てランダム」
+  //   汚れて読めない招待券（骨董品屋で街コイン10,000）＋洗浄剤（商店で街コイン100）→ 招待券（ノーマル〜ゴッド）のどれか
+  //   グレードで：シルバー3,000〜12,000（12時間のとき）・経験値+110%〜+500%・アイテムが出る率と個数 ×1.3〜×1.8。ほかの遠征の枠とは別に3チームまで
+  EX_MAT.ivt = ['汚れて読めない招待券', '✉️', 'q', 2]; EX_MAT.washx = ['洗浄剤', '🧽', 'q', 1];
+  const IV_G = [['ノーマル', 40], ['ハード', 27], ['エキスパート', 17], ['マスター', 9], ['レジェンド', 5], ['ゴッド', 2]], IV_SV = [3000, 4500, 6000, 7500, 9500, 12000];
+  IV_G.forEach(([n], g) => { EX_MAT['ivt_' + g] = ['招待券（' + n + '）', '💌', 'q', Math.min(4, g)]; });
+  const IV_PRICE = 10000, WASH_PRICE = 100, IV_MAX = 3, ivXb = g => 1 + (110 + 78 * g) / 100, ivDb = g => 1.3 + .1 * g;
   const exNormN = () => exData.active.filter(a => !a.inv).length, exInvN = () => exData.active.filter(a => a.inv).length;
   EX_MAT.evo_c = ['進化の結晶', '💠', 'e', 2]; EX_MAT.evo_g = ['進化の宝玉', '🔮', 'e', 3];
   // ===== スキルブック（2026-11-29 本人と決めた）=====
@@ -10986,7 +10990,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const EX_GR = [{n: 'ノーマル', add: 0, lv: 0}, {n: 'ハード', add: 1, lv: 10}, {n: 'エキスパート', add: 2, lv: 20}, {n: 'マスター', add: 3, lv: 30}, {n: 'レジェンド', add: 4, lv: 40}, {n: 'ゴッド', add: 5, lv: 50}];
   const exStar = s => s <= 5 ? '★'.repeat(s) : '<span class="exst10">★' + s + '</span>';
   let exPickG = {};
-  const exGOf = st => exPickG[st.id] != null ? exPickG[st.id] : 0;
+  const exGOf = st => exPickG[st.id] != null ? exPickG[st.id] : st.inv ? Math.max(0, IV_G.findIndex((_, g) => own('ivt_' + g) > 0)) : 0;
   const exGLv = (st, g) => st.lv + EX_GR[g].lv;
   function exCndUp(c, g){
     if (!g) return c; const u = Object.assign({}, c), cap = {attrMin: 4, typeMin: 4, gradeMin: 4, heal: 3, octa: 3};
@@ -11002,7 +11006,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const want = st.nc && !g ? st.nc : EX_NCND[s], pick = [exCndUp(st.core, g)];
     for (const c0 of st.poolS) { if (pick.length >= want) break; const c = exCndUp(c0, g); if (exCanMake(pick.concat([c]))) pick.push(c); }
     const cnds = pick.map(c => Object.assign({k: c.k}, EX_CND[c.k](c)));
-    return Object.assign({}, st, {s, s0: st.s, g, boost, cnds}, st.inv ? {xb: ivXb(g), db: ivDb(g)} : {});
+    return Object.assign({}, st, {s, s0: st.s, g, boost, cnds}, st.inv ? {xb: ivXb(g), db: ivDb(g), sv: IV_SV[g]} : {});
   }
   let exData = loadJ('expd', null);
   if (!exData || !Array.isArray(exData.active)) exData = {active: [], done: {}};
@@ -11060,14 +11064,14 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       h += '<div class="excard' + (went ? ' went' : '') + '"><div class="exhd"><b>' + st.n + '</b><span class="exst">' + exStar(st.s) + '</span><span class="exh">' + exHOf(st) + '時間</span></div>' +
         '<ul class="excnd">' + st.cnds.map(c => '<li class="' + (m.length === 4 ? (c.ok(m) ? 'ok' : 'ng') : '') + '">' + (m.length === 4 ? (c.ok(m) ? '✓' : '✗') : '・') + ' ' + c.t + '</li>').join('') +
           '<li class="' + (j ? (j.pf >= 1 ? 'ok' : 'ng') : '') + '">' + (j ? (j.pf >= 1 ? '✓' : '⚠') : '⚔') + ' 敵の強さ：推奨 キャラLV' + exReqLv(st) + (j ? '<small> いまの戦力 ' + exPct(j.pf) + '</small>' : '') + '</li></ul>' +
-        (went ? '' : '<div class="exhrs exgrs">' + EX_GR.map((G, k) => { const ok = ULv >= exGLv(st, k); return '<button data-exg="' + st.id + ':' + k + '" class="' + (k === st.g ? 'on' : '') + '"' + (ok ? '' : ' disabled') + '>' + G.n + '<small>' + (ok ? '★' + Math.min(10, st.s0 + G.add) : '🔒LV' + exGLv(st, k)) + '</small></button>'; }).join('') + '</div>') +
+        (went ? '' : '<div class="exhrs exgrs">' + EX_GR.map((G, k) => { if (st.inv) return '<button data-exg="' + st.id + ':' + k + '" class="' + (k === st.g ? 'on' : '') + '">' + G.n + '<small>💌券 ' + own('ivt_' + k) + '枚</small></button>'; const ok = ULv >= exGLv(st, k); return '<button data-exg="' + st.id + ':' + k + '" class="' + (k === st.g ? 'on' : '') + '"' + (ok ? '' : ' disabled') + '>' + G.n + '<small>' + (ok ? '★' + Math.min(10, st.s0 + G.add) : '🔒LV' + exGLv(st, k)) + '</small></button>'; }).join('') + '</div>') +
         (went ? '' : '<div class="exhrs">' + EX_HOURS.map(h => '<button data-exh="' + st.id + ':' + h + '" class="' + (h === exHOf(st) ? 'on' : '') + '">' + h + '時間</button>').join('') + '</div>') +
-        (st.inv ? '<div class="exinvn">✉️ 招待券でだけ行ける遠征先（持っている ' + own('ivt') + '枚・骨董品屋でシルバー' + IV_PRICE.toLocaleString() + '）<br>経験値 +' + Math.round((st.xb - 1) * 100) + '%・アイテムが出る率と個数 ×' + st.db.toFixed(1) + '・ほかの遠征とは別に' + IV_MAX + 'チームまで（いま ' + exInvN() + '）</div>' : '') + '<div class="exrw">報酬：経験値 ひとり' + Math.round(EX_EXP[st.s] * st.boost * (st.xb || 1) * exTm(st, exHOf(st))).toLocaleString() + '・シルバー' + Math.round((EX_SILVER[st.s] + ((st.bonus || []).find(x => x[0] === 'silver') || [0, 0])[1]) * st.boost * exTm(st, exHOf(st))) + '・' + EX_ITEMS[st.s].concat((st.bonus || []).filter(x => x[0] !== 'silver')).map(x => EX_ITEM_NAME(x[0]) + (x[2] < 1 ? '（ときどき）' : '')).join('・') + '<br>素材：' + (EX_MATS[st.id] || []).map(c => EX_MAT_CAT[c]).join('・') + '（ときどき・中身はランダム）・🔷強化石' + (ENH_DROP_B[st.s] ? '・✨祝福の強化石（まれ）' : '') + '</div>' +
+        (st.inv ? '<div class="exinvn">💌 招待券でだけ行ける遠征先（この強さの券 ' + own('ivt_' + st.g) + '枚。骨董品屋の「汚れて読めない招待券」を洗浄剤で洗うと、どれかの券になる）<br>経験値 +' + Math.round((st.xb - 1) * 100) + '%・アイテムが出る率と個数 ×' + st.db.toFixed(1) + '・ほかの遠征とは別に' + IV_MAX + 'チームまで（いま ' + exInvN() + '）</div>' : '') + '<div class="exrw">報酬：経験値 ひとり' + Math.round(EX_EXP[st.s] * st.boost * (st.xb || 1) * exTm(st, exHOf(st))).toLocaleString() + '・シルバー' + Math.round(((st.sv || EX_SILVER[st.s]) + ((st.bonus || []).find(x => x[0] === 'silver') || [0, 0])[1]) * st.boost * exTm(st, exHOf(st))) + '・' + EX_ITEMS[st.s].concat((st.bonus || []).filter(x => x[0] !== 'silver')).map(x => EX_ITEM_NAME(x[0]) + (x[2] < 1 ? '（ときどき）' : '')).join('・') + '<br>素材：' + (EX_MATS[st.id] || []).map(c => EX_MAT_CAT[c]).join('・') + '（ときどき・中身はランダム）・🔷強化石' + (ENH_DROP_B[st.s] ? '・✨祝福の強化石（まれ）' : '') + '</div>' +
         (went ? '<div class="exnote">今日はもう行きました</div>' :
           '<div class="exteam">' + [0, 1, 2, 3].map(k => '<button data-ext="' + st.id + ':' + k + '" class="' + (k === t ? 'on' : '') + (exTeamBusy(k) ? ' busy' : '') + '">チーム' + (k + 1) + (exTeamBusy(k) ? '<small>遠征中</small>' : '') + '</button>').join('') + '</div>' +
           '<div class="exmini">' + m.map(u => '<span class="cface" data-ci="' + ciOf(u) + '"></span>').join('') + '<button class="exedit" data-exedit="' + t + '">👥 編成</button></div>' + (busy ? '' : '<button class="exrec" data-exrec="' + st.id + '">✨ この遠征のおすすめチームにする</button>') +
           (m.length < 4 ? '<div class="exnote">このチームは' + m.length + '人です。4人そろえてください</div>' : busy ? '<div class="exnote">このチームのキャラは遠征中です</div>' :
-            '<div class="exgo"><span>達成率 <b style="color:' + exCol(j.rate) + ';font-size:16px">' + exPct(j.rate) + '</b>（条件 ' + j.ok + ' / ' + j.all + (j.pf < 1 ? '・戦力 ' + exPct(j.pf) : '') + '）<br><small>報酬 ×' + j.rate.toFixed(2).replace(/0$/, '') + '</small>' + exFoodChip(st) + '</span><button data-go="' + st.id + '"' + ((st.inv ? exInvN() >= IV_MAX || !own('ivt') : exNormN() >= exSlots()) ? ' disabled' : '') + '>' + (st.inv ? '✉️ 招待券で出発' : '出発') + '</button></div>')) +
+            '<div class="exgo"><span>達成率 <b style="color:' + exCol(j.rate) + ';font-size:16px">' + exPct(j.rate) + '</b>（条件 ' + j.ok + ' / ' + j.all + (j.pf < 1 ? '・戦力 ' + exPct(j.pf) : '') + '）<br><small>報酬 ×' + j.rate.toFixed(2).replace(/0$/, '') + '</small>' + exFoodChip(st) + '</span><button data-go="' + st.id + '"' + ((st.inv ? exInvN() >= IV_MAX || !own('ivt_' + st.g) : exNormN() >= exSlots()) ? ' disabled' : '') + '>' + (st.inv ? '💌 招待券で出発' : '出発') + '</button></div>')) +
         '</div>';
     });
     h += helpFold('expd', '遠征中のキャラは、帰ってくるまでストーリー・キャラ対戦・アリーナで使えません。達成率＝満たした条件の割合 × 戦力の割合（チームの戦闘力が目安にとどかないと下がります）。グレードが上がるほど目安が上がり、報酬もふえます。100%で報酬がそのまま、50%なら報酬も半分になります。遠征枠はユーザーLV20・30・40で1つずつ増えます。素材（武器・防具・アクセ）は出るかどうか、何が何個出るかがランダムです。★が高いほど良い素材が出やすく、★4・★5ではとてもまれに伝説素材や装備そのものが見つかります。') + '</section>';
@@ -11140,15 +11144,15 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const exFoodChip = st => '<button class="exfood' + (exFoodOn ? ' on' : '') + '" data-exfood="1">' + ic('meat') + '食料' + (exFoodOn ? 'あり' : 'なし') + '<small>肉×' + exFoodN(st) + '・報酬×1.25</small></button>';
   function exGo(id){
     const st0 = exToday().find(s => s.id === id); if (!st0 || userLv() < st0.lv) return;
-    const st = exView(st0); if (userLv() < exGLv(st, st.g)) return;
+    const st = exView(st0); if (!st.inv && userLv() < exGLv(st, st.g)) return;
     const t = exPickTeam[id] != null ? exPickTeam[id] : teamNo, m = exMembers(t);
-    if (m.length < 4 || exTeamBusy(t) || (st.inv ? exInvN() >= IV_MAX || !own('ivt') : exNormN() >= exSlots())) return;
+    if (m.length < 4 || exTeamBusy(t) || (st.inv ? exInvN() >= IV_MAX || !own('ivt_' + st.g) : exNormN() >= exSlots())) return;
     const dk = today(); if (!st.inv && (exData.done[dk] || []).includes(id)) return;
-    if (st.inv && !exGo.ok) { askYes('✉️ 汚れて読めない招待券を1枚使って「' + st.n + '」（' + EX_GR[st.g].n + '）へ出発しますか？', () => { exGo.ok = 1; try { exGo(id); } finally { exGo.ok = 0; } }); const ab = $('askBox'); if (ab) ab.style.zIndex = 9600; return; }
+    if (st.inv && !exGo.ok) { askYes('💌 招待券（' + EX_GR[st.g].n + '）を1枚使って「' + st.n + '」へ出発しますか？', () => { exGo.ok = 1; try { exGo(id); } finally { exGo.ok = 0; } }); const ab = $('askBox'); if (ab) ab.style.zIndex = 9600; return; }
     const j = exJudge(st, m), now = Date.now(), hh = exHOf(st);
     const fn = exFoodOn ? exFoodN(st) : 0; if (fn && meatN() < fn) { toast('食料の肉が足りません（' + fn + '個いります）。「食料なし」にすると出発できます'); return; } if (fn) useMeat(fn);
-    if (st.inv) { useMat('ivt', 1); saveInv(); }
-    exData.active.push({id, inv: st.inv ? 1 : 0, xb: st.xb || 1, db: st.db || 1, name: st.n + (st.g ? '（' + EX_GR[st.g].n + '）' : ''), s: st.s, g: st.g, team: t, uids: m.map(u => u.u), start: now, end: now + hh * 3600000, rate: j.rate, bonus: st.bonus || [], h: hh, tm: exTm(st, hh) * st.boost * (fn ? 1.25 : 1), food: fn});
+    if (st.inv) { useMat('ivt_' + st.g, 1); saveInv(); }
+    exData.active.push({id, inv: st.inv ? 1 : 0, xb: st.xb || 1, db: st.db || 1, sv: st.sv || 0, name: st.n + (st.g ? '（' + EX_GR[st.g].n + '）' : ''), s: st.s, g: st.g, team: t, uids: m.map(u => u.u), start: now, end: now + hh * 3600000, rate: j.rate, bonus: st.bonus || [], h: hh, tm: exTm(st, hh) * st.boost * (fn ? 1.25 : 1), food: fn});
     if (!st.inv) exData.done = {[dk]: (exData.done[dk] || []).concat(id)};
     exSave(); try { if (!playSeFile('ex_go', 1.2)) sndMarch(); } catch (_) {} toast('「' + st.n + '」へ出発しました（' + hh + '時間）'); try { qAdd('exgo'); } catch (_) {} drawExpd(); drawExpdBadge();
   }
@@ -11165,7 +11169,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       u.lv = lv; u.exp = exp; team.push({ci: ciOf(u), lv0: was, e0, lv1: lv, e1: exp, cap}); if (lv > was) ups.push(fullName(ALLC[ciOf(u)]) + ' LV' + lv); });
     saveUnits();
     if (mul > 0) {
-      const sv = Math.round((EX_SILVER[a.s] + ((a.bonus.find(x => x[0] === 'silver') || [0, 0])[1])) * mul * tm); addCoins(sv); got.push('シルバー ' + sv); svGot = sv;
+      const sv = Math.round(((a.sv || EX_SILVER[a.s]) + ((a.bonus.find(x => x[0] === 'silver') || [0, 0])[1])) * mul * tm); addCoins(sv); got.push('シルバー ' + sv); svGot = sv;
       EX_ITEMS[a.s].concat(a.bonus.filter(x => x[0] !== 'silver')).forEach(([k, n, p]) => { const c = qn(exCnt(p * mul * tm * dm)); if (c > 0) { gv(k, n * c); got.push(EX_ITEM_NAME(k) + ' ×' + n * c); } });
       const matUp = 1 + (eqTeamFx(a.uids.map(unitOf).filter(Boolean)).mat || 0) / 100;   // アクセ「遠征の素材が出る率」
       (EX_MATS[a.id] || []).forEach(c => { for (let i = exCnt(EX_MAT_P * mul * tm * dm * matUp * exPassMul()); i > 0; i--) { const [k, q0] = exRollMat(c, a.s, EX_STAGE_ATTR[a.id]), q = qn(q0); gv(k, q); got.push(EX_MAT[k][1] + EX_MAT[k][0] + ' ×' + q); } });
@@ -12476,8 +12480,13 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       return twAsk((kd === 'library' ? '図書館' : '骨董品屋') + 'で ★' + T + 'の本を ' + n + '回 復元しますか？（成功' + Math.round(bindP(kd, T) * 100) + '%・失敗すると破片の' + (kd === 'antique' ? '半分' : '2割') + 'がなくなる）', '📄スキルブックの破片 最大' + n * c + '個', () => bindDo(kd, T, n)); }
     if ((t = q('data-antbuy'))) { const k = t.dataset.antbuy; if (!RUST[k] || tcN() < ANT_PRICE) return;
       return twAsk(RUST[k][0] + 'を買いますか？', '街コイン ' + ANT_PRICE.toLocaleString(), () => { if (tcN() < ANT_PRICE) return; addTc(-ANT_PRICE); giveItem(k, 1); saveInv(); toast(RUST[k][2] + ' ' + RUST[k][0] + 'を買いました'); drawTown(); }); }
-    if ((t = q('data-ivbuy'))) { if (coins < IV_PRICE) return;
-      return twAsk('汚れて読めない招待券を買いますか？', 'シルバー ' + IV_PRICE.toLocaleString(), () => { if (coins < IV_PRICE) return; addCoins(-IV_PRICE); giveItem('ivt', 1); saveInv(); toast('✉️ 汚れて読めない招待券を買いました。遠征に行き先が出ます'); drawTown(); }); }
+    if ((t = q('data-ivbuy'))) { if (tcN() < IV_PRICE) return;
+      return twAsk('汚れて読めない招待券を買いますか？', '街コイン ' + IV_PRICE.toLocaleString(), () => { if (tcN() < IV_PRICE) return; addTc(-IV_PRICE); giveItem('ivt', 1); saveInv(); toast('✉️ 汚れて読めない招待券を買いました。洗浄剤で洗うと読めるようになります'); drawTown(); }); }
+    if ((t = q('data-ivclean'))) { if (!own('ivt') || !own('washx')) return;
+      return twAsk('汚れて読めない招待券を洗浄剤で洗いますか？', '洗浄剤 ×1', () => { if (!own('ivt') || !own('washx')) return; const tot = IV_G.reduce((a, x) => a + x[1], 0); let r = Math.random() * tot, g = 0; while (g < 5 && r >= IV_G[g][1]) { r -= IV_G[g][1]; g++; }
+        useMat('ivt', 1); useMat('washx', 1); giveItem('ivt_' + g, 1); saveInv(); toast('💌 招待券（' + IV_G[g][0] + '）が読めるようになった！' + (g >= 4 ? ' 大当たり！' : '')); drawTown(); }); }
+    if ((t = q('data-washbuy'))) { const n = +t.dataset.washbuy || 1, c = WASH_PRICE * n; if (tcN() < c) return;
+      return twAsk('洗浄剤を' + n + '個 買いますか？', '街コイン ' + c.toLocaleString(), () => { if (tcN() < c) return; addTc(-c); giveItem('washx', n); saveInv(); toast('🧽 洗浄剤 ×' + n); drawTown(); }); }
     if ((t = q('data-rustuse'))) { const k = t.dataset.rustuse; if (!RUST[k] || !own(k) || !own('polishx')) return;
       return twAsk(RUST[k][0] + 'を研磨剤で磨きますか？', '研磨剤 ×1', () => { const r = rustOpen(k); if (!r) return; toast('✨ ' + r.e.g + '「' + r.e.n + '」' + (r.p ? ' +' + r.p : '') + ' が出てきた！'); drawTown(); }); }
     if ((t = q('data-polbuy'))) { const n = +t.dataset.polbuy || 1, c = POLISH_PRICE * n; if (tcN() < c) return;
@@ -13772,9 +13781,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     let h = '<h5>🏺 骨董品の買い物 <small>どれも高いけど「可能性を買う」品。街コイン ' + tcN().toLocaleString() + '</small></h5>';
     h += '<p class="twd"><b>錆びた装備</b>：街コイン' + ANT_PRICE.toLocaleString() + '。研磨剤（商店で街コイン' + POLISH_PRICE + '）で磨くと装備になる<br><small>出るグレード：' + rate(RUST_G) + '<br>強化値：' + rate(RUST_P) + '（+1〜5はどれも同じ確率）</small></p><div class="bindl">';
     Object.entries(RUST).forEach(([k, [n, , e]]) => { h += '<div class="bindr"><span>' + e + ' ' + n + ' <small>持っている' + own(k) + '</small></span><button data-antbuy="' + k + '"' + (tcN() >= ANT_PRICE ? '' : ' disabled') + '>買う</button><button data-rustuse="' + k + '"' + (own(k) && own('polishx') ? '' : ' disabled') + '>磨く<small>研磨剤' + own('polishx') + '</small></button></div>'; });
-    h += '</div><p class="twd" style="margin-top:8px"><b>✉️ 汚れて読めない招待券</b>：シルバー' + IV_PRICE.toLocaleString() + '。遠征に「' + EX_STAGES.find(x => x.inv).n + '」が出る（招待券1枚で1チーム・同時に' + IV_MAX + 'チームまで）<br><small>経験値 +110%（ノーマル）〜+500%（ゴッド）・アイテムが出る率と個数 ×1.3〜×1.8</small></p><div class="bindl"><div class="bindr"><span>✉️ 招待券 <small>持っている' + own('ivt') + '・シルバー ' + coins.toLocaleString() + '</small></span><button data-ivbuy="1"' + (coins >= IV_PRICE ? '' : ' disabled') + '>買う</button></div>';
+    h += '</div><p class="twd" style="margin-top:8px"><b>✉️ 汚れて読めない招待券</b>：街コイン' + IV_PRICE.toLocaleString() + '。洗浄剤（商店で街コイン' + WASH_PRICE + '）で洗うと、どれかの招待券になる。遠征の「' + EX_STAGES.find(x => x.inv).n + '」に行ける（券1枚で1チーム・同時に' + IV_MAX + 'チームまで）<br><small>出る券：' + rate(IV_G) + '<br>もらえるもの：シルバー ' + IV_SV[0].toLocaleString() + '（ノーマル）〜' + IV_SV[5].toLocaleString() + '（ゴッド）・経験値 +110%〜+500%・アイテムが出る率と個数 ×1.3〜×1.8</small></p><div class="bindl"><div class="bindr"><span>✉️ 汚れて読めない招待券 <small>持っている' + own('ivt') + '</small></span><button data-ivbuy="1"' + (tcN() >= IV_PRICE ? '' : ' disabled') + '>買う</button><button data-ivclean="1"' + (own('ivt') && own('washx') ? '' : ' disabled') + '>洗う<small>洗浄剤' + own('washx') + '</small></button></div>' +
+      '<div class="bindr"><span>💌 持っている券 <small>' + IV_G.map(([n], g) => n + ' ' + own('ivt_' + g)).join('・') + '</small></span></div>';
     return h + '</div>'; }
-  function polishHTML(){ return '<h5>🧴 研磨剤 <small>骨董品屋の錆びた装備を磨くのに使う。1個 街コイン' + POLISH_PRICE + '</small></h5><p class="twd">持っている ' + own('polishx') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-polbuy="' + n + '"' + (tcN() >= POLISH_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (POLISH_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>'; }
+  function polishHTML(){ return polishHTML0() + '<h5>🧽 洗浄剤 <small>骨董品屋の汚れて読めない招待券を洗うのに使う。1個 街コイン' + WASH_PRICE + '</small></h5><p class="twd">持っている ' + own('washx') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-washbuy="' + n + '"' + (tcN() >= WASH_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (WASH_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>'; }
+  function polishHTML0(){ return '<h5>🧴 研磨剤 <small>骨董品屋の錆びた装備を磨くのに使う。1個 街コイン' + POLISH_PRICE + '</small></h5><p class="twd">持っている ' + own('polishx') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-polbuy="' + n + '"' + (tcN() >= POLISH_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (POLISH_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>'; }
   function bindDo(kd, T, n){ const c = skbCost(kd, T), p = bindP(kd, T), loss = kd === 'antique' ? .5 : .2; let ok = 0, ng = 0, used = 0;
     for (let i = 0; i < n; i++) { if (own('skb_f') - used < c) break; if (Math.random() < p) { ok++; used += c; } else { ng++; used += Math.max(1, Math.round(c * loss)); } }
     if (!ok && !ng) return; useMat('skb_f', used); const got = {};
