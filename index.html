@@ -4337,6 +4337,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const voiceKindOf = id => /_intro\d/.test(id) ? 'intro' : /_win\d/.test(id) ? 'win' : /_lose\d|^v_lose/.test(id) ? 'lose' : 'attack';
   const voiceVolOf = (id, kind) => VOICE_VOL * (VOICE_TRIM[id] || 1) * (VOICE_KIND_VOL[kind || voiceKindOf(id)] || 1);
   function playVoice(kind){
+    if (lbRun) return 0;                             // 限定ボスはまだ声がない
     if (isZako()) return 0;                          // 暴走ブロックはしゃべらない
     if (kind === 'attack' && typeof meTalking === 'function' && meTalking()) return 0;   // 自分の技の声を消さない
     const a = audio(); if (!a) return;
@@ -5331,7 +5332,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     $('finalScore').textContent = score;
     let note = '相手に全員勝ちました。記録は残りません。';
     let nx = -1;
-    if (gameMode === 'story' && curStage && lbRun) note = '限定ボス Lv' + lbRun.lv + ' 撃破！' + coinNote;
+    if (gameMode === 'story' && curStage && lbRun) note = '限定ボス ' + LB_BOSS[lbRun.b].name + ' Lv' + lbRun.lv + ' 撃破！' + coinNote;
     else if (gameMode === 'story' && curStage) {
       const st = curStage;
       note = st.label + ' クリア！';
@@ -5362,7 +5363,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if (autoOn) { autoRep.done++; autoNext = autoRep.done < autoRep.total; if (!autoNext) { toast('オート ' + autoRep.total + '回 おわりました'); autoRep = null; } }
       else autoRep = null;                                    // 途中で手動にした
     }
-    const seqData = (gameMode === 'story' && curStage) ? {label: lbRun ? '限定ボス Lv' + lbRun.lv : curStage.label, score, stars: lbRun ? null : lastStars, coins: coins - seqC0, exp: lastExpInfo, gets: winGets.slice(), extra: seqExtra, tickets: areaTk, autoNext, vlist: lastVarList.slice(), adx: lastAdx} : null;
+    const seqData = (gameMode === 'story' && curStage) ? {label: lbRun ? '限定ボス ' + LB_BOSS[lbRun.b].name + ' Lv' + lbRun.lv : curStage.label, score, stars: lbRun ? null : lastStars, coins: coins - seqC0, exp: lastExpInfo, gets: winGets.slice(), extra: seqExtra, tickets: areaTk, autoNext, vlist: lastVarList.slice(), adx: lastAdx} : null;
     showGets();
     $('stageBtn').classList.toggle('hidden', gameMode !== 'story');   // ストーリーならマップへ戻る（次の面はマップで選ぶ）
     $('stageBtn').classList.toggle('next', gameMode === 'story');
@@ -6072,7 +6073,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     opt = opt || lastOpt; lastOpt = opt;                  // 「もう一度」で同じ設定を引き継ぐ
     if (mode) gameMode = mode;
     const stage = gameMode === 'story' ? STORY[opt.stage || 0] : null;
-    lbRun = null; if (opt.lb) { delete opt.lb; if (lbPend) { lbRun = lbPend; lbPend = null; } } lbLast = !!lbRun;   // 骨董品屋の限定ボス（スタミナは使わない）
+    lbRun = null; if (opt.lb) { delete opt.lb; if (lbPend) { lbRun = lbPend; lbPend = null; } } lbLast = !!lbRun; if (!lbRun) try { lbUnswap(); } catch (_) {}   // 骨董品屋の限定ボス（スタミナは使わない）
     if (stage && !lbRun) countPlay(opt.stage || 0, opt.autoGo ? AUTO_LV[autoLv].mult : 1);   // オートはレベルでスタミナが変わる
     autoOn = !!(stage && opt.autoGo); if (opt) delete opt.autoGo;
     demoOn = gameMode === 'practice' && !!opt.demo; if (demoOn) autoOn = true; demoReset();
@@ -6122,7 +6123,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     refreshBattleMain(gameMode === 'story' && !!stage);
     if (stage) { preloadZako(stage.area); preloadIntro(stage.area); preloadPose(stage.char); }
     if (stage) {                                       // ストーリー：始めにこの面の目標を出す
-      if (lbRun) pops.push({text: '限定ボス Lv' + lbRun.lv, style: 'combo', r: 2.0, c: 2.5, row: 0, n: 1, t: t + 200, long: true}); else pops.push({text: stage.label + ' ' + (stage.kind === 'boss' ? 'BOSS' : (stage.kind === 'mid' ? '中ボス' : (zakoNow ? zakoFull(zakoNow) : '暴走ブロック'))),
+      if (lbRun) pops.push({text: LB_BOSS[lbRun.b].name + ' Lv' + lbRun.lv, style: 'combo', r: 2.0, c: 2.5, row: 0, n: 1, t: t + 200, long: true}); else pops.push({text: stage.label + ' ' + (stage.kind === 'boss' ? 'BOSS' : (stage.kind === 'mid' ? '中ボス' : (zakoNow ? zakoFull(zakoNow) : '暴走ブロック'))),
                  style: 'combo', r: 2.0, c: 2.5, row: 0, n: 1, t: t + 200, long: true});
       pops.push({text: 'HPを削りきれ！', style: 'special', r: 2.0, c: 2.5, row: 1, n: 1, t: t + 400, long: true});
     }
@@ -6720,7 +6721,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   $('nextBtn').addEventListener('click', () => { if (nextStage >= 0) { if (!canPlayStage(nextStage)) return; hideFighters(); startStory(nextStage); } });
   // 結果画面からステージ選択へ戻る
   $('stageBtn').addEventListener('click', () => {
-    lbRun = null;
+    lbRun = null; try { lbUnswap(); } catch (_) {}
     hideFighters();
     $('over').classList.add('hidden'); $('over').classList.remove('soft', 'in');
     $('menu').classList.remove('hidden'); document.body.classList.add('on-menu'); $('modeTag').textContent = '';
@@ -8156,7 +8157,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 全身の絵：ボス＝立ち絵、ガチャキャラ＝背景をぬいた絵、住人＝元の絵
   const evoArt = u => { const e = evoOf(u); return e && evo2Of(u.id).art[e - 1] ? '_e' + e : ''; };
   function charFullUrl(ci, u){
-    if (ci < CHARS.length) return 'img/stand/' + CHARS[ci].id + (u ? evoArt(u) : '') + '.webp';
+    if (ci < CHARS.length) return CHARS[ci].standLocal || ('img/stand/' + CHARS[ci].id + (u ? evoArt(u) : '') + '.webp');
     const zk = ALLC[ci] && ALLC[ci].zk; if (!zk) return null;
     return /^g\d+$/.test(zk) ? 'img/zako/t/' + zk + (u ? evoArt(u) : '') + '.webp' : zakoImgOf(zk);   // ガチャキャラの進化後の絵は gNN_e1／_e2
   }
@@ -8189,7 +8190,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.436';
+  const APP_VER = '0.9.437';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -8208,6 +8209,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       el.style.backgroundRepeat = 'no-repeat'; el.style.backgroundColor = '#2b2147';
       return el;
     }
+    if (CHARS[charIdx] && CHARS[charIdx].faceLocal) { el.style.backgroundImage = 'url(' + CHARS[charIdx].faceLocal + ')'; el.style.backgroundSize = 'cover'; el.style.backgroundPosition = 'center'; return el; }   // 限定ボス
     el.style.backgroundImage = 'url(' + ICONS + ')';
     el.style.backgroundSize = (h * CHARS.length).toFixed(1) + 'px ' + h + 'px';
     el.style.backgroundPosition = (-h * charIdx).toFixed(1) + 'px 0';
@@ -10977,13 +10979,31 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   //   召喚するとスタミナを使わずにボス戦。券は戦う前に使う（負けても券はなくなる）
   EX_MAT.lbx = ['変色した召喚券', '📜', 'q', 3];
   const LB_PRICE = 30000, LB_BANDS = [['Lv100〜299', 50.5], ['Lv300〜499', 18.6], ['Lv500〜699', 14.1], ['Lv700〜899', 11.6], ['Lv900〜1000', 5.2]];
-  const lbOf = k => { const m = /^lbt_(\d+)_(\d+)$/.exec(k || ''); return m ? {lv: +m[1], a: +m[2]} : null; };
-  function lbReg(k){ const o = lbOf(k); if (!o) return; const st = bossStageOf(o.a), c = st && CHARS[st.char]; EX_MAT[k] = ['限定ボス召喚券（' + (c ? c.name : 'ボス') + ' Lv' + o.lv + '）', '📜', 'q', Math.min(4, 2 + Math.floor(o.lv / 300))]; }
+  // 2026-12-01 本人「新しいボスだね。それじゃないと意味ないでしょ」：限定ボスは ストーリーにいない新しいボス7体
+  //   戦いの動き（攻撃の間隔・技）と属性は、同じ属性のストーリーのボスを下じきにする（tpl）。絵は LB_ART にあるものだけ差しかえ（無いあいだは下じきの絵）
+  const LB_BOSS = [
+    {id: 'lb_ignis',  name: 'イグニス',     title: '紅蓮の竜姫',   attr: 'fire',    color: '#ff4a2a', tpl: 'kagura'},
+    {id: 'lb_levia',  name: 'リヴァイア',   title: '深淵の海皇',   attr: 'water',   color: '#1e6cff', tpl: 'ciel'},
+    {id: 'lb_gaias',  name: 'ガイアス',     title: '大地の巨神',   attr: 'earth',   color: '#a0703c', tpl: 'nefer'},
+    {id: 'lb_kazaki', name: 'カザキリ',     title: '嵐の天狗王',   attr: 'wind',    color: '#2fae6a', tpl: 'windy'},
+    {id: 'lb_raigo',  name: 'ライゴウ',     title: '雷帝',         attr: 'thunder', color: '#e8a800', tpl: 'titan'},
+    {id: 'lb_necroa', name: 'ネクロア',     title: '冥府の魔女王', attr: 'dark',    color: '#7a3cc8', tpl: 'joker'},
+    {id: 'lb_aurora', name: 'アウローラ',   title: '光輪の聖竜',   attr: 'light',   color: '#f5c400', tpl: 'gilbert'}];
+  const LB_ART = new Set([]);   // 絵が来たボスの id（img/lb/<id>_stand.webp・_sheet・_face・_lose）
+  const lbOf = k => { const m = /^lbt_(\d+)_(\d+)$/.exec(k || ''); return m ? {lv: +m[1], b: +m[2] % LB_BOSS.length} : null; };
+  const lbStage = b => { const ci = CHARS.findIndex(c => c.id === LB_BOSS[b].tpl); return STORY.find(s => s.kind === 'boss' && s.char === ci) || bossStageOf(0); };
+  let lbOrig = null;
+  function lbSwap(b, st, lv){ lbUnswap(); const c = CHARS[st.char], L = LB_BOSS[b], art = LB_ART.has(L.id), P = 'img/lb/' + L.id;
+    lbOrig = {i: st.char, c};
+    CHARS[st.char] = Object.assign({}, c, {name: L.name, title: L.title + ' Lv' + lv, desc: L.title, color: L.color, introId: null, lb: 1},
+      art ? {sheetId: 'local', sheetLocal: P + '_sheet.webp', zoom: 1.25, standLocal: P + '_stand.webp', faceLocal: P + '_face.webp', loseList: [['', P + '_lose.webp']], winList: [['', P + '_stand.webp']]} : {}); }
+  function lbUnswap(){ if (lbOrig) { CHARS[lbOrig.i] = lbOrig.c; lbOrig = null; } }
+  function lbReg(k){ const o = lbOf(k); if (!o) return; const L = LB_BOSS[o.b]; EX_MAT[k] = ['限定ボス召喚券（' + L.title + ' ' + L.name + ' Lv' + o.lv + '）', '📜', 'q', Math.min(4, 2 + Math.floor(o.lv / 300))]; }
   Object.keys(inv).forEach(k => { if (k.startsWith('lbt_')) lbReg(k); });
-  function lbRoll(){ const lv = Math.min(1000, Math.max(100, Math.round((100 + 900 * Math.pow(Math.random(), 2.2)) / 10) * 10)), as = AREAS.map((_, a) => a).filter(a => bossStageOf(a)); return 'lbt_' + lv + '_' + as[Math.floor(Math.random() * as.length)]; }
-  function lbGo(k){ const o = lbOf(k); if (!o || !own(k)) return; const st = bossStageOf(o.a); if (!st) return; const idx = STORY.indexOf(st);
+  function lbRoll(){ const lv = Math.min(1000, Math.max(100, Math.round((100 + 900 * Math.pow(Math.random(), 2.2)) / 10) * 10)), as = AREAS.map((_, a) => a).filter(a => bossStageOf(a)); return 'lbt_' + lv + '_' + Math.floor(Math.random() * LB_BOSS.length); }
+  function lbGo(k){ const o = lbOf(k); if (!o || !own(k)) return; const st = lbStage(o.b); if (!st) return; const idx = STORY.indexOf(st);
     if (exTeamBusy(teamNo)) { toast('このチームのキャラは遠征中です。別のチームを選んでください'); return; }
-    useMat(k, 1); saveInv(); lbPend = {lv: o.lv, a: o.a, st, idx}; try { $('town').classList.add('hidden'); } catch (_) {}
+    useMat(k, 1); saveInv(); lbSwap(o.b, st, o.lv); lbPend = {lv: o.lv, b: o.b, st, idx}; try { $('town').classList.add('hidden'); } catch (_) {}
     try { document.querySelectorAll('.overlay:not(.hidden)').forEach(el => { if (el.id !== 'intro') el.classList.add('hidden'); }); } catch (_) {}
     playBossIntro(st, () => start('story', {stage: idx, lb: 1})); }
   function lbWin(){ const lv = lbRun.lv, s = Math.min(10, 5 + Math.floor(lv / 200)), extra = [], gv = (k, n, t) => { giveItem(k, n); extra.push(t || ((EX_MAT[k] ? EX_MAT[k][1] + EX_MAT[k][0] : EX_ITEM_NAME(k)) + ' ×' + n)); };
@@ -10997,7 +11017,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     gv('skb_f', 2 + Math.floor(Math.random() * 4));
     if (Math.random() < .3 + lv / 2500) gv('evo_c', 1);
     saveInv(); const et = teamExp(lbRun.st, 300 * lv);
-    msgLog('get', '👑 限定ボス Lv' + lv + ' 撃破：' + extra.join('・'));
+    msgLog('get', '👑 限定ボス ' + LB_BOSS[lbRun.b].name + ' Lv' + lv + ' 撃破：' + extra.join('・'));
     return {txt: et + ' ' + extra.join('・'), extra}; }
   function lrPickOpen(){
     if (!own('lrsel')) return; const L = ALLC.map((c, ci) => ({c, ci})).filter(o => CHAR_STAT[o.c.id] && CHAR_STAT[o.c.id].grade === 'LR');
@@ -13952,7 +13972,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     h += '<p class="twd" style="margin-top:8px"><b>🎫 ボロボロのペット召喚券</b>：街コイン' + PSUM_PRICE.toLocaleString() + '。修復剤で直すと、ペットショップにはいない子を呼べる（干支のペット〜幻想のペット。幻想のペットは効果2倍。同じ子が出たら、なつき度+5）<br><small>出るもの：' + psumOdds().map(o => o[1] + ' ' + o[2] + '%').join('・') + '</small></p><div class="bindl"><div class="bindr"><span>🎫 ボロボロのペット召喚券 <small>持っている' + own('psum') + '・ペット枠 ' + petSlots() + ' / 3' + (petSlots() >= 3 ? '（最大なので追加券は出ません）' : '') + '</small></span><button data-psbuy="1"' + (tcN() >= PSUM_PRICE ? '' : ' disabled') + '>買う</button><button data-psfix="1"' + (own('psum') && own('fixx') ? '' : ' disabled') + '>直す<small>修復剤' + own('fixx') + '</small></button></div></div>';
     h += '<p class="twd" style="margin-top:8px"><b>🏷 埃をかぶったキャラシール</b>：街コイン' + DSEAL_PRICE.toLocaleString() + '。洗浄剤（商店で街コイン' + WASH_PRICE + '）で埃を落とすと…<br><small>出るもの：LR選択券（LRのキャラを1体えらんで仲間にできる）' + Math.round(DSEAL_P * 100) + '%・ゴミクズ ' + Math.round((1 - DSEAL_P) * 100) + '%</small></p><div class="bindl"><div class="bindr"><span>🏷 キャラシール <small>持っている' + own('dseal') + '</small></span><button data-dsbuy="1"' + (tcN() >= DSEAL_PRICE ? '' : ' disabled') + '>買う</button><button data-dsclean="1"' + (own('dseal') && own('washx') ? '' : ' disabled') + '>洗う<small>洗浄剤' + own('washx') + '</small></button></div>' + (own('lrsel') ? '<div class="bindr"><span>🌈 LR選択券 <small>持っている' + own('lrsel') + '</small></span><button data-lruse="1">使う</button></div>' : '') + '</div>';
     { const tks = Object.keys(inv).filter(k => k.startsWith('lbt_') && own(k) > 0).sort((a, b) => lbOf(a).lv - lbOf(b).lv);
-      h += '<p class="twd" style="margin-top:8px"><b>📜 変色した召喚券</b>：街コイン' + LB_PRICE.toLocaleString() + '。修復剤で直すと、限定ボスの召喚券になる。倒すと高位の素材・武器・ポットがかなりの率で出て、経験値は莫大（スタミナは使わない・券は1回きり）<br><small>ボスのLv：' + LB_BANDS.map(b => b[0] + ' ' + b[1] + '%').join('・') + '（ボスはストーリーのボスのだれか）</small></p><div class="bindl"><div class="bindr"><span>📜 変色した召喚券 <small>持っている' + own('lbx') + '</small></span><button data-lbbuy="1"' + (tcN() >= LB_PRICE ? '' : ' disabled') + '>買う</button><button data-lbfix="1"' + (own('lbx') && own('fixx') ? '' : ' disabled') + '>直す<small>修復剤' + own('fixx') + '</small></button></div>' +
+      h += '<p class="twd" style="margin-top:8px"><b>📜 変色した召喚券</b>：街コイン' + LB_PRICE.toLocaleString() + '。修復剤で直すと、限定ボスの召喚券になる。倒すと高位の素材・武器・ポットがかなりの率で出て、経験値は莫大（スタミナは使わない・券は1回きり）<br><small>ボスのLv：' + LB_BANDS.map(b => b[0] + ' ' + b[1] + '%').join('・') + '（ボスは限定ボス' + LB_BOSS.length + '体のだれか：' + LB_BOSS.map(L => L.name).join('・') + '）</small></p><div class="bindl"><div class="bindr"><span>📜 変色した召喚券 <small>持っている' + own('lbx') + '</small></span><button data-lbbuy="1"' + (tcN() >= LB_PRICE ? '' : ' disabled') + '>買う</button><button data-lbfix="1"' + (own('lbx') && own('fixx') ? '' : ' disabled') + '>直す<small>修復剤' + own('fixx') + '</small></button></div>' +
         tks.map(k => '<div class="bindr"><span>👑 ' + EX_MAT[k][0] + ' <small>×' + own(k) + '</small></span><button data-lbgo="' + k + '">召喚</button></div>').join('') + '</div>'; }
     h += '<div class="bindl"></div><p class="twd" style="margin-top:8px"><b>✉️ 汚れて読めない招待券</b>：街コイン' + IV_PRICE.toLocaleString() + '。洗浄剤（商店で街コイン' + WASH_PRICE + '）で洗うと、どれかの招待券になる。遠征の「' + EX_STAGES.find(x => x.inv).n + '」に行ける（券1枚で1チーム・同時に' + IV_MAX + 'チームまで）<br><small>出る券：' + rate(IV_G) + '<br>もらえるもの：シルバー ' + IV_SV[0].toLocaleString() + '（ノーマル）〜' + IV_SV[5].toLocaleString() + '（ゴッド）・経験値 +110%〜+500%・アイテムが出る率と個数 ×1.3〜×1.8</small></p><div class="bindl"><div class="bindr"><span>✉️ 汚れて読めない招待券 <small>持っている' + own('ivt') + '</small></span><button data-ivbuy="1"' + (tcN() >= IV_PRICE ? '' : ' disabled') + '>買う</button><button data-ivclean="1"' + (own('ivt') && own('washx') ? '' : ' disabled') + '>洗う<small>洗浄剤' + own('washx') + '</small></button></div>' +
       '<div class="bindr"><span>💌 持っている券 <small>' + IV_G.map(([n], g) => n + ' ' + own('ivt_' + g)).join('・') + '</small></span></div>';
