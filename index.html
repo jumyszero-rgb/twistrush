@@ -8183,7 +8183,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.434';
+  const APP_VER = '0.9.435';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -10961,6 +10961,20 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 2026-11-23 本人「進化は今は鍵つきにして伏せておく」：タブ・投票は🔒で押せない。進化素材は遠征・アイテムガチャで出さない
   const EVO_LOCK = false;   // 2026-11-25：いちご・モカの2段階の進化を入れたので、進化素材を出す
   EX_MAT.opx = ['賞味期限切れのポッド', '🧪', 'q', 2]; EX_MAT.fixx = ['修復剤', '🩹', 'q', 1];
+  // 2026-12-01 本人「④埃の被ったキャラシール 街コイン100,000。LR限定キャラを選択ゲットできる。ゴミクズかLR選択券か」
+  //   洗浄剤（商店で街コイン100）で埃を落とすと、LR選択券（10%）か ゴミクズ（90%）。LR選択券で、LRのキャラを1体えらんで仲間にできる
+  EX_MAT.dseal = ['埃をかぶったキャラシール', '🏷', 'q', 3]; EX_MAT.lrsel = ['LR選択券', '🌈', 'q', 4];
+  const DSEAL_PRICE = 100000, DSEAL_P = .1;
+  function lrPickOpen(){
+    if (!own('lrsel')) return; const L = ALLC.map((c, ci) => ({c, ci})).filter(o => CHAR_STAT[o.c.id] && CHAR_STAT[o.c.id].grade === 'LR');
+    const d = document.createElement('div'); d.id = 'lrPick'; d.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(10,6,24,.94);color:#fff;overflow:auto;padding:14px 12px 40px';
+    d.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="flex:1;font-size:16px">🌈 LR選択券：仲間にするLRキャラをえらぶ</b><button data-lrx="1" style="flex:none;padding:6px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font-weight:800">とじる</button></div><p style="font-size:11px;opacity:.8;margin:0 0 10px">券1枚で1体。持っているキャラをえらぶと、同じキャラがもう1体ふえます（上限開放などに使える）</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' +
+      L.map(o => '<button data-lrci="' + o.ci + '" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,95,208,.5);border-radius:12px;color:#fff;padding:6px 4px;font-size:10px;line-height:1.3"><div class="lrf"></div>' + fullName(o.c) + (units.some(u => u.id === o.c.id) ? '<br><small style="color:#ffd24a">持っている</small>' : '') + '</button>').join('') + '</div>';
+    document.body.appendChild(d); d.querySelectorAll('[data-lrci]').forEach(b => { const f = b.querySelector('.lrf'); f.style.cssText = 'display:flex;justify-content:center'; f.appendChild(charIcon(+b.dataset.lrci, 72)); });
+    d.addEventListener('click', e => { if (e.target.closest('[data-lrx]')) { d.remove(); return; } const b = e.target.closest('[data-lrci]'); if (!b) return; const ci = +b.dataset.lrci;
+      askYes('🌈 LR選択券を使って「' + fullName(ALLC[ci]) + '」を仲間にしますか？', () => { if (!own('lrsel')) return; useMat('lrsel', 1); saveInv(); newUnit(ci); saveUnits(); d.remove(); toast('🌈 ' + fullName(ALLC[ci]) + ' が仲間になった！'); msgLog('get', '🌈 LR選択券：' + fullName(ALLC[ci])); try { drawTown(); } catch (_) {} });
+      const ab = $('askBox'); if (ab) ab.style.zIndex = 9600; });
+  }
   const OP_PRICE = 10000, FIX_PRICE = 100, PSUM_PRICE = 10000; EX_MAT.psum = ['ボロボロのペット召喚券', '🎫', 'q', 2];
   Object.keys(inv).forEach(k => { if (k.startsWith('op_')) opReg(k); });
   // 2026-12-01 本人「シルバー3000は貰える額。貰える相当数で価格を決めて。券はランダムで、洗浄剤を使って招待券になる。骨董品屋は全てランダム」
@@ -12576,6 +12590,13 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         saveInv(); drawTown(); }); }
     if ((t = q('data-fixbuy'))) { const n = +t.dataset.fixbuy || 1, c = FIX_PRICE * n; if (tcN() < c) return;
       return twAsk('修復剤を' + n + '個 買いますか？', '街コイン ' + c.toLocaleString(), () => { if (tcN() < c) return; addTc(-c); giveItem('fixx', n); saveInv(); toast('🩹 修復剤 ×' + n); drawTown(); }); }
+    if ((t = q('data-dsbuy'))) { if (tcN() < DSEAL_PRICE) return;
+      return twAsk('埃をかぶったキャラシールを買いますか？', '街コイン ' + DSEAL_PRICE.toLocaleString(), () => { if (tcN() < DSEAL_PRICE) return; addTc(-DSEAL_PRICE); giveItem('dseal', 1); saveInv(); toast('🏷 埃をかぶったキャラシールを買いました。洗浄剤で埃を落とすと…'); drawTown(); }); }
+    if ((t = q('data-dsclean'))) { if (!own('dseal') || !own('washx')) return;
+      return twAsk('キャラシールの埃を洗浄剤で落としますか？<br><small>LR選択券 ' + Math.round(DSEAL_P * 100) + '%・ゴミクズ ' + Math.round((1 - DSEAL_P) * 100) + '%</small>', '洗浄剤 ×1', () => { if (!own('dseal') || !own('washx')) return; useMat('dseal', 1); useMat('washx', 1);
+        if (Math.random() < DSEAL_P) { giveItem('lrsel', 1); saveInv(); toast('🌈 大当たり！ LR選択券が出てきた！'); msgLog('get', '🌈 LR選択券（キャラシール）'); drawTown(); setTimeout(lrPickOpen, 600); }
+        else { saveInv(); toast('🗑 埃を落としたら…ただのゴミクズだった'); drawTown(); } }); }
+    if ((t = q('data-lruse'))) { lrPickOpen(); return; }
     if ((t = q('data-psbuy'))) { if (tcN() < PSUM_PRICE) return;
       return twAsk('ボロボロのペット召喚券を買いますか？', '街コイン ' + PSUM_PRICE.toLocaleString(), () => { if (tcN() < PSUM_PRICE) return; addTc(-PSUM_PRICE); giveItem('psum', 1); saveInv(); toast('🎫 ボロボロのペット召喚券を買いました。修復剤で直すと使えます'); drawTown(); }); }
     if ((t = q('data-psfix'))) { if (!own('psum') || !own('fixx')) return;
@@ -13889,6 +13910,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     Object.entries(RUST).forEach(([k, [n, , e]]) => { h += '<div class="bindr"><span>' + e + ' ' + n + ' <small>持っている' + own(k) + '</small></span><button data-antbuy="' + k + '"' + (tcN() >= ANT_PRICE ? '' : ' disabled') + '>買う</button><button data-rustuse="' + k + '"' + (own(k) && own('polishx') ? '' : ' disabled') + '>磨く<small>研磨剤' + own('polishx') + '</small></button></div>'; });
     h += '</div><p class="twd" style="margin-top:8px"><b>🧪 賞味期限切れのポッド</b>：街コイン' + OP_PRICE.toLocaleString() + '。修復剤（商店で街コイン' + FIX_PRICE + '）で直すと、ここでしか出ないポッドのどれかになる（ふつうのポット・ゴミも多い）<br><small>出るもの：' + OP.map(o => o[1].replace('（ふつう）', '') + ' ' + o[2] + '%').join('・') + '<br>数値は ' + OP.filter(o => o[3] != null && o[0] !== 'death').map(o => o[1] + ' ' + opRng(o)).join('／') + '（大きいほど出にくい）。戦いのポッドは「持っていくアイテム」に入れると自動で使う（10秒）</small></p><div class="bindl"><div class="bindr"><span>' + ic('opx') + ' 賞味期限切れのポッド <small>持っている' + own('opx') + '</small></span><button data-opbuy="1"' + (tcN() >= OP_PRICE ? '' : ' disabled') + '>買う</button><button data-opfix="1"' + (own('opx') && own('fixx') ? '' : ' disabled') + '>直す<small>修復剤' + own('fixx') + '</small></button></div></div>';
     h += '<p class="twd" style="margin-top:8px"><b>🎫 ボロボロのペット召喚券</b>：街コイン' + PSUM_PRICE.toLocaleString() + '。修復剤で直すと、ペットショップにはいない子を呼べる（干支のペット〜幻想のペット。幻想のペットは効果2倍。同じ子が出たら、なつき度+5）<br><small>出るもの：' + psumOdds().map(o => o[1] + ' ' + o[2] + '%').join('・') + '</small></p><div class="bindl"><div class="bindr"><span>🎫 ボロボロのペット召喚券 <small>持っている' + own('psum') + '・ペット枠 ' + petSlots() + ' / 3' + (petSlots() >= 3 ? '（最大なので追加券は出ません）' : '') + '</small></span><button data-psbuy="1"' + (tcN() >= PSUM_PRICE ? '' : ' disabled') + '>買う</button><button data-psfix="1"' + (own('psum') && own('fixx') ? '' : ' disabled') + '>直す<small>修復剤' + own('fixx') + '</small></button></div></div>';
+    h += '<p class="twd" style="margin-top:8px"><b>🏷 埃をかぶったキャラシール</b>：街コイン' + DSEAL_PRICE.toLocaleString() + '。洗浄剤（商店で街コイン' + WASH_PRICE + '）で埃を落とすと…<br><small>出るもの：LR選択券（LRのキャラを1体えらんで仲間にできる）' + Math.round(DSEAL_P * 100) + '%・ゴミクズ ' + Math.round((1 - DSEAL_P) * 100) + '%</small></p><div class="bindl"><div class="bindr"><span>🏷 キャラシール <small>持っている' + own('dseal') + '</small></span><button data-dsbuy="1"' + (tcN() >= DSEAL_PRICE ? '' : ' disabled') + '>買う</button><button data-dsclean="1"' + (own('dseal') && own('washx') ? '' : ' disabled') + '>洗う<small>洗浄剤' + own('washx') + '</small></button></div>' + (own('lrsel') ? '<div class="bindr"><span>🌈 LR選択券 <small>持っている' + own('lrsel') + '</small></span><button data-lruse="1">使う</button></div>' : '') + '</div>';
     h += '<div class="bindl"></div><p class="twd" style="margin-top:8px"><b>✉️ 汚れて読めない招待券</b>：街コイン' + IV_PRICE.toLocaleString() + '。洗浄剤（商店で街コイン' + WASH_PRICE + '）で洗うと、どれかの招待券になる。遠征の「' + EX_STAGES.find(x => x.inv).n + '」に行ける（券1枚で1チーム・同時に' + IV_MAX + 'チームまで）<br><small>出る券：' + rate(IV_G) + '<br>もらえるもの：シルバー ' + IV_SV[0].toLocaleString() + '（ノーマル）〜' + IV_SV[5].toLocaleString() + '（ゴッド）・経験値 +110%〜+500%・アイテムが出る率と個数 ×1.3〜×1.8</small></p><div class="bindl"><div class="bindr"><span>✉️ 汚れて読めない招待券 <small>持っている' + own('ivt') + '</small></span><button data-ivbuy="1"' + (tcN() >= IV_PRICE ? '' : ' disabled') + '>買う</button><button data-ivclean="1"' + (own('ivt') && own('washx') ? '' : ' disabled') + '>洗う<small>洗浄剤' + own('washx') + '</small></button></div>' +
       '<div class="bindr"><span>💌 持っている券 <small>' + IV_G.map(([n], g) => n + ' ' + own('ivt_' + g)).join('・') + '</small></span></div>';
     return h + '</div>'; }
