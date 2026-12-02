@@ -8336,7 +8336,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.460';
+  const APP_VER = '0.9.461';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -9400,7 +9400,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     w: {k: 'expd', n: 7, t: '遠征に7回出発する', r: [['coin', 500]]},
     m: {k: 'expd', n: 25, t: '遠征に25回出発する', r: [['gticket', 5]]},
   };
-  function qSwap(){ const on = !!(loadJ('flags', null) || {}).chal; ['d', 'w', 'm'].forEach(t => QUEST[t].list[4] = on ? Q_VS[t] : Q_ALT[t]); }
+  function qSwap(){ const on = !!(loadJ('flags', null) || {}).chal; let exLk = false; try { exLk = !featOk('expd'); } catch (_) {}
+    // 2026-12-02 本人：遠征が開くまで（エリア2のボス）遠征のミッションは出さない。全部達成の数にも入れない
+    ['d', 'w', 'm'].forEach(t => QUEST[t].list[4] = on ? Q_VS[t] : (exLk ? Object.assign({}, Q_ALT[t], {hide: 1}) : Q_ALT[t])); }
+  const qDone = (T, s) => T.list.every((m, j) => m.hide || s.got[j]);
+  const qVisN = T => T.list.filter(m => !m.hide).length;
   const qPad = n => String(n).padStart(2, '0');
   const qYmd = d => d.getFullYear() + '-' + qPad(d.getMonth() + 1) + '-' + qPad(d.getDate());
   function qIds(){
@@ -9435,8 +9439,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     } catch(_) {}
   }
   function qReady(q, t){ q = q || qLoad(); const T = QUEST[t], s = q[t];
-    let n = T.list.filter((m, j) => !s.got[j] && (s.c[m.k] | 0) >= m.n).length;
-    if (!s.got.all && T.list.every((m, j) => s.got[j])) n++;
+    let n = T.list.filter((m, j) => !m.hide && !s.got[j] && (s.c[m.k] | 0) >= m.n).length;
+    if (!s.got.all && qDone(T, s)) n++;
     return n; }
   function qBadge(){
     const q = qLoad(), n = qReady(q, 'd') + qReady(q, 'w') + qReady(q, 'm');
@@ -9452,20 +9456,20 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const q = qLoad(), T = QUEST[qTab], s = q[qTab];
     document.querySelectorAll('#questTabs button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.q === qTab)));
     const rw = r => '<div class="qrw">' + r.map(([k, n]) => '<img src="' + qImg(k) + '" alt=""><span>' + Q_LABEL(k) + '<br>×' + n.toLocaleString() + '</span>').join('') + '</div>';
-    const doneN = T.list.filter((m, j) => s.got[j]).length;
+    const doneN = T.list.filter((m, j) => !m.hide && s.got[j]).length, visN = qVisN(T);
     $('questBody').innerHTML = '<div class="qhead"><b>' + T.name + '</b><small>' + T.reset + '（' + qLeft(qTab) + '）。達成したら「受け取る」を押してください。</small></div>' +
-      T.list.map((m, j) => { const v = Math.min(s.c[m.k] | 0, m.n), ok = v >= m.n, got = !!s.got[j];
+      T.list.map((m, j) => { if (m.hide) return ''; const v = Math.min(s.c[m.k] | 0, m.n), ok = v >= m.n, got = !!s.got[j];
         return '<div class="qrow' + (got ? ' done' : '') + '"><div class="qt">' + m.t + '<div class="qbar"><i style="width:' + Math.round(v / m.n * 100) + '%"></i></div><div class="qn">' + v + ' / ' + m.n + '</div></div>' + rw(m.r) +
           '<button class="qbtn' + (got ? ' got' : ok ? ' go' : '') + '" data-qj="' + j + '"' + (!ok || got ? ' disabled' : '') + '>' + (got ? '受け取り済み' : ok ? '受け取る' : 'まだ') + '</button></div>'; }).join('') +
-      '<div class="qall"><h3>🎁 ' + T.name + 'を全部達成</h3><p>上の' + T.list.length + 'つを全部受け取ると、さらにもらえます（いま ' + doneN + ' / ' + T.list.length + '）</p>' +
-        '<div class="qrow' + (s.got.all ? ' done' : '') + '"><div class="qt">全部達成ボーナス<div class="qbar"><i style="width:' + Math.round(doneN / T.list.length * 100) + '%"></i></div></div>' + rw(T.all) +
-        '<button class="qbtn' + (s.got.all ? ' got' : doneN === T.list.length ? ' go' : '') + '" data-qj="all"' + (s.got.all || doneN < T.list.length ? ' disabled' : '') + '>' + (s.got.all ? '受け取り済み' : doneN === T.list.length ? '受け取る' : 'まだ') + '</button></div></div>';
+      '<div class="qall"><h3>🎁 ' + T.name + 'を全部達成</h3><p>上の' + visN + 'つを全部受け取ると、さらにもらえます（いま ' + doneN + ' / ' + visN + '）</p>' +
+        '<div class="qrow' + (s.got.all ? ' done' : '') + '"><div class="qt">全部達成ボーナス<div class="qbar"><i style="width:' + Math.round(doneN / visN * 100) + '%"></i></div></div>' + rw(T.all) +
+        '<button class="qbtn' + (s.got.all ? ' got' : doneN === visN ? ' go' : '') + '" data-qj="all"' + (s.got.all || doneN < visN ? ' disabled' : '') + '>' + (s.got.all ? '受け取り済み' : doneN === visN ? '受け取る' : 'まだ') + '</button></div></div>';
     qBadge();
   }
   function qClaim(j){
     const q = qLoad(), T = QUEST[qTab], s = q[qTab];
-    if (j === 'all') { if (s.got.all || !T.list.every((m, k) => s.got[k])) return; s.got.all = 1; qGive(T.all); toast('🎁 ' + T.name + ' 全部達成！ ' + qRwTxt(T.all)); }
-    else { const m = T.list[j]; if (!m || s.got[j] || (s.c[m.k] | 0) < m.n) return; s.got[j] = 1; qGive(m.r); toast('🎁 ' + qRwTxt(m.r) + ' を受け取りました'); }
+    if (j === 'all') { if (s.got.all || !qDone(T, s)) return; s.got.all = 1; qGive(T.all); toast('🎁 ' + T.name + ' 全部達成！ ' + qRwTxt(T.all)); }
+    else { const m = T.list[j]; if (!m || m.hide || s.got[j] || (s.c[m.k] | 0) < m.n) return; s.got[j] = 1; qGive(m.r); toast('🎁 ' + qRwTxt(m.r) + ' を受け取りました'); }
     save('quest', JSON.stringify(q)); try { sndGCard(true); } catch(_) {} drawQuest();
   }
   $('questBtn').addEventListener('click', () => { audio(); const q = qLoad(); qTab = ['d', 'w', 'm'].find(t => qReady(q, t) > 0) || 'd'; drawQuest(); $('quest').classList.remove('hidden'); $('questBody').scrollTop = 0; });
@@ -13348,7 +13352,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     {k: 'rank', n: 'ランキング', ok: () => chalLive() && bossesBeaten() >= 1, need: () => chalLive() ? 'エリア1のボスを倒す' : '', how: '60秒アタックとサバイバルの世界ランキングが見られるよ。月の順位でプレゼントももらえるの！'},
     {k: 'online', n: 'オンライン対戦', ok: () => userLv() >= 5, need: 'ユーザーLV5', how: 'ほかの人とリアルタイムで対戦できるよ。まずは「シンプル」から遊んでみてね。'},
     {k: 'arena', n: 'アリーナ（オート対戦）', ok: () => chalLive() && userLv() >= 8, need: () => chalLive() ? 'ユーザーLV8' : '', how: 'オンライン対戦の「オート」タブで、チームどうしを自動で戦わせられるよ。1日3回まで！'},
-    {k: 'expd', n: '遠征（EXPEDITION）', ok: () => true, need: '', how: 'ストーリーのマップ下の「遠征」から、チームを送り出して経験値や素材を集めてこられるよ。'},
+    {k: 'expd', n: '遠征（EXPEDITION）', ok: () => bossesBeaten() >= 2, need: 'エリア2のボスを倒す', how: 'ストーリーのマップ下の「遠征」から、チームを送り出して経験値や素材を集めてこられるよ。'},
     {k: 'forge', n: '鍛冶屋・武器の装備', ok: () => bossesBeaten() >= 3, need: 'エリア3のボスを倒す', how: '遠征で集めた素材で武器を作って、キャラに装備できるよ。同じ属性の武器だと1.2倍！'},
     {k: 'market', n: 'ミケの店', ok: () => bossesBeaten() >= 3, need: 'エリア3のボスを倒す', how: 'ねこのミケのお店だよ。武器や素材を棚に預けて売ったり、ほかの人の品をニャンコインで買ったりできるの。'},   // 2026-11-28 本人「ミケ3でok、街も3で良いかな」
     {k: 'chara', n: 'キャラ対戦', ok: () => userLv() >= 20, need: 'ユーザーLV20', how: 'オンライン対戦の「キャラ」タブで、育てたチームで戦えるよ。'},
@@ -13618,7 +13622,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }, true);
   function featRefresh(){
     Object.keys(FEAT_BTN).forEach(k => { const b = $(FEAT_BTN[k]); if (!b) return; const lk = !featOk(k); b.classList.toggle('flock', lk); b.dataset.need = lk ? featNeed(k) : ''; });
-    document.querySelectorAll('[data-mt="expd"]').forEach(b => { b.classList.toggle('flock', !featOk('expd')); b.dataset.need = featOk('expd') ? '' : 'LV10'; });
+    document.querySelectorAll('[data-mt="expd"]').forEach(b => { b.classList.toggle('flock', !featOk('expd')); b.dataset.need = featOk('expd') ? '' : featNeed('expd'); });
     document.querySelectorAll('.oltabs button[data-k]').forEach(b => { const k = b.dataset.k === 'auto' ? 'arena' : b.dataset.k === 'chara' ? 'chara' : null; if (k) b.classList.toggle('flock', !featOk(k)); });
     if (typeof olKind !== 'undefined' && ((olKind === 'auto' && !featOk('arena')) || (olKind === 'chara' && !featOk('chara')))) { olKind = 'simple'; save('ol_kind', 'simple'); }
   }
