@@ -856,9 +856,20 @@ body.on-menu .battlemain{opacity:0;}
   .antsec button small{color:inherit!important} .antsec button.g small{color:#5a3d00!important;font-weight:700}
   .antsec h5 small,.antsec .twd small,.antsec .bindr small{font-weight:400}
   .antsec .twd,.antsec .bindr span{font-weight:800}
-  .antit{margin-top:10px;padding:10px;border-radius:10px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.28)}
-  .antit .twd b{font-size:14px;font-weight:900}
-  .antit .bindl{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.3)}
+  .antwal{margin:2px 0 6px;font-size:13px;color:#fff} .antwal b{font-size:15px}
+  .antit{margin-top:12px;padding:12px;border-radius:12px;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.3);color:#fff}
+  .antt{margin:0 0 4px;font-size:18px;font-weight:900;color:#fff}
+  .antp{font-size:15px;font-weight:900;color:#fff} .antp span{display:block;font-size:11px;font-weight:400}
+  .antk{margin:8px 0;padding-left:18px;font-size:13px;font-weight:800;line-height:1.6;color:#fff} .antk li{margin:1px 0}
+  .antodds{margin:6px 0 8px;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:6px 10px;background:rgba(255,255,255,.06)}
+  .antodds summary{font-size:13px;font-weight:900;color:#fff;cursor:pointer}
+  .antog{margin-top:8px} .antog>b{display:block;font-size:12px;font-weight:900;margin-bottom:2px;color:#fff}
+  .antog ul{list-style:none;margin:0;padding:0} .antog li{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:3px 0;border-bottom:1px dashed rgba(255,255,255,.18);color:#fff} .antog li em{font-style:normal;font-weight:800;white-space:nowrap}
+  .antrow{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.3)}
+  .antn{font-size:14px;font-weight:900;color:#fff;display:flex;align-items:center;gap:6px;flex-wrap:wrap} .antn span{margin-left:auto;font-size:12px;font-weight:400}
+  .antbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px} .antbtns button{padding:8px 6px;font-size:13px;font-weight:900}
+  .antbtns .antuse{grid-column:1/-1} .antbtns button small{display:block;font-size:11px;font-weight:700}
+  .antnote{margin:8px 0 0;font-size:12px;line-height:1.6;color:#fff}
   .twbrow{display:grid;grid-template-columns:40px 1fr auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.1)} .twbrow>i{font-style:normal;font-size:28px} .twbrow b{font-size:14px} .twbrow small{display:block;font-size:11.5px;color:#fff;line-height:1.5}
   .twbrow button,.twup button{border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:900;color:#3a2a00;background:#ffd34d;cursor:pointer} .twbrow button:disabled,.twup button:disabled{opacity:.4}
   .tcost{display:inline-block;margin:3px 4px 0 0;padding:1px 6px;border-radius:6px;font-size:11px;background:rgba(0,0,0,.25)} .tcost.ng{color:#ff8fa8}
@@ -8392,7 +8403,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.468';
+  const APP_VER = '0.9.469';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -14228,24 +14239,64 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const agAdd = k => { let d = loadJ('antg', null); if (!d || d.day !== today()) d = {day: today(), n: {}}; d.n[k] = (d.n[k] | 0) + 1; save('antg', JSON.stringify(d)); };
   const agBtn = k => ANT_GOLD[k] ? '<button class="g" data-agbuy="' + k + '"' + (agUsed(k) >= agMax(k) ? ' disabled' : '') + '>' + ic('gold') + ANT_GOLD[k].toLocaleString() + '<small>今日 ' + agUsed(k) + '/' + agMax(k) + '</small></button>' : '';
   const ntIn = k => (invNt[k] | 0) > 0;   // 使う前に：取引できない分から使うので、その品から出たものも取引できない
-  function antShopHTML(){ const rate = L => L.map(([a, b]) => a + ' ' + b + '%').join('・');
-    let h = '<h5>🏺 骨董品の買い物 <small>どれも高いけど「可能性を買う」品。街コイン ' + tcN().toLocaleString() + '</small></h5>';
-    h += '<p class="twd"><b>👿 呪われた装備品</b>：街コイン' + CURSE_PRICE.toLocaleString() + '。解呪の薬（商店で街コイン' + UNCURSE_PRICE + '）で呪いをとくと、武器・防具・アクセのどれかになる<br><small>グレード：' + rate(CURSE_G) + '<br>中身：' + rate(CURSE_T) + '（スキル付きは効果が1〜2つふえる。ステータスダウンは −10〜−50%）</small></p><div class="bindl"><div class="bindr"><span>👿 呪われた装備品 <small>持っている' + own('cursex') + '</small></span><button data-cubuy="1"' + (tcN() >= CURSE_PRICE ? '' : ' disabled') + '>買う</button><button data-cuopen="1"' + (own('cursex') && own('uncurse') ? '' : ' disabled') + '>解呪<small>解呪の薬' + own('uncurse') + '</small></button></div></div>';
-    h += '<p class="twd" style="margin-top:8px"><b>🎟 古びたチケット</b>：街コイン' + OLDTK_PRICE.toLocaleString() + '。修復剤で直すと、どれかのチケットになる<br><small>出るもの：' + rate(OLDTK.map(o => [o[1], o[2]])) + '</small></p><div class="bindl"><div class="bindr"><span>🎟 古びたチケット <small>持っている' + own('oldtk') + '</small></span><button data-otbuy="1"' + (tcN() >= OLDTK_PRICE ? '' : ' disabled') + '>買う</button><button data-otfix="1"' + (own('oldtk') && own('fixx') ? '' : ' disabled') + '>直す<small>修復剤' + own('fixx') + '</small></button></div></div>';
-    h += '<p class="twd" style="margin-top:8px"><b>錆びた装備</b>：街コイン' + ANT_PRICE.toLocaleString() + '。研磨剤（商店で街コイン' + POLISH_PRICE + '）で磨くと装備になる<br><small>出るグレード：' + rate(RUST_G) + '<br>強化値：' + rate(RUST_P) + '（+1〜5はどれも同じ確率）</small></p><div class="bindl">';
-    Object.entries(RUST).forEach(([k, [n, , e]]) => { h += '<div class="bindr"><span>' + e + ' ' + n + ' <small>持っている' + own(k) + '</small></span><button data-antbuy="' + k + '"' + (tcN() >= ANT_PRICE ? '' : ' disabled') + '>買う</button><button data-rustuse="' + k + '"' + (own(k) && own('polishx') ? '' : ' disabled') + '>磨く<small>研磨剤' + own('polishx') + '</small></button></div>'; });
-    h += '</div><p class="twd" style="margin-top:8px"><b>🧪 賞味期限切れのポッド</b>：街コイン' + OP_PRICE.toLocaleString() + '。修復剤（商店で街コイン' + FIX_PRICE + '）で直すと、ここでしか出ないポッドのどれかになる（ふつうのポット・ゴミも多い）<br><small>出るもの：' + OP.map(o => o[1].replace('（ふつう）', '') + ' ' + o[2] + '%').join('・') + '<br>数値は ' + OP.filter(o => o[3] != null && o[0] !== 'death').map(o => o[1] + ' ' + opRng(o)).join('／') + '（大きいほど出にくい）。戦いのポッドは「持っていくアイテム」に入れると自動で使う（10秒）</small></p><div class="bindl"><div class="bindr"><span>' + ic('opx') + ' 賞味期限切れのポッド <small>持っている' + own('opx') + '</small></span><button data-opbuy="1"' + (tcN() >= OP_PRICE ? '' : ' disabled') + '>買う</button><button data-opfix="1"' + (own('opx') && own('fixx') ? '' : ' disabled') + '>直す<small>修復剤' + own('fixx') + '</small></button></div></div>';
-    h += '<p class="twd" style="margin-top:8px"><b>🎫 ボロボロのペット召喚券</b>：街コイン' + PSUM_PRICE.toLocaleString() + '。修復剤で直すと、ペットショップにはいない子を呼べる（干支のペット〜幻想のペット。幻想のペットは効果2倍。同じ子が出たら、なつき度+5）<br><small>出るもの：' + psumOdds().map(o => o[1] + ' ' + o[2] + '%').join('・') + '</small></p><div class="bindl"><div class="bindr"><span>🎫 ボロボロのペット召喚券 <small>持っている' + own('psum') + '・ペット枠 ' + petSlots() + ' / 3' + (petSlots() >= 3 ? '（最大なので追加券は出ません）' : '') + '</small></span><button data-psbuy="1"' + (tcN() >= PSUM_PRICE ? '' : ' disabled') + '>買う</button><button data-psfix="1"' + (own('psum') && own('fixx') ? '' : ' disabled') + '>直す<small>修復剤' + own('fixx') + '</small></button></div></div>';
-    h += '<p class="twd" style="margin-top:8px"><b>🏷 埃をかぶったキャラシール</b>：街コイン' + DSEAL_PRICE.toLocaleString() + '。洗浄剤（商店で街コイン' + WASH_PRICE + '）で埃を落とすと…<br><small>出るもの：LR選択券（LRのキャラを1体えらんで仲間にできる）' + Math.round(DSEAL_P * 100) + '%・ゴミクズ ' + Math.round((1 - DSEAL_P) * 100) + '%</small></p><div class="bindl"><div class="bindr"><span>🏷 キャラシール <small>持っている' + own('dseal') + '</small></span><button data-dsbuy="1"' + (tcN() >= DSEAL_PRICE ? '' : ' disabled') + '>買う</button><button data-dsclean="1"' + (own('dseal') && own('washx') ? '' : ' disabled') + '>洗う<small>洗浄剤' + own('washx') + '</small></button></div>' + (own('lrsel') ? '<div class="bindr"><span>🌈 LR選択券 <small>持っている' + own('lrsel') + '</small></span><button data-lruse="1">使う</button></div>' : '') + '</div>';
+  function antShopHTML(){
+    // 2026-12-03 本人「ぱっと見は タイトル／価格／要点／出る率（おりたたみ）／商品名1行／購入ボタン（街コイン・ゴールド）／直すボタン（道具の個数）／※直すには道具が何個必要か」
+    //   「：」でつながない・文字を並べない（出るものは1行ずつ）・見やすさ優先
+    const N = n => n.toLocaleString(), tc = tcN();
+    const odds = (title, rows) => '<div class="antog">' + (title ? '<b>' + title + '</b>' : '') + '<ul>' + rows.map(([a, b]) => '<li><span>' + a + '</span><em>' + b + '%</em></li>').join('') + '</ul></div>';
+    const fold = body => '<details class="antodds"><summary>出る率を見る</summary>' + body + '</details>';
+    const buy = (attr, v, price) => '<button class="antbuy" data-' + attr + '="' + v + '"' + (tc >= price ? '' : ' disabled') + '>' + ic('tc') + ' 街コイン ' + N(price) + '</button>' + agBtn(AG_KEY[attr] || v);
+    const use = (attr, v, label, ok, tool, toolKey) => '<button class="antuse" data-' + attr + '="' + v + '"' + (ok ? '' : ' disabled') + '>' + label + '<small>' + tool + ' ' + own(toolKey) + '個</small></button>';
+    const row = (name, have, btns) => '<div class="antrow"><div class="antn">' + name + '<span>持っている ' + have + '</span></div><div class="antbtns">' + btns + '</div></div>';
+    const note = (verb, tool, price) => '<p class="antnote">※' + verb + 'には' + tool + 'が1個必要です。' + tool + 'は商店で買えます（街コイン' + N(price) + '）。</p>';
+    const card = (title, price, points, oddsBody, rows, nt, extra) => '<section class="antit"><h4 class="antt">' + title + '</h4><div class="antp">街コイン ' + N(price) + '<span>またはゴールド（1日に買える数あり）</span></div>' +
+      '<ul class="antk">' + points.map(x => '<li>' + x + '</li>').join('') + '</ul>' + fold(oddsBody) + rows + nt + (extra || '') + '</section>';
+    let h = '<h5>🏺 骨董品の買い物</h5><p class="antwal">いまの街コイン <b>' + N(tc) + '</b></p>';
+    // ① 錆びた装備
+    h += card('錆びた装備', ANT_PRICE, ['研磨剤で磨くと、N〜LRの装備になる', '強化値（+0〜+10）もランダム'],
+      odds('出るグレード', RUST_G) + odds('強化値', RUST_P.map(([a, b]) => [a === '+1〜5' ? '+1〜+5（どれも同じ率）' : a, b])),
+      Object.entries(RUST).map(([k, [n, , e]]) => row(e + ' ' + n, own(k), buy('antbuy', k, ANT_PRICE) + use('rustuse', k, '磨く', own(k) && own('polishx'), '研磨剤', 'polishx'))).join(''),
+      note('磨く', '研磨剤', POLISH_PRICE));
+    // ② 呪われた装備品
+    h += card('👿 呪われた装備品', CURSE_PRICE, ['解呪の薬で呪いをとくと、武器・防具・アクセのどれかになる', 'スキル付き（効果が1〜2つふえる）が出ることも', 'ステータスが下がる装備（−10〜−50%）が出ることも'],
+      odds('出るグレード', CURSE_G) + odds('中身', CURSE_T),
+      row('👿 呪われた装備品', own('cursex'), buy('cubuy', 1, CURSE_PRICE) + use('cuopen', 1, '解呪する', own('cursex') && own('uncurse'), '解呪の薬', 'uncurse')),
+      note('解呪する', '解呪の薬', UNCURSE_PRICE));
+    // ③ 古びたチケット
+    h += card('🎟 古びたチケット', OLDTK_PRICE, ['修復剤で直すと、どれかのチケットになる', 'ゴミ（ただの紙切れ）も出る'],
+      odds('', OLDTK.map(o => [o[1], o[2]])),
+      row('🎟 古びたチケット', own('oldtk'), buy('otbuy', 1, OLDTK_PRICE) + use('otfix', 1, '直す', own('oldtk') && own('fixx'), '修復剤', 'fixx')),
+      note('直す', '修復剤', FIX_PRICE));
+    // ④ 賞味期限切れのポッド
+    h += card('🧪 賞味期限切れのポッド', OP_PRICE, ['修復剤で直すと、ここでしか出ないポッドになる', 'ふつうのポット・ゴミも多い', '戦いのポッドは「持っていくアイテム」に入れると自動で使う（10秒）'],
+      odds('出るもの', OP.map(o => [o[1].replace('（ふつう）', ''), o[2]])) + '<div class="antog"><b>数値のはば（大きいほど出にくい）</b><ul>' + OP.filter(o => o[3] != null && o[0] !== 'death').map(o => '<li><span>' + o[1] + '</span><em>' + opRng(o) + '</em></li>').join('') + '</ul></div>',
+      row(ic('opx') + ' 賞味期限切れのポッド', own('opx'), buy('opbuy', 1, OP_PRICE) + use('opfix', 1, '直す', own('opx') && own('fixx'), '修復剤', 'fixx')),
+      note('直す', '修復剤', FIX_PRICE));
+    // ⑤ ボロボロのペット召喚券
+    h += card('🎫 ボロボロのペット召喚券', PSUM_PRICE, ['修復剤で直すと、ペットショップにはいない子を呼べる', '幻想のペットは効果2倍', '同じ子が出たら、なつき度+5', 'ペット枠 ' + petSlots() + ' / 3' + (petSlots() >= 3 ? '（最大なので追加券は出ません）' : '')],
+      odds('', psumOdds().map(o => [o[1], o[2]])),
+      row('🎫 ボロボロのペット召喚券', own('psum'), buy('psbuy', 1, PSUM_PRICE) + use('psfix', 1, '直す', own('psum') && own('fixx'), '修復剤', 'fixx')),
+      note('直す', '修復剤', FIX_PRICE));
+    // ⑥ 埃をかぶったキャラシール
+    h += card('🏷 埃をかぶったキャラシール', DSEAL_PRICE, ['洗浄剤で埃を落とすと、LR選択券かゴミクズ', 'LR選択券：LRのキャラを1体えらんで仲間にできる'],
+      odds('', [['LR選択券', Math.round(DSEAL_P * 100)], ['ゴミクズ', Math.round((1 - DSEAL_P) * 100)]]),
+      row('🏷 埃をかぶったキャラシール', own('dseal'), buy('dsbuy', 1, DSEAL_PRICE) + use('dsclean', 1, '洗う', own('dseal') && own('washx'), '洗浄剤', 'washx')) +
+        (own('lrsel') ? row('🌈 LR選択券', own('lrsel'), '<button class="antuse" data-lruse="1">使う</button>') : ''),
+      note('洗う', '洗浄剤', WASH_PRICE));
+    // ⑦ 変色した召喚券
     { const tks = Object.keys(inv).filter(k => k.startsWith('lbt_') && own(k) > 0).sort((a, b) => lbOf(a).lv - lbOf(b).lv);
-      h += '<p class="twd" style="margin-top:8px"><b>📜 変色した召喚券</b>：街コイン' + LB_PRICE.toLocaleString() + '。修復剤で直すと、限定ボスの召喚券になる。倒すと高位の素材・武器・ポットがかなりの率で出て、経験値は莫大（スタミナは使わない・券は1回きり）<br><small>ボスのLv：' + LB_BANDS.map(b => b[0] + ' ' + b[1] + '%').join('・') + '（ボスは限定ボス' + LB_BOSS.length + '体のだれか：' + LB_BOSS.map(L => L.name).join('・') + '）</small></p><div class="bindl"><div class="bindr"><span>📜 変色した召喚券 <small>持っている' + own('lbx') + '</small></span><button data-lbbuy="1"' + (tcN() >= LB_PRICE ? '' : ' disabled') + '>買う</button><button data-lbfix="1"' + (own('lbx') && own('fixx') ? '' : ' disabled') + '>直す<small>修復剤' + own('fixx') + '</small></button></div>' +
-        tks.map(k => '<div class="bindr"><span>👑 ' + EX_MAT[k][0] + ' <small>×' + own(k) + '</small></span><button data-lbgo="' + k + '">召喚</button></div>').join('') + '</div>'; }
-    h += '<div class="bindl"></div><p class="twd" style="margin-top:8px"><b>✉️ 汚れて読めない招待券</b>：街コイン' + IV_PRICE.toLocaleString() + '。洗浄剤（商店で街コイン' + WASH_PRICE + '）で洗うと、どれかの招待券になる。遠征の「' + EX_STAGES.find(x => x.inv).n + '」に行ける（券1枚で1チーム・同時に' + IV_MAX + 'チームまで）<br><small>出る券：' + rate(IV_G) + '<br>もらえるもの：シルバー ' + IV_SV[0].toLocaleString() + '（ノーマル）〜' + IV_SV[5].toLocaleString() + '（ゴッド）・経験値 +110%〜+500%・アイテムが出る率と個数 ×1.3〜×1.8</small></p><div class="bindl"><div class="bindr"><span>✉️ 汚れて読めない招待券 <small>持っている' + own('ivt') + '</small></span><button data-ivbuy="1"' + (tcN() >= IV_PRICE ? '' : ' disabled') + '>買う</button><button data-ivclean="1"' + (own('ivt') && own('washx') ? '' : ' disabled') + '>洗う<small>洗浄剤' + own('washx') + '</small></button></div>' +
-      '<div class="bindr"><span>💌 持っている券 <small>' + IV_G.map(([n], g) => n + ' ' + own('ivt_' + g)).join('・') + '</small></span></div>';
-    h = h.replace(/(<button data-(antbuy|cubuy|opbuy|psbuy|ivbuy|otbuy|lbbuy|dsbuy)="([^"]*)"[^>]*>買う<\/button>)/g, (m, b, a, v) => b + agBtn(AG_KEY[a] || v));
-    // 2026-12-02 本人「商品ごとに区切りなよ」「必要なことは白太字、追加情報は白文字」→ 1商品＝1枚の枠
-    let first = true; h = h.replace(/<p class="twd"(?: style="margin-top:8px")?><b>/g, () => { const s = (first ? '' : '</section>') + '<section class="antit"><p class="twd"><b>'; first = false; return s; });
-    return h + '</div></section>'; }
+      h += card('📜 変色した召喚券', LB_PRICE, ['修復剤で直すと、限定ボスの召喚券になる', '倒すと高位の素材・武器・ポットがかなりの率で出る', '経験値は莫大', 'スタミナは使わない・券は1回きり'],
+        odds('ボスのLv', LB_BANDS.map(b => [b[0], b[1]])) + '<div class="antog"><b>ボス（' + LB_BOSS.length + '体のだれか）</b><ul>' + LB_BOSS.map(L => '<li><span>' + L.title + ' ' + L.name + '</span></li>').join('') + '</ul></div>',
+        row('📜 変色した召喚券', own('lbx'), buy('lbbuy', 1, LB_PRICE) + use('lbfix', 1, '直す', own('lbx') && own('fixx'), '修復剤', 'fixx')) +
+          tks.map(k => row('👑 ' + EX_MAT[k][0], own(k), '<button class="antuse" data-lbgo="' + k + '">召喚する</button>')).join(''),
+        note('直す', '修復剤', FIX_PRICE)); }
+    // ⑧ 汚れて読めない招待券
+    h += card('✉️ 汚れて読めない招待券', IV_PRICE, ['洗浄剤で洗うと、どれかの招待券になる', '遠征の「' + EX_STAGES.find(x => x.inv).n + '」に行ける', '券1枚で1チーム・同時に' + IV_MAX + 'チームまで'],
+      odds('出る券', IV_G) + '<div class="antog"><b>もらえるもの</b><ul><li><span>シルバー</span><em>' + N(IV_SV[0]) + '〜' + N(IV_SV[5]) + '</em></li><li><span>経験値</span><em>+110%〜+500%</em></li><li><span>アイテムが出る率と個数</span><em>×1.3〜×1.8</em></li></ul></div>',
+      row('✉️ 汚れて読めない招待券', own('ivt'), buy('ivbuy', 1, IV_PRICE) + use('ivclean', 1, '洗う', own('ivt') && own('washx'), '洗浄剤', 'washx')) +
+        '<div class="antrow"><div class="antn">💌 持っている招待券</div><ul class="antk">' + IV_G.map(([n], g) => '<li>' + n + ' ' + own('ivt_' + g) + '枚</li>').join('') + '</ul></div>',
+      note('洗う', '洗浄剤', WASH_PRICE));
+    return h; }
   function polishHTML(){ return polishHTML0() + '<h5>⚗️ 解呪の薬 <small>骨董品屋の呪われた装備品の呪いをとく。1個 街コイン' + UNCURSE_PRICE + '</small></h5><p class="twd">持っている ' + own('uncurse') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-ucbuy="' + n + '"' + (tcN() >= UNCURSE_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (UNCURSE_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>' + '<h5>🩹 修復剤 <small>骨董品屋の賞味期限切れのポッドを直すのに使う。1個 街コイン' + FIX_PRICE + '</small></h5><p class="twd">持っている ' + own('fixx') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-fixbuy="' + n + '"' + (tcN() >= FIX_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (FIX_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>' + '<h5>🧽 洗浄剤 <small>骨董品屋の汚れて読めない招待券を洗うのに使う。1個 街コイン' + WASH_PRICE + '</small></h5><p class="twd">持っている ' + own('washx') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-washbuy="' + n + '"' + (tcN() >= WASH_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (WASH_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>'; }
   function polishHTML0(){ return '<h5>🧴 研磨剤 <small>骨董品屋の錆びた装備を磨くのに使う。1個 街コイン' + POLISH_PRICE + '</small></h5><p class="twd">持っている ' + own('polishx') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-polbuy="' + n + '"' + (tcN() >= POLISH_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (POLISH_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>'; }
   function bindDo(kd, T, n){ const c = skbCost(kd, T), p = bindP(kd, T), loss = kd === 'antique' ? .5 : .2; let ok = 0, ng = 0, used = 0;
