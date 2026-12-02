@@ -378,13 +378,13 @@ function drawLabel(s){ const c = s.labC, g = c.getContext('2d'), W = c.width, H 
   if (sub) { if (busy) { const pr = Math.max(0, Math.min(1, 1 - left / s.tot)); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(W * .12, H * .48, W * .76, H * .12); g.fillStyle = '#9be36a'; g.fillRect(W * .12, H * .48, W * .76 * pr, H * .12); }
     g.fillStyle = '#fff'; g.font = '800 ' + Math.round(H * .22) + 'px system-ui,"Hiragino Sans","Noto Sans JP",sans-serif'; g.fillText(sub, W / 2, H * .79); }
   s.labT.needsUpdate = true; }
-function makeLabel(s){ const big = !!s.done, c = document.createElement('canvas'), H = big ? 150 : 84, g0 = c.getContext('2d');
+function makeLabel(s){ const big = !!s.done, c = document.createElement('canvas'), H = big ? 180 : 128, g0 = c.getContext('2d');
   g0.font = '900 ' + Math.round(H * (big ? .3 : .5)) + 'px system-ui,"Hiragino Sans","Noto Sans JP",sans-serif'; let tw = g0.measureText(s.tag).width;
   if (big) { g0.font = '800 ' + Math.round(H * .22) + 'px system-ui,"Hiragino Sans","Noto Sans JP",sans-serif'; tw = Math.max(tw, g0.measureText('工事中 のこり 00時間00分').width); }
   c.width = Math.ceil(tw + H * .6); c.height = H; s.labC = c;
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; s.labT = t;
   const m = bend(new THREE.MeshBasicMaterial({map: t, transparent: true, depthWrite: false, fog: false}));
-  const hh = Math.max(.3, s.h * (big ? .18 : .1)), w = hh * c.width / c.height;   // 看板の高さは建物の大きさに合わせる（文字の長さで横幅）
+  const hh = big ? 1.5 : .9, w = hh * c.width / c.height;   // 2026-12-03 本人「建物の大きさに限らず、文字大きく」→ 看板の高さは全部同じ（文字の長さで横幅）
   // 重なり順は、その建物のすぐあと（手前の建物には隠れる）
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, hh), m); mesh.position.set(0, 0, .02); if (s.mesh.scale.x < 0) mesh.scale.x = -1; s.labW = w; s.labH = hh; s.mesh.add(mesh); s.lab = mesh; labGeo(s, s.h * .64 + .1); drawLabel(s); return mesh; }
 function labGeo(s, y){ const g = new THREE.PlaneGeometry(s.labW, s.labH); g.translate(0, y + s.labH / 2, 0); s.lab.geometry.dispose(); s.lab.geometry = g; }
