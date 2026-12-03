@@ -853,6 +853,22 @@ body.on-menu .battlemain{opacity:0;}
   .twd{margin:2px 0;font-size:12.5px;line-height:1.6;color:#fff} .twd.tip{margin-top:10px}
   /* 2026-12-02 本人：骨董品屋は 必要なこと＝白の太字、追加情報＝白。紫の背景に灰色の文字は使わない。商品ごとに枠で区切る */
 
+
+  /* 2026-12-04 本人「全体的に横に詰めすぎ。崩れるようなら詰め込まないで、ボタンだけの行にしてもいい」「ボタンの上下左右は少しで良いのでしっかりスペースを開ける」「左に変な空白」「文字が縦になる」
+     → 横に入りきらないときは折り返して、ボタンは次の行の右へ。ボタンの中の文字は折り返さない */
+  .shoprow{flex-wrap:wrap;row-gap:10px;column-gap:12px;padding:12px 0}
+  .shoprow .tx{flex:1 1 calc(100% - 70px)!important}
+  .shoprow>.buybtn,.shoprow>.tkbtns{margin-left:auto}
+  .shoprow .tkbtns{display:flex;flex-direction:row!important;gap:10px!important;flex-wrap:wrap;justify-content:flex-end}
+  .sknote{color:#fff!important;opacity:1!important}   /* 暗い背景の文字は白（遠征の「いま遠征に出ているチームはありません」など） */
+  .shoprow .buybtn{min-width:120px;padding:10px 16px;white-space:nowrap}
+  #shop .note,#shop .note *{color:#fff!important;opacity:1!important}
+  .potlist{grid-template-columns:1fr!important;gap:8px} .potrow{padding:8px 12px;gap:10px;justify-content:flex-start}
+  .potrow span{margin-left:0!important} .potrow>span:last-child{margin-left:auto!important;white-space:nowrap}
+  .qrow{flex-wrap:wrap;row-gap:10px;column-gap:12px;padding:12px} .qrow .qt{flex:1 1 150px!important} .qrow .qbtn{margin-left:auto;white-space:nowrap;padding:9px 14px}
+  .exgo{flex-wrap:wrap;row-gap:10px;column-gap:12px} .exgo>span{flex:1 1 170px!important} .exgo>button{flex:0 0 auto;margin-left:auto;white-space:nowrap;padding:10px 20px}
+  .exfood{white-space:nowrap}
+  .exact{flex-wrap:wrap;row-gap:10px;column-gap:12px} .exact>div:first-child{flex:1 1 200px!important} .exleft{margin-left:auto} .exget,.exrush{white-space:nowrap}
   /* 2026-12-04 文字の大きさ（設定）：メニュー画面だけ大きくする */
   body.fs1 :is(#boxBody,#townBody,#achvBody,#chalBody,#dmBody,#expdBody,#forgeBody,#mktBody,#newsBody,#passBody,#questBody,#repBody,#skprofBody,#olBody,.how-body){zoom:1.15}
   body.fs2 :is(#boxBody,#townBody,#achvBody,#chalBody,#dmBody,#expdBody,#forgeBody,#mktBody,#newsBody,#passBody,#questBody,#repBody,#skprofBody,#olBody,.how-body){zoom:1.3}
@@ -8548,7 +8564,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.494';
+  const APP_VER = '0.9.496';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -9354,11 +9370,12 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   //   キー：op_<種類>_<数値>。戦いのポッドは「持っていくアイテム」に入れると自動で使う（効果は10秒）。デスポッドを持って戦いに行くと即時終了
   //   [種類, 名前, 出る率%, 最小, 最大, きざみ, 戦いで使う, 説明（v→文字）]
   const OP = [
-    ['junk', 'ゴミポッド', 30], ['stampot', 'スタミナポット（ふつう）', 12], ['pot_N', '経験値ポット（小）（ふつう）', 10],
-    ['stam', 'スタミナポッド', 10, 10, 1000, 10, 0, v => 'スタミナ +' + v],
+    // 2026-12-04 本人「ゴミポットも5%」→ 30→5%。減った25%は スタミナポット+8・経験値ポット+7・スタミナポッド+5・回復+3・ダメージ+2（合計100%）
+    ['junk', 'ゴミポッド', 5], ['stampot', 'スタミナポット（ふつう）', 20], ['pot_N', '経験値ポット（小）（ふつう）', 17],
+    ['stam', 'スタミナポッド', 15, 10, 1000, 10, 0, v => 'スタミナ +' + v],
     ['stamx', 'スタミナ回復上昇ポッド', 5, 15, 100, 5, 0, v => '1時間 スタミナの回復が ×' + v / 10],
-    ['heal', '回復ポッド', 7, 10, 100, 5, 1, v => 'カラーHPを' + v + '%回復（すぐ）'],
-    ['dmg', 'ダメージポッド', 5, 5, 30, 1, 1, v => '敵の全色に' + v + '%ダメージ（すぐ）'],
+    ['heal', '回復ポッド', 10, 10, 100, 5, 1, v => 'カラーHPを' + v + '%回復（すぐ）'],
+    ['dmg', 'ダメージポッド', 7, 5, 30, 1, 1, v => '敵の全色に' + v + '%ダメージ（すぐ）'],
     ['spd', 'スピードポッド', 4, 5, 50, 5, 1, v => '10秒 スピード +' + v + '%'],
     ['def', '防御アップポッド', 3, 110, 3000, 10, 1, v => '10秒 防御 ' + v + '%（受けるダメージ ÷' + (v / 100) + '）'],
     ['atk', '攻撃アップポッド', 3, 110, 1000, 10, 1, v => '10秒 攻撃 ' + v + '%'],
@@ -11344,8 +11361,12 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   EX_MAT.opx = ['賞味期限切れのポッド', '🧪', 'q', 2]; EX_MAT.fixx = ['修復剤', '🩹', 'q', 1];
   // 2026-12-01 本人「④埃の被ったキャラシール 街コイン100,000。LR限定キャラを選択ゲットできる。ゴミクズかLR選択券か」
   //   洗浄剤（商店で街コイン100）で埃を落とすと、LR選択券（10%）か ゴミクズ（90%）。LR選択券で、LRのキャラを1体えらんで仲間にできる
-  EX_MAT.dseal = ['埃をかぶったキャラシール', '🏷', 'q', 3]; EX_MAT.lrsel = ['LR選択券', '🌈', 'q', 4];
-  const DSEAL_PRICE = 100000, DSEAL_P = .1;
+  EX_MAT.dseal = ['埃をかぶったキャラシール', '🏷', 'q', 3]; EX_MAT.lrsel = ['LR選択券', '🌈', 'q', 4]; EX_MAT.sel_R = ['R選択券', '🎟', 'q', 1]; EX_MAT.sel_SR = ['SR選択券', '🎟', 'q', 2]; EX_MAT.sel_MR = ['MR選択券', '🎟', 'q', 3];
+  // 2026-12-04 本人「キャラ選択券、ハズレなしで R〜LR にして、ガチャと金額をすり合わせて」
+  //   → 出る率はゴールドガチャと同じ（R75・SR20・MR4・LR1%）。中身を自分でえらべる分、ガチャ1回（ゴールド300）より少し高く：ゴールド400／街コイン12,000（仮）
+  const DSEAL_PRICE = 12000;
+  const SEL_T = [['R', 'sel_R', 'R選択券', 75], ['SR', 'sel_SR', 'SR選択券', 20], ['MR', 'sel_MR', 'MR選択券', 4], ['LR', 'lrsel', 'LR選択券', 1]];
+  const selOf = g => SEL_T.find(x => x[0] === g);
   // 2026-12-01 本人「⑥変色した召喚券：限定ボスを召喚できる。倒せばかなりの率で高位の素材、武器、ポットが出る。経験値莫大。LV100〜1000」
   //   骨董品屋で街コイン30,000（仮）。修復剤で直すと「限定ボス召喚券（Lv100〜1000・ボスはストーリーのボスのだれか）」になる。高いLvほど出にくい
   //   召喚するとスタミナを使わずにボス戦。券は戦う前に使う（負けても券はなくなる）
@@ -11393,14 +11414,15 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     saveInv(); const et = teamExp(lbRun.st, 300 * lv);
     msgLog('get', '👑 限定ボス ' + LB_BOSS[lbRun.b].name + ' Lv' + lv + ' 撃破：' + extra.join('・'));
     return {txt: et + ' ' + extra.join('・'), extra}; }
-  function lrPickOpen(){
-    if (!own('lrsel')) return; const L = ALLC.map((c, ci) => ({c, ci})).filter(o => CHAR_STAT[o.c.id] && CHAR_STAT[o.c.id].grade === 'LR');
+  function lrPickOpen(g){
+    g = g || 'LR'; const [, sk, sn] = selOf(g) || selOf('LR');
+    if (!own(sk)) return; const L = ALLC.map((c, ci) => ({c, ci})).filter(o => CHAR_STAT[o.c.id] && CHAR_STAT[o.c.id].grade === g);
     const d = document.createElement('div'); d.id = 'lrPick'; d.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(10,6,24,.94);color:#fff;overflow:auto;padding:14px 12px 40px';
-    d.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="flex:1;font-size:16px">🌈 LR選択券：仲間にするLRキャラをえらぶ</b><button data-lrx="1" style="flex:none;padding:6px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font-weight:800">とじる</button></div><p style="font-size:11px;opacity:1;margin:0 0 10px">券1枚で1体。持っているキャラをえらぶと、同じキャラがもう1体ふえます（上限開放などに使える）</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' +
+    d.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="flex:1;font-size:16px">' + (g === 'LR' ? '🌈' : '🎟') + ' ' + sn + '：仲間にする' + g + 'キャラをえらぶ</b><button data-lrx="1" style="flex:none;padding:6px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font-weight:800">とじる</button></div><p style="font-size:11px;opacity:1;margin:0 0 10px">券1枚で1体。持っているキャラをえらぶと、同じキャラがもう1体ふえます（上限開放などに使える）</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' +
       L.map(o => '<button data-lrci="' + o.ci + '" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,95,208,.5);border-radius:12px;color:#fff;padding:6px 4px;font-size:10px;line-height:1.3"><div class="lrf"></div>' + fullName(o.c) + (units.some(u => u.id === o.c.id) ? '<br><small style="color:#ffd24a">持っている</small>' : '') + '</button>').join('') + '</div>';
     document.body.appendChild(d); d.querySelectorAll('[data-lrci]').forEach(b => { const f = b.querySelector('.lrf'); f.style.cssText = 'display:flex;justify-content:center'; f.appendChild(charIcon(+b.dataset.lrci, 72)); });
     d.addEventListener('click', e => { if (e.target.closest('[data-lrx]')) { d.remove(); return; } const b = e.target.closest('[data-lrci]'); if (!b) return; const ci = +b.dataset.lrci;
-      askYes('🌈 LR選択券を使って「' + fullName(ALLC[ci]) + '」を仲間にしますか？', () => { if (!own('lrsel')) return; useMat('lrsel', 1); saveInv(); newUnit(ci); saveUnits(); d.remove(); toast('🌈 ' + fullName(ALLC[ci]) + ' が仲間になった！'); msgLog('get', '🌈 LR選択券：' + fullName(ALLC[ci])); try { drawTown(); } catch (_) {} });
+      askYes((g === 'LR' ? '🌈 ' : '🎟 ') + sn + 'を使って「' + fullName(ALLC[ci]) + '」を仲間にしますか？', () => { if (!own(sk)) return; useMat(sk, 1); saveInv(); newUnit(ci); saveUnits(); d.remove(); toast('🌈 ' + fullName(ALLC[ci]) + ' が仲間になった！'); msgLog('get', sn + '：' + fullName(ALLC[ci])); try { drawTown(); } catch (_) {} });
       const ab = $('askBox'); if (ab) ab.style.zIndex = 9600; });
   }
   const OP_PRICE = 10000, FIX_PRICE = 100, PSUM_PRICE = 10000; EX_MAT.psum = ['ボロボロのペット召喚券', '🎫', 'q', 2];
@@ -12492,7 +12514,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     ['f_chimera', 'キマイラ', '🦁', '獅子・山羊・蛇の三つの頭を持つ幻獣', 'biz', 'crit', 2.5, 1], ['f_fenrir', 'フェンリル', '🐺', '氷の息を吐く巨大な狼', 'hunt', 'spdP', 2, 1],
     ['f_phoenix', 'フェニックス', '🔥', '炎の中からよみがえる不死鳥', 'pop', 'hpP', 1.5, 1], ['f_dragon', 'ドラゴン', '🐉', '伝説の竜。ひと吠えで山が動く', 'luck', 'atkP', 1, 1]];
   ANT_PETS.forEach(([k, n, i, d, fx, bt, w, f]) => { PETS.push({k, n, i, d, fx, t: PET_FXT[fx], need: 1, sv: 0, ant: 1, m: f ? 2 : 1, fan: f ? 1 : 0}); PET_BT[k] = [bt, PET_BTN[bt]]; });
-  const PSUM_ODDS0 = [['junk', 'ハズレ（ただの紙くず）', 20]].concat(ANT_PETS.map(a => [a[0], a[1], a[6]]), [['pslot', '戦闘時ペット枠追加券', 1]]);
+  // 2026-12-04 本人「ボロボロのペット召喚券、ハズレなしにして十二支の率を上げて」→ ハズレ20%をなくし、十二支を1匹5.5→7.2%（幻想のペット・枠追加券はそのまま）
+  const PSUM_ODDS0 = ANT_PETS.map(a => [a[0], a[1], a[7] ? a[6] : 7.2]).concat([['pslot', '戦闘時ペット枠追加券', 1]]);
   // 2026-12-01 本人「3枠以降は出ない」：ペット枠が最大（3）なら、追加券はくじから外す（残りで100%）
   const psumOdds = () => { const L = PSUM_ODDS0.filter(o => o[0] !== 'pslot' || petSlots() < 3), t = L.reduce((a, o) => a + o[2], 0); return L.map(o => [o[0], o[1], Math.round(o[2] / t * 1000) / 10]); };
   const PET_IMG_HAS = new Set(PETS.map(p => p.k));   // 2026-12-01 骨董品屋の18匹の絵もそろった
@@ -13049,10 +13072,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if ((t = q('data-dsbuy'))) { if (tcN() < DSEAL_PRICE) return;
       return twAsk('埃をかぶったキャラシールを買いますか？', '街コイン ' + DSEAL_PRICE.toLocaleString(), () => { if (tcN() < DSEAL_PRICE) return; addTc(-DSEAL_PRICE); giveItem('dseal', 1); saveInv(); toast('🏷 埃をかぶったキャラシールを買いました。洗浄剤で埃を落とすと…'); drawTown(); }); }
     if ((t = q('data-dsclean'))) { if (!own('dseal') || !own('washx')) return;
-      return twAsk('キャラシールの埃を洗浄剤で落としますか？<br><small>LR選択券 ' + Math.round(DSEAL_P * 100) + '%・ゴミクズ ' + Math.round((1 - DSEAL_P) * 100) + '%</small>', '洗浄剤 ×1', () => { if (!own('dseal') || !own('washx')) return; const nt = ntIn('dseal'); useMat('dseal', 1); useMat('washx', 1);
-        if (Math.random() < DSEAL_P) { (nt ? giveNt : giveItem)('lrsel', 1); saveInv(); toast('🌈 大当たり！ LR選択券が出てきた！'); msgLog('get', '🌈 LR選択券（キャラシール）'); drawTown(); setTimeout(lrPickOpen, 600); }
-        else { saveInv(); toast('🗑 埃を落としたら…ただのゴミクズだった'); drawTown(); } }); }
-    if ((t = q('data-lruse'))) { lrPickOpen(); return; }
+      return twAsk('キャラシールの埃を洗浄剤で落としますか？<br><small>' + SEL_T.map(x => x[2] + ' ' + x[3] + '%').join('<br>') + '</small>', '洗浄剤 ×1', () => { if (!own('dseal') || !own('washx')) return; const nt = ntIn('dseal'); useMat('dseal', 1); useMat('washx', 1);
+        const g = pickW(SEL_T.map(x => [x[0], x[3]])), [, sk, sn] = selOf(g); (nt ? giveNt : giveItem)(sk, 1); saveInv();
+        toast((g === 'LR' ? '🌈 大当たり！ ' : g === 'MR' ? '✨ ' : '🎟 ') + sn + 'が出てきた！'); msgLog('get', sn + '（キャラシール）'); drawTown(); setTimeout(() => lrPickOpen(g), 600); }); }
+    if ((t = q('data-lruse'))) { lrPickOpen('LR'); return; }
+    if ((t = q('data-seluse'))) { lrPickOpen(t.dataset.seluse); return; }
     if ((t = q('data-psbuy'))) { if (tcN() < PSUM_PRICE) return;
       return twAsk('ボロボロのペット召喚券を買いますか？', '街コイン ' + PSUM_PRICE.toLocaleString(), () => { if (tcN() < PSUM_PRICE) return; addTc(-PSUM_PRICE); giveItem('psum', 1); saveInv(); toast('🎫 ボロボロのペット召喚券を買いました。修復剤で直すと使えます'); drawTown(); }); }
     if ((t = q('data-psfix'))) { if (!own('psum') || !own('fixx')) return;
@@ -14361,14 +14385,15 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   //   骨董品屋で街コイン10,000。修復剤で直すと下のどれか
   EX_MAT.oldtk = ['古びたチケット', '🎟', 'q', 2];
   const OLDTK_PRICE = 10000;
-  const OLDTK = [['junk', 'ゴミ（ただの紙切れ）', 30], ['exticket', '遠征すぐ帰る券（4時間）', 20], ['exnow', '遠征すぐ帰還券（すぐ帰る）', 8], ['twtime', '建築時短券（1時間）', 15], ['twnow', '工事すぐ完成券', 5],
-    ['stamfull', 'スタミナ全回復チケット', 10], ['gticket', 'ガチャチケット 1〜3枚', 8], ['twslot', '建築許可証（工事枠+1）', 2], ['psum', 'ボロボロのペット召喚券', 1], ['ivt', '汚れて読めない招待券', 1]];
+  // 2026-12-04 本人「古びたチケット、ゴミを10%」→ ゴミ30→10%。減った20%は ほかの券へ（合計100%）
+  const OLDTK = [['junk', 'ゴミ（ただの紙切れ）', 10], ['exticket', '遠征すぐ帰る券（4時間）', 25], ['exnow', '遠征すぐ帰還券（すぐ帰る）', 10], ['twtime', '建築時短券（1時間）', 20], ['twnow', '工事すぐ完成券', 6],
+    ['stamfull', 'スタミナ全回復チケット', 15], ['gticket', 'ガチャチケット 1〜3枚', 10], ['twslot', '建築許可証（工事枠+1）', 2], ['psum', 'ボロボロのペット召喚券', 1], ['ivt', '汚れて読めない招待券', 1]];
   // 2026-12-01 本人「呪われた装備品：解呪の薬が必要。+スキルセット装備が出る。逆にステータスダウンの武器もでる」
   //   骨董品屋で街コイン30,000（仮）。解呪の薬（商店で街コイン500）で呪いをとくと、武器・防具・アクセのどれか（N〜LR）
   //   ✨スキル付き（効果が1〜2つふえる）40%／ふつう 25%／⚠ステータスダウン（−10〜−50%）35%
   EX_MAT.cursex = ['呪われた装備品', '👿', 'q', 3]; EX_MAT.uncurse = ['解呪の薬', '⚗️', 'q', 1];
   const CURSE_PRICE = 30000, UNCURSE_PRICE = 500;
-  const CURSE_G = [['N', 30], ['R', 30], ['SR', 25], ['MR', 11], ['LR', 4]], CURSE_T = [['✨スキル付き', 40], ['ふつう', 25], ['⚠ステータスダウン', 35]];
+  const CURSE_G = [['N', 30], ['R', 30], ['SR', 25], ['MR', 11], ['LR', 4]], CURSE_T = [['✨スキル付き', 20], ['ふつう', 70], ['⚠ステータスダウン', 10]];   // 2026-12-04 本人：ハズレ10%・ふつう70%・スキル付き20%
   const CURSE_FX = [['crit', 3, 10], ['critDmg', 10, 40], ['chgSp', 5, 15], ['chgOg', 5, 15], ['cut', 5, 12], ['heart', 5, 20], ['atkP', 5, 15], ['spdP', 5, 15], ['allP', 3, 8], ['sync', 5, 20], ['low', 10, 25], ['regen', 1, 3]];
   function curseOpen(){ if (!own('cursex') || !own('uncurse')) return null; const sl = ['w', 'a', 'x'][Math.floor(Math.random() * 3)], g = pickW(CURSE_G), ty = pickW(CURSE_T);
     const ws = EQ_ALL.filter(e => (e.s || 'w') === sl && e.g === g), e = ws[Math.floor(Math.random() * ws.length)]; if (!e) return null;
@@ -14379,7 +14404,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const ws = EQ_ALL.filter(e => (e.s || 'w') === sl && e.g === g), e = ws[Math.floor(Math.random() * ws.length)]; if (!e) return null;
     const nt = ntIn(k); useMat(k, 1); useMat('polishx', 1); gearAdd(e.id, Object.assign(p ? {p} : {}, nt ? {nt: 1} : {})); saveInv(); return {e, p}; }
   // 2026-12-01 本人OK：骨董品はゴールドでも買える（1日の上限つき・ゴールドで買ったものは取引できない印）。直す道具は街コインだけ
-  const ANT_GOLD = {rust_w: 400, rust_a: 400, rust_x: 400, cursex: 600, opx: 200, psum: 500, ivt: 200, oldtk: 150, lbx: 800, dseal: 3000};
+  const ANT_GOLD = {rust_w: 400, rust_a: 400, rust_x: 400, cursex: 600, opx: 200, psum: 500, ivt: 200, oldtk: 150, lbx: 800, dseal: 400};
   const AG_KEY = {cubuy: 'cursex', opbuy: 'opx', psbuy: 'psum', ivbuy: 'ivt', otbuy: 'oldtk', lbbuy: 'lbx', dsbuy: 'dseal'};
   const agMax = k => k === 'dseal' ? 1 : 3;
   const agUsed = k => { const d = loadJ('antg', null); return d && d.day === today() ? (d.n[k] | 0) : 0; };
@@ -14425,10 +14450,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       row('🎫 ボロボロのペット召喚券', own('psum'), buy('psbuy', 1, PSUM_PRICE) + use('psfix', 1, '直す', own('psum') && own('fixx'), '修復剤', 'fixx')),
       note('直す', '修復剤', FIX_PRICE));
     // ⑥ 埃をかぶったキャラシール
-    h += card('🏷 埃をかぶったキャラシール', DSEAL_PRICE, ['洗浄剤で埃を落とすと、LR選択券かゴミクズ', 'LR選択券：LRのキャラを1体えらんで仲間にできる'],
-      odds('', [['LR選択券', Math.round(DSEAL_P * 100)], ['ゴミクズ', Math.round((1 - DSEAL_P) * 100)]]),
+    h += card('🏷 埃をかぶったキャラシール', DSEAL_PRICE, ['洗浄剤で埃を落とすと、R〜LRの選択券になる（ハズレなし）', '選択券：そのグレードのキャラを1体えらんで仲間にできる', '出る率はゴールドガチャと同じ'],
+      odds('', SEL_T.map(x => [x[2], x[3]])),
       row('🏷 埃をかぶったキャラシール', own('dseal'), buy('dsbuy', 1, DSEAL_PRICE) + use('dsclean', 1, '洗う', own('dseal') && own('washx'), '洗浄剤', 'washx')) +
-        (own('lrsel') ? row('🌈 LR選択券', own('lrsel'), '<button class="antuse" data-lruse="1">使う</button>') : ''),
+        SEL_T.filter(x => own(x[1])).map(x => row((x[0] === 'LR' ? '🌈 ' : '🎟 ') + x[2], own(x[1]), '<button class="antuse" data-seluse="' + x[0] + '">使う</button>')).join(''),
       note('洗う', '洗浄剤', WASH_PRICE));
     // ⑦ 変色した召喚券
     { const tks = Object.keys(inv).filter(k => k.startsWith('lbt_') && own(k) > 0).sort((a, b) => lbOf(a).lv - lbOf(b).lv);
