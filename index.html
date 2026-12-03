@@ -852,6 +852,53 @@ body.on-menu .battlemain{opacity:0;}
   .twpanel h5{margin:10px 0 4px;font-size:13px} .twpanel h5 small{font-weight:400;opacity:1;margin-left:4px}
   .twd{margin:2px 0;font-size:12.5px;line-height:1.6;color:#fff} .twd.tip{margin-top:10px}
   /* 2026-12-02 本人：骨董品屋は 必要なこと＝白の太字、追加情報＝白。紫の背景に灰色の文字は使わない。商品ごとに枠で区切る */
+
+  /* 2026-12-04 本人「図書館や骨董品屋でスキルブックの破片で変換した時のビジュアルはちゃんとやろうね。レベル上げより大変なので」→ 本の復元の演出 */
+  .bdov{position:fixed;inset:0;z-index:9000;background:rgba(8,6,20,.88);display:flex;align-items:center;justify-content:center;padding:16px;animation:bdIn .25s ease-out}
+  .bdbox{width:min(420px,100%);max-height:92vh;overflow:auto;background:linear-gradient(#2a2148,#191430);border:2px solid #8a72ff;border-radius:18px;padding:16px;color:#fff;text-align:center;box-shadow:0 0 40px rgba(140,110,255,.45)}
+  .bdbox.ant{border-color:#e0a84a;box-shadow:0 0 40px rgba(230,170,70,.45);background:linear-gradient(#3a2a18,#1d150c)}
+  .bdbox h3{margin:0;font-size:20px;font-weight:900;color:#fff}
+  .bdsub{font-size:13px;color:#fff;margin-top:2px}
+  .bdstage{position:relative;height:230px;margin:10px 0}
+  .bdstage.grid{height:auto;min-height:120px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-content:flex-start;padding:6px 0}
+  .bdshard{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;animation:bdFly .75s cubic-bezier(.5,0,.8,.4) forwards}
+  .bdflash{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#fff;opacity:0;animation:bdFlash .5s .7s ease-out forwards}
+  .bdcard{position:absolute;left:50%;top:50%;width:170px;margin-left:-85px;transform:translateY(-50%) scale(0);animation:bdPop .55s 1s cubic-bezier(.2,1.6,.4,1) forwards}
+  .bdcard img{width:120px;height:120px;object-fit:contain;filter:drop-shadow(0 0 14px rgba(255,230,140,.9))}
+  .bdcard.ng img{filter:grayscale(1) brightness(.7);animation:bdShake .5s 1.5s}
+  .bdrays{position:absolute;left:50%;top:50%;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;opacity:0;
+    background:repeating-conic-gradient(rgba(255,225,120,.55) 0 8deg,transparent 8deg 22deg);animation:bdRays 4s 1s linear infinite;-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)}
+  .bdword{font-size:26px;font-weight:900;color:#fff;margin-top:4px;text-shadow:0 0 12px rgba(255,210,90,.9)}
+  .bdcard.ng .bdword{text-shadow:none}
+  .bdname{font-size:14px;font-weight:800;color:#fff}
+  .bdbonus{display:inline-block;margin-top:4px;font-size:13px;font-weight:800;color:#fff;background:#b0621c;border-radius:999px;padding:2px 10px}
+  .bdcell{width:52px;height:64px;border-radius:10px;background:#3b315f;border:2px solid #5b4f8a;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transform:scale(.3);animation:bdCell .35s cubic-bezier(.2,1.6,.4,1) forwards}
+  .bdcell img{width:36px;height:36px;object-fit:contain}
+  .bdcell b{font-size:11px;color:#fff;font-weight:900}
+  .bdcell.ok{border-color:#ffd25a;background:#5a4718;box-shadow:0 0 10px rgba(255,210,90,.8)}
+  .bdcell.ok.bn{border-color:#ff9b4a}
+  .bdcell.ng img{filter:grayscale(1) brightness(.6)}
+  .bdsum{display:none;text-align:left;margin-top:8px}
+  .bdsum.on{display:block;animation:bdIn .3s}
+  .bdrow{display:flex;justify-content:space-between;align-items:center;border:1px solid #6a5ca8;border-radius:10px;padding:7px 10px;margin-top:6px;font-size:14px;color:#fff;background:rgba(255,255,255,.04)}
+  .bdbox.ant .bdrow{border-color:#a07a3c}
+  .bdrow b{font-weight:900;color:#fff} .bdrow em{font-style:normal;font-weight:900;color:#fff;font-size:16px}
+  .bdgot{display:flex;align-items:center;gap:8px;border:1px solid #ffd25a;border-radius:10px;padding:6px 10px;margin-top:6px;color:#fff;background:rgba(255,210,90,.10)}
+  .bdgot img{width:30px;height:30px;object-fit:contain} .bdgot div{flex:1} .bdgot b{display:block;font-size:14px;font-weight:900;color:#fff} .bdgot small{display:block;font-size:12px;color:#fff;opacity:1}
+  .bdgot em{font-style:normal;font-weight:900;font-size:16px;color:#fff}
+  .bdhint{font-size:12px;color:#fff;margin-top:6px}
+  .bdok{margin-top:12px;width:100%;padding:12px;border:0;border-radius:12px;font-size:16px;font-weight:900;color:#fff;background:linear-gradient(#7a62ff,#5540d8);display:none}
+  .bdbox.ant .bdok{background:linear-gradient(#d99a3a,#a8681c)}
+  .bdok.on{display:block}
+  .bdov.fast *{animation-delay:0s!important;animation-duration:.01s!important}
+  .bdov.fast .bdrays{animation:none!important;opacity:.6}
+  @keyframes bdIn{from{opacity:0}to{opacity:1}}
+  @keyframes bdFly{0%{transform:rotate(var(--a)) translateY(-110px) rotate(calc(-1*var(--a))) scale(1);opacity:1}100%{transform:rotate(var(--a)) translateY(0) rotate(calc(-1*var(--a))) scale(.2);opacity:0}}
+  @keyframes bdFlash{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(18)}}
+  @keyframes bdPop{to{transform:translateY(-50%) scale(1)}}
+  @keyframes bdRays{0%{opacity:.8;transform:rotate(0)}100%{opacity:.8;transform:rotate(360deg)}}
+  @keyframes bdShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+  @keyframes bdCell{to{opacity:1;transform:scale(1)}}
   .antsec,.antsec h5,.antsec .twd,.antsec small,.antsec .bindr span,.antsec .bindr small{color:#fff!important;opacity:1!important}
   .antsec button small{color:inherit!important} .antsec button.g small{color:#5a3d00!important;font-weight:700}
   .antsec h5 small,.antsec .twd small,.antsec .bindr small{font-weight:400}
@@ -8458,7 +8505,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.489';
+  const APP_VER = '0.9.490';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -14358,10 +14405,48 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   function polishHTML0(){ return '<h5>🧴 研磨剤 <small>骨董品屋の錆びた装備を磨くのに使う。1個 街コイン' + POLISH_PRICE + '</small></h5><p class="twd">持っている ' + own('polishx') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-polbuy="' + n + '"' + (tcN() >= POLISH_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (POLISH_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>'; }
   function bindDo(kd, T, n){ const c = skbCost(kd, T), p = bindP(kd, T), loss = kd === 'antique' ? .5 : .2; let ok = 0, ng = 0, used = 0;
     for (let i = 0; i < n; i++) { if (own('skb_f') - used < c) break; if (Math.random() < p) { ok++; used += c; } else { ng++; used += Math.max(1, Math.round(c * loss)); } }
-    if (!ok && !ng) return; useMat('skb_f', used); const got = {};
-    for (let i = 0; i < ok; i++) { const k = kd === 'antique' ? skbKey(T) + '_' + SKB_BONUS[Math.floor(Math.random() * SKB_BONUS.length)][0] : skbKey(T); got[k] = (got[k] || 0) + 1; }
+    if (!ok && !ng) return; useMat('skb_f', used); const got = {}, seq = [];
+    // 何回目に成功したかは、演出で順番に見せる（成功の数・失敗の数は上で決まったまま。並び順だけまぜる）
+    for (let i = 0; i < ok; i++) { const k = kd === 'antique' ? skbKey(T) + '_' + SKB_BONUS[Math.floor(Math.random() * SKB_BONUS.length)][0] : skbKey(T); got[k] = (got[k] || 0) + 1; seq.push(k); }
+    for (let i = 0; i < ng; i++) seq.push(null);
+    for (let i = seq.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [seq[i], seq[j]] = [seq[j], seq[i]]; }
     Object.keys(got).forEach(k => giveItem(k, got[k])); saveInv();
-    toast('★' + T + 'の本の復元：成功 ' + ok + '・失敗 ' + ng + '（破片 ' + used + '個 使用）'); drawTown(); }
+    msgLog('get', '📖 ★' + T + 'の本の復元：成功 ' + ok + '・失敗 ' + ng + '（破片 ' + used + '個）');
+    bindShow(kd, T, seq, got, ok, ng, used); drawTown(); }
+  // 2026-12-04 本人「スキルブックの破片で変換した時のビジュアルはちゃんとやろうね」：本の復元の演出
+  //   1回：破片が集まる → 光る → 本が出る（成功）／くすんで崩れる（失敗）。2回以上：1回ずつカードがめくれていく → まとめ
+  //   画面をタップすると演出を飛ばして、すぐまとめを出す
+  function bindShow(kd, T, seq, got, ok, ng, used){
+    const now = () => (audio() ? actx.currentTime : 0);   // T（★の数）と名前がかぶるので
+    const ant = kd === 'antique', img = k => 'img/town3d/ic/' + k + '.webp';
+    const bkImg = k => img(k && k !== skbKey(T) ? 'skb_plus' : 'skb'), bonusOf = k => { const b = k && SKB_BONUS.find(x => k.endsWith('_' + x[0])); return b ? b[1] + (b[1].endsWith('−') ? '' : '+') + b[2] + '%' : ''; };
+    const ov = document.createElement('div'); ov.className = 'bdov';
+    let st = '';
+    if (seq.length === 1) {
+      const k = seq[0];
+      st = '<div class="bdstage">' + [0, 72, 144, 216, 288].map(a => '<img class="bdshard" style="--a:' + a + 'deg" src="' + img('skb_f') + '" alt="">').join('') + (k ? '<div class="bdrays"></div>' : '') + '<div class="bdflash"></div>' +
+        '<div class="bdcard' + (k ? '' : ' ng') + '"><img src="' + (k ? bkImg(k) : img('skb_f')) + '" alt=""><div class="bdword">' + (k ? '成功！' : '失敗…') + '</div>' +
+        (k ? '<div class="bdname">★' + T + 'のスキルブック</div>' + (bonusOf(k) ? '<div class="bdbonus">おまけ：' + bonusOf(k) + '</div>' : '') : '<div class="bdname">破片が崩れてしまった</div>') + '</div></div>';
+    } else {
+      const shown = seq.slice(0, 40), gap = Math.max(60, Math.min(160, 2600 / shown.length));
+      st = '<div class="bdstage grid">' + shown.map((k, i) => '<div class="bdcell' + (k ? ' ok' + (bonusOf(k) ? ' bn' : '') : ' ng') + '" style="animation-delay:' + Math.round(300 + i * gap) + 'ms"><img src="' + (k ? bkImg(k) : img('skb_f')) + '" alt=""><b>' + (k ? '成功' : '失敗') + '</b></div>').join('') + '</div>' +
+        (seq.length > shown.length ? '<div class="bdhint">ほか ' + (seq.length - shown.length) + '回分は、まとめに入っています</div>' : '');
+    }
+    const gotRows = Object.keys(got).map(k => '<div class="bdgot"><img src="' + bkImg(k) + '" alt=""><div><b>★' + T + 'のスキルブック</b>' + (bonusOf(k) ? '<small>おまけ：' + bonusOf(k) + '</small>' : '') + '</div><em>×' + got[k] + '</em></div>').join('');
+    ov.innerHTML = '<div class="bdbox' + (ant ? ' ant' : '') + '"><h3>📖 ★' + T + 'の本の復元</h3><div class="bdsub">' + (ant ? '骨董品屋（成功するとおまけ効果が1つ付く）' : '図書館') + '・' + seq.length + '回</div>' + st +
+      '<div class="bdsum"><div class="bdrow"><b>成功</b><em>' + ok + '回</em></div><div class="bdrow"><b>失敗</b><em>' + ng + '回</em></div><div class="bdrow"><b>使った破片</b><em>' + used + '個</em></div>' +
+      '<div class="bdrow"><b>残りの破片</b><em>' + own('skb_f') + '個</em></div>' + (gotRows ? '<div class="bdhint"><b>もらった本</b></div>' + gotRows : '') + '</div>' +
+      '<button class="bdok">とじる</button><div class="bdhint bdskip">タップで演出をとばす</div></div>';
+    document.body.appendChild(ov);
+    const total = seq.length === 1 ? 1700 : 300 + Math.min(40, seq.length) * Math.max(60, Math.min(160, 2600 / Math.min(40, seq.length))) + 400;
+    let done = false;
+    const finish = () => { if (done) return; done = true; ov.classList.add('fast'); ov.querySelector('.bdsum').classList.add('on'); ov.querySelector('.bdok').classList.add('on'); const sk = ov.querySelector('.bdskip'); if (sk) sk.remove(); };
+    const tm = setTimeout(finish, total);
+    // 音：集まる → 成功ならキラッ、失敗ならしゅん
+    try { const t0 = now(); if (seq.length === 1) { tone(520, t0, .5, 'sine', .06, 1400); setTimeout(() => { if (seq[0]) playSeFile('gacha_new'); else { const t = now(); tone(300, t, .35, 'triangle', .1, 120); } }, 1000); }
+      else { seq.slice(0, 40).forEach((k, i) => setTimeout(() => { if (done) return; const t = now(); if (k) tone(1200, t, .12, 'sine', .07, 1800); else tone(260, t, .1, 'triangle', .05, 180); }, 300 + i * Math.max(60, Math.min(160, 2600 / Math.min(40, seq.length))))); if (ok) setTimeout(() => playSeFile('gacha_new'), total - 200); } } catch (_) {}
+    ov.addEventListener('click', e => { if (!done) { clearTimeout(tm); finish(); return; } if (e.target.closest('.bdok')) ov.remove(); });
+  }
   // 2026-11-29 本人「お預かり所のアイテムの名前がおかしい。同じものはまとめて良い（装備などまとめられないもの以外）」
   //   ・前の版の名前（建物の名前・素材の種類だけ など）を今の素材に直す。直せない・こわれたものは消す
   //   ・アイテムは同じものを1つにまとめる（期限は新しいほう）。キャラと装備は1つずつのまま
