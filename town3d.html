@@ -388,10 +388,12 @@ function makeLabel(s){ const big = !!s.done, c = document.createElement('canvas'
   // 重なり順は、その建物のすぐあと（手前の建物には隠れる）
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, hh), m); mesh.position.set(0, 0, .02); if (s.mesh.scale.x < 0) mesh.scale.x = -1; s.labW = w; s.labH = hh; s.mesh.add(mesh); s.lab = mesh; labGeo(s, s.h * .64 + .1); drawLabel(s); return mesh; }
 function labGeo(s, y){ const g = new THREE.PlaneGeometry(s.labW, s.labH); g.translate(0, y + s.labH / 2, 0); s.lab.geometry.dispose(); s.lab.geometry = g; }
-let lastDraw = 0, paused = false; const tagV = new THREE.Vector3();
+let lastDraw = 0, paused = false, actT = 0; ['pointerdown', 'pointermove', 'wheel', 'touchmove'].forEach(k => addEventListener(k, () => { actT = performance.now(); }, {capture: true, passive: true})); const tagV = new THREE.Vector3();
 function loop(now){
   if (paused) { requestAnimationFrame(loop); return; }   // ゲーム側で街の画面がかくれている間は描かない
-  if (LITE && now && now - lastDraw < 30) { requestAnimationFrame(loop); return; } lastDraw = now || 0;
+  // 2026-12-05 本人「消費電力多いね」：触っていない間は30回/秒、さわっている間も60回/秒まで（iPhoneは120回/秒で描いていた）
+  { const gap = LITE ? 30 : (now - actT < 1500 || Math.abs(PITCH - ANGLES[angI].p) > 1e-3) ? 15 : 32;
+    if (now && now - lastDraw < gap) { requestAnimationFrame(loop); return; } } lastDraw = now || 0;
   const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime;
   walkers.forEach(w => {
     w.sayT = (w.sayT || 0) - dt; if (w.el && w.sayT <= 0) { w.el.remove(); w.el = null; }
