@@ -2234,7 +2234,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         <button class="how-back" id="howBack" aria-label="タイトルに戻る">‹ 戻る</button>
         <h2>遊び方</h2>
       </div>
-      <div class="ht-tabs" id="htTabs"><button data-ht="basic" class="on">きほん</button><button data-ht="story">ストーリー</button><button data-ht="solo">60秒・<br>サバイバル</button><button data-ht="vs">対戦</button><button data-ht="grow">育てる</button></div>
+      <div class="ht-tabs" id="htTabs"><button data-ht="basic" class="on">きほん</button><button data-ht="story">ストーリー</button><button data-ht="solo">60秒・<br>サバイバル</button><button data-ht="vs">対戦</button><button data-ht="grow">育てる</button><button data-ht="town">街</button></div>
       <div class="how-body">
         <!-- ===== きほん ===== -->
         <div class="ht-pg" data-hp="basic">
@@ -2350,6 +2350,16 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
             <p>盤面のまわりを光が回っています。<b>1周する前に消せないと</b>、全色のカラーHPが増えます。光の1周はだんだん短くなります（SPEED UP）。オクタブロックで少し戻せます。</p>
             <div class="ht-tip"><img src="img/intro/guide.webp" alt=""><p>迷ったら、小さくてもいいから<b>早く消す</b>のが安全だよ！</p></div>
           </section>
+          <!-- 2026-12-04 本人「遊び方に、街の、今日の崩しの説明がないね」 -->
+          <section class="ht-card">
+            <h3>🧩 今日の崩し（毎日のお題）</h3>
+            <p><b>みんな同じ盤面・同じブロックの順番</b>で、<b>決まった手数（15〜25手）</b>で何点取れるかを競います。</p>
+            <p><b>時間は止まっている</b>ので、じっくり考えてOK。何回でも挑戦できます。</p>
+            <p>盤面は日によって<b>ふつう・氷・石</b>のどれか。氷は3手ごとにブロックが凍り、石は落ちてきます（となりで消すとこわせます）。</p>
+            <p>毎日0時に入れかわり、<b>前の日の順位</b>でごほうび（ガチャチケット・進化の結晶など）がもらえます。</p>
+            <p>チャレンジの「今日の崩し」から。エリア1のボスを倒すと遊べます。</p>
+            <div class="ht-tip"><img src="img/intro/guide.webp" alt=""><p>1か所ずつより、<b>2か所同時</b>や<b>COMBO</b>をねらうと点数が大きくなるよ！</p></div>
+          </section>
           <section class="ht-card">
             <h3>🎯 練習とチャレンジ</h3>
             <p><b>練習</b>：イージー・ノーマル・ハードの3つ。CPUが遊んで見せる<b>お手本</b>もあります。記録は残らず、何度でも続けられます。<br><b>チャレンジ</b>：毎週3つのお題。みんな同じ盤面で点数を競います。</p>
@@ -2399,6 +2409,47 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
             <p><b>鍛冶屋</b>：素材で武器・防具・アクセを作る・強化する（失敗しても下がりません）。キャラと同じ属性の装備は1.2倍の強さ。<br><b>ミケの店</b>：いらない品をニャンコインに。ほかのプレイヤーと売り買いもできます。</p>
           </section>
           <a class="ht-col" href="/column.html" target="_blank" rel="noopener"><span>📖</span><div><b>ベストなチーム構成は？</b><small>はずせないキャラ・遠征のコツは「コラム」へ</small></div><i>›</i></a>
+        </div>
+        <!-- ===== 街（2026-12-04 本人「遊び方に、街の説明がないね」） ===== -->
+        <div class="ht-pg" data-hp="town" hidden>
+          <section class="ht-card">
+            <h3>🏘 わたしの街</h3>
+            <p><b>エリア3のボスを倒す</b>と、自分の街ができます。トップの「街」から。</p>
+            <p>建物を建てて<b>キャラを置く</b>と、<b>街コイン・素材・肉</b>が少しずつたまります。閉じているあいだも8時間分までたまります。</p>
+          </section>
+          <section class="ht-card">
+            <h3>🪙 街コインと自分の家</h3>
+            <p><b>街コイン</b>は、建物を建てる・レベルを上げる・街のお店で買い物するのに使います。</p>
+            <p><b>自分の家</b>のレベルで、使える土地の広さと、建物のレベルの上限が決まります。まずは家を上げよう。</p>
+          </section>
+          <section class="ht-card">
+            <h3>👨‍👩‍👧 人口と食べもの</h3>
+            <p>人口は、<b>住める数（民家）・食べもの（農場・食料庫）・仕事（働く建物）</b>のうち、いちばん少ないところまでふえます。</p>
+            <p>人口がふえると、<b>城の税金（街コイン）</b>がふえます。</p>
+            <p><b>食料庫</b>に肉を入れると、食べものになります（肉3個で1人分）。</p>
+          </section>
+          <section class="ht-card">
+            <h3>🧑‍🔧 キャラを置く</h3>
+            <p>建物ごとに<b>3人まで</b>キャラを置けます。建物に<b>向いているキャラ</b>（商売・力・技術など）ほど、たくさん作ります。</p>
+            <p>キャラを育てるほど、街のもうけも上がります。</p>
+          </section>
+          <section class="ht-card">
+            <h3>🏪 おもな建物</h3>
+            <p><b>商店</b><br>街コインのもうけ。「今日の5タナ」で品物を買える</p>
+            <p><b>伐採所・採石場・製鉄所・ハンター協会</b><br>木材・石材・金属・皮や肉が取れる（鍛冶屋の素材）</p>
+            <p><b>錬金工房</b><br>進化の結晶・宝玉を作る</p>
+            <p><b>図書館</b><br>スキルブックの破片を、★のスキルブックにする</p>
+            <p><b>骨董品屋</b><br>高いけど「可能性を買う」闇市。中身と出る率は商品ごとに見られます</p>
+            <p><b>道場・試練場</b><br>キャラを修行に出して育てる</p>
+            <p><b>ペットショップ</b><br>ペットをお迎えして育てる</p>
+            <p><b>カジノ</b><br>シルバーをかけて遊ぶ。毎日の無料ルーレットもある</p>
+            <p><b>酒場</b><br>ほかの人とキャラの貸し借り</p>
+          </section>
+          <section class="ht-card">
+            <h3>🦉 管理事務所</h3>
+            <p>管理人の<b>ポポ</b>が、次にやることを教えてくれます。</p>
+            <p>たまったものの<b>受け取り</b>、素材を1つ上の素材にする<b>加工</b>、建物の<b>ガイド</b>もここから。</p>
+          </section>
         </div>
       </div>
       <div class="how-foot"><button class="btn half" id="howStart">▶ 60秒アタック</button><button class="btn half practice" id="howPractice">練習</button></div>
@@ -8606,7 +8657,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.507';
+  const APP_VER = '0.9.508';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
