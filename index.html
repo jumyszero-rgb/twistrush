@@ -2464,6 +2464,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
             <h3>🏪 おもな建物</h3>
             <p><b>商店</b><br>街コインのもうけ。「今日の5タナ」で品物を買える</p>
             <p><b>伐採所・採石場・製鉄所・ハンター協会</b><br>木材・石材・金属・皮や肉が取れる（鍛冶屋の素材）</p>
+            <p><b>ハンター協会</b><br>Lvを上げると、オート・スキップでまとめて回せる回数がふえる（ふつう10回 → Lv1 15回 … Lv5 40回）</p>
             <p><b>ハンター協会の依頼</b><br>毎日3件。収集（素材をとどける）と討伐（ストーリーで勝つ・ボスをたおす。自分の戦闘力の90%以上の敵だけ。スキップは数えない）があり、達成するとスキルブックの破片と街コインがもらえる</p>
             <p><b>レストラン</b><br>肉で料理を作る。ストーリーのスタミナ（⚡）を回復できる</p>
             <p><b>錬金工房</b><br>進化の結晶・宝玉を作る</p>
@@ -8689,7 +8690,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.534';
+  const APP_VER = '0.9.535';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -9060,7 +9061,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
 
   // ===== オート・スキップ（どちらも、広告のコンティニューもアイテムも使わずにクリアしたステージだけ。お題は関係ない） =====
   // オート：自動で戦うのを見る。スタミナだけ使う
-  // スキップ：戦わずに結果だけもらう（勝ち確定）。1回ごとにスタミナだけ使う（コインは使わない）。まとめて最大10回。お題（レインボーブロック）は取れない
+  // スキップ：戦わずに結果だけもらう（勝ち確定）。1回ごとにスタミナだけ使う（コインは使わない）。まとめて最大10〜40回（ハンター協会のLv）。お題（レインボーブロック）は取れない
   let autoOn = false, autoNext = 0, autoPlan = null;
   // オートのレベル（2026-11-13）：おまかせ＝スタミナ×1で下手め／しっかり＝×1.5でふつう／ガチ＝×2で上手い（前のオート）
   // 2026-11-13 見直し：オートが人より強かったので、まず全体を弱くし（これは基本の値）、さらに SKILL CHECK の腕前に合わせて速さを自動で調整する
@@ -9085,7 +9086,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   let autoPace = 1, autoT0 = 0, autoS0 = 0, autoSkAt = 0, autoHist = [];              // オートの速さの倍率（大きいほどゆっくり）と、戦いの始まり
   let autoLv = AUTO_LV[load('autolv', '')] ? load('autolv', '') : 'omakase';
   const autoCost = (i, lv) => Math.round(stamCost(i) * AUTO_LV[lv || autoLv].mult);
-  const SKIP_MAX = 10;
+  // 2026-12-04 本人「オート、スキップを10固定じゃなくて増やしてほしい」→ A案：ハンター協会のLvで上限が増える（なし10・Lv1 15・2 20・3 25・4 30・5 40）
+  const SKIP_MAXS = [10, 15, 20, 25, 30, 40];
+  const skipMax = () => { try { return SKIP_MAXS[Math.max(0, Math.min(5, hqLv()))]; } catch (_) { return 10; } };
   const aTickets = () => +load('aticket', '0') || 0;       // スキップチケット（保存名は前のまま）
   const autoOk = i => storyNC[i] > 0 && stageOpen(i);
   function drawAutoBtn(){
@@ -9104,7 +9107,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (curTeam()[0] && tn >= 4) return true;
     $('storyStart').click(); return false;           // チームの確認はふつうの挑戦と同じ
   }
-  // オート：回数を選んで続けて戦う（スタミナがある分だけ・最大10回）。負けたら・手動にしたら・スタミナが切れたら止まる
+  // オート：回数を選んで続けて戦う（スタミナがある分だけ・最大10〜40回。ハンター協会のLvで増える）。負けたら・手動にしたら・スタミナが切れたら止まる
   // 2026-11-23 本人「負けてもオートを続ける設定のオンオフ」
   let autoRep = null, autoN = 1, autoLoseGo = load('autolosego', '0') === '1';
   $('storyAuto').addEventListener('click', () => {
@@ -9115,13 +9118,13 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       return;
     }
     if (!teamReady()) return;
-    const mxOf = () => Math.max(0, Math.min(SKIP_MAX, Math.floor(stamNow() / autoCost(i))));
+    const mxOf = () => Math.max(0, Math.min(skipMax(), Math.floor(stamNow() / autoCost(i))));
     if (Math.floor(stamNow() / autoCost(i, 'omakase')) < 1) { canPlayStage(i); return; }   // スタミナが足りない（回復の案内が出る）
     if (mxOf() < 1) autoLv = 'omakase';
     autoN = Math.min(autoN, mxOf()) || 1;
     const LVH = Object.keys(AUTO_LV).map(k => '<button data-alv="' + k + '">' + AUTO_LV[k].name + '<small>⚡' + autoCost(i, k) + '</small></button>').join('');
     const draw = () => { const mx = mxOf(); autoN = Math.max(1, Math.min(mx, autoN));
-      const b = $('skipNum'), c = $('skipCost'); if (b) b.textContent = autoN; if (c) c.textContent = 'スタミナ ⚡' + autoCost(i) * autoN + '（1回 ⚡' + autoCost(i) + '・1回ずつ使います）';
+      const b = $('skipNum'), c = $('skipCost'); if (b) b.textContent = autoN; if (c) c.textContent = 'スタミナ ⚡' + autoCost(i) * autoN + '（1回 ⚡' + autoCost(i) + '・1回ずつ使います）　最大' + skipMax() + '回（ハンター協会のLvで増える）';
       document.querySelectorAll('#askBox [data-alv]').forEach(x => { x.classList.toggle('on', x.dataset.alv === autoLv); x.disabled = Math.floor(stamNow() / autoCost(i, x.dataset.alv)) < 1; });
       const d = $('alvDesc'); if (d) d.textContent = {omakase: 'あなたの80%くらい', shikkari: 'あなたと同じくらい（100%）', gachi: 'あなたより上手い（120%）'}[autoLv]; };
     askYes('<b>オート</b>（自動で戦う。レインボーブロックも取れる）<small style="display:block;opacity:1">SKILL CHECK：あなたの腕前（60秒アタック直近' + SK_N + '回）<br>調子が悪いとき ' + Math.min(...skList60()).toLocaleString() + '・いつも ' + Math.round(skPps('avg') * 60).toLocaleString() + '・調子が良いとき ' + Math.max(...skList60()).toLocaleString() + ' 点</small><div class="alv">' + LVH + '</div><small id="alvDesc" style="display:block;opacity:1"></small><div class="skipn"><button data-sn="-1">−</button><b id="skipNum">1</b><button data-sn="1">＋</button><button data-sn="99">最大</button></div><small id="skipCost"></small><label class="alose"><input type="checkbox" id="aLose"' + (autoLoseGo ? ' checked' : '') + '> 負けてもオートを続ける</label><small id="aLoseNote" style="display:block;opacity:1"></small>', () => {
@@ -9167,10 +9170,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   });
   // スキップ：回数を選んで、まとめて結果を出す
   function skipCanN(i){
-    return Math.max(0, Math.min(SKIP_MAX, Math.floor(stamNow() / stamCost(i))));   // スタミナだけで決まる
+    return Math.max(0, Math.min(skipMax(), Math.floor(stamNow() / stamCost(i))));   // スタミナだけで決まる
   }
   function skipCostText(i, n){
-    return 'スタミナ ⚡' + stamCost(i) * n;
+    return 'スタミナ ⚡' + stamCost(i) * n + '　最大' + skipMax() + '回（ハンター協会のLvで増える）';
   }
   let skipN = 1;
   $('storySkip').addEventListener('click', () => {
@@ -12589,7 +12592,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     quarry: {n: '採石場', i: '⛏', apt: 'pow', d: '石材が取れる（Lvでグレードが上がる）', raw: 'stone'},
     iron:   {n: '製鉄所', i: '🔥', apt: 'tec', d: '金属が取れる（Lvでグレードが上がる）', raw: 'metal'},
     // 2026-11-25 本人「ハンター協会（魔物などの素材や食料、肉とか）・カジノ・ペットショップ（このゲーム専用キャラ）」
-    hunter: {n: 'ハンター協会', i: '🏹', apt: 'pow', d: '皮・魔物素材と、肉が取れる（Lvでグレードが上がる）。依頼（素材の納品）でスキルブックの破片がもらえる', raw: ['hide', 'beast'], meat: 1.5},
+    hunter: {n: 'ハンター協会', i: '🏹', apt: 'pow', d: '皮・魔物素材と、肉が取れる（Lvでグレードが上がる）。依頼（収集・討伐）でスキルブックの破片がもらえる。Lvでオート・スキップの最大回数がふえる（10→15〜40回）', raw: ['hide', 'beast'], meat: 1.5},
     restaurant: {n: 'レストラン', i: '🍽', apt: 'biz', d: '肉料理を作る（ストーリーのスタミナが回復する）。もうけ（街コイン）も少し入る', silver: 25},
     casino: {n: 'カジノ', i: '🎰', apt: 'biz', d: '遊技場。シルバーをかけてスロットやハイ＆ローで遊べる（負けることもある）。1日にレベルの回数だけ無料のルーレット', one: true},
     petshop:{n: 'ペットショップ', i: '🐾', apt: 'cha', d: 'ペットをお迎えできる。肉をあげると育って、街にボーナス。チームのペット枠に入れると、ストーリーでも強くなる', one: true},
