@@ -2464,7 +2464,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
             <h3>🏪 おもな建物</h3>
             <p><b>商店</b><br>街コインのもうけ。「今日の5タナ」で品物を買える</p>
             <p><b>伐採所・採石場・製鉄所・ハンター協会</b><br>木材・石材・金属・皮や肉が取れる（鍛冶屋の素材）</p>
-            <p><b>ハンター協会の依頼</b><br>毎日3件。収集（素材をとどける）と討伐（ストーリーで勝つ・ボスをたおす。自分の戦闘力の90%以上の敵だけ）があり、達成するとスキルブックの破片と街コインがもらえる</p>
+            <p><b>ハンター協会の依頼</b><br>毎日3件。収集（素材をとどける）と討伐（ストーリーで勝つ・ボスをたおす。自分の戦闘力の90%以上の敵だけ。スキップは数えない）があり、達成するとスキルブックの破片と街コインがもらえる</p>
             <p><b>レストラン</b><br>肉で料理を作る。ストーリーのスタミナ（⚡）を回復できる</p>
             <p><b>錬金工房</b><br>進化の結晶・宝玉を作る</p>
             <p><b>図書館</b><br>スキルブックの破片を、★のスキルブックにする</p>
@@ -8689,7 +8689,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.530';
+  const APP_VER = '0.9.531';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -9194,7 +9194,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     curStage = st;
     for (let k = 0; k < n; k++) {
       countPlay(i); userExpAdd(stamCost(i));          // 勝ち扱い：スタミナ分の経験値をもう一度
-      try { qAdd('stage'); if (st.kind === 'boss') qAdd('boss'); } catch(_) {}
+      hqSkip = true; try { qAdd('stage'); if (st.kind === 'boss') qAdd('boss'); } catch(_) {} hqSkip = false;   // スキップはハンター協会の討伐に数えない
       zakoNow = st.char == null ? pickZako(st) : null;
       // 2026-11-23 本人「スキップは経験値とキャラゲットのみ」：コイン・素材・アイテムは出さない
       teamExp(st); exp += lastExpInfo ? lastExpInfo.gain : 0;
@@ -13218,11 +13218,12 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const hqLv = () => Math.max(0, ...town.p.filter(v => v && v.b === 'hunter').map(lvNow));   // ハンター協会が2つあるときは高いほう
   function hqState(){ const d = dmKey(); if (!town.hq || town.hq.day !== d) town.hq = {day: d, done: [], c: {}}; if (!town.hq.c) town.hq.c = {}; return town.hq; }
   const HQ_POW = 0.9;
+  var hqSkip = false;   // 2026-12-04 本人「オートはいいけど、スキップはダメだろ」→ スキップの勝ちは討伐に数えない
   const HQ_KILL = {stage: ['ストーリーで魔物を退治', '回勝つ'], boss: ['ボスを討伐', '体たおす']};
   const hqHave = q => q.kill ? (hqState().c[q.kill] | 0) : own(q.k);
   const hqName = q => q.kill ? HQ_KILL[q.kill][0] + '（' + q.n + HQ_KILL[q.kill][1] + '）' : EX_MAT[q.k][0] + ' ×' + q.n;
   function hqTick(k, n){   // qAdd から呼ぶ：今日の討伐の数を数える
-    if (!HQ_KILL[k]) return;
+    if (!HQ_KILL[k] || hqSkip) return;
     // 2026-12-04 本人「ストーリーとボスだけど自分の戦闘力下10%以上が条件として」→ 敵の必要戦闘力が、自分のチーム戦闘力の90%以上のときだけ数える
     try { if (!curStage || !(stagePow(curStage) >= myStoryPow() * HQ_POW)) return; } catch (_) { return; }
     try { const st = hqState(), b = st.c[k] | 0; st.c[k] = b + (n || 1); saveTown();
@@ -13231,10 +13232,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const st = hqState(), list = hqList(L), left = list.filter((_, i) => !st.done[i]).length;
     let h = '<h5>📜 ハンター協会の依頼</h5><p class="twd"><b>収集</b>（遠征で取れる素材や、加工した素材を届ける）と<b>討伐</b>（魔物やボスをたおす）の依頼があります。達成すると<b>スキルブックの破片</b>と街コインがもらえます。毎日0時に入れかわります（今日の残り ' + left + ' / ' + list.length + '）。建物のLvが上がると、高い素材の依頼とごほうびが増えます。</p>';
     h += list.map((q, i) => { const has = hqHave(q), ok = has >= q.n, done = st.done[i];
-      return '<div class="hqrow' + (done ? ' done' : '') + '"><div class="hqtop">' + (q.kill ? '<span class="ic hqk">⚔️</span>' : icMat(q.k)) + '<div><b class="hqn">' + hqName(q) + '</b><small>' + (q.kill ? '⚔️ 討伐・今日 ' + Math.min(has, q.n) + ' / ' + q.n + '<br>（敵の必要戦闘力が、チーム戦闘力の90%以上のときだけ数える）' : '📦 収集・持っている ' + has + '個') + '</small></div></div>' +
+      return '<div class="hqrow' + (done ? ' done' : '') + '"><div class="hqtop">' + (q.kill ? '<span class="ic hqk">⚔️</span>' : icMat(q.k)) + '<div><b class="hqn">' + hqName(q) + '</b><small>' + (q.kill ? '⚔️ 討伐・今日 ' + Math.min(has, q.n) + ' / ' + q.n + '<br>（敵の必要戦闘力が、チーム戦闘力の90%以上のときだけ数える。スキップは数えない）' : '📦 収集・持っている ' + has + '個') + '</small></div></div>' +
         '<div class="hqrew"><div>難しさ <b class="hqst">' + hqStar(q.f) + '</b></div><div>ごほうび：<span class="nw">' + ic('skb_f') + ' 破片 ×' + q.f + '</span>　<span class="nw">' + ic('tc') + ' ' + q.tc.toLocaleString() + '</span></div></div>' +
         '<div class="hqbt">' + (done ? '<span class="hqok">✅ 達成済み</span>' : '<button data-hq="' + i + '"' + (ok ? '' : ' disabled') + '>' + (ok ? (q.kill ? '報告する' : '納品する') : 'あと ' + (q.n - has) + (q.kill ? HQ_KILL[q.kill][1].slice(0, 1) : '個')) + '</button>') + '</div></div>'; }).join('');
-    return h + '<p class="twd hqnote">※ 討伐は、今日ストーリーで勝った数・ボスをたおした数で進みます。数えるのは、敵の必要戦闘力があなたのチーム戦闘力の90%以上のときだけです（弱い敵では進みません。協会を建てる前の分も数えます）。依頼専用の討伐パズルは、あとで追加します</p>';
+    return h + '<p class="twd hqnote">※ 討伐は、今日ストーリーで勝った数・ボスをたおした数で進みます。数えるのは、敵の必要戦闘力があなたのチーム戦闘力の90%以上のときだけです（弱い敵では進みません。オートはOK、スキップは数えません。協会を建てる前の分も数えます）。依頼専用の討伐パズルは、あとで追加します</p>';
   }
   function hqDo(i){
     const L = hqLv(); if (L < 1) return; const q = hqList(L)[i], st = hqState();
