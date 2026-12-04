@@ -910,6 +910,13 @@ body.on-menu .battlemain{opacity:0;}
   .tana>div{padding:22px 6px 8px!important}
   .tana em{top:4px!important;left:50%;right:auto!important;transform:translateX(-50%);white-space:nowrap;padding:1px 8px!important}
   .tana button{display:inline-flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;padding:6px 4px!important}
+  .hqrow{border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px 12px;margin-top:10px;background:rgba(0,0,0,.2);display:flex;flex-direction:column;gap:8px}
+  .hqrow.done{opacity:1;background:rgba(80,200,120,.12);border-color:rgba(120,220,150,.5)}
+  .hqtop{display:flex;align-items:center;gap:10px} .hqtop .ic{width:36px;height:36px;font-size:30px} .hqtop small{display:block;color:#fff;font-size:12px}
+  .hqn{display:inline-block;background:linear-gradient(90deg,rgba(255,196,70,.34),rgba(255,196,70,.06));border-left:3px solid #ffc93d;border-radius:6px;padding:2px 8px;color:#fff;font-size:15px}
+  .hqrew{color:#fff;font-size:13px;font-weight:800} .hqrew .ic{width:18px;height:18px;vertical-align:-4px}
+  .hqbt{display:flex;justify-content:flex-end} .hqbt button{border:0;border-radius:10px;padding:9px 18px;font:inherit;font-weight:900;background:linear-gradient(#ffe27a,#f0a81c);color:#3a2a00;white-space:nowrap} .hqbt button:disabled{background:rgba(255,255,255,.18);color:#fff}
+  .hqok{color:#fff;font-weight:900} .hqnote{margin-top:10px!important}
   /* 2026-12-04 文字の大きさ（設定）：メニュー画面だけ大きくする */
   body.fs1 :is(#boxBody,#townBody,#achvBody,#chalBody,#dmBody,#expdBody,#forgeBody,#mktBody,#newsBody,#passBody,#questBody,#repBody,#skprofBody,#olBody,.how-body){zoom:1.15}
   body.fs2 :is(#boxBody,#townBody,#achvBody,#chalBody,#dmBody,#expdBody,#forgeBody,#mktBody,#newsBody,#passBody,#questBody,#repBody,#skprofBody,#olBody,.how-body){zoom:1.3}
@@ -2457,6 +2464,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
             <h3>🏪 おもな建物</h3>
             <p><b>商店</b><br>街コインのもうけ。「今日の5タナ」で品物を買える</p>
             <p><b>伐採所・採石場・製鉄所・ハンター協会</b><br>木材・石材・金属・皮や肉が取れる（鍛冶屋の素材）</p>
+            <p><b>ハンター協会の依頼</b><br>毎日3件。頼まれた素材をとどけると、スキルブックの破片と街コインがもらえる</p>
+            <p><b>レストラン</b><br>肉で料理を作る。ストーリーのスタミナ（⚡）を回復できる</p>
             <p><b>錬金工房</b><br>進化の結晶・宝玉を作る</p>
             <p><b>図書館</b><br>スキルブックの破片を、★のスキルブックにする</p>
             <p><b>骨董品屋</b><br>高いけど「可能性を買う」闇市。中身と出る率は商品ごとに見られます</p>
@@ -8680,7 +8689,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.523';
+  const APP_VER = '0.9.524';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -11470,7 +11479,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const TRAW = {wood: ['木材', '🪵'], stone: ['石材', '🪨'], metal: ['金属', '⛓'], hide: ['皮', '🧣'], beast: ['魔物素材', '🦴'], meat: ['肉', '🍖']};
   Object.keys(TRAW).forEach(f => [1, 2, 3, 4, 5].forEach(g => EX_MAT['r_' + f + '_' + g] = [TRAW[f][0] + ' G' + g, TRAW[f][1], 'r', g - 1]));
   // 2026-11-28 本人「肉は相当数が必要だけどスタミナグッズに加工できる。焼き鳥、ステーキ、からあげ、肉の炙り焼きなど」
-  //   ハンター協会で作る。ストーリーの⚡（スタミナ回復）から使う。[キー, 名前, スタミナ, 肉の数, 肉のグレード以上, 街コイン]
+  //   レストランで作る（2026-12-04 ハンター協会から移動）。ストーリーの⚡（スタミナ回復）から使う。[キー, 名前, スタミナ, 肉の数, 肉のグレード以上, 街コイン]
   const FOOD = [['f_yaki', '焼き鳥', 20, 100, 1, 200], ['f_kara', 'からあげ', 40, 180, 2, 400], ['f_steak', 'ステーキ', 80, 320, 3, 800], ['f_roast', '肉の炙り焼き', 150, 550, 4, 1500]];
   FOOD.forEach(([k, n, st, m, g]) => EX_MAT[k] = [n, '🍖', 'f', g - 1]);
   const EX_MAT_CAT = {f: '料理', r: '街の素材', w: '武器素材', a: '防具素材', x: 'アクセ素材', s: '属性石', l: '伝説素材', e: '進化素材', u: '強化素材'};
@@ -12579,7 +12588,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     quarry: {n: '採石場', i: '⛏', apt: 'pow', d: '石材が取れる（Lvでグレードが上がる）', raw: 'stone'},
     iron:   {n: '製鉄所', i: '🔥', apt: 'tec', d: '金属が取れる（Lvでグレードが上がる）', raw: 'metal'},
     // 2026-11-25 本人「ハンター協会（魔物などの素材や食料、肉とか）・カジノ・ペットショップ（このゲーム専用キャラ）」
-    hunter: {n: 'ハンター協会', i: '🏹', apt: 'pow', d: '皮・魔物素材と、肉が取れる（Lvでグレードが上がる）', raw: ['hide', 'beast'], meat: 1.5},
+    hunter: {n: 'ハンター協会', i: '🏹', apt: 'pow', d: '皮・魔物素材と、肉が取れる（Lvでグレードが上がる）。依頼（素材の納品）でスキルブックの破片がもらえる', raw: ['hide', 'beast'], meat: 1.5},
+    restaurant: {n: 'レストラン', i: '🍽', apt: 'biz', d: '肉料理を作る（ストーリーのスタミナが回復する）。もうけ（街コイン）も少し入る', silver: 25},
     casino: {n: 'カジノ', i: '🎰', apt: 'biz', d: '遊技場。シルバーをかけてスロットやハイ＆ローで遊べる（負けることもある）。1日にレベルの回数だけ無料のルーレット', one: true},
     petshop:{n: 'ペットショップ', i: '🐾', apt: 'cha', d: 'ペットをお迎えできる。肉をあげると育って、街にボーナス。チームのペット枠に入れると、ストーリーでも強くなる', one: true},
     // 2026-11-26 本人「街でも（進化素材を）作れるようにすれば良い」：少しずつ進化の結晶ができる。Lv5になると進化の宝玉もときどき
@@ -12591,12 +12601,12 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     antique:{n: '骨董品屋', i: '🏺', apt: 'biz', d: '闇市。破片は図書館の半分で復元できるが、成功率も半分（★2の本は破片10個・45%）。成功するとおまけ効果付きの本になる。最大Lv10', one: true},
     trial:  {n: '試練場', i: '⛩', apt: 'pol', d: 'キャラを試練に出す。経験値は少ないが、ステータスに＋がつくことがある（＋が大きいほど出にくい）。まれに技がふえる。試練中はチームに入れられない。Lvで枠がふえる。家Lv4から', train: 'trial', one: true, needHome: 4},
   };
-  const TB_ORDER = ['castle', 'house', 'farm', 'shop', 'tavern', 'lumber', 'quarry', 'iron', 'hunter', 'casino', 'petshop', 'alchemy', 'dojo', 'trial', 'library', 'antique'];
+  const TB_ORDER = ['castle', 'house', 'farm', 'shop', 'tavern', 'lumber', 'quarry', 'iron', 'hunter', 'restaurant', 'casino', 'petshop', 'alchemy', 'dojo', 'trial', 'library', 'antique'];
   //   道場：1人あたり 1時間に 25×Lv×(置いたキャラの向き) の経験値（Lv5でふつう1回の戦い1〜2回ぶん/時間）
   //   試練場：1人あたり 1時間に 0.05×Lv の「＋」（Lv1で20時間に1つ・Lv5で4時間に1つ）。＋は得意なステータスから順にふえる。1つのステータスは 4×Lv まで（Lv5で+20）
   const TR_XP = 25, TR_PT = 0.05, trCap = L => 4 * L;
   const TR_ORD = {hp: [0, 2, 1, 3], atk: [1, 3, 0, 2], def: [2, 0, 1, 3], spd: [3, 1, 0, 2]};   // 得意なステータスから（0体力・1攻撃・2防御・3スピード）
-  const TB_NOART = {}, bImg = k => TB_NOART[k] || k;   // 採石場の絵がとどくまで製鉄所の絵（とどいたら TB_NOART から消す）
+  const TB_NOART = {restaurant: 'shop'}, bImg = k => TB_NOART[k] || k;   // 採石場の絵がとどくまで製鉄所の絵（とどいたら TB_NOART から消す）
   const famsOf = b => [].concat(TB[b].mat || []);
   // 2026-11-28 本人「木材が一括り、金属も…ってなによ？実際の素材と照らし合わせて、生産できるようにするのが普通」
   //   → 建物ごとに「作る素材」をえらぶ（かしの木・鉄鉱石・獣の牙…）。えらべるのは建物のレベルで決まる段まで（Lv1〜2＝1段目、3〜4＝2段目、5＝3段目）
@@ -12670,7 +12680,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     petshop: ['wood', 'hide', 'beast'], alchemy: ['gem', 'polish', 'craft'], dojo: ['wood', 'hide', 'cloth'], trial: ['metal', 'gem', 'polish']};
   // 2026-11-28 本人「建物のグレードがあがるのに素材のグレードが上がらないのはおかしい」：LvLにするには G(L-1) と G(L) の街の素材（木材・石材・金属）
   const TB_RAW = {home: ['wood', 'stone', 'metal'], castle: ['stone', 'metal', 'wood'], house: ['wood', 'stone'], farm: ['wood', 'stone'], shop: ['wood', 'stone'], tavern: ['wood', 'stone'],
-    lumber: ['stone', 'metal'], quarry: ['wood', 'metal'], iron: ['stone', 'wood'], hunter: ['wood', 'metal'], casino: ['stone', 'metal', 'wood'], petshop: ['wood', 'stone'], alchemy: ['stone', 'metal'],
+    lumber: ['stone', 'metal'], quarry: ['wood', 'metal'], iron: ['stone', 'wood'], hunter: ['wood', 'metal'], restaurant: ['wood', 'stone'], casino: ['stone', 'metal', 'wood'], petshop: ['wood', 'stone'], alchemy: ['stone', 'metal'],
     dojo: ['wood', 'stone'], trial: ['stone', 'metal', 'wood'], library: ['wood', 'stone'], antique: ['wood', 'metal']};
   // 同じ種類の生産の建物は2つまで（2026-11-29）。1つだけの建物（城・カジノなど）はそのまま
   const tIsProd = k => !!(TB[k] && (TB[k].raw || TB[k].meat)), tCount = k => town.p.filter(p => p && p.b === k).length;
@@ -13031,7 +13041,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if ((TB[x.b].raw || TB[x.b].meat) && lvNow(x) >= 1) { const L = lvNow(x), P = GRADE_P[L], fs = rawFams(x.b).concat(TB[x.b].meat ? ['meat'] : []);
         h += '<div class="twsec"><h5>できるもの（1日） <small>Lv' + L + '：' + Object.keys(P).map(g => 'G' + g + ' ' + Math.round(P[g] * 100) + '%').join('・') + '　Lvが上がるとグレードも上がる</small></h5><div class="twmake">' +
           fs.flatMap(f => Object.keys(P).map(g => { const k = 'r_' + f + '_' + g, n = (f === 'meat' ? r.meat : r.raw / rawFams(x.b).length) * P[g] * 24; return '<div class="on">' + icMat(k) + '<b>' + EX_MAT[k][0] + '</b><small>' + n.toFixed(1) + '個</small></div>'; })).join('') + '</div></div>'; }
-      if (x.b === 'hunter' && lvNow(x) >= 1) h += '<div class="twsec">' + cookHTML() + '</div>';
+      if (x.b === 'hunter' && lvNow(x) >= 1) h += '<div class="twsec">' + hqHTML(hqLv()) + '</div>';
+      if (x.b === 'restaurant' && lvNow(x) >= 1) h += '<div class="twsec">' + cookHTML() + '</div>';   // 2026-12-04 本人「肉料理を作るのはレストランにしようか。ハンター協会だとなんか違う」
       if (x.b === 'petshop' && lvNow(x) >= 1) h += '<div class="twsec">' + petHTML(lvNow(x)) + '</div>';
       if (x.b === 'casino' && lvNow(x) >= 1) h += '<div class="twsec">' + casGamesHTML(lvNow(x)) + casinoHTML(lvNow(x)) + '</div>';
       if (x.b === 'shop' && lvNow(x) >= 1) h += '<div class="twsec">' + shopHTML() + '</div>';
@@ -13167,6 +13178,46 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if (u.origin !== location.origin || !PAGES.includes(u.pathname)) return; if (a.closest('#pcGuard')) return;
       e.preventDefault(); open(u.pathname + u.search + u.hash, a.textContent.trim()); });
   })();
+  // ===== ハンター協会の依頼（2026-12-04 本人「とりあえず適当に土台をつくって」）=====
+  //   決まっていること（11/29）：まず納品依頼だけ。自動で集まる素材は依頼にしない（遠征の素材・錬成/加工した素材を納品）。ごほうびはスキルブックの破片
+  //   土台：1日3件（日本時間0時に入れかわる）。建物のLvで、頼まれる素材のグレードと数・ごほうびが上がる。討伐パズルはあとで足す
+  const HQ_N = 3, HQ_FAM = ['metal', 'wood', 'beast', 'mech', 'polish', 'hide', 'cloth', 'gem', 'craft'];
+  function hqList(L){
+    const day = dmKey(), out = []; let h = chHash('hq' + day + ':' + L);
+    const rnd = n => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0; return ((h ^ (h >>> 16)) >>> 0) % n; };
+    const maxT = Math.min(4, Math.floor((L - 1) / 2));   // Lv1〜2：G1まで／Lv3〜4：G2まで／Lv5〜6：G3まで…
+    for (let i = 0; i < HQ_N; i++) {
+      if (i === 2 && L >= 2) {   // 3件目は属性石（遠征で出る）
+        const at = Object.keys(STONE_N)[rnd(8)], lv = L >= 6 ? 1 : 0;
+        out.push({k: 'st_' + at + '_' + lv, n: lv ? 2 : 3 + rnd(2), f: 5 + lv * 5 + L, tc: 500 * (lv + 1)});
+        continue;
+      }
+      const fam = HQ_FAM[rnd(HQ_FAM.length)], t = rnd(maxT + 1), n = [10, 6, 4, 3, 2][t] + rnd([6, 3, 2, 1, 1][t]);
+      out.push({k: 'm_' + fam + '_' + t, n, f: [3, 6, 10, 16, 24][t] + Math.floor(L / 2), tc: [200, 500, 1200, 3000, 6000][t]});
+    }
+    return out;
+  }
+  const hqLv = () => Math.max(0, ...town.p.filter(v => v && v.b === 'hunter').map(lvNow));   // ハンター協会が2つあるときは高いほう
+  function hqState(){ const d = dmKey(); if (!town.hq || town.hq.day !== d) town.hq = {day: d, done: []}; return town.hq; }
+  function hqHTML(L){
+    const st = hqState(), list = hqList(L), left = list.filter((_, i) => !st.done[i]).length;
+    let h = '<h5>📜 ハンター協会の依頼</h5><p class="twd">遠征で取れる素材や、加工した素材を届けると、<b>スキルブックの破片</b>と街コインがもらえます。毎日0時に入れかわります（今日の残り ' + left + ' / ' + list.length + '）。建物のLvが上がると、高い素材の依頼とごほうびが増えます。</p>';
+    h += list.map((q, i) => { const has = own(q.k), ok = has >= q.n, done = st.done[i];
+      return '<div class="hqrow' + (done ? ' done' : '') + '"><div class="hqtop">' + icMat(q.k) + '<div><b class="hqn">' + EX_MAT[q.k][0] + ' ×' + q.n + '</b><small>持っている ' + has + '個</small></div></div>' +
+        '<div class="hqrew">ごほうび：' + ic('skb_f') + ' 破片 ×' + q.f + '　' + ic('tc') + ' ' + q.tc.toLocaleString() + '</div>' +
+        '<div class="hqbt">' + (done ? '<span class="hqok">✅ 達成済み</span>' : '<button data-hq="' + i + '"' + (ok ? '' : ' disabled') + '>' + (ok ? '納品する' : 'あと ' + (q.n - has) + '個') + '</button>') + '</div></div>'; }).join('');
+    return h + '<p class="twd hqnote">※ 討伐の依頼（盤面に魔物が出るパズル）は、あとで追加します</p>';
+  }
+  function hqDo(i){
+    const L = hqLv(); if (L < 1) return; const q = hqList(L)[i], st = hqState();
+    if (!q || st.done[i] || own(q.k) < q.n) return;
+    twAsk('「' + EX_MAT[q.k][0] + ' ×' + q.n + '」を納品しますか？<br><small>ごほうび：破片 ×' + q.f + '・街コイン ' + q.tc.toLocaleString() + '</small>', EX_MAT[q.k][0] + ' ×' + q.n, () => {
+      if (st.done[i] || own(q.k) < q.n) return;
+      useMat(q.k, q.n); giveItem('skb_f', q.f); saveInv(); st.done[i] = 1; addTc(q.tc); saveTown();
+      try { playSeFile('shop_coin', 1); } catch (_) {}
+      toast('📜 依頼達成！ スキルブックの破片 ×' + q.f + '・街コイン +' + q.tc.toLocaleString()); msgLog('get', '📜 ハンター協会の依頼：' + EX_MAT[q.k][0] + ' ×' + q.n + ' → 破片 ×' + q.f + '・街コイン +' + q.tc.toLocaleString());
+      drawTown(); });
+  }
   function openTown(){ if (TOWN_ART) { open3DTown(); return; } townSel = -1; townPick = null; $('town').classList.remove('p3d'); drawTown(); $('town').classList.remove('hidden'); }
   $('townBtn').addEventListener('click', openTown);
   $('townBack').addEventListener('click', () => { $('town').classList.add('hidden'); if (TOWN_ART) { $('town').classList.remove('p3d'); open3DTown(); } });   // 3Dから来たときは3Dへもどる
@@ -13245,6 +13296,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       return twAsk('研磨剤を' + n + '個 買いますか？', '街コイン ' + c.toLocaleString(), () => { if (tcN() < c) return; addTc(-c); giveItem('polishx', n); saveInv(); toast('🧴 研磨剤 ×' + n); drawTown(); }); }
     if ((t = q('data-skbbuy'))) { const dk = 'skbbuy_' + new Date().toDateString(), nb = +load(dk, '0') || 0; if (nb >= SKB_BUY_DAY) return toast('破片を買えるのは1日' + SKB_BUY_DAY + '回までです');
       return payAsk('ゴールド ' + SKB_GOLD[1] + ' で、スキルブックの破片を ' + SKB_GOLD[0] + '個 買いますか？', async () => { if (!(await spendGold(SKB_GOLD[1], 'skbook'))) return; giveItem('skb_f', SKB_GOLD[0]); save(dk, String(nb + 1)); saveInv(); refreshCoins(); toast('📄 スキルブックの破片 ×' + SKB_GOLD[0]); drawTown(); }); }
+    if ((t = q('data-hq'))) { hqDo(+t.dataset.hq); return; }
     if ((t = q('data-larder'))) { const n = +t.dataset.larder; if (meatN() < n) return; return twAsk('食料庫に肉を' + n + '個入れますか？<br><small>住める人の食べものになります（もどせません）</small>', '肉×' + n + '（低いグレードから）', () => { if (meatN() < n) return; townClaimQuiet(); popTick(); useMeat(n); town.larder = (town.larder || 0) + n; saveTown(); toast('食料庫に肉を' + n + '個入れました'); drawTown(); }); }
     if ((t = q('data-ofmk'))) { const [k, n0] = t.dataset.ofmk.split(':'), n = Math.min(+n0, Math.floor(own(k) / PROC_N)); if (n < 1) return; const f = k.split('_')[1], g = +k.split('_')[2], m = 'm_' + PROC[f] + '_' + (g - 1);
       return twAsk(EX_MAT[m][0] + ' を ' + n + '回 錬成しますか？（成功率' + Math.round((PROC_OK[g] || .35) * 100) + '%・失敗すると素材は消えます）', EX_MAT[k][0] + '×' + n * PROC_N, () => procDo(k, n)); }
