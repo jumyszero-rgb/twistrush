@@ -345,14 +345,16 @@ const MK_PER_DAY = 5, MK_FEE = 0.1, MK_SHELF_DAYS = 7, MK_ACTIVE_MAX = 30, MK_SE
 const MK_NYAN_T = 1794912351;   // ニャンコインに変えた時刻：これより前に預けたもの（ゴールドの値段）は売れ残りとして戻す
 const MK_WPN_G = n => n <= 12 ? 0 : n <= 24 ? 1 : n <= 36 ? 2 : n <= 44 ? 3 : 4;   // W01〜W50 のグレード（N・R・SR・MR・LR）
 const MK_ARM_G = n => n <= 5 ? 0 : n <= 10 ? 1 : n <= 15 ? 2 : n <= 18 ? 3 : 4;   // 防具 A01〜A20・アクセ X01〜X20（2026-11-18）
-const MK_EQ_G = (t, n) => t === 'W' ? (n >= 1 && n <= 50 ? MK_WPN_G(n) : -1) : (n >= 1 && n <= 20 ? MK_ARM_G(n) : -1);
+// 2026-12-04：あとから足した武器（W51〜W64）も預けられるように。グレードはゲームの装備表と同じ（0=N〜4=LR）。装備を足したらここにも足す
+const MK_EQ_X = {W51: 0, W52: 0, W53: 0, W54: 0, W55: 0, W56: 0, W57: 1, W58: 1, W59: 1, W60: 1, W61: 2, W62: 2, W63: 2, W64: 2};
+const MK_EQ_G = (t, n) => { const x = MK_EQ_X[t + String(n).padStart(2, '0')]; if (x != null) return x; return t === 'W' ? (n >= 1 && n <= 50 ? MK_WPN_G(n) : -1) : (n >= 1 && n <= 20 ? MK_ARM_G(n) : -1); };
 const MK_LG_OK = k => /^lg_W(3[7-9]|4\d|50)$/.test(k) || /^lg_[AX](19|20)$/.test(k);
 const MK_W_BASE = [15, 40, 150, 500, 1500];
 const MK_FAM = ['metal', 'wood', 'beast', 'mech', 'polish', 'hide', 'cloth', 'gem', 'craft'];
 const MK_ATTR = ['fire', 'water', 'earth', 'wind', 'thunder', 'none', 'dark', 'light'];
 function mkPrice(item, plus, qty) {   // 預けたときの値段（ニャンコイン）。ゲームと同じ式
   let m;
-  if ((m = /^w:([WAX])(\d\d)$/.exec(item))) { const g = MK_EQ_G(m[1], +m[2]); if (g < 0 || qty !== 1) return 0; return Math.round(MK_W_BASE[g] * Math.pow(1.2, Math.min(20, plus))); }
+  if ((m = /^w:([WAX])(\d{2,3})$/.exec(item))) { const g = MK_EQ_G(m[1], +m[2]); if (g < 0 || qty !== 1) return 0; return Math.round(MK_W_BASE[g] * Math.pow(1.2, Math.min(20, plus))); }
   if (plus) return 0;
   let u = 0;
   if ((m = /^m_([a-z]+)_([0-4])$/.exec(item)) && MK_FAM.includes(m[1])) u = [4, 10, 30, 100, 300][+m[2]];
@@ -451,7 +453,7 @@ async function market(env, req, url, me) {
 }
 function mkGrade(item) {
   let m;
-  if ((m = /^w:([WAX])(\d\d)$/.exec(item))) return Math.max(0, MK_EQ_G(m[1], +m[2]));
+  if ((m = /^w:([WAX])(\d{2,3})$/.exec(item))) return Math.max(0, MK_EQ_G(m[1], +m[2]));
   if ((m = /_([0-4])$/.exec(item)) && !/^st_/.test(item)) return +m[1];
   if ((m = /^st_[a-z]+_([0-2])$/.exec(item))) return [1, 2, 4][+m[1]];
   if (/^lg_/.test(item)) return 4;
