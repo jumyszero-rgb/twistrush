@@ -8689,7 +8689,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.533';
+  const APP_VER = '0.9.534';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -12597,10 +12597,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     alchemy:{n: '錬金工房', i: '⚗️', apt: 'tec', d: '進化の結晶が少しずつできる（Lv5で進化の宝玉もときどき）。素材と街コインで錬金もできる（Lv3から進化の宝玉）。家Lv3から建てられて、キャラを置いているあいだだけ動く', evo: 0.02, one: true, needHome: 3, needCrew: true},   // 2026-11-26 本人「ある程度の条件は必要」
     // 2026-11-26 本人「キャラのレベルを上げる道場、ステータスに+をつける試練場」：置いたキャラだけが育つ（8時間まで・ほかの建物と同じ）
     // 2026-11-28 作りなおし：本人「道場や試練場に入れたキャラはチームには入れられない。向いている仕事は必要ない。収益もなし、グレードに合わせて設置できる枠が増える」
-    dojo:   {n: '道場', i: '🥋', apt: 'pow', d: 'キャラを修行に出す。師範代と戦って経験値（勝てないと少ない）。まれに技が強くなる。修行中はチームに入れられない。Lvで枠がふえる。家Lv2から', train: 'dojo', one: true, needHome: 2},
+    dojo:   {n: '道場', i: '🥋', apt: 'pow', d: 'キャラを修行に出す。師範（LV10〜150の6段）と戦って経験値（勝てないと少ない）。まれに技が強くなる。修行中はチームに入れられない。Lvで枠がふえる（3〜6）。家Lv2から', train: 'dojo', one: true, needHome: 2},
     library:{n: '図書館', i: '📚', apt: 'tec', d: 'スキルブックの破片を、★のスキルブックに正規に復元する（★2の本は破片20個・成功90%）。ゴールドで破片も買える。最大Lv10', one: true},
     antique:{n: '骨董品屋', i: '🏺', apt: 'biz', d: '闇市。破片は図書館の半分で復元できるが、成功率も半分（★2の本は破片10個・45%）。成功するとおまけ効果付きの本になる。最大Lv10', one: true},
-    trial:  {n: '試練場', i: '⛩', apt: 'pol', d: 'キャラを試練に出す。経験値は少ないが、ステータスに＋がつくことがある（＋が大きいほど出にくい）。まれに技がふえる。試練中はチームに入れられない。Lvで枠がふえる。家Lv4から', train: 'trial', one: true, needHome: 4},
+    trial:  {n: '試練場', i: '⛩', apt: 'pol', d: 'キャラを試練に出す。経験値は少ないが、ステータスに＋がつくことがある（＋が大きいほど出にくい）。まれに技がふえる。試練中はチームに入れられない。Lvで枠がふえる（3〜6）。家Lv4から', train: 'trial', one: true, needHome: 4},
   };
   const TB_ORDER = ['castle', 'house', 'farm', 'shop', 'tavern', 'lumber', 'quarry', 'iron', 'hunter', 'restaurant', 'casino', 'petshop', 'alchemy', 'dojo', 'trial', 'library', 'antique'];
   //   道場：1人あたり 1時間に 25×Lv×(置いたキャラの向き) の経験値（Lv5でふつう1回の戦い1〜2回ぶん/時間）
@@ -12713,16 +12713,20 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // ===== 道場・試練場（2026-11-28 本人）
   //   道場「戦う師範代に応じて戻ってくる時間6〜24時間3段階が違う。経験値の取得数も違う。師範に勝てないと経験値は少ない。稀にスキルの内容がアップ（例：回復0.5%増加）」
   //   試練場「経験値は少ないが、ステータスアップする可能性がある。+が上がるごとに可能性は低くなる。稀にスキルが追加。試練中はチームに入れられない。他で使っている場合も使えない」
-  //   枠＝建物のLv。師範代のLV＝[15, 35, 60]＋建物Lv×10。キャラ（装備・＋こみ）の強さが、同じキャラを師範代のLVにしたときより上なら勝ち
-  // 2026-12-04 本人「経験値少ない。2〜3倍は上げてもいい」→ xp を3倍（120/170/240 → 360/510/720）
-  const TRN = [{n: '見習い師範代', h: 6, lv: 15, xp: 360, sk: .03, st: .45, add: .01}, {n: '師範代', h: 12, lv: 35, xp: 510, sk: .06, st: .65, add: .02}, {n: '大師範', h: 24, lv: 60, xp: 720, sk: .12, st: .9, add: .04}];
-  const trnLv = (x, t) => TRN[t].lv + lvNow(x) * 10;
+  //   （2026-12-04 から：枠は3〜6・相手は LV10〜150 の6段。下の TRN）キャラ（装備・＋こみ）の強さが、同じキャラを師範代のLVにしたときより上なら勝ち
+  // 2026-12-04 本人「経験値少ない。2〜3倍は上げてもいい」「LV10〜30〜50〜70〜100〜150〜とかにしてほしい（レベルが低いキャラを上げたい）」「枠は初期3、最大6」
+  //   相手のLVは建物Lvで変わらない固定の6段。xp＝勝ったときの経験値（道場Lv1。Lvごとに＋30%）
+  const TRN = [{n: '門下生', h: 6, lv: 10, xp: 2000, sk: .02, st: .35, add: .01}, {n: '先輩', h: 6, lv: 30, xp: 3500, sk: .03, st: .45, add: .01},
+    {n: '師範代', h: 12, lv: 50, xp: 7000, sk: .05, st: .55, add: .02}, {n: '師範', h: 12, lv: 70, xp: 9000, sk: .06, st: .65, add: .02},
+    {n: '大師範', h: 24, lv: 100, xp: 18000, sk: .1, st: .8, add: .04}, {n: '伝説の師範', h: 24, lv: 150, xp: 24000, sk: .12, st: .9, add: .05}];
+  const trnLv = (x, t) => (TRN[t] || TRN[0]).lv;
+  const trnSlots = x => [3, 4, 4, 5, 6][Math.max(0, Math.min(4, lvNow(x) - 1))];
   const trnSess = () => town.p.filter(x => x && TB[x.b].train && x.ts).flatMap(x => x.ts);
   const trnUids = () => new Set(trnSess().map(a => a.u));
   const trnWin = (u, x, t) => { try { return statPow(unitStats(u)) >= statPow(statsOf(ciOf(u), trnLv(x, t), evoOf(u))); } catch (_) { return u.lv >= trnLv(x, t); } };
   // 2026-11-28 本人「肉の使い道：修行のパワーアップ」：肉を持たせると、経験値と技アップ・＋の出やすさが1.5倍（肉は 修行の時間×5）
   let trnFoodOn = false; const trnFoodN = t => TRN[t].h * 5;
-  const trnXp = (u, x, t) => Math.round(TRN[t].h * TRN[t].xp * (1 + .3 * (lvNow(x) - 1)) * (x.b === 'trial' ? .25 : 1) * (trnWin(u, x, t) ? 1 : .3));
+  const trnXp = (u, x, t) => Math.round(TRN[t].xp * (1 + .3 * (lvNow(x) - 1)) * (x.b === 'trial' ? .25 : 1) * (trnWin(u, x, t) ? 1 : .3));
   // 技アップ（道場）：タイプに合った小さな効果を足す。試練場の「技がふえる」：新しい小さな常時スキル（3つまで）
   const SKUP = {atk: ['atkP', 'crit', 'chgSp'], def: ['defP', 'cut', 'regen'], hp: ['hpP', 'regen', 'heart'], spd: ['spdP', 'chgSp', 'chainP']};
   const SKUP_V = {atkP: .5, defP: .5, hpP: .5, spdP: .5, crit: .5, cut: .5, regen: .5, chgSp: .5, heart: 1, chainP: 1};
@@ -12740,11 +12744,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       x.ts = x.ts.filter(a => { if (a.e > now) return true; const r = trnResolve(x, a); if (r) got.push(ic(x.b === 'dojo' ? 'xp' : 'tr') + r); return false; }); }); if (got.length) saveTown(); return got; }
   let trnPickU = null;
   function trnHTML(x){ const L = lvNow(x), now = Date.now(), ts = x.ts || [], busy = trnUids(), ex = (() => { try { return exBusyUids(); } catch (_) { return new Set(); } })(), crew = crewSet();
-    let h = '<h5>' + (x.b === 'dojo' ? '修行' : '試練') + 'の枠 ' + ts.length + ' / ' + L + ' <small>修行中・試練中のキャラはチームに入れられない</small></h5><div class="trn">';
+    let h = '<h5>' + (x.b === 'dojo' ? '修行' : '試練') + 'の枠 ' + ts.length + ' / ' + trnSlots(x) + ' <small>修行中・試練中のキャラはチームに入れられない</small></h5><div class="trn">';
     ts.forEach((a, k) => { const u = unitOf(a.u); if (!u) return; const left = a.e - now;
       h += '<div class="trs"><span class="tic" data-ci="' + ciOf(u) + '"></span><div><b>' + evoName(u) + '</b><small>LV' + u.lv + '　vs ' + TRN[a.t].n + '（LV' + trnLv(x, a.t) + '）' + (trnWin(u, x, a.t) ? '　勝てそう' : '　きびしい') + '</small><small>' +
         (left > 0 ? 'あと' + fmtLeft(left) : '終わった！「受け取る」で結果') + '</small></div>' + (left > 0 ? '<button class="g" data-trrush="' + k + '">' + ic('rush') + '<small>' + ic('gold') + Math.max(10, Math.ceil(left / 36e5) * TW_RUSH_GOLD_H) + '</small></button>' : '') + '</div>'; });
-    if (ts.length < L) {
+    if (ts.length < trnSlots(x)) {
       if (!trnPickU) { const list = units.filter(u => CHAR_STAT[u.id] && !busy.has(u.u) && !ex.has(u.u) && !crew.has(u.u)).sort((a, b) => b.lv - a.lv).slice(0, 40);
         h += '<p class="twd">' + (x.b === 'dojo' ? '修行' : '試練') + 'に出すキャラを選んでね（チームに入っているキャラは、出すとチームから外れます）</p><div class="twpick">' + (list.length ? list.map(u => '<button data-trpick="' + u.u + '"><span class="tic" data-ci="' + ciOf(u) + '"></span><b>' + evoName(u) + '</b><small>LV' + u.lv + (u.lv >= capOf(u) ? '（上限）' : '') + (teams.some(t => t.includes(u.u)) ? '・チーム' : '') + '</small></button>').join('') : '<p class="twd">出せるキャラがいません（遠征中・ほかの建物にいるキャラは出せない）</p>') + '</div>'; }
       else { const u = unitOf(trnPickU);
@@ -13344,7 +13348,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if (trnFoodOn && meatN() < trnFoodN(tt)) { toast('肉が足りません（' + trnFoodN(tt) + '個いります）'); return; }
       return twAsk(evoName(u) + 'を' + TRN[tt].n + 'のところへ' + TRN[tt].h + '時間出しますか？' + (teams.some(tm => tm.includes(u.u)) ? '<br><small>チームから外れます</small>' : ''), trnFoodOn ? '肉×' + trnFoodN(tt) : '', () => { b0.dataset.ok = 1; b0.click(); }); }
     if ((t = q('data-trgo'))) { delete t.dataset.ok; const x2 = town.p[townSel], u = unitOf(trnPickU), tt = +t.dataset.trgo; if (!x2 || !u) return; x2.ts = x2.ts || [];
-      if (x2.ts.length >= lvNow(x2) || trnUids().has(u.u) || crewSet().has(u.u)) return;
+      if (x2.ts.length >= trnSlots(x2) || trnUids().has(u.u) || crewSet().has(u.u)) return;
       try { if (exBusyUids().has(u.u)) { toast('遠征中のキャラは出せません'); return; } } catch (_) {}
       teams = teams.map(tm => tm.map(v => v === u.u ? null : v)); try { fixTeam(); } catch (_) {}
       const fd = trnFoodOn && meatN() >= trnFoodN(tt); if (fd) useMeat(trnFoodN(tt));
