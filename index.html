@@ -8703,7 +8703,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.538';
+  const APP_VER = '0.9.539';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -12766,10 +12766,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         (left > 0 ? 'あと' + fmtLeft(left) : '終わった！「受け取る」で結果') + '</small></div>' + (left > 0 ? '<button class="g" data-trrush="' + k + '">' + ic('rush') + '<small>' + ic('gold') + Math.max(10, Math.ceil(left / 36e5) * TW_RUSH_GOLD_H) + '</small></button>' : '') + '</div>'; });
     if (ts.length < trnSlots(x)) {
       // 2026-12-05 本人「道場だけどSRしか選択できない」→ LVの高い順に40人までしか出していなかった（低いキャラが出ない）。
-      //   レア度で分けるボタンを付け、全員出す。LVの低い順（上限のキャラは最後）
+      //   レア度で分けるボタンを付け、全員出す。並びはキャラごと（同じキャラが並ぶので、LVの高い子がもういるか分かる）
       if (!trnPickU) { const all = units.filter(u => CHAR_STAT[u.id] && !busy.has(u.u) && !ex.has(u.u) && !crew.has(u.u));
         const grs = ['N', 'R', 'SR', 'MR', 'LR'].filter(g => all.some(u => CHAR_STAT[u.id].grade === g)); if (trnGr !== 'all' && !grs.includes(trnGr)) trnGr = 'all';
-        const list = all.filter(u => trnGr === 'all' || CHAR_STAT[u.id].grade === trnGr).sort((a, b) => ((a.lv >= capOf(a)) - (b.lv >= capOf(b))) || a.lv - b.lv);
+        const GO = {LR: 0, MR: 1, SR: 2, R: 3, N: 4}, list = all.filter(u => trnGr === 'all' || CHAR_STAT[u.id].grade === trnGr).sort((a, b) => (GO[CHAR_STAT[a.id].grade] - GO[CHAR_STAT[b.id].grade]) || (ciOf(a) - ciOf(b)) || b.lv - a.lv);   // 2026-12-05 本人「キャラごとに並べて」→ レア度→キャラ（図鑑の順）→同じキャラはLVの高い順
         h += '<p class="twd">' + (x.b === 'dojo' ? '修行' : '試練') + 'に出すキャラを選んでね（チームに入っているキャラは、出すとチームから外れます）</p>' +
           '<div class="trgr">' + ['all'].concat(grs).map(g => '<button class="' + (trnGr === g ? 'on' : '') + '" data-trgr="' + g + '">' + (g === 'all' ? '全部' : g) + '<small>' + (g === 'all' ? all.length : all.filter(u => CHAR_STAT[u.id].grade === g).length) + '</small></button>').join('') + '</div><div class="twpick">' + (list.length ? list.map(u => '<button data-trpick="' + u.u + '"><span class="tic" data-ci="' + ciOf(u) + '"></span><b>' + evoName(u) + '</b><small>LV' + u.lv + (u.lv >= capOf(u) ? '（上限）' : '') + (teams.some(t => t.includes(u.u)) ? '・チーム' : '') + '</small></button>').join('') : '<p class="twd">出せるキャラがいません（遠征中・ほかの建物にいるキャラは出せない）</p>') + '</div>'; }
       else { const u = unitOf(trnPickU);
