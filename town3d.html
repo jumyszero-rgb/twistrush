@@ -53,6 +53,7 @@
   .ld{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 40%,#3b2566,#1f1236);transition:opacity .35s}
   .ld.out{opacity:0;pointer-events:none} .ld img{width:120px;height:120px;object-fit:contain;animation:ldb 1.2s ease-in-out infinite alternate} .ld b{font-size:15px;color:#ffe9a8;letter-spacing:1px}
   @keyframes ldb{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+  .ecoused{color:#ffcf9a;display:block;margin-top:4px;font-size:.9em}
 </style></head><body><div class="ld" id="ld"><img alt="" src="img/menu/town.webp"><b>街を読みこみ中…</b></div>
 <div class="bar"><button class="w" id="back">‹ もどる</button><b id="tnm">わたしの街</b><button id="ag" class="w"></button><button id="tm"></button></div>
 <div class="side"><button id="cl" class="claim">受け取る<small id="clv">0</small></button><div class="cli" id="cli"></div><button id="bd" class="w">建てる</button><button id="ed" class="w">かざる</button><span class="coins" id="cn">0</span></div>
@@ -475,7 +476,8 @@ async function openBuild(){
 const leftTxt = ms => { const t = Math.ceil(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sc = t % 60; return h ? h + '時間' + m + '分' : m ? m + '分' + String(sc).padStart(2, '0') + '秒' : sc + '秒'; };
 // 2026-11-29 本人「受け取り後、画面でっぱなしでタップしても消えない」：.got が pointer-events:none でタップが届いていなかった → 出ている間はタップで閉じる
 document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('#got.on'); if (g) { clearTimeout(g.k); g.classList.remove('on', 'err'); } });
-const gotHTML = g => String(g).split(/(<img [^>]*>)/).map(x => { if (!x.startsWith('<img ')) return esc(x);   // 受け取ったもの：ゲームの作ったアイコン（img）だけ絵で出す。ほかは文字のまま
+const gotHTML = g => { const m = /^<span class="ecoused">([\s\S]*)<\/span>$/.exec(String(g)); return m ? '<span class="ecoused">' + gotHTML0(m[1]) + '</span>' : gotHTML0(g); };   // 2026-12-06 本人「表記ミス」：暮らしで使った分の札が文字のまま出ていた
+const gotHTML0 = g => String(g).split(/(<img [^>]*>)/).map(x => { if (!x.startsWith('<img ')) return esc(x);   // 受け取ったもの：ゲームの作ったアイコン（img）だけ絵で出す。ほかは文字のまま
   const cl = (/class="([\w -]*)"/.exec(x) || [])[1] || 'ic', src = (/src="([^"]*)"/.exec(x) || [])[1] || '';
   return /^(blob:https?:\/\/[\w.:\/-]+|[\w\/.-]+)$/.test(src) ? '<img class="' + cl + '" alt="" src="' + src + '">' : ''; }).join('');
 const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
