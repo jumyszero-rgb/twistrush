@@ -8733,7 +8733,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.574';
+  const APP_VER = '0.9.575';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -12427,12 +12427,13 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 2026-11-17 本人のまとめ（Notion「装備・素材・強化の仕様」）：強化の上限なし。失敗しても下がらない。祝福の強化石はずっと100%
   //   強化石の成功率は、上がる先の値で半分ずつ：＋1〜3＝50%／＋4〜5＝25%／＋6〜8＝12.5%／＋9＝6.25%／＋10＝3.125%（その先も1つごとに半分）
   //   使うもの：武器と同じグレードの強化石1個＋（シルバー か ゴールド）。メダル払いは対戦がはじまってから（サーバーが要る）
-  const ENH_MAX = Infinity, enhMul = p => 1 + 0.08 * (p || 0);
+  const ENH_MAX = 20,   /* 2026-12-06 本人：+20まで（前は上限なし） */ enhMul = p => 1 + 0.08 * (p || 0);
   // 2026-11-24 本人：＋3までは100%（＋4〜は今まで通り）
   // 2026-12-06 本人：成功率を変更（上がる先の値）＋1〜2＝100%／＋3〜4＝90%／＋5〜6＝80%／＋7〜8＝70%／＋9〜10＝60%／＋11〜12＝50%／＋13〜14＝40%／＋15＝30%
   //   ＋16から先は本人の返事待ち（それまでは前の式のまま）
-  const ENH_RATE2 = [100, 100, 100, 90, 90, 80, 80, 70, 70, 60, 60, 50, 50, 40, 40, 30];   // [上がる先]
-  const enhRateN = p => { const L = p + 1; return L < ENH_RATE2.length ? ENH_RATE2[L] : 3.125 / Math.pow(2, L - 10); };
+  // 2026-12-06 本人（続き）：「+3〜+20まで全て90%・失敗したら強化0」に決定（+15に1回で届く確率25.4%・平均約37回）
+  const ENH_RATE2 = [100, 100, 100].concat(Array(18).fill(90));   // [上がる先] +1〜2＝100%・+3〜20＝90%
+  const enhRateN = p => { const L = p + 1; return L < ENH_RATE2.length ? ENH_RATE2[L] : 0; };
   const enhRateOf = (k, p) => k === 'enh_b' ? 100 : enhRateN(p);
   const pctTxt = v => (v >= 1 ? +v.toFixed(2) : +v.toPrecision(3)) + '%';
   const enhCost = (w, p, k) => { const sv = Math.round(WPN_COST[GT[w.g]] * 0.3 * (p + 1) / 10) * 10; return {rc: [[(k || 'enh_n') + '_' + GT[w.g], 1]], sv, gd: Math.max(5, Math.round(sv / 40))}; };
@@ -12452,14 +12453,14 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (forgeG === 'UP') {
       const mine = gear.filter(g => EQ_BY[g.k]).sort((a, b) => GT[EQ_BY[b.k].g] - GT[EQ_BY[a.k].g] || (b.p | 0) - (a.p | 0));
       h += '<div class="exhrs enhpay">' + [['sv', '⚪ シルバーで払う'], ['gd', '🟡 ゴールドで払う']].map(([k, n]) => '<button data-enhpay="' + k + '" class="' + (k === enhPay ? 'on' : '') + '">' + n + '</button>').join('') + '</div>';
-      h += helpFold('enh', '持っている武器・防具・アクセを強くします（上限なし）。強くなるほど輝きます。上がるのはステータスです。<br>強化石は装備と同じグレード（N〜LR）のものしか使えません。<br>🔷 強化石：強くなるほど成功しにくくなります。失敗しても下がりません<br>✨ 祝福の強化石：かならず成功<br>強化石はとても貴重。遠征やボス戦で、ごくまれに見つかることがあるらしい…');
+      h += helpFold('enh', '持っている武器・防具・アクセを強くします（+20まで）。強くなるほど輝きます。上がるのはステータスです。<br>強化石は装備と同じグレード（N〜LR）のものしか使えません。<br>🔷 強化石：+2までは必ず成功、+3から先は成功率90%。<b>失敗すると+0にもどります</b><br>✨ 祝福の強化石：かならず成功<br>強化石はとても貴重。遠征やボス戦で、ごくまれに見つかることがあるらしい…');
       if (!mine.length) h += '<section><p>まだ装備を持っていません。「N」〜「LR」のタブで作るか、🎰の装備ガチャで手に入れてください。</p></section>';
       mine.forEach(g => { const w = EQ_BY[g.k], p = g.p | 0, us = gearUser(g.g), mx = p >= ENH_MAX;
         const c = enhCost(w, p), pay = enhPay === 'gd' ? gold >= c.gd : coins >= c.sv;
         h += '<div class="excard fgcard"><div class="exhd">' + wpnPic(w, '', p) + '<b>' + w.n + plusTxt(p) + '</b><span class="exh">' + w.g + '</span></div>' +
           '<div class="fgsub">' + (us ? fullName(ALLC[ciOf(us)]) + 'が装備中　' : '') + '<b>' + wpnLineP(w, p) + '</b><br>→ ＋' + (p + 1) + '：<b style="color:#ffd24a">' + wpnLineP(w, p + 1) + '</b></div>' +
             '<ul class="fgrc"><li class="' + (pay ? 'ok' : 'ng') + '">' + (enhPay === 'gd' ? '🟡 ゴールド <b>' + c.gd.toLocaleString() : '🪙 シルバー <b>' + c.sv.toLocaleString()) + '</b></li><li>強化石［' + w.g + '］ <b>1個</b></li></ul>' +
-            '<div class="enhbtns">' + ['enh_n', 'enh_b'].map(k => { const ik = k + '_' + GT[w.g], n = 1, hv = inv[ik] || 0, ok = hv >= n && pay, sh = matShort([[ik, n]]);
+            (mx ? '<p class="fgsub"><b style="color:#ffd24a">最大の +' + ENH_MAX + ' です</b></p>' : '') + '<div class="enhbtns">' + (mx ? [] : ['enh_n', 'enh_b']).map(k => { const ik = k + '_' + GT[w.g], n = 1, hv = inv[ik] || 0, ok = hv >= n && pay, sh = matShort([[ik, n]]);
               return '<div class="enhopt ' + k + '"><button data-enh="' + g.g + ':' + k + '"' + (ok ? '' : ' class="ng"') + '>' + EX_MAT[ik][1] + ' ' + EX_MAT[ik][0] + 'で強くする<small>成功率 ' + pctTxt(enhRateOf(k, p)) + '　持っている ' + hv + '個</small></button>' +
                 (hv < n && sh.cost > 0 && sh.ok ? '<button class="fgbuy" data-buyenh="' + g.g + ':' + k + '">足りない' + (n - hv) + '個をゴールド ' + sh.cost + ' で買う</button>' : '') + '</div>'; }).join('') + '</div>' + '</div>';
       });
@@ -12596,20 +12597,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const be = e.target.closest('[data-buyenh]'); if (be) { const [gid, ek] = be.dataset.buyenh.split(':'), g = gearOf(gid); if (!g) return; const cc = enhCost(EQ_BY[g.k], g.p | 0, ek), sh = matShort([cc.rc[0]]); if (!sh.ok || !sh.cost) return;
       payAsk('足りない素材（' + sh.list.map(([k, n]) => EX_MAT[k][0] + '×' + n).join('・') + '）をゴールド ' + sh.cost + ' で買いますか？', async () => { if (!(await spendGold(sh.cost, 'mat'))) return; sh.list.forEach(([k, n]) => giveNt(k, n)); saveInv(); refreshCoins(); drawForge(); }); return; }
     const en = e.target.closest('[data-enh]'); if (en) { if (fgBusy) return;
-      const [gid, ek] = en.dataset.enh.split(':'), g = gearOf(gid); if (!g) return; const w = EQ_BY[g.k], p = g.p | 0;
-      const c = enhCost(w, p, ek);
-      if (!c.rc.every(([k, n]) => (inv[k] || 0) >= n)) { fgSay('うーん、素材が足りないみたい', 'hana', 'hana_sad', 'dwarf_angry'); return; }
-      if (enhPay === 'gd') { if (gold < c.gd) { toast('ゴールドが足りません'); return; } if (!(await spendGold(c.gd, 'enh'))) return; refreshCoins(); }
-      else if (coins < c.sv) { fgSay('シルバーが足りないみたい…', 'hana', 'hana_sad', 'dwarf_angry'); return; } else addCoins(-c.sv);
-      c.rc.forEach(([k, n]) => useMat(k, n)); saveInv();
-      const win = Math.random() * 100 < enhRateOf(ek, p), great = false;
-      if (win) { g.p = p + 1; saveGear(); }
-      fgForge(great, () => { const nm = '<b>' + w.n + '</b>';
-        if (great) { forgeMsg = '🌟 大成功！ ' + nm + ' が <b>+' + g.p + '</b> になりました！'; fgSay('すごい！最高の一本だ！', 'hana', 'hana_surprise', 'dwarf_happy', 3200); setTimeout(() => { if (!$('forge').classList.contains('hidden')) fgSay('……わしの最高傑作じゃ', 'dwarf', 'hana_happy', 'dwarf_happy'); }, 3300); }
-        else if (win) { forgeMsg = '⬆ 成功！ ' + nm + ' が <b>+' + g.p + '</b> になりました。'; if (Math.random() < 0.4) fgSay('うむ。これなら戦える', 'dwarf', 'hana_happy', 'dwarf_happy'); else fgSay('できたー！いい出来だよ！', 'hana', 'hana_happy', 'dwarf'); }
-        else { forgeMsg = '💦 失敗… ' + nm + ' は +' + p + ' のまま（下がりません）'; fgSay('あちゃー、ごめん！もう一回やらせて！', 'hana', 'hana_sad', 'dwarf_angry', 2900); setTimeout(() => { if (!$('forge').classList.contains('hidden')) fgSay('焦るな。鉄は待ってくれる', 'dwarf', 'hana_sad', 'dwarf'); }, 3000); }
-        drawForge(); }, !win);
-      return; }
+      const [gid, ek] = en.dataset.enh.split(':'), g0 = gearOf(gid); if (!g0) return;
+      if ((g0.p | 0) >= ENH_MAX) { toast('これ以上は強くできません（+' + ENH_MAX + 'まで）'); return; }
+      // 2026-12-06 失敗すると+0にもどるので、ふつうの強化石で+3から先は確認する
+      if (ek === 'enh_n' && enhRateOf(ek, g0.p | 0) < 100) { askYes('<b>' + EQ_BY[g0.k].n + plusTxt(g0.p | 0) + '</b> を強くしますか？<br>成功率 ' + pctTxt(enhRateOf(ek, g0.p | 0)) + '<br><b style="color:#ff8a8a">失敗すると +0 にもどります</b>', () => enhDo(gid, ek)); const a = $('askBox'); if (a) a.style.zIndex = 9600; return; }
+      enhDo(gid, ek); return; }
     const c = e.target.closest('[data-craft]'); if (!c || fgBusy) return;
     const w = EQ_BY[c.dataset.craft], rc = eqRecipe(w), cost = WPN_COST[GT[w.g]];
     if (!rc.every(([k, n]) => (inv[k] || 0) >= n) || coins < cost) { fgSay(coins < cost && rc.every(([k, n]) => (inv[k] || 0) >= n) ? 'シルバーが足りないみたい…' : 'うーん、素材が足りないみたい', 'hana', 'hana_sad', 'dwarf_angry'); return; }
@@ -12619,6 +12611,21 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       else if (Math.random() < 0.4) fgSay('うむ。これなら戦える', 'dwarf', 'hana_happy', 'dwarf_happy');
       else fgSay('できたー！いい出来だよ！', 'hana', 'hana_happy', 'dwarf'); });
   });
+  async function enhDo(gid, ek){ if (fgBusy) return;
+      const g = gearOf(gid); if (!g) return; const w = EQ_BY[g.k], p = g.p | 0; if (p >= ENH_MAX) return;
+      const c = enhCost(w, p, ek);
+      if (!c.rc.every(([k, n]) => (inv[k] || 0) >= n)) { fgSay('うーん、素材が足りないみたい', 'hana', 'hana_sad', 'dwarf_angry'); return; }
+      if (enhPay === 'gd') { if (gold < c.gd) { toast('ゴールドが足りません'); return; } if (!(await spendGold(c.gd, 'enh'))) return; refreshCoins(); }
+      else if (coins < c.sv) { fgSay('シルバーが足りないみたい…', 'hana', 'hana_sad', 'dwarf_angry'); return; } else addCoins(-c.sv);
+      c.rc.forEach(([k, n]) => useMat(k, n)); saveInv();
+      const win = Math.random() * 100 < enhRateOf(ek, p), great = false;
+      if (win) { g.p = p + 1; saveGear(); } else if (p > 0) { g.p = 0; saveGear(); }   // 2026-12-06 本人：失敗すると+0にもどる
+      fgForge(great, () => { const nm = '<b>' + w.n + '</b>';
+        if (great) { forgeMsg = '🌟 大成功！ ' + nm + ' が <b>+' + g.p + '</b> になりました！'; fgSay('すごい！最高の一本だ！', 'hana', 'hana_surprise', 'dwarf_happy', 3200); setTimeout(() => { if (!$('forge').classList.contains('hidden')) fgSay('……わしの最高傑作じゃ', 'dwarf', 'hana_happy', 'dwarf_happy'); }, 3300); }
+        else if (win) { forgeMsg = '⬆ 成功！ ' + nm + ' が <b>+' + g.p + '</b> になりました。'; if (Math.random() < 0.4) fgSay('うむ。これなら戦える', 'dwarf', 'hana_happy', 'dwarf_happy'); else fgSay('できたー！いい出来だよ！', 'hana', 'hana_happy', 'dwarf'); }
+        else { forgeMsg = '💦 失敗… ' + nm + ' は <b>+0</b> にもどりました'; fgSay('あちゃー、ごめん！もう一回やらせて！', 'hana', 'hana_sad', 'dwarf_angry', 2900); setTimeout(() => { if (!$('forge').classList.contains('hidden')) fgSay('焦るな。鉄は待ってくれる', 'dwarf', 'hana_sad', 'dwarf'); }, 3000); }
+        drawForge(); }, !win);
+  }
 
   // ===== 解放（2026-11-14）：最初から全部入れておき、進み具合に合わせて少しずつ開く =====
   //   開いていないボタンには🔒と条件を出す。開いたときは「NEW！」とレインボーの一言で案内する
