@@ -786,7 +786,7 @@ body.on-menu .battlemain{opacity:0;}
   .oflist .ic{width:28px;height:28px} .twpanel h4 .ic{width:34px;height:34px;vertical-align:middle} .twhead b .ic{width:1.6em;height:1.6em} .ofbw .ic{width:24px;height:24px}
   .twmake{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 8px} .twmake>div{border:2px solid transparent;border-radius:10px;padding:6px 3px;background:rgba(255,255,255,.1);text-align:center} .twmake button{border:2px solid transparent;border-radius:10px;padding:6px 3px;font:inherit;background:rgba(255,255,255,.1);color:#fff;text-align:center}
   .twmake button.on{border-color:#ffd34d;background:rgba(255,211,77,.22)} .twmake .ic,.twmake .ice{width:26px;height:26px;font-size:20px;display:block;margin:0 auto 2px} .twmake b{display:block;font-size:11.5px} .twmake small{font-size:10.5px;opacity:1}
-  .ofproc>div{display:flex;align-items:center;gap:6px;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.08);font-size:12.5px} .ofproc span{flex:1;line-height:1.45}
+  .ofproc>div{display:flex;align-items:center;gap:6px;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.08);font-size:12.5px} .ofproc>.ofpf{display:block;padding:8px 0 4px;border-bottom:0} .ofpf>div{display:flex;align-items:center;gap:6px;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.08);font-size:12.5px} .ofpf>.ofpfh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:linear-gradient(90deg,rgba(90,150,255,.35),rgba(90,150,255,.05));border-left:4px solid #6fa8ff;border-radius:6px;padding:4px 8px;font-size:14px;border-bottom:0} .ofpfh b{font-size:15px} .ofpfh small{margin-left:auto;font-size:11.5px;color:#cfe0ff} .ofpf em{font-style:normal;color:#ffb3b3;font-weight:800;font-size:11.5px} .ofproc span{flex:1;line-height:1.45}
   .ofproc button{border:0;border-radius:9px;padding:6px 8px;font:inherit;font-weight:800;font-size:12px;background:#ffd34d;color:#3a2a00} .ofproc button:disabled{opacity:.4} .ofproc small{display:block;font-size:10px}
   .oftabs button{font-size:11.5px}
   .lbmats button.intm{opacity:.45} .lbmats button.warn{box-shadow:0 0 0 2px #ff6b6b inset} .lbconf{display:block;margin:8px 0;text-align:left;font-size:13px;line-height:1.7;max-height:40vh;overflow:auto} .lbconf .lbc{display:block} .lbconf .odd{color:#ff8a8a;font-weight:800} .lbwarn{color:#ff8a8a}
@@ -877,7 +877,7 @@ body.on-menu .battlemain{opacity:0;}
   .twpanel>h4{padding-bottom:8px;border-bottom:2px solid rgba(255,255,255,.85)}
   /* 2026-12-04 本人「食料庫とかもだよ？」→ コーナーの見出し（食料庫・運営するキャラ・錬金する など）にも色の帯（青）＋細い下線。商品は金の帯 */
   .twsec>h5:not(.prodt),.antsec h5:not(.prodt),.ofc .twsec>h5{background:linear-gradient(90deg,rgba(120,160,255,.30),rgba(120,160,255,.05));border-left:4px solid #8fb3ff;border-radius:8px;padding:7px 10px!important;border-bottom:1px solid rgba(255,255,255,.6)}
-  .ofproc>div>span>b,.ofguide>div>div>b:first-child{display:inline-block;background:linear-gradient(90deg,rgba(255,196,70,.34),rgba(255,196,70,.06));border-left:3px solid #ffc93d;border-radius:6px;padding:2px 8px;margin-bottom:3px}
+  .ofproc>div>span>b,.ofpf>div>span>b,.ofguide>div>div>b:first-child{display:inline-block;background:linear-gradient(90deg,rgba(255,196,70,.34),rgba(255,196,70,.06));border-left:3px solid #ffc93d;border-radius:6px;padding:2px 8px;margin-bottom:3px}
   .twsec h6,.twsec .castop>b{padding-bottom:3px;border-bottom:1px dotted rgba(255,255,255,.6)}
   :is(#boxBody,#shop,#expdBody,#questBody,#achvBody,#forgeBody) section>h3{padding-bottom:6px;border-bottom:2px solid rgba(255,210,90,.7)}
   #townBody .twd,.twpanel .twd{color:#fff!important}   /* 暗い背景の説明は白（カジノの説明などが灰色になっていた） */
@@ -8443,7 +8443,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const itemLabel = k => k.startsWith('chr_') ? 'SR ' + fullName(ALLC[chrCi(k)]) : TICKET_LABEL[k] || (k.startsWith('pot_') ? potName(k.slice(4)) : (ITEMS[k] ? ITEMS[k].name : k));
   const invImg = k => k.startsWith('chr_') ? zakoImgOf(k.slice(4)) : TICKET_LABEL[k] ? tkImg(k) : k.startsWith('pot_') ? potImg(k.slice(4)) : itemImg(k);
   const ownAny = k => k.startsWith('chr_') ? units.filter(u => u.id === 'x_' + k.slice(4)).length : TICKET_LABEL[k] ? (+load(k, '0') || 0) : own(k);
-  function giveItem(k, n){ if (TICKET_LABEL[k]) save(k, String((+load(k, '0') || 0) + n)); else { const room = Math.max(0, itemMax(k) - own(k)), put = Math.min(n, room);
+  function giveItem(k, n){ { const cv = typeof rawConv === 'function' && rawConv(k, n); if (cv) { k = cv[0]; n = cv[1]; } }
+    if (TICKET_LABEL[k]) save(k, String((+load(k, '0') || 0) + n)); else { const room = Math.max(0, itemMax(k) - own(k)), put = Math.min(n, room);
       if (put > 0) { inv[k] = own(k) + put; saveInv(); } if (n > put) { const ex = azk.find(a => a && a.t === 'i' && a.k === k); if (ex) { ex.n += n - put; ex.at = Date.now(); } else azk.push({t: 'i', k, n: n - put, at: Date.now()}); saveAzk(); azkNote('アイテム（1種' + ITEM_MAX + '個まで）'); } } }
   async function checkRewards(){
     if (!rankTok()) return;
@@ -8713,7 +8714,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.546';
+  const APP_VER = '0.9.547';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -11504,7 +11505,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
    ['mat_feather', '怪鳥の羽（旧）'], ['mat_fire', '火炎石（旧）'], ['mat_herb', '霊草（旧）'], ['mat_wood', '古木の枝（旧）'], ['mat_bone', '悪霊の骨（旧）']].forEach(([k, n]) => EX_MAT[k] = [n, '📦', '', 0]);
   // 街の素材（2026-11-28 本人「街を建てる素材は木材とか金属とか簡単な括りで良いけど5グレード」「木材や皮・魔物素材・肉はグレードに合わせて加工すると素材になる」）
   const TRAW = {wood: ['木材', '🪵'], stone: ['石材', '🪨'], metal: ['金属', '⛓'], hide: ['皮', '🧣'], beast: ['魔物素材', '🦴'], meat: ['肉', '🍖']};
-  Object.keys(TRAW).forEach(f => [1, 2, 3, 4, 5].forEach(g => EX_MAT['r_' + f + '_' + g] = [TRAW[f][0] + ' G' + g, TRAW[f][1], 'r', g - 1]));
+  Object.keys(TRAW).forEach(f => [1, 2, 3, 4, 5].forEach(g => EX_MAT['r_' + f + '_' + g] = [TRAW[f][0] + (g > 1 ? '（旧G' + g + '）' : ''), TRAW[f][1], 'r', 0]));
+  // 2026-12-06 本人「街素材のグレードは必要？使う先の個数で調整すれば良い」→ 街素材はグレードなし（キーは r_○○_1 だけ使う）。
+  //   前のグレードの素材は、錬成で同じだけ作れる個数に置きかえる（G2×2.33・G3×2.83・G4×3.33・G5×4.75。肉は1個＝1個）
+  const RAW_CONV = [0, 1, 2.33, 2.83, 3.33, 4.75], rawK = f => 'r_' + f + '_1';
+  const rawConv = (k, n) => { const m = /^r_([a-z]+)_([2-5])$/.exec(k); if (!m || !TRAW[m[1]]) return null; return [rawK(m[1]), Math.round(n * (m[1] === 'meat' ? 1 : RAW_CONV[+m[2]]))]; };
   // 2026-11-28 本人「肉は相当数が必要だけどスタミナグッズに加工できる。焼き鳥、ステーキ、からあげ、肉の炙り焼きなど」
   //   レストランで作る（2026-12-04 ハンター協会から移動）。ストーリーの⚡（スタミナ回復）から使う。[キー, 名前, スタミナ, 肉の数, 肉のグレード以上, 街コイン]
   const FOOD = [['f_yaki', '焼き鳥', 20, 100, 1, 200], ['f_kara', 'からあげ', 40, 180, 2, 400], ['f_steak', 'ステーキ', 80, 320, 3, 800], ['f_roast', '肉の炙り焼き', 150, 550, 4, 1500]];
@@ -12611,11 +12616,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     farm:   {n: '農場', i: '🌾', apt: 'pow', d: '食べものを作る。食べものが足りないと人が出ていく（1レベルで25人分）', food: 25},
     shop:   {n: '商店', i: '🏪', apt: 'biz', d: 'もうけ（街コイン）が入る。「今日の5タナ」で街コインの買い物ができる（ここだけの品も）', silver: 60},
     tavern: {n: '酒場', i: '🍺', apt: 'cha', d: 'もうけ（街コイン）が少し入る。ほかの人とキャラの貸し借りができる（ログインがいる）', silver: 30},
-    lumber: {n: '伐採所', i: '🪓', apt: 'pow', d: '木材が取れる（Lvでグレードが上がる）', raw: 'wood'},
-    quarry: {n: '採石場', i: '⛏', apt: 'pow', d: '石材が取れる（Lvでグレードが上がる）', raw: 'stone'},
-    iron:   {n: '製鉄所', i: '🔥', apt: 'tec', d: '金属が取れる（Lvでグレードが上がる）', raw: 'metal'},
+    lumber: {n: '伐採所', i: '🪓', apt: 'pow', d: '木材が取れる（Lvで取れる量が増える）', raw: 'wood'},
+    quarry: {n: '採石場', i: '⛏', apt: 'pow', d: '石材が取れる（Lvで取れる量が増える）', raw: 'stone'},
+    iron:   {n: '製鉄所', i: '🔥', apt: 'tec', d: '金属が取れる（Lvで取れる量が増える）', raw: 'metal'},
     // 2026-11-25 本人「ハンター協会（魔物などの素材や食料、肉とか）・カジノ・ペットショップ（このゲーム専用キャラ）」
-    hunter: {one: 1, n: 'ハンター協会', i: '🏹', apt: 'pow', d: '皮・魔物素材と、肉が取れる（Lvでグレードが上がる）。依頼（収集・討伐）でスキルブックの破片がもらえる。Lvでオート・スキップの最大回数がふえる（10→15〜40回）', raw: ['hide', 'beast'], meat: 1.5},
+    hunter: {one: 1, n: 'ハンター協会', i: '🏹', apt: 'pow', d: '皮・魔物素材と、肉が取れる（Lvで取れる量が増える）。依頼（収集・討伐）でスキルブックの破片がもらえる。Lvでオート・スキップの最大回数がふえる（10→15〜40回）', raw: ['hide', 'beast'], meat: 1.5},
     restaurant: {n: 'レストラン', i: '🍽', apt: 'biz', d: '肉料理を作る（ストーリーのスタミナが回復する）。もうけ（街コイン）も少し入る', silver: 25},
     casino: {n: 'カジノ', i: '🎰', apt: 'biz', d: '遊技場。シルバーをかけてスロットやハイ＆ローで遊べる（負けることもある）。1日にレベルの回数だけ無料のルーレット', one: true},
     petshop:{n: 'ペットショップ', i: '🐾', apt: 'cha', d: 'ペットをお迎えできる。肉をあげると育って、街にボーナス。チームのペット枠に入れると、ストーリーでも強くなる', one: true},
@@ -12716,8 +12721,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (lv <= 1) return [];   // 2026-11-28 本人「初期の時って木材とかないと思う。LV1はシルバーコインだけで良いのでは？」
     // 2026-11-29：合計 Lv2 約30／Lv3 約100／Lv4 約250／Lv5 約500（前は数個〜十数個）。前のグレード65%・そのLvのグレード35%
     const T = ({2: 30, 3: 100, 4: 250, 5: 500})[lv] || 500 * (lv - 4), q = x => Math.max(1, Math.round(T * x * k));
-    const g0 = Math.min(5, lv - 1), g1 = Math.min(5, lv);   // 素材はG5まで（最大Lv10の建物のLv6〜はG5）
-    const L = [[r(F[0], g0), q(.4)], [r(F[1], g0), q(.25)], [r(F[0], g1), q(F[2] ? .2 : .35)]]; if (F[2]) L.push([r(F[2], g1), q(.15)]);
+    // 2026-12-06 本人「（グレードをやめて）2倍」→ グレードなしの素材で、前の個数の2倍
+    const L = [[rawK(F[0]), 2 * q(.4)], [rawK(F[1]), 2 * q(.25)], [rawK(F[0]), 2 * q(F[2] ? .2 : .35)]]; if (F[2]) L.push([rawK(F[2]), 2 * q(.15)]);
     return L.reduce((o, [k, n]) => { const e = o.find(v => v[0] === k); if (e) e[1] += n; else o.push([k, n]); return o; }, []); };
   const tMatCostOld = (b, lv) => { const f = b === 'iron' ? 'wood' : b === 'lumber' ? 'metal' : lv % 2 ? 'wood' : 'metal', t = Math.max(0, tMatTier(lv) - 1); return [['m_' + f + '_' + t, (b === 'home' ? 4 : 2) + 2 * lv]]; };
   const tDayCap = lv => 10000 * lv;                           // 1日に入る街コインの上限（家のレベル×10,000。2026-11-28 本人「1日の街コインの上限を上げよう」4,000→10,000）
@@ -12726,12 +12731,19 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 2026-11-28 ペットの上限を章ごとに：前の作りでLv10まで上げた分は、今の章の上限（第1章はLv5）にそろえる
   if (town.pets) Object.keys(town.pets).forEach(k => { if (town.pets[k] > 5) town.pets[k] = 5; });
   const saveTown = () => save('town', JSON.stringify(town));
+  // 前のグレードつき街素材を、グレードなしに置きかえる（持ち物・受け取り前・預かり所。何度呼んでも同じ）
+  function rawMigrate(){ let ch = false;
+    Object.keys(inv).forEach(k => { const cv = rawConv(k, own(k)); if (cv) { inv[cv[0]] = own(cv[0]) + cv[1]; delete inv[k]; ch = true; } });
+    if (town.bank && town.bank.mats) Object.keys(town.bank.mats).forEach(k => { const m = /^r_([a-z]+)_([2-5])$/.exec(k); if (m && TRAW[m[1]]) { const v = town.bank.mats[k] * (m[1] === 'meat' ? 1 : RAW_CONV[+m[2]]); town.bank.mats[rawK(m[1])] = (town.bank.mats[rawK(m[1])] || 0) + v; delete town.bank.mats[k]; ch = true; } });
+    try { azk.forEach(a => { if (a && a.t === 'i') { const cv = rawConv(a.k, a.n); if (cv) { a.k = cv[0]; a.n = cv[1]; ch = true; } } }); if (ch) saveAzk(); } catch (_) {}
+    if (ch) { saveInv(); saveTown(); } }
+  try { rawMigrate(); } catch (_) {}
   // 2026-11-28 本人「シルバーじゃなくて、街の専用コインをつくり使用する事で、シルバーとは切り離せる」：街の生産・建てる・飾る・ペット・錬金は「街コイン」。シルバーとは交換できない
   if (town.tc == null) town.tc = 0;
   town.p.forEach(x => { if (x && (x.b === 'dojo' || x.b === 'trial') && x.crew && x.crew.length) x.crew = []; });   // 2026-11-28 道場・試練場は「置く」をやめて修行の枠に                          // 2026-11-28 本人「3000コインを与えるのではなく」
   if (town.meat) { setTimeout(() => { giveItem('r_meat_1', town.meat); town.meat = 0; saveTown(); saveInv(); }, 0); }   // 前の肉 → 肉 G1
-  const meatN = (minG) => [1, 2, 3, 4, 5].filter(g => g >= (minG || 1)).reduce((a, g) => a + own('r_meat_' + g), 0);
-  function useMeat(n, minG){ for (let g = minG || 1; g <= 5 && n > 0; g++) { const k = 'r_meat_' + g, u = Math.min(n, own(k)); if (u) { useMat(k, u); n -= u; } } saveInv(); }
+  const meatN = () => own('r_meat_1');   // 2026-12-06 肉もグレードなし
+  function useMeat(n){ const u = Math.min(n, own('r_meat_1')); if (u) useMat('r_meat_1', u); saveInv(); }
   const tcN = () => town.tc | 0, addTc = n => { town.tc = Math.max(0, tcN() + n); saveTown(); if (n < 0) { try { playSeFile('shop_coin', 1); } catch (_) {} } };   // 2026-12-04 本人「研磨剤とか買ったときくらいチャリンって音鳴らしてよ」→ 街コインを払ったらチャリン
   const homeLv = () => town.p[TOWN_HOME].lv;
   // 2026-11-29 本人「最初は一通り建てられる数を上限に」：家Lv1で 自分の家＋全種類1つずつ（15か所）。家Lvが1上がるごとに3か所ふえる（Lv5で25か所）
@@ -12846,8 +12858,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const bk = town.bank || {silver: 0, mats: {}}; let silver = bk.silver || 0; const mats = Object.assign({}, bk.mats || {}), now = Date.now();
     town.p.forEach(x => { if (!x || lvNow(x) < 1) return; const L = lvNow(x), from = x.done && x.done > (x.t || 0) ? x.done : (x.t || now);   // 工事中の時間は数えない
       const h = Math.min(TOWN_CAP_H, Math.max(0, (now - from) / 36e5)), r = perHour(x);
-      silver += r.silver * h; if (r.raw) { const fs = rawFams(x.b), P = GRADE_P[L]; fs.forEach(f => Object.keys(P).forEach(g => { const k = 'r_' + f + '_' + g; mats[k] = (mats[k] || 0) + r.raw / fs.length * P[g] * h; })); }
-      if (r.meat) Object.keys(GRADE_P[L]).forEach(g => { const k = 'r_meat_' + g; mats[k] = (mats[k] || 0) + r.meat * GRADE_P[L][g] * h; }); if (r.evo) mats._evo = (mats._evo || 0) + r.evo * h; if (r.evog) mats._evog = (mats._evog || 0) + r.evog * h;
+      silver += r.silver * h; if (r.raw) { const fs = rawFams(x.b); fs.forEach(f => { const k = rawK(f); mats[k] = (mats[k] || 0) + r.raw / fs.length * h; }); }   // グレードなし（2026-12-06）
+      if (r.meat) { const k = rawK('meat'); mats[k] = (mats[k] || 0) + r.meat * h; } if (r.evo) mats._evo = (mats._evo || 0) + r.evo * h; if (r.evog) mats._evog = (mats._evog || 0) + r.evog * h;
       if (r.xp || r.tr) x.crew.filter(unitOf).forEach(uid => { const k = (r.xp ? '_xp:' : '_tr:') + uid; mats[k] = (mats[k] || 0) + (r.xp || r.tr) * h; }); });
     return {silver: Math.floor(silver), mats};
   }
@@ -12862,7 +12874,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const room = Math.max(0, tDayCap(homeLv()) - town.got), s = Math.min(room, pd.silver), got = trnDone();
     if (s > 0) { town.tc = tcN() + s; town.got += s; got.push(ic('tc') + '街コイン ' + s.toLocaleString()); }
     Object.keys(pd.mats).forEach(b => { try { const n = Math.floor(pd.mats[b]); if (n < 1) return;
-      if (b === '_meat') { giveItem('r_meat_1', n); got.push(icMat('r_meat_1') + '肉 G1 ×' + n); return; }
+      if (b === '_meat') { giveItem('r_meat_1', n); got.push(icMat('r_meat_1') + '肉 ×' + n); return; }
       if (b.startsWith('_xp:')) { const u = unitOf(b.slice(4)); if (!u) return; const cap = capOf(u), lv0 = u.lv; let lv = u.lv, exp = (u.exp || 0) + n;
         while (lv < cap && exp >= expNeed(lv)) { exp -= expNeed(lv); lv++; } if (lv >= cap) exp = Math.min(exp, expNeed(lv) - 1);
         u.lv = lv; u.exp = exp; saveUnits(); got.push(ic('xp') + evoName(u) + (lv > lv0 ? ' LV' + lv : ' 経験値+' + n)); return; }
@@ -12907,7 +12919,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const sv = tSilverCost(b, lv), mc = tMatCost(b, lv);
     return '<span class="tcost' + (tHave(lv) >= sv ? '' : ' ng') + '">' + ic(tCur(lv)) + sv.toLocaleString() + '</span>' + mc.map(([k, n]) => '<span class="tcost' + (own(k) >= n ? '' : ' ng') + '">' + icMat(k) + EX_MAT[k][0] + '×' + n + '（' + own(k) + '）</span>').join('') +
       '<span class="tcost">' + ic('clock') + (BUILD_MIN[lv] >= 60 ? BUILD_MIN[lv] / 60 + '時間' : BUILD_MIN[lv] + '分') + '</span>' +
-      (() => { const sh = matShort(mc); return tHave(lv) >= sv && sh.ok && sh.cost ? '<button class="twbuy" data-twbuy="' + b + ':' + lv + '">足りない素材をゴールド ' + sh.cost + ' で買う</button>' : ''; })();
+      (() => { const sh = matShort(mc); return tHave(lv) >= sv && sh.ok && sh.cost && lv <= 3 ? '<button class="twbuy" data-twbuy="' + b + ':' + lv + '">足りない素材をゴールド ' + sh.cost + ' で買う</button>' : ''; })();
   }
   // 2026-11-27 本人「同時は1個、2件同時とかは枠開放アイテムかゴールド」「早めるには短縮アイテムが必要」「できるだけ課金を増やすが、無料でも遊べる」
   //   工事枠：はじめ1つ。建築許可証（アイテム）かゴールドで、ずっと＋1（最大3）。時短券：1枚で工事が1時間はやく終わる。ゴールドならすぐ完成
@@ -12995,8 +13007,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (got >= cap) L.push([65, '今日の街コインは上限（' + cap.toLocaleString() + '）まで受け取ったよ。家のレベルを上げると上限も上がるよ。']);
     TB_ORDER.forEach(k => { const b = TB[k]; if (tHas(k) || !b.one || (b.needHome && homeLv() < b.needHome)) return;
       L.push([55, b.n + 'が建てられるよ。' + b.d.split('。')[0] + '。']); });
-    if (!tHas('lumber') || !tHas('quarry') || !tHas('iron')) L.push([50, '建物を上げるには木材・石材・金属がいるよ。伐採所・採石場・製鉄所を建てよう。Lvを上げると、いいグレードの素材が取れるよ。']);
-    if (Object.keys(PROC).some(f => [1, 2, 3, 4, 5].some(g => own('r_' + f + '_' + g) >= PROC_N * 3))) L.push([40, '街の素材がたまってるね。「加工」で鍛冶屋の素材にできるよ。']);
+    if (!tHas('lumber') || !tHas('quarry') || !tHas('iron')) L.push([50, '建物を上げるには木材・石材・金属がいるよ。伐採所・採石場・製鉄所を建てよう。Lvを上げると、取れる量が増えるよ。']);
+    if (Object.keys(PROC).some(f => own(rawK(f)) >= PROC_NS[1] * 3)) L.push([40, '街の素材がたまってるね。「加工」で鍛冶屋の素材にできるよ。']);
     { const nc = town.p.filter(x => x && !TB[x.b].fixed && !TB[x.b].needCrew && lvNow(x) >= 1 && !x.crew.some(unitOf)); if (nc.length) L.push([45, '建物にキャラを置くと、向いているステータスに合わせて効率が上がるよ。（' + nc.slice(0, 3).map(x => TB[x.b].n).join('・') + 'はまだだれもいないよ）']); }
     town.p.forEach(x => { if (x && isBuilding(x)) L.push([30, TB[x.b].n + 'は工事中。あと' + tLeft(x) + 'でできあがるよ。' + (ownAny('twtime') ? '時短券が' + ownAny('twtime') + '枚あるよ（「街のようす」から使えるよ）。' : '')]); });
     if (!twCanStart() && free > 0) L.push([88, '同時に工事できるのは' + twSlots() + '軒まで。工事枠をふやすと、何軒も一度に建てられるよ。']);
@@ -13009,14 +13021,21 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   //   街の素材 G1〜G5 を3個 → 鍛冶屋の素材（同じ段）1個。石材は仕上げ剤（砥石…）に。肉はペットのごはん（加工なし）
   // 2026-11-29 本人「武器素材とするなら、もっと多くないとダメ。失敗は必要。錬成加工で一気になくなる」：10個で1回の錬成、グレードが高いほど失敗しやすい（失敗すると素材は消える）
   const PROC = {wood: 'wood', stone: 'polish', metal: 'metal', hide: 'hide', beast: 'beast'}, PROC_N = 10, PROC_OK = [0, .9, .8, .65, .5, .35];
-  function procHTML(){ let h = '<p class="twd">錬成：街の素材 ' + PROC_N + '個で1回。成功すると鍛冶屋の素材1個（同じ段のグレード）。成功率 G1 90%・G2 80%・G3 65%・G4 50%・G5 35%。失敗すると素材は消えます</p><div class="ofproc">';
+  // 2026-12-06 グレードなしの街素材から錬成：作るグレードで使う個数が変わる（今までの生産の早さと成功率から計算：1回あたりの時間がだいたい同じ）。
+  //   G○を作るには、その素材を取る建物がLv○以上（G5はLv5）
+  const PROC_NS = [0, 10, 23, 28, 33, 48], PROC_SRC = {wood: 'lumber', stone: 'quarry', metal: 'iron', hide: 'hunter', beast: 'hunter'};
+  const procLv = f => Math.max(0, ...town.p.filter(x => x && x.b === PROC_SRC[f]).map(lvNow));
+  function procHTML(){ let h = '<p class="twd">錬成：街の素材を使って、鍛冶屋の素材を1個作る。作るグレードで使う個数と成功率が変わる。G○を作るには、その素材を取る建物がLv○以上。失敗すると素材は消えます</p><div class="ofproc">';
     let any = false;
-    Object.keys(PROC).forEach(f => [1, 2, 3, 4, 5].forEach(g => { const k = 'r_' + f + '_' + g, o = own(k); if (o < 1) return; any = true; const m = 'm_' + PROC[f] + '_' + (g - 1), n = Math.floor(o / PROC_N);
-      h += '<div>' + icMat(k) + '<span><b>' + EX_MAT[k][0] + '</b> ×' + o + '<br>→ ' + icMat(m) + EX_MAT[m][0] + '（' + own(m) + '）・成功率' + Math.round(PROC_OK[g] * 100) + '%</span><button data-ofmk="' + k + ':1"' + (n ? '' : ' disabled') + '>1回</button><button data-ofmk="' + k + ':' + n + '"' + (n > 1 ? '' : ' disabled') + '>全部<small>' + n + '回</small></button></div>'; }));
+    Object.keys(PROC).forEach(f => { const k = rawK(f), o = own(k), L = procLv(f); if (o < 1 && !L) return; any = true;
+      h += '<div class="ofpf"><div class="ofpfh">' + icMat(k) + '<b>' + TRAW[f][0] + '</b> ×' + o.toLocaleString() + '<small>' + TB[PROC_SRC[f]].n + ' Lv' + L + '</small></div>' + [1, 2, 3, 4, 5].map(g => { const m = 'm_' + PROC[f] + '_' + (g - 1), c = PROC_NS[g], n = Math.floor(o / c), lk = L < g;
+        return '<div>' + icMat(m) + '<span><b>' + EX_MAT[m][0] + '</b>（' + own(m) + '）<br>' + TRAW[f][0] + '×' + c + '・成功率' + Math.round(PROC_OK[g] * 100) + '%' + (lk ? '<br><em>' + TB[PROC_SRC[f]].n + 'Lv' + g + 'で</em>' : '') + '</span>' +
+          (lk ? '' : '<button data-ofmk="' + f + ':' + g + ':1"' + (n ? '' : ' disabled') + '>1回</button><button data-ofmk="' + f + ':' + g + ':' + n + '"' + (n > 1 ? '' : ' disabled') + '>全部<small>' + n + '回</small></button>') + '</div>'; }).join('') + '</div>'; });
     return h + (any ? '' : '<p class="twd">まだ街の素材がありません。伐採所・採石場・製鉄所・ハンター協会で取れます</p>') + '</div>'; }
-  function procDo(k, n){ const f = k.split('_')[1], g = +k.split('_')[2], m = 'm_' + PROC[f] + '_' + (g - 1); n = Math.min(n, Math.floor(own(k) / PROC_N)); if (!PROC[f] || n < 1) return;
+  function procDo(f, g, n){ const k = rawK(f), c = PROC_NS[g], m = 'm_' + PROC[f] + '_' + (g - 1); n = Math.min(n, Math.floor(own(k) / c)); if (!PROC[f] || n < 1 || procLv(f) < g) return;
     let ok = 0; for (let i = 0; i < n; i++) if (Math.random() < (PROC_OK[g] || .35)) ok++;
-    useMat(k, n * PROC_N); if (ok) giveItem(m, ok); saveInv(); toast('錬成 ' + n + '回：成功 ' + ok + '回・失敗 ' + (n - ok) + '回' + (ok ? '（' + EX_MAT[m][0] + ' ×' + ok + '）' : '')); drawTown(); }
+    useMat(k, n * c); if (ok) giveItem(m, ok); saveInv(); try { sfx(ok ? 'shop_coin' : 'ng'); } catch (_) {}
+    toast('錬成 ' + n + '回：成功 ' + ok + '回・失敗 ' + (n - ok) + '回' + (ok ? '（' + EX_MAT[m][0] + ' ×' + ok + '）' : '')); drawTown(); }
   function officeHTML(){
     const nm = ofNameEd ? '<div class="ofname ed"><input id="ofNameIn" maxlength="12" placeholder="例：いちごタウン" value="' + (town.name || '') + '"><button data-of="nameok">決定</button></div>'
       : '<div class="ofname">' + ic('tag') + ' <b>' + townName() + '</b><button data-of="name">' + (town.name ? '名前をかえる' : '名前をつける') + '</button></div>';
@@ -13082,9 +13101,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         '@@UP@@<div class="twsec"><h5>運営するキャラ（3人まで・向いている：' + TAPT[b.apt] + '）<small>' + (b.train ? '育てるほど修行・試練の経験値が増える（今 ×' + trnCrewMul(x).toFixed(2) + '）' : '育てるほど生産が上がる') + '・キャラを押すと外す</small></h5><div class="twcrew">' +
         [0, 1, 2].map(k => { const u = unitOf(x.crew[k]); return u ? '<button class="twc" data-twoff="' + k + '"><span class="tic" data-ci="' + ciOf(u) + '"></span><b>' + evoName(u) + '</b><small>' + '★'.repeat(aptStars(aptOf(u, b.apt))) + '</small></button>'
           : '<button class="twc add' + (townPick === k ? ' on' : '') + '" data-twadd="' + k + '">＋ 置く</button>'; }).join('') + '</div>@@PICK@@</div>' + (b.train && lvNow(x) >= 1 ? trnHTML(x) : '');
-      if ((TB[x.b].raw || TB[x.b].meat) && lvNow(x) >= 1) { const L = lvNow(x), P = GRADE_P[L], fs = rawFams(x.b).concat(TB[x.b].meat ? ['meat'] : []);
-        h += '<div class="twsec"><h5>できるもの（1日） <small>Lv' + L + '：' + Object.keys(P).map(g => 'G' + g + ' ' + Math.round(P[g] * 100) + '%').join('・') + '　Lvが上がるとグレードも上がる</small></h5><div class="twmake">' +
-          fs.flatMap(f => Object.keys(P).map(g => { const k = 'r_' + f + '_' + g, n = (f === 'meat' ? r.meat : r.raw / rawFams(x.b).length) * P[g] * 24; return '<div class="on">' + icMat(k) + '<b>' + EX_MAT[k][0] + '</b><small>' + n.toFixed(1) + '個</small></div>'; })).join('') + '</div></div>'; }
+      if ((TB[x.b].raw || TB[x.b].meat) && lvNow(x) >= 1) { const fs = rawFams(x.b).concat(TB[x.b].meat ? ['meat'] : []);
+        h += '<div class="twsec"><h5>できるもの（1日） <small>Lvが上がると取れる量が増える</small></h5><div class="twmake">' +
+          fs.map(f => { const k = rawK(f), n = (f === 'meat' ? r.meat : r.raw / rawFams(x.b).length) * 24; return '<div class="on">' + icMat(k) + '<b>' + EX_MAT[k][0] + '</b><small>' + n.toFixed(1) + '個</small></div>'; }).join('') + '</div></div>'; }
       if (x.b === 'hunter' && lvNow(x) >= 1) h += '<div class="twsec">' + hqHTML(hqLv()) + '</div>';
       if (x.b === 'restaurant' && lvNow(x) >= 1) h += '<div class="twsec">' + cookHTML() + '</div>';   // 2026-12-04 本人「肉料理を作るのはレストランにしようか。ハンター協会だとなんか違う」
       if (x.b === 'petshop' && lvNow(x) >= 1) h += '<div class="twsec">' + petHTML(lvNow(x)) + '</div>';
@@ -13371,8 +13390,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       return payAsk('ゴールド ' + SKB_GOLD[1] + ' で、スキルブックの破片を ' + SKB_GOLD[0] + '個 買いますか？', async () => { if (!(await spendGold(SKB_GOLD[1], 'skbook'))) return; giveItem('skb_f', SKB_GOLD[0]); save(dk, String(nb + 1)); saveInv(); refreshCoins(); toast('📄 スキルブックの破片 ×' + SKB_GOLD[0]); drawTown(); }); }
     if ((t = q('data-hq'))) { hqDo(+t.dataset.hq); return; }
     if ((t = q('data-larder'))) { const n = +t.dataset.larder; if (meatN() < n) return; return twAsk('食料庫に肉を' + n + '個入れますか？<br><small>住める人の食べものになります（もどせません）</small>', '肉×' + n + '（低いグレードから）', () => { if (meatN() < n) return; townClaimQuiet(); popTick(); useMeat(n); town.larder = (town.larder || 0) + n; saveTown(); toast('食料庫に肉を' + n + '個入れました'); drawTown(); }); }
-    if ((t = q('data-ofmk'))) { const [k, n0] = t.dataset.ofmk.split(':'), n = Math.min(+n0, Math.floor(own(k) / PROC_N)); if (n < 1) return; const f = k.split('_')[1], g = +k.split('_')[2], m = 'm_' + PROC[f] + '_' + (g - 1);
-      return twAsk(EX_MAT[m][0] + ' を ' + n + '回 錬成しますか？（成功率' + Math.round((PROC_OK[g] || .35) * 100) + '%・失敗すると素材は消えます）', EX_MAT[k][0] + '×' + n * PROC_N, () => procDo(k, n)); }
+    if ((t = q('data-ofmk'))) { const [f, g0, n0] = t.dataset.ofmk.split(':'), g = +g0, c = PROC_NS[g], n = Math.min(+n0, Math.floor(own(rawK(f)) / c)); if (n < 1) return; const m = 'm_' + PROC[f] + '_' + (g - 1);
+      return twAsk(EX_MAT[m][0] + ' を ' + n + '回 錬成しますか？（成功率' + Math.round((PROC_OK[g] || .35) * 100) + '%・失敗すると素材は消えます）', TRAW[f][0] + '×' + (n * c).toLocaleString(), () => procDo(f, g, n)); }
     if ((t = q('data-of')) && t.dataset.of === 'name') { ofNameEd = true; drawTown(); const i = $('ofNameIn'); if (i) { i.focus(); i.select(); i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const b = $('townBody').querySelector('[data-of="nameok"]'); b && b.click(); } }; } return; }
     if ((t = q('data-of')) && t.dataset.of === 'nameok') { const v = twNameClean($('ofNameIn') && $('ofNameIn').value); ofNameEd = false;
       if (v && v !== town.name) { town.name = v; saveTown(); toast('🏷 街の名前を「' + v + '」にしました'); } drawTown(); return; }
@@ -13397,7 +13416,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if ((t = q('data-twtime'))) { const i = +t.dataset.twtime; return twAsk('時短券を使って、工事を1時間はやくしますか？', '建築時短券×1（のこり' + ownAny('twtime') + '枚）', () => twTime(i)); }
     if ((t = q('data-twrush'))) { twRush(+t.dataset.twrush); return; }
     if ((t = q('data-twslot'))) { if (t.dataset.twslot === 'item') return twAsk('建築許可証を使って、工事枠を1つふやしますか？', '建築許可証×1', () => twSlotUp(true)); twSlotUp(false); return; }
-    if ((t = q('data-twbuy'))) { const [b, lv] = t.dataset.twbuy.split(':'); twBuyMat(b, +lv); return; }
+    if ((t = q('data-twbuy'))) { const [b, lv] = t.dataset.twbuy.split(':'); if (+lv > 3) return; twBuyMat(b, +lv); return; }   // Lv4以上は素材をゴールドで買えない（前のG4・G5と同じ）
     if ((t = q('data-twp'))) { const i = +t.dataset.twp; townSel = townSel === i ? -1 : i; townPick = null; drawTown(); return; }
     const x = town.p[townSel];
     if ((t = q('data-twbuild')) && !t.dataset.ok) { const k = t.dataset.twbuild, b0 = t; if (!tCanPay(k, 1) || x || (TB[k].needHome && homeLv() < TB[k].needHome)) return; if (!twCanStart()) return toast(twBusyMsg());
@@ -13408,14 +13427,14 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       const mn = BUILD_MIN[x.lv + 1]; twAsk('「' + TB[x.b].n + '」をLv' + (x.lv + 1) + 'に上げますか？', tCostTxt(x.b, x.lv + 1) + '・' + (mn >= 60 ? mn / 60 + '時間' : mn + '分'), () => { b0.dataset.ok = 1; b0.click(); }); return; }
     if ((t = q('data-twup'))) { delete t.dataset.ok; if (!tCanPay(x.b, x.lv + 1) || isBuilding(x) || twNoRoom(townSel)) return; if (!twCanStart()) return toast(twBusyMsg()); const rm = twRoom && twRoom[townSel]; if (rm && rm.ok && Number.isInteger(rm.x)) { x.x = rm.x; x.z = rm.z; } townClaimQuiet(); tPay(x.b, x.lv + 1); x.lv++; x.done = now + buildMs(x.lv); saveTown(); toast('🔨 Lv' + x.lv + 'に工事を始めました'); drawTown(); return; }
     if ((t = q('data-petget'))) { const pt = PETS.find(p => p.k === t.dataset.petget); if (!pt || town.pets && town.pets[pt.k] || tcN() < pt.sv || meatN() < petAdoptMeat) return;
-      return twAsk(pt.n + 'をお迎えしますか？', '街コイン ' + pt.sv.toLocaleString() + '・肉×' + petAdoptMeat + '（低いグレードから）', () => { if (tcN() < pt.sv || meatN() < petAdoptMeat) return; addTc(-pt.sv); useMeat(petAdoptMeat); town.pets = town.pets || {}; town.pets[pt.k] = 1; saveTown(); toast(pt.n + 'をお迎えしました！'); msgLog('get', '🐾 ペット：' + pt.n + 'をお迎えしました'); drawTown(); }); }
+      return twAsk(pt.n + 'をお迎えしますか？', '街コイン ' + pt.sv.toLocaleString() + '・肉×' + petAdoptMeat, () => { if (tcN() < pt.sv || meatN() < petAdoptMeat) return; addTc(-pt.sv); useMeat(petAdoptMeat); town.pets = town.pets || {}; town.pets[pt.k] = 1; saveTown(); toast(pt.n + 'をお迎えしました！'); msgLog('get', '🐾 ペット：' + pt.n + 'をお迎えしました'); drawTown(); }); }
     if ((t = q('data-cook'))) { const f = FOOD.find(v => v[0] === t.dataset.cook); if (!f) return; const [k, n, st, m, g, tc] = f;
-      if (meatN(g) < m || tcN() < tc) { toast('肉（G' + g + '以上）×' + m + 'と街コイン' + tc.toLocaleString() + 'がいります'); return; }
-      return twAsk(n + 'を作りますか？（スタミナ+' + st + '）', '肉（G' + g + '以上）×' + m + '・街コイン ' + tc.toLocaleString(), () => { if (meatN(g) < m || tcN() < tc) return; useMeat(m, g); addTc(-tc); giveItem(k, 1); saveInv(); toast(n + 'ができた！（ストーリーの⚡から食べられます）'); drawTown(); }); }
+      if (restLv() < g) return; if (meatN() < m || tcN() < tc) { toast('肉×' + m + 'と街コイン' + tc.toLocaleString() + 'がいります'); return; }
+      return twAsk(n + 'を作りますか？（スタミナ+' + st + '）', '肉×' + m + '・街コイン ' + tc.toLocaleString(), () => { if (meatN() < m || tcN() < tc) return; useMeat(m); addTc(-tc); giveItem(k, 1); saveInv(); toast(n + 'ができた！（ストーリーの⚡から食べられます）'); drawTown(); }); }
     if ((t = q('data-petfeed'))) { const pt = PETS.find(p => p.k === t.dataset.petfeed), lv = town.pets && town.pets[pt.k]; if (!lv || lv >= petMaxNow()) return;
       const mg = petMinG(lv), mn = petMeat(lv), tc = petTc(lv), fed = petFedToday(pt.k), gc = fed ? petGold(lv) : 0, af = petAff(pt.k), nd = petNeed(lv);
-      if (meatN(mg) < mn) { toast('肉（G' + mg + '以上）が' + mn + '個いります'); return; } if (tcN() < tc) { toast('街コインが' + tc.toLocaleString() + 'いります'); return; }
-      return twAsk(pt.n + 'にごはんをあげますか？<br><small>なつき度 ' + af + ' → ' + (af + 1) + ' / ' + nd + (af + 1 >= nd ? '（Lv' + (lv + 1) + 'になる！）' : '') + (fed ? '<br>今日はもうあげたので、2回目はゴールドがいります' : '') + '</small>', '肉（G' + mg + '以上）×' + mn + '・街コイン ' + tc.toLocaleString() + (gc ? '・ゴールド ' + gc : ''), async () => {
+      if (meatN(mg) < mn) { toast('肉が' + mn + '個いります'); return; } if (tcN() < tc) { toast('街コインが' + tc.toLocaleString() + 'いります'); return; }
+      return twAsk(pt.n + 'にごはんをあげますか？<br><small>なつき度 ' + af + ' → ' + (af + 1) + ' / ' + nd + (af + 1 >= nd ? '（Lv' + (lv + 1) + 'になる！）' : '') + (fed ? '<br>今日はもうあげたので、2回目はゴールドがいります' : '') + '</small>', '肉×' + mn + '・街コイン ' + tc.toLocaleString() + (gc ? '・ゴールド ' + gc : ''), async () => {
         if (meatN(mg) < mn || tcN() < tc) return; if (gc && !(await spendGold(gc, 'pet'))) return;
         townClaimQuiet(); useMeat(mn, mg); addTc(-tc); petFedMark(pt.k); town.petAff = town.petAff || {}; const a2 = petAff(pt.k) + 1;
         if (a2 >= nd) { town.pets[pt.k] = lv + 1; town.petAff[pt.k] = 0; toast(pt.n + ' が Lv' + (lv + 1) + ' になった！'); } else { town.petAff[pt.k] = a2; toast(pt.n + ' がよろこんでいる（なつき度 ' + a2 + ' / ' + nd + '）'); }
@@ -13456,10 +13475,12 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     addTc(-r.sv); r.cost.forEach(([k, n]) => useMat(k, n)); giveItem(r.k, 1); saveInv(); td[id] = (td[id] || 0) + 1; saveTown();
     const m = EX_MAT[r.k]; toast('⚗️ ' + m[1] + m[0] + 'ができました！'); msgLog('get', '⚗️ 錬金：' + m[0] + ' ×1'); drawTown();
   }
-  function cookHTML(){
-    return '<h5>肉料理を作る <small>ストーリーの⚡（スタミナ回復）から食べられる・肉は低いグレードから使う</small></h5><div class="petlist">' + FOOD.map(([k, n, st, m, g, tc]) =>
-      '<div class="petrow on">' + ic('meat') + '<div><b>' + n + ' <span>スタミナ+' + st + '</span></b><small>肉（G' + g + '以上）×' + m + '・' + ic('tc') + tc.toLocaleString() + '　持っている ' + own(k) + '個</small></div>' +
-      '<button data-cook="' + k + '"' + (meatN(g) >= m && tcN() >= tc ? '' : ' disabled') + '>作る</button></div>').join('') + '</div>'; }
+  // 2026-12-06 肉のグレードをやめたので、料理はレストランのLvで作れるものが増える（焼き鳥Lv1・からあげLv2・ステーキLv3・炙り焼きLv4）
+  const restLv = () => Math.max(0, ...town.p.filter(x => x && x.b === 'restaurant').map(lvNow));
+  function cookHTML(){ const RL = restLv();
+    return '<h5>肉料理を作る <small>ストーリーの⚡（スタミナ回復）から食べられる・レストランのLvで作れる料理が増える</small></h5><div class="petlist">' + FOOD.map(([k, n, st, m, g, tc]) =>
+      '<div class="petrow' + (RL >= g ? ' on' : ' lock') + '">' + ic('meat') + '<div><b>' + n + ' <span>スタミナ+' + st + '</span></b><small>肉×' + m + '・' + ic('tc') + tc.toLocaleString() + '　持っている ' + own(k) + '個</small></div>' +
+      (RL >= g ? '<button data-cook="' + k + '"' + (meatN() >= m && tcN() >= tc ? '' : ' disabled') + '>作る</button>' : '<em>レストラン<br>Lv' + g + 'で</em>') + '</div>').join('') + '</div>'; }
   function petHTML(L){
     const ps = town.pets || {};
     return '<h5>ペット <small>肉 ' + meatN() + '（ハンター協会で取れる）・ごはんは1日1回でなつき度+1（2回目からはゴールド）・なつき度がたまるとLvアップ・第1章はLv' + petMaxNow() + 'まで・街の効果は全部のペットが効く</small></h5><div class="petlist">' + PETS.filter(p => !p.ant || ps[p.k]).map(p => {
@@ -13467,7 +13488,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if (!lv) return '<div class="petrow' + (L < p.need ? ' lock' : '') + '">' + pic + '<div><b>' + p.n + '</b><small>' + p.d + '<br>街：' + p.t + ' 1Lvごとに+' + PET_TOWN_P + '%／チーム：' + PET_BT[p.k][1] + ' 1Lvごとに+' + PET_TEAM_P + '%</small></div>' +
         (L < p.need ? '<em>店Lv' + p.need + 'で</em>' : '<button data-petget="' + p.k + '"' + (tcN() >= p.sv && meatN() >= petAdoptMeat ? '' : ' disabled') + '>お迎え<small>' + ic('tc') + '' + p.sv.toLocaleString() + '・' + ic('meat') + petAdoptMeat + '</small></button>') + '</div>';
       return '<div class="petrow on">' + pic + '<div><b>' + p.n + ' <span>Lv' + lv + ' / ' + petMaxNow() + '</span></b><small>' + (p.fan ? '✨幻想のペット（効果2倍）<br>' : p.ant ? '骨董品屋の召喚券で来た子<br>' : '') + '街：' + p.t + ' +' + (lv * PET_TOWN_P * (p.m || 1)) + '%／チーム：' + PET_BT[p.k][1] + ' +' + (lv * PET_TEAM_P * (p.m || 1)) + '%' + (lv < petMaxNow() ? '<br>なつき度 ' + petAff(p.k) + ' / ' + petNeed(lv) : '') + '</small></div>' +
-        (lv >= petMaxNow() ? '<em>' + (lv >= PET_MAX ? 'MAX' : '第2章で<br>上限アップ') + '</em>' : '<button data-petfeed="' + p.k + '"' + (meatN(petMinG(lv)) >= petMeat(lv) && tcN() >= petTc(lv) ? '' : ' disabled') + '>' + (petFedToday(p.k) ? '今日はあげた<small>' + ic('gold') + petGold(lv) + 'でもう1回</small>' : 'ごはん<small>' + ic('meat') + 'G' + petMinG(lv) + '+×' + petMeat(lv) + '・' + ic('tc') + petTc(lv).toLocaleString() + '</small>') + '</button>') + '</div>'; }).join('') + '</div>';
+        (lv >= petMaxNow() ? '<em>' + (lv >= PET_MAX ? 'MAX' : '第2章で<br>上限アップ') + '</em>' : '<button data-petfeed="' + p.k + '"' + (meatN(petMinG(lv)) >= petMeat(lv) && tcN() >= petTc(lv) ? '' : ' disabled') + '>' + (petFedToday(p.k) ? '今日はあげた<small>' + ic('gold') + petGold(lv) + 'でもう1回</small>' : 'ごはん<small>' + ic('meat') + '×' + petMeat(lv) + '・' + ic('tc') + petTc(lv).toLocaleString() + '</small>') + '</button>') + '</div>'; }).join('') + '</div>';
   }
   // カジノのルーレット：1日にカジノのレベルの回数だけ無料（シルバーをかけるものではない）
   const ROULETTE = [{w: 45, t: 'あたり', f: L => ({silver: 300 * L})}, {w: 20, t: 'いい感じ', f: L => ({silver: 1000 * L})}, {w: 15, t: 'あたり', f: L => ({meat: 5 + 3 * L})},
@@ -13573,8 +13594,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const shopLvMax = () => Math.max(0, ...town.p.filter(x => x && x.b === 'shop').map(lvNow));
   function shopGen(){ const L = Math.max(1, shopLvMax()), out = [], tw = SHOP_POOL.reduce((a, o) => a + o.w, 0);
     for (let i = 0; i < 5; i++) { let r = Math.random() * tw, o = SHOP_POOL[0]; for (const q of SHOP_POOL) { if (r < q.w) { o = q; break; } r -= q.w; }
-      let k = o.k, p = o.p; if (o.g) { const g = 1 + Math.floor(Math.random() * L); k = o.k + '_' + g; p = o.p * g; } if (k === 'st') k = 'st_' + Object.keys(STONE_N)[Math.floor(Math.random() * 8)] + '_0';
-      out.push({k, n: o.n, p: p * 2, tc: 1, only: !!o.only, sold: false}); }
+      let k = o.k, p = o.p, nn = o.n; if (o.g) { const g = 1 + Math.floor(Math.random() * L); k = o.k + '_1'; p = o.p * g; nn = o.n * g; } if (k === 'st') k = 'st_' + Object.keys(STONE_N)[Math.floor(Math.random() * 8)] + '_0';
+      out.push({k, n: nn, p: p * 2, tc: 1, only: !!o.only, sold: false}); }
     town.shop = {day: dmKey(), it: out}; saveTown(); }
   const shopLabel = k => EX_MAT[k] ? EX_MAT[k][0] : itemLabel(k);
   const shopImg = k => EX_MAT[k] ? icMat(k) : k.startsWith('pot_') ? '<img class="ic" alt="" src="' + potImg(k.slice(4)) + '">' : '<img class="ic" alt="" src="' + tkImg(k) + '">';
@@ -13668,8 +13689,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const today = dmKey(); town.spin = town.spin && town.spin.day === today ? town.spin : {day: today, n: 0}; if (town.spin.n >= L) return;
     town.spin.n++; let r = Math.random() * 100, k = 0; while (r >= ROULETTE[k].w) { r -= ROULETTE[k].w; k++; } const g = ROULETTE[k].f(L), out = [];
     if (g.silver) { addTc(g.silver); out.push('街コイン ' + g.silver.toLocaleString()); }
-    if (g.meat) { giveItem('r_meat_1', g.meat); out.push('肉 G1 ×' + g.meat); }
-    if (g.mat) { const c = {}; for (let i = 0; i < g.mat; i++) { const k = 'r_' + ['wood', 'stone', 'metal', 'hide', 'beast'][Math.floor(Math.random() * 5)] + '_' + (Math.random() < 0.8 ? 1 : 2); giveItem(k, 1); c[k] = (c[k] || 0) + 1; } Object.keys(c).forEach(k => out.push(EX_MAT[k][0] + ' ×' + c[k])); }
+    if (g.meat) { giveItem('r_meat_1', g.meat); out.push('肉 ×' + g.meat); }
+    if (g.mat) { const c = {}; for (let i = 0; i < g.mat; i++) { const k = 'r_' + ['wood', 'stone', 'metal', 'hide', 'beast'][Math.floor(Math.random() * 5)] + '_1'; giveItem(k, 1); c[k] = (c[k] || 0) + 1; } Object.keys(c).forEach(k => out.push(EX_MAT[k][0] + ' ×' + c[k])); }
     if (g.evo) { giveItem('evo_c', 1); out.push(EX_MAT.evo_c[1] + EX_MAT.evo_c[0] + ' ×1'); }
     saveTown(); saveInv();
     const w = $('twWheel'); if (w) { w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); }
@@ -14802,7 +14823,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const azkKnown = k => !!(EX_MAT[k] || ITEMS[k] || TICKET_LABEL[k] || /^pot_/.test(k) || (/^chr_/.test(k) && ALLC[chrCi(k)]));
   const AZK_OLD = {lumber: 'wood', quarry: 'stone', iron: 'metal', hunter: 'hide', wood: 'wood', stone: 'stone', metal: 'metal', hide: 'hide', beast: 'beast', meat: 'meat'};
   function azkKey(k){ k = String(k || ''); if (azkKnown(k)) return k; if (/undefined|null|NaN/.test(k)) return null;
-    const m = k.match(/^(?:r_|m_)?([a-z]+)(?:_(\d))?$/); if (m && AZK_OLD[m[1]]) { const r = 'r_' + AZK_OLD[m[1]] + '_' + Math.min(5, Math.max(1, +m[2] || 1)); if (azkKnown(r)) return r; } return null; }
+    const m = k.match(/^(?:r_|m_)?([a-z]+)(?:_(\d))?$/); if (m && AZK_OLD[m[1]]) { const r = 'r_' + AZK_OLD[m[1]] + '_1'; if (azkKnown(r)) return r; } return null; }
   function azkNorm(){ const out = [], byK = {}; let ch = false;
     azk.forEach(a => { if (!a) { ch = true; return; }
       if (a.t === 'u') { if (a.u && ALLC[ciOf(a.u)]) out.push(a); else ch = true; return; }
