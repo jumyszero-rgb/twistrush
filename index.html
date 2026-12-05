@@ -755,7 +755,7 @@ body.on-menu .battlemain{opacity:0;}
   .vbtns{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;} .vbtns button{padding:8px 2px;border-radius:10px;border:0;font-weight:900;font-size:12px;background:#ff7fb0;color:#fff;} .vbtns button.g{background:#ffcc33;color:#3a2600;} .vbtns button small{display:block;font-size:10px;} .vbtns button:disabled{opacity:.4;}
   .evoreq{list-style:none;padding:0;margin:8px 0;font-size:12px;} .evoreq li{padding:4px 0;border-bottom:1px solid rgba(255,255,255,.08);} .evoreq li.ok{color:#9dffb0;}
   .mie{font-style:normal;font-size:24px;line-height:1} #townBtn.dot::before{content:'';position:absolute;top:6px;right:8px;width:10px;height:10px;border-radius:50%;background:#ff4d6a;box-shadow:0 0 0 2px #fff} #townBtn{position:relative}
-  .twhead{display:flex;align-items:center;justify-content:space-between;gap:8px} .twhead b{display:block;font-size:17px} .twhead span{font-size:13px;color:#ffe9a8}
+  .twhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap} .twhead>div:first-child{flex:1 1 180px;min-width:180px} .twhead>button{flex:1 1 200px} .twhead b{display:block;font-size:17px} .twhead span{font-size:13px;color:#ffe9a8}
   .twclaim{border:0;border-radius:12px;padding:8px 14px;font:inherit;font-weight:900;font-size:15px;color:#3a2a00;background:linear-gradient(#ffe27a,#ffbf1f);box-shadow:0 3px 0 #c98a00;cursor:pointer} .twclaim small{display:block;font-size:11px;font-weight:800}
   .twcap{margin:6px 0 8px;font-size:12px;color:#fff} .twcap small{opacity:1}
   .twgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:8px;border-radius:14px;background:linear-gradient(#5fa35a,#3f7d3f);box-shadow:inset 0 0 0 2px rgba(255,255,255,.15)}
@@ -8713,7 +8713,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.545';
+  const APP_VER = '0.9.546';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -12602,7 +12602,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   //   計算はぜんぶ端末の中（セーブに入る＝サーバー代はふえない）。開いていない時間も8時間ぶんまでたまる
   //   art：建物の絵ができたら TOWN_ART を true にする（それまでは絵文字）
   const TOWN_ART = true, TOWN_N = 5, TOWN_HOME = 12, TOWN_MAXLV = 5, TOWN_CAP_H = 8;
-  const maxLvB = b => (b === 'library' || b === 'antique') ? 10 : TOWN_MAXLV;   // 2026-12-01 図書館・骨董品屋は最大Lv10（絵は5段階）
+  const maxLvB = b => (b === 'library' || b === 'antique' || b === 'hunter') ? 10 : TOWN_MAXLV;   // 2026-12-06 本人「ハンター協会はMAX LV10。建物はLV+2ごとに大きく」   // 2026-12-01 図書館・骨董品屋は最大Lv10（絵は5段階）
   //   apt：向いている「まちづくりステータス」 pol＝政治 biz＝商売 tec＝技術 cha＝魅力 pow＝力仕事
   const TB = {
     home:   {n: '自分の家', i: '🏠', apt: 'cha', d: '本拠地。家のレベルで、使える土地と建物の最大レベルが上がる', fixed: true},
@@ -12641,7 +12641,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   //   → 2026-11-28 作りなおし：えらぶのではなく、建物のLv（段階）でグレードの出かたが決まる
   //   本人「生産1段階目で1と2が生産でき、1が90%程度、2が5〜10%、2段階目は1が45%、2が45%、3が5〜10%」
   const RAW_H = 1.5, RAW_B = .5;                                          // 2026-11-28 本人「肉しか回収がない」：素材 0.5→1.5／時間（肉と同じくらい）
-  const GRADE_P = [null, {1: .9, 2: .1}, {1: .45, 2: .45, 3: .1}, {2: .45, 3: .45, 4: .1}, {3: .45, 4: .45, 5: .1}, {4: .5, 5: .5}];
+  const GRADE_P = [null, {1: .9, 2: .1}, {1: .45, 2: .45, 3: .1}, {2: .45, 3: .45, 4: .1}, {3: .45, 4: .45, 5: .1}, {4: .5, 5: .5}, {4: .4, 5: .6}, {4: .3, 5: .7}, {4: .2, 5: .8}, {4: .1, 5: .9}, {5: 1}];   // Lv6〜10はハンター協会（最大Lv10）
   const rawFams = b => [].concat(TB[b].raw || []);
   // ペット（このゲームだけの子）：お迎え＝シルバー＋肉、肉をあげて Lv1〜10。ボーナスは Lv×2%（全部のペットが効く）
   const PETS = [
@@ -12694,7 +12694,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const petBonus = fx => PETS.reduce((a, p) => a + (p.fx === fx && town.pets && town.pets[p.k] ? town.pets[p.k] * PET_TOWN_P * (p.m || 1) : 0), 0) / 100;   // 街の効果は1Lv +1.5%
   const TAPT = {pol: '政治', biz: '商売', tec: '技術', cha: '魅力', pow: '力仕事'};
   const TYPE_APT = {atk: 'pow', spd: 'biz', hp: 'cha', def: 'tec'};
-  const BUILD_MIN = [0, 10, 30, 60, 180, 480];                // 2026-11-27 本人「簡単に建てられすぎ」「1⇨10分」（Lv2も10→30分に）                 // そのレベルにするのにかかる分（くるリスで短くなる）
+  const BUILD_MIN = [0, 10, 30, 60, 180, 480, 720, 960, 1200, 1440, 1800];   // Lv6〜10（最大Lv10の建物）：12・16・20・24・30時間                // 2026-11-27 本人「簡単に建てられすぎ」「1⇨10分」（Lv2も10→30分に）                 // そのレベルにするのにかかる分（くるリスで短くなる）
   const buildMs = lv => BUILD_MIN[lv] * 6e4 * (1 - petBonus('build'));
   // 2026-11-28 本人「LV1のみ（シルバー）500その後は街コインで。街コインは溜まりやすいので高めで良い」
   const tSilverCost = (b, lv) => lv <= 1 ? 500 : Math.round((b === 'home' ? 6000 : 3000) * Math.pow(3, Math.min(lv, 5) - 2) * (lv > 5 ? Math.pow(1.5, lv - 5) : 1));
@@ -12716,7 +12716,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (lv <= 1) return [];   // 2026-11-28 本人「初期の時って木材とかないと思う。LV1はシルバーコインだけで良いのでは？」
     // 2026-11-29：合計 Lv2 約30／Lv3 約100／Lv4 約250／Lv5 約500（前は数個〜十数個）。前のグレード65%・そのLvのグレード35%
     const T = ({2: 30, 3: 100, 4: 250, 5: 500})[lv] || 500 * (lv - 4), q = x => Math.max(1, Math.round(T * x * k));
-    const L = [[r(F[0], lv - 1), q(.4)], [r(F[1], lv - 1), q(.25)], [r(F[0], lv), q(F[2] ? .2 : .35)]]; if (F[2]) L.push([r(F[2], lv), q(.15)]); return L; };
+    const g0 = Math.min(5, lv - 1), g1 = Math.min(5, lv);   // 素材はG5まで（最大Lv10の建物のLv6〜はG5）
+    const L = [[r(F[0], g0), q(.4)], [r(F[1], g0), q(.25)], [r(F[0], g1), q(F[2] ? .2 : .35)]]; if (F[2]) L.push([r(F[2], g1), q(.15)]);
+    return L.reduce((o, [k, n]) => { const e = o.find(v => v[0] === k); if (e) e[1] += n; else o.push([k, n]); return o; }, []); };
   const tMatCostOld = (b, lv) => { const f = b === 'iron' ? 'wood' : b === 'lumber' ? 'metal' : lv % 2 ? 'wood' : 'metal', t = Math.max(0, tMatTier(lv) - 1); return [['m_' + f + '_' + t, (b === 'home' ? 4 : 2) + 2 * lv]]; };
   const tDayCap = lv => 10000 * lv;                           // 1日に入る街コインの上限（家のレベル×10,000。2026-11-28 本人「1日の街コインの上限を上げよう」4,000→10,000）
   let town = loadJ('town', null);
@@ -12752,7 +12754,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const trnWin = (u, x, t) => { try { return statPow(unitStats(u)) >= statPow(statsOf(ciOf(u), trnLv(x, t), evoOf(u))); } catch (_) { return u.lv >= trnLv(x, t); } };
   // 2026-11-28 本人「肉の使い道：修行のパワーアップ」：肉を持たせると、経験値と技アップ・＋の出やすさが1.5倍（肉は 修行の時間×5）
   let trnFoodOn = false; const trnFoodN = t => TRN[t].h * 5;
-  const trnXp = (u, x, t) => Math.round(TRN[t].xp * (1 + .3 * (lvNow(x) - 1)) * (x.b === 'trial' ? .25 : 1) * (trnWin(u, x, t) ? 1 : .3));
+  // 2026-12-06 本人「道場も他の建物同様、就業する3キャラ枠。就業枠のキャラステータスによって経験値の入りが違う」→ 運営キャラの★で経験値が増える（3人とも★5でだいたい×2）
+  const trnCrewMul = x => 1 + (x.crew || []).map(unitOf).filter(Boolean).reduce((a, u) => a + aptOf(u, TB[x.b].apt), 0) / 300;
+  const trnXp = (u, x, t) => Math.round(TRN[t].xp * (1 + .3 * (lvNow(x) - 1)) * (x.b === 'trial' ? .25 : 1) * (trnWin(u, x, t) ? 1 : .3) * trnCrewMul(x));
   // 技アップ（道場）：タイプに合った小さな効果を足す。試練場の「技がふえる」：新しい小さな常時スキル（3つまで）
   const SKUP = {atk: ['atkP', 'crit', 'chgSp'], def: ['defP', 'cut', 'regen'], hp: ['hpP', 'regen', 'heart'], spd: ['spdP', 'chgSp', 'chainP']};
   const SKUP_V = {atkP: .5, defP: .5, hpP: .5, spdP: .5, crit: .5, cut: .5, regen: .5, chgSp: .5, heart: 1, chainP: 1};
@@ -13058,7 +13062,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         if (!x) return '<button class="twp empty' + (townSel === i ? ' sel' : '') + '" data-twp="' + i + '">＋</button>';
         const b = TB[x.b], bld = isBuilding(x);
         return '<button class="twp b-' + x.b + (townSel === i ? ' sel' : '') + (bld ? ' bld' : '') + '" data-twp="' + i + '">' +
-          (TOWN_ART ? '<img alt="" src="img/town3d/' + bImg(x.b) + '_' + Math.max(1, Math.min(5, lvNow(x))) + '.webp">' : '<i>' + b.i + '</i>') +
+          (TOWN_ART ? '<img alt="" src="img/town3d/' + bImg(x.b) + '_' + Math.max(1, Math.min(5, artLv(x.b, lvNow(x)))) + '.webp">' : '<i>' + b.i + '</i>') +
           '<em>Lv' + Math.max(1, lvNow(x)) + '</em>' + (x.crew.length ? '<u>' + ic('crew') + x.crew.length + '</u>' : '') + (bld ? '<s>' + ic('hammer') + tLeft(x) + '</s>' : '') + '</button>'; }).join('') + '</div>' + twWalkers() + '</div>';
     const x = townSel >= 0 ? town.p[townSel] : null;
     if (townSel >= 0 && !x) {
@@ -13068,16 +13072,16 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     } else if (x) {
       const b = TB[x.b], r = perHour(x), bld = isBuilding(x), maxLv = x.b === 'home' ? TOWN_MAXLV : Math.min(maxLvB(x.b), homeLv() * maxLvB(x.b) / TOWN_MAXLV);
       let pickH = '';
-      if (townPick != null && !b.train) {
+      if (townPick != null) {
         const cs = crewSet(), list = units.filter(u => !cs.has(u.u)).map(u => ({u, v: aptOf(u, b.apt)})).sort((a, c) => c.v - a.v).slice(0, 40);
         pickH = '<div class="twpickh"><b>置くキャラを選ぶ（向いている順）</b><button class="twmini" data-twpickx="1">やめる</button></div><div class="twpick">' + (list.length ? list.map(({u, v}) => '<button data-twput="' + u.u + '"><span class="tic" data-ci="' + ciOf(u) + '"></span><b>' + evoName(u) + '</b><small>LV' + u.lv + '　' + '★'.repeat(aptStars(v)) + '</small></button>').join('') : '<p class="twd">置けるキャラがいません</p>') + '</div>';
       }
       // 2026-12-04 本人「街のそれぞれと建物だけど、開いた時に雰囲気出したいから画像入れようか」→ いちばん上に建物の背景の絵（img/town/bg/建物.webp。絵がない建物は出さない）
       h += '<div class="twpanel"><div class="twbg"><img src="img/town/bg/' + x.b + '.webp" alt="" onerror="this.parentNode.remove()"></div><h4>' + ic(x.b) + ' ' + b.n + ' <span>Lv' + Math.max(1, lvNow(x)) + (bld ? '（Lv' + x.lv + 'に工事中・あと' + tLeft(x) + '）' : '') + '</span></h4><p class="twd">' + b.d + '</p>' +
         '<p class="twd">' + (b.needCrew && !x.crew.some(unitOf) ? '※キャラを置くと動きます　' : '') + (b.pop ? '住める +' + Math.round(b.pop * Math.max(0, lvNow(x)) * crewMul(x)) + '人　' : '') + (b.food ? '食べもの +' + Math.round(b.food * Math.max(0, lvNow(x)) * crewMul(x)) + '人分　' : '') + (JOBS[x.b] && lvNow(x) >= 1 ? '働き口 ' + JOBS[x.b][1] * lvNow(x) + '人（' + JOBS[x.b][0] + '・人手 ' + Math.round(workRate() * 100) + '%）　' : '') + (r.silver ? ic('tc') + ' ' + Math.round(r.silver).toLocaleString() + ' / 時間　' : '') + (r.raw ? rawFams(x.b).map(f => TRAW[f][0]).join('・') + ' ' + r.raw.toFixed(1) + '個 / 時間　' : '') + (r.meat ? ic('meat') + ' ' + r.meat.toFixed(1) + '個 / 時間' : '') + (r.evo ? ic('evo_c') + ' ' + (r.evo * 24).toFixed(1) + '個 / 日' : '') + (r.evog ? '　' + ic('evo_g') + ' ' + (r.evog * 24).toFixed(1) + '個 / 日' : '') + (r.xp ? ic('xp') + ' 経験値 ' + Math.round(r.xp) + ' / 時間（1人）' : '') + (r.tr ? ic('tr') + ' 約' + Math.round(1 / r.tr) + '時間ごとに＋1（1人・1つのステータスは＋' + trCap(lvNow(x)) + 'まで）' : '') + (x.b === 'home' ? '建てられる数 ' + plotsOpen() + 'こ（自分の家もふくむ）・建物はLv' + homeLv() + 'まで' : '') + '</p>' +
-        (b.train ? '@@UP@@' + (lvNow(x) >= 1 ? trnHTML(x) : '') : '@@UP@@<div class="twsec"><h5>運営するキャラ（3人まで・向いている：' + TAPT[b.apt] + '）<small>育てるほど生産が上がる・キャラを押すと外す</small></h5><div class="twcrew">' +
+        '@@UP@@<div class="twsec"><h5>運営するキャラ（3人まで・向いている：' + TAPT[b.apt] + '）<small>' + (b.train ? '育てるほど修行・試練の経験値が増える（今 ×' + trnCrewMul(x).toFixed(2) + '）' : '育てるほど生産が上がる') + '・キャラを押すと外す</small></h5><div class="twcrew">' +
         [0, 1, 2].map(k => { const u = unitOf(x.crew[k]); return u ? '<button class="twc" data-twoff="' + k + '"><span class="tic" data-ci="' + ciOf(u) + '"></span><b>' + evoName(u) + '</b><small>' + '★'.repeat(aptStars(aptOf(u, b.apt))) + '</small></button>'
-          : '<button class="twc add' + (townPick === k ? ' on' : '') + '" data-twadd="' + k + '">＋ 置く</button>'; }).join('') + '</div>@@PICK@@</div>');
+          : '<button class="twc add' + (townPick === k ? ' on' : '') + '" data-twadd="' + k + '">＋ 置く</button>'; }).join('') + '</div>@@PICK@@</div>' + (b.train && lvNow(x) >= 1 ? trnHTML(x) : '');
       if ((TB[x.b].raw || TB[x.b].meat) && lvNow(x) >= 1) { const L = lvNow(x), P = GRADE_P[L], fs = rawFams(x.b).concat(TB[x.b].meat ? ['meat'] : []);
         h += '<div class="twsec"><h5>できるもの（1日） <small>Lv' + L + '：' + Object.keys(P).map(g => 'G' + g + ' ' + Math.round(P[g] * 100) + '%').join('・') + '　Lvが上がるとグレードも上がる</small></h5><div class="twmake">' +
           fs.flatMap(f => Object.keys(P).map(g => { const k = 'r_' + f + '_' + g, n = (f === 'meat' ? r.meat : r.raw / rawFams(x.b).length) * P[g] * 24; return '<div class="on">' + icMat(k) + '<b>' + EX_MAT[k][0] + '</b><small>' + n.toFixed(1) + '個</small></div>'; })).join('') + '</div></div>'; }
