@@ -786,6 +786,7 @@ body.on-menu .battlemain{opacity:0;}
   .oflist .ic{width:28px;height:28px} .twpanel h4 .ic{width:34px;height:34px;vertical-align:middle} .twhead b .ic{width:1.6em;height:1.6em} .ofbw .ic{width:24px;height:24px}
   .twmake{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 8px} .twmake>div{border:2px solid transparent;border-radius:10px;padding:6px 3px;background:rgba(255,255,255,.1);text-align:center} .twmake button{border:2px solid transparent;border-radius:10px;padding:6px 3px;font:inherit;background:rgba(255,255,255,.1);color:#fff;text-align:center}
   .twmake button.on{border-color:#ffd34d;background:rgba(255,211,77,.22)} .twmake .ic,.twmake .ice{width:26px;height:26px;font-size:20px;display:block;margin:0 auto 2px} .twmake b{display:block;font-size:11.5px} .twmake small{font-size:10.5px;opacity:1}
+.eco .ecotop{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0;font-size:14px} .ecot{width:100%;border-collapse:collapse;font-size:12.5px} .ecot th{font-size:11px;color:#cfe0ff;text-align:right;padding:3px 4px} .ecot th:first-child,.ecot td:first-child{text-align:left} .ecot td{text-align:right;padding:5px 4px;border-top:1px solid rgba(255,255,255,.08);white-space:nowrap} .ecot td:first-child{white-space:normal} .ecot td small{display:block;font-size:10.5px;opacity:.75} .ecot .ic{width:20px;height:20px;vertical-align:middle;margin-right:3px} .ecoused{color:#ffcf9a} .ecogr{color:#ffe08a!important;font-weight:800}
   .ofproc>div{display:flex;align-items:center;gap:6px;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.08);font-size:12.5px} .ofproc>.ofpf{display:block;padding:8px 0 4px;border-bottom:0} .ofpf>div{display:flex;align-items:center;gap:6px;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.08);font-size:12.5px} .ofpf>.ofpfh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:linear-gradient(90deg,rgba(90,150,255,.35),rgba(90,150,255,.05));border-left:4px solid #6fa8ff;border-radius:6px;padding:4px 8px;font-size:14px;border-bottom:0} .ofpfh b{font-size:15px} .ofpfh small{margin-left:auto;font-size:11.5px;color:#cfe0ff} .ofpf em{font-style:normal;color:#ffb3b3;font-weight:800;font-size:11.5px} .ofproc span{flex:1;line-height:1.45}
   .ofproc button{border:0;border-radius:9px;padding:6px 8px;font:inherit;font-weight:800;font-size:12px;background:#ffd34d;color:#3a2a00} .ofproc button:disabled{opacity:.4} .ofproc small{display:block;font-size:10px}
   .oftabs button{font-size:11.5px}
@@ -8714,7 +8715,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.547';
+  const APP_VER = '0.9.548';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -11504,7 +11505,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
    ['mat_stone', 'きれいな石（旧）'], ['mat_pearl', '深海の真珠（旧）'], ['mat_crystal', '雷晶石（旧）'], ['mat_orb', '精霊の宝玉（旧）'], ['mat_rainbow', '虹の結晶（旧）'],
    ['mat_feather', '怪鳥の羽（旧）'], ['mat_fire', '火炎石（旧）'], ['mat_herb', '霊草（旧）'], ['mat_wood', '古木の枝（旧）'], ['mat_bone', '悪霊の骨（旧）']].forEach(([k, n]) => EX_MAT[k] = [n, '📦', '', 0]);
   // 街の素材（2026-11-28 本人「街を建てる素材は木材とか金属とか簡単な括りで良いけど5グレード」「木材や皮・魔物素材・肉はグレードに合わせて加工すると素材になる」）
-  const TRAW = {wood: ['木材', '🪵'], stone: ['石材', '🪨'], metal: ['金属', '⛓'], hide: ['皮', '🧣'], beast: ['魔物素材', '🦴'], meat: ['肉', '🍖']};
+  const TRAW = {wood: ['木材', '🪵'], stone: ['石材', '🪨'], metal: ['金属', '⛓'], hide: ['皮', '🧣'], beast: ['魔物素材', '🦴'], meat: ['肉', '🍖'], rice: ['米', '🍚']};   // 米：農場（2026-12-06）
   Object.keys(TRAW).forEach(f => [1, 2, 3, 4, 5].forEach(g => EX_MAT['r_' + f + '_' + g] = [TRAW[f][0] + (g > 1 ? '（旧G' + g + '）' : ''), TRAW[f][1], 'r', 0]));
   // 2026-12-06 本人「街素材のグレードは必要？使う先の個数で調整すれば良い」→ 街素材はグレードなし（キーは r_○○_1 だけ使う）。
   //   前のグレードの素材は、錬成で同じだけ作れる個数に置きかえる（G2×2.33・G3×2.83・G4×3.33・G5×4.75。肉は1個＝1個）
@@ -12613,13 +12614,14 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     home:   {n: '自分の家', i: '🏠', apt: 'cha', d: '本拠地。家のレベルで、使える土地と建物の最大レベルが上がる', fixed: true},
     castle: {n: '城', i: '🏰', apt: 'pol', d: '人口に合わせて税金（街コイン）が入る', silver: 'tax', one: true},
     house:  {n: '民家', i: '🏘', apt: 'cha', d: '住める人がふえる（1レベルで20人）。人口がふえるのは民家だけ', pop: 20},
-    farm:   {n: '農場', i: '🌾', apt: 'pow', d: '食べものを作る。食べものが足りないと人が出ていく（1レベルで25人分）', food: 25},
+    farm:   {n: '農場', i: '🌾', apt: 'pow', d: '米を作る（1レベルで1日25人分）。住民は1人1日 米1個を食べる。米が足りないと人が出ていく', food: 25},
     shop:   {n: '商店', i: '🏪', apt: 'biz', d: 'もうけ（街コイン）が入る。「今日の5タナ」で街コインの買い物ができる（ここだけの品も）', silver: 60},
     tavern: {n: '酒場', i: '🍺', apt: 'cha', d: 'もうけ（街コイン）が少し入る。ほかの人とキャラの貸し借りができる（ログインがいる）', silver: 30},
     lumber: {n: '伐採所', i: '🪓', apt: 'pow', d: '木材が取れる（Lvで取れる量が増える）', raw: 'wood'},
     quarry: {n: '採石場', i: '⛏', apt: 'pow', d: '石材が取れる（Lvで取れる量が増える）', raw: 'stone'},
     iron:   {n: '製鉄所', i: '🔥', apt: 'tec', d: '金属が取れる（Lvで取れる量が増える）', raw: 'metal'},
     // 2026-11-25 本人「ハンター協会（魔物などの素材や食料、肉とか）・カジノ・ペットショップ（このゲーム専用キャラ）」
+    furnace: {n: '火力炉', i: '🔥', apt: 'tec', d: '木材を燃やして電気を作る（1Lvで電気8）。建物はLv1つにつき電気1を使う。電気が足りないと全部の建物の効率が下がる', power: 8},
     hunter: {one: 1, n: 'ハンター協会', i: '🏹', apt: 'pow', d: '皮・魔物素材と、肉が取れる（Lvで取れる量が増える）。依頼（収集・討伐）でスキルブックの破片がもらえる。Lvでオート・スキップの最大回数がふえる（10→15〜40回）', raw: ['hide', 'beast'], meat: 1.5},
     restaurant: {n: 'レストラン', i: '🍽', apt: 'biz', d: '肉料理を作る（ストーリーのスタミナが回復する）。もうけ（街コイン）も少し入る', silver: 25},
     casino: {n: 'カジノ', i: '🎰', apt: 'biz', d: '遊技場。シルバーをかけてスロットやハイ＆ローで遊べる（負けることもある）。1日にレベルの回数だけ無料のルーレット', one: true},
@@ -12633,12 +12635,12 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     antique:{n: '骨董品屋', i: '🏺', apt: 'biz', d: '闇市。破片は図書館の半分で復元できるが、成功率も半分（★2の本は破片10個・45%）。成功するとおまけ効果付きの本になる。最大Lv10', one: true},
     trial:  {n: '試練場', i: '⛩', apt: 'pol', d: 'キャラを試練に出す。経験値は少ないが、ステータスに＋がつくことがある（＋が大きいほど出にくい）。まれに技がふえる。試練中はチームに入れられない。Lvで枠がふえる（3〜6）。家Lv4から', train: 'trial', one: true, needHome: 4},
   };
-  const TB_ORDER = ['castle', 'house', 'farm', 'shop', 'tavern', 'lumber', 'quarry', 'iron', 'hunter', 'restaurant', 'casino', 'petshop', 'alchemy', 'dojo', 'trial', 'library', 'antique'];
+  const TB_ORDER = ['castle', 'furnace', 'house', 'farm', 'shop', 'tavern', 'lumber', 'quarry', 'iron', 'hunter', 'restaurant', 'casino', 'petshop', 'alchemy', 'dojo', 'trial', 'library', 'antique'];
   //   道場：1人あたり 1時間に 25×Lv×(置いたキャラの向き) の経験値（Lv5でふつう1回の戦い1〜2回ぶん/時間）
   //   試練場：1人あたり 1時間に 0.05×Lv の「＋」（Lv1で20時間に1つ・Lv5で4時間に1つ）。＋は得意なステータスから順にふえる。1つのステータスは 4×Lv まで（Lv5で+20）
   const TR_XP = 25, TR_PT = 0.05, trCap = L => 4 * L;
   const TR_ORD = {hp: [0, 2, 1, 3], atk: [1, 3, 0, 2], def: [2, 0, 1, 3], spd: [3, 1, 0, 2]};   // 得意なステータスから（0体力・1攻撃・2防御・3スピード）
-  const TB_NOART = {}, bImg = k => TB_NOART[k] || k;   // 採石場の絵がとどくまで製鉄所の絵（とどいたら TB_NOART から消す）
+  const TB_NOART = {furnace: 'iron'}, bImg = k => TB_NOART[k] || k;   // 採石場の絵がとどくまで製鉄所の絵（とどいたら TB_NOART から消す）
   const famsOf = b => [].concat(TB[b].mat || []);
   // 2026-11-28 本人「木材が一括り、金属も…ってなによ？実際の素材と照らし合わせて、生産できるようにするのが普通」
   //   → 建物ごとに「作る素材」をえらぶ（かしの木・鉄鉱石・獣の牙…）。えらべるのは建物のレベルで決まる段まで（Lv1〜2＝1段目、3〜4＝2段目、5＝3段目）
@@ -12713,7 +12715,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 2026-11-28 本人「建物のグレードがあがるのに素材のグレードが上がらないのはおかしい」：LvLにするには G(L-1) と G(L) の街の素材（木材・石材・金属）
   const TB_RAW = {home: ['wood', 'stone', 'metal'], castle: ['stone', 'metal', 'wood'], house: ['wood', 'stone'], farm: ['wood', 'stone'], shop: ['wood', 'stone'], tavern: ['wood', 'stone'],
     lumber: ['stone', 'metal'], quarry: ['wood', 'metal'], iron: ['stone', 'wood'], hunter: ['wood', 'metal'], restaurant: ['wood', 'stone'], casino: ['stone', 'metal', 'wood'], petshop: ['wood', 'stone'], alchemy: ['stone', 'metal'],
-    dojo: ['wood', 'stone'], trial: ['stone', 'metal', 'wood'], library: ['wood', 'stone'], antique: ['wood', 'metal']};
+    furnace: ['stone', 'metal'], dojo: ['wood', 'stone'], trial: ['stone', 'metal', 'wood'], library: ['wood', 'stone'], antique: ['wood', 'metal']};
   // 同じ種類の生産の建物は2つまで（2026-11-29）。1つだけの建物（城・カジノなど）はそのまま
   const tIsProd = k => !!(TB[k] && (TB[k].raw || TB[k].meat)), tCount = k => town.p.filter(p => p && p.b === k).length;
   const tDup = k => (TB[k].one && tCount(k) >= 1) || (tIsProd(k) && tCount(k) >= 2), tDupTxt = k => TB[k].one ? '1つだけ' : '2つまで';
@@ -12738,6 +12740,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     try { azk.forEach(a => { if (a && a.t === 'i') { const cv = rawConv(a.k, a.n); if (cv) { a.k = cv[0]; a.n = cv[1]; ch = true; } } }); if (ch) saveAzk(); } catch (_) {}
     if (ch) { saveInv(); saveTown(); } }
   try { rawMigrate(); } catch (_) {}
+  if (town.larder > 0) { setTimeout(() => { try { giveItem(rawK('meat'), Math.floor(town.larder)); town.larder = 0; saveTown(); saveInv(); } catch (_) {} }, 0); }   // 食料庫の肉は持ち物にもどす（2026-12-06）
   // 2026-11-28 本人「シルバーじゃなくて、街の専用コインをつくり使用する事で、シルバーとは切り離せる」：街の生産・建てる・飾る・ペット・錬金は「街コイン」。シルバーとは交換できない
   if (town.tc == null) town.tc = 0;
   town.p.forEach(x => { if (x && (x.b === 'dojo' || x.b === 'trial') && x.crew && x.crew.length) x.crew = []; });   // 2026-11-28 道場・試練場は「置く」をやめて修行の枠に                          // 2026-11-28 本人「3000コインを与えるのではなく」
@@ -12822,7 +12825,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   //   住める数＝自分の家20人＋民家。仕事＝商業・農業・生産の建物の働き口。食べもの＝自分の家20人分＋農場
   //   人口は「住める数・食べもの・仕事×1.2（少しの失業はOK）」のいちばん小さい数に向かって、1時間に差の25%ずつ近づく（ふえる／去る）
   //   建物は働く人がそろうほど生産が上がる（人手＝人口÷仕事、最大100%）
-  const JOBS = {castle: ['商業', 5], shop: ['商業', 6], tavern: ['商業', 5], casino: ['商業', 4], petshop: ['商業', 3], farm: ['農業', 8],
+  const JOBS = {castle: ['商業', 5], shop: ['商業', 6], tavern: ['商業', 5], casino: ['商業', 4], petshop: ['商業', 3], farm: ['農業', 8], furnace: ['生産', 4],
     lumber: ['生産', 6], quarry: ['生産', 6], iron: ['生産', 6], hunter: ['生産', 6], alchemy: ['生産', 4]};
   const tLive = () => town.p.filter(x => x && lvNow(x) >= 1);
   function townStat(){ let home = 20, food = 20, jobs = 0; const jc = {商業: 0, 農業: 0, 生産: 0};
@@ -12830,8 +12833,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if (b.pop) home += b.pop * L * m; if (b.food) food += b.food * L * m;
       const j = JOBS[x.b]; if (j) { jobs += j[1] * L; jc[j[0]] += j[1] * L; } });
     const pb = 1 + petBonus('pop'); home = Math.round(home * pb); food = Math.round(food * pb);
-    // 2026-11-28 本人「肉の使い道：住人の食べもの」：食料庫の肉で食べものが増える（肉3個で1人分・家Lv×30人まで）。食べた分だけ肉が減る（1人1日1個）
-    const foodBase = food, meatCap = Math.min(Math.floor((town.larder || 0) / 3), 30 * homeLv()); food += meatCap;
+    // 2026-12-06 食料庫（肉）をやめて米に：農場の米（1日25人分×Lv）＋持っている米で食べられる人数（7日分で1人）。住民は毎日 米を食べる
+    const foodBase = food, meatCap = Math.floor(own(rawK('rice')) / 7); food += meatCap;
     const target = Math.max(5, Math.min(home, food, Math.round(jobs * 1.2) + 10));
     return {home, food, jobs, jc, target, foodBase, meatCap}; }
   function popTick(){ const st = townStat(), now = Date.now();
@@ -12839,10 +12842,38 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const h = Math.min(48, Math.max(0, (now - (town.popT || now)) / 36e5)); if (h < 1 / 60) return;
     let p = town.pop; for (let k = 0, n = Math.ceil(h * 4); k < n; k++) { const d = (st.target - p) * 0.25 * (h / n); p += Math.abs(d) < .3 && st.target !== p ? Math.sign(st.target - p) * Math.min(Math.abs(st.target - p), .3) : d; }
     town.pop = Math.max(0, p); town.popT = now;
-    if (town.larder > 0) { const fed = Math.max(0, Math.min(p - st.foodBase, st.meatCap)); town.larder = Math.max(0, town.larder - fed * h / 24); } }
+  }
   function townPop(){ popTick(); return Math.round(town.pop); }
   const workRate = () => { const j = townStat().jobs; return j ? Math.min(1, townPop() / j) : 1; };   // 人手のそろいかた
-  function perHour(x){                                       // 1時間あたり {silver, mat, meat}
+  // ===== 生活資源と電気（2026-12-06 本人OK）=====
+  //   住民：1人1日 米1・肉0.2・魔物素材0.1（魔除け）。建物：Lv1つにつき 電気1・石材0.5（修繕）・金属0.3（道具）。火力炉：電気1あたり木材0.72/日。
+  //   家まわりの小さな分（建物Lv6まで・住民30人まで）は無料。足りないものの割合だけ全部の建物の効率が下がる（4割は動く）。数字は「育ちきった街で取れる量の 木材4割・石材3割・金属2割・魔物素材2割」から逆算
+  const ECO = {rice: 1, meat: .2, beast: .1, stone: .5, metal: .3, wood: .72, powerLv: 8, freeLv: 6, freePop: 30};
+  let ecoCache = null;
+  function townEco(){ const now = Date.now(); if (ecoCache && now - ecoCache.t < 1500) return ecoCache;
+    const live = tLive(), pop = (() => { try { return Math.max(0, town.pop || 0); } catch (_) { return 0; } })();
+    const lvAll = live.filter(x => x.b !== 'furnace').reduce((a, x) => a + lvNow(x), 0), lvPay = Math.max(0, lvAll - ECO.freeLv), popPay = Math.max(0, pop - ECO.freePop);
+    const sup = live.filter(x => x.b === 'furnace').reduce((a, x) => a + ECO.powerLv * lvNow(x) * crewMul(x), 0) + ECO.freeLv;
+    const used = Math.min(sup, lvAll), fuel = Math.max(0, used - ECO.freeLv) * ECO.wood;
+    const cons = {rice: pop * ECO.rice, meat: popPay * ECO.meat, beast: popPay * ECO.beast, stone: lvPay * ECO.stone, metal: lvPay * ECO.metal, wood: fuel};
+    const prod = {}; live.forEach(x => { const r = perHour(x, true), fs = rawFams(x.b); if (r.raw) fs.forEach(f => prod[f] = (prod[f] || 0) + r.raw / fs.length * 24); if (r.meat) prod.meat = (prod.meat || 0) + r.meat * 24; if (r.rice) prod.rice = (prod.rice || 0) + r.rice * 24; });
+    const ok = f => cons[f] <= 0 ? 1 : Math.min(1, ((prod[f] || 0) + own(rawK(f))) / cons[f]);   // 1日分（取れる量＋持っている分）で足りるか
+    const rate = {wood: ok('wood'), stone: ok('stone'), metal: ok('metal'), beast: ok('beast'), meat: ok('meat'), rice: ok('rice')};
+    const power = lvAll ? Math.min(1, (ECO.freeLv + (sup - ECO.freeLv) * rate.wood) / lvAll) : 1;
+    const worst = Math.min(power, rate.stone, rate.metal, rate.beast, rate.meat);
+    // 始まって7日間は効率を下げない（今遊んでいる人が火力炉を建てる時間。新しく始めた人も同じ）
+    if (!town.ecoStart) { town.ecoStart = now; saveTown(); } const grace = Math.max(0, town.ecoStart + 7 * 864e5 - now), eff = grace ? 1 : Math.max(.4, worst);
+    ecoCache = {t: now, pop, lvAll, sup, used, cons, prod, rate, power, eff, worst, grace}; return ecoCache; }
+  const ecoEff = () => { try { return townEco().eff; } catch (_) { return 1; } };
+  function ecoHTML(){ const e = townEco(), pc = v => Math.round(v * 100) + '%', col = v => v >= 1 ? '#7be3a0' : v >= .7 ? '#ffd34d' : '#ff8f8f';
+    const row = (f, why) => { const c = e.cons[f] || 0, pr = e.prod[f] || 0, o = own(rawK(f)), net = pr - c, d = net >= 0 ? '' : '（あと ' + (o > 0 ? Math.floor(o / -net) + '日分' : '0日') + '）';
+      return '<tr><td>' + icMat(rawK(f)) + TRAW[f][0] + '<small>' + why + '</small></td><td>+' + Math.round(pr) + '</td><td>−' + Math.round(c) + '</td><td style="color:' + (net >= 0 ? '#7be3a0' : '#ff8f8f') + '">' + (net >= 0 ? '+' : '') + Math.round(net) + d + '</td><td>' + o.toLocaleString() + '</td></tr>'; };
+    return '<div class="twsec eco"><h5>' + ic('chart') + ' 暮らしの資源（1日）</h5><p class="twd">住民と建物が毎日つかう分は、受け取るときに自動で引かれます。足りないものがあると、その割合だけ全部の建物の効率が下がります（4割は動く）</p>' +
+      '<div class="ecotop"><span>⚡ 電気 <b style="color:' + col(e.power) + '">' + Math.round(Math.min(e.sup, e.lvAll)) + ' / ' + e.lvAll + '</b>（火力炉 ' + Math.round(e.sup) + '）</span><span>建物の効率 <b style="color:' + col(e.eff) + '">' + pc(e.eff) + '</b></span></div>' +
+      (e.grace ? '<p class="twd ecogr">⏳ はじめの7日間は効率が下がりません（あと' + Math.ceil(e.grace / 864e5) + '日）。そのあとは ' + pc(Math.max(.4, e.worst)) + ' になります' + (e.power < 1 ? '。火力炉を建てて電気を足そう' : '') + '</p>' : '') +
+      '<table class="ecot"><tr><th>資源</th><th>入る</th><th>使う</th><th>差</th><th>在庫</th></tr>' +
+      row('rice', '住民の主食') + row('meat', '住民のおかず') + row('wood', '火力炉の燃料') + row('stone', '建物の修繕') + row('metal', '道具') + row('beast', '魔除け') + '</table></div>'; }
+  function perHour(x, base){                                 // 1時間あたり {silver, mat, meat}（base＝効率をかける前）
     const L = lvNow(x), b = TB[x.b], m = crewMul(x); if (L < 1 || (b.needCrew && !x.crew.some(unitOf))) return {silver: 0, mat: 0, meat: 0};
     let silver = 0; if (b.silver === 'tax') silver = townPop() * 0.6 * (1 + 0.25 * (L - 1)) * m * (1 + petBonus('luck')); else if (b.silver) silver = b.silver * L * m;
     if (x.b === 'shop' || x.b === 'tavern') silver *= 1 + petBonus('biz'); if (x.b === 'casino') silver *= 1 + petBonus('luck');
@@ -12852,15 +12883,20 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     //   1時間 = RAW_B ×（1＋0.5×（Lv−1））× キャラの倍率 × ペット。前は 1.5×Lv（最終形で1日約650個）
     // 2026-12-05 本人「ハンター協会が一つなので、魔物素材・肉が伸びなくなるのでこれまでの2倍に」→ ハンター協会だけ ×2
     const lf = RAW_B * (1 + .5 * (L - 1)) * (x.b === 'hunter' ? 2 : 1), rw = b.raw ? lf * m * pm * w * [].concat(b.raw).length : 0;
-    return {silver, raw: rw, mat: rw, meat: b.meat ? lf * m * pm * w : 0, evo: b.evo ? b.evo * L * m : 0, evog: b.evo && L >= 5 ? b.evo * .25 * m : 0, xp: 0, tr: 0};
+    const e = base ? 1 : ecoEff(), rice = b.food ? b.food * L * m * w / 24 : 0;   // 農場：1Lvで1日25人分の米
+    return {silver: silver * e, raw: rw * e, mat: rw * e, meat: b.meat ? lf * m * pm * w * e : 0, rice: rice * e, evo: b.evo ? b.evo * L * m * e : 0, evog: b.evo && L >= 5 ? b.evo * .25 * m * e : 0, xp: 0, tr: 0};
   }
   function townPending(){                                    // まだ受け取っていない分（8時間まで）
     const bk = town.bank || {silver: 0, mats: {}}; let silver = bk.silver || 0; const mats = Object.assign({}, bk.mats || {}), now = Date.now();
     town.p.forEach(x => { if (!x || lvNow(x) < 1) return; const L = lvNow(x), from = x.done && x.done > (x.t || 0) ? x.done : (x.t || now);   // 工事中の時間は数えない
       const h = Math.min(TOWN_CAP_H, Math.max(0, (now - from) / 36e5)), r = perHour(x);
       silver += r.silver * h; if (r.raw) { const fs = rawFams(x.b); fs.forEach(f => { const k = rawK(f); mats[k] = (mats[k] || 0) + r.raw / fs.length * h; }); }   // グレードなし（2026-12-06）
-      if (r.meat) { const k = rawK('meat'); mats[k] = (mats[k] || 0) + r.meat * h; } if (r.evo) mats._evo = (mats._evo || 0) + r.evo * h; if (r.evog) mats._evog = (mats._evog || 0) + r.evog * h;
+      if (r.meat) { const k = rawK('meat'); mats[k] = (mats[k] || 0) + r.meat * h; }
+      if (r.rice) { const k = rawK('rice'); mats[k] = (mats[k] || 0) + r.rice * h; } if (r.evo) mats._evo = (mats._evo || 0) + r.evo * h; if (r.evog) mats._evog = (mats._evog || 0) + r.evog * h;
       if (r.xp || r.tr) x.crew.filter(unitOf).forEach(uid => { const k = (r.xp ? '_xp:' : '_tr:') + uid; mats[k] = (mats[k] || 0) + (r.xp || r.tr) * h; }); });
+    // 生活資源・維持の自動消費（受け取るときに、取れた分から引き、足りない分は持ち物から引く）
+    { if (!town.ecoT) town.ecoT = now; const hc = Math.min(TOWN_CAP_H, Math.max(0, (now - town.ecoT) / 36e5)), ec = townEco();
+      Object.keys(ec.cons).forEach(f => { const v = ec.cons[f] / 24 * hc; if (v > 0) { const k = rawK(f); mats[k] = (mats[k] || 0) - v; } }); }
     return {silver: Math.floor(silver), mats};
   }
   let twGot = null;
@@ -12873,7 +12909,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const pd = townPending(), today = dmKey(); if (town.day !== today) { town.day = today; town.got = 0; }
     const room = Math.max(0, tDayCap(homeLv()) - town.got), s = Math.min(room, pd.silver), got = trnDone();
     if (s > 0) { town.tc = tcN() + s; town.got += s; got.push(ic('tc') + '街コイン ' + s.toLocaleString()); }
-    Object.keys(pd.mats).forEach(b => { try { const n = Math.floor(pd.mats[b]); if (n < 1) return;
+    const usedEco = [];
+    Object.keys(pd.mats).forEach(b => { try { const n = Math.floor(pd.mats[b]); if (n < 0 && /^r_/.test(b)) { const u = Math.min(own(b), -n); if (u) { useMat(b, u); usedEco.push(icMat(b) + EX_MAT[b][0] + ' −' + u); } pd.mats[b] = 0; return; } if (n < 1) return;
       if (b === '_meat') { giveItem('r_meat_1', n); got.push(icMat('r_meat_1') + '肉 ×' + n); return; }
       if (b.startsWith('_xp:')) { const u = unitOf(b.slice(4)); if (!u) return; const cap = capOf(u), lv0 = u.lv; let lv = u.lv, exp = (u.exp || 0) + n;
         while (lv < cap && exp >= expNeed(lv)) { exp -= expNeed(lv); lv++; } if (lv >= cap) exp = Math.min(exp, expNeed(lv) - 1);
@@ -12893,7 +12930,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       else if (rf.length) { for (let k = 0; k < n; k++) { const kk = 'r_' + rf[k % rf.length] + '_1'; if (EX_MAT[kk]) { giveItem(kk, 1); cnt[kk] = (cnt[kk] || 0) + 1; } }
         Object.keys(cnt).forEach(kk => got.push(icMat(kk) + EX_MAT[kk][0] + ' ×' + cnt[kk])); }
       else { town.tc = tcN() + n * 10; got.push(ic('tc') + '街コイン ' + (n * 10).toLocaleString()); } } catch (err) { got.push('「' + b + '」の受け取りでエラー：' + (err && err.message || err)); twErrs.push(b + ': ' + (err && err.stack || err)); } });
-    const now = Date.now(); town.p.forEach(x => { if (x) x.t = now; }); town.bank = {silver: 0, mats: Object.fromEntries(Object.entries(pd.mats).map(([k, v]) => [k, v - Math.floor(v)]))}; saveTown();   // シルバーの上限をこえた分は捨てる。素材の1個に満たない分は次に持ちこす
+    if (usedEco.length) got.push('<span class="ecoused">暮らしで使った分（持ち物から）：' + usedEco.join('・') + '</span>'); try { saveInv(); } catch (_) {}
+    const now = Date.now(); town.ecoT = now; ecoCache = null; town.p.forEach(x => { if (x) x.t = now; }); town.bank = {silver: 0, mats: Object.fromEntries(Object.entries(pd.mats).map(([k, v]) => [k, v - Math.floor(v)]))}; saveTown();   // シルバーの上限をこえた分は捨てる。素材の1個に満たない分は次に持ちこす
     twGot = got.length ? {list: got, t: Date.now()} : null;   // 2026-11-27 本人「受け取るが全部表示されてないよ」：受け取ったものを1つずつ並べて出す
     if (got.length) { toast('🏡 ' + got.length + '種類 受け取りました'); msgLog('get', '🏡 街：' + got.map(g => g.replace(/<[^>]*>/g, '')).join('・')); }
     else toast(room <= 0 ? '今日の街コインは上限です（明日またたまります）' : 'まだたまっていません');
@@ -12903,7 +12941,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 2026-11-28 本人「街のアイコンとか画像で出した方がよいよ。端末によって表示が違う」：絵文字をやめて絵にする
   //   コイン・建物は今ある絵。素材などは img/town3d/ic/<k>.webp（2枚のシートで描いてもらう）。絵がとどくまでは TWIC_ART=false で絵文字のまま
   const TWIC_ART = true, TWIC_HAS = new Set(["opx", "fixx", "washx", "op_junk", "op_stam", "op_stamx", "op_heal", "op_dmg", "op_spd", "op_def", "op_atk", "op_spdD", "op_defD", "op_atkD", "op_death", "skb_f", "skb", "skb_plus", "angle", "beast", "book", "box", "bulb", "chart", "clock", "cloth", "craft", "crane", "crew", "day", "evo_c", "evo_g", "gem", "hammer", "hide", "island", "list", "meat", "mech", "metal", "polish", "pop", "rush", "tag", "tr", "tree", "twslot", "twtime", "wood", "xp"]);   // 2026-11-28 アイコン2枚をもらって切った
-  const TWIC_EMO = {silver: '🪙', gold: '🟡', pop: '👥', meat: '🍖', wood: '🪵', metal: '⛏', beast: '🦴', mech: '⚙️', polish: '🔨', hide: '🧣', cloth: '🧵', gem: '💎', craft: '🔗',
+  const TWIC_EMO = {rice: '🍚', silver: '🪙', gold: '🟡', pop: '👥', meat: '🍖', wood: '🪵', metal: '⛏', beast: '🦴', mech: '⚙️', polish: '🔨', hide: '🧣', cloth: '🧵', gem: '💎', craft: '🔗',
     evo_c: '💠', evo_g: '🔮', xp: '🥋', tr: '⛩', box: '📦', twtime: '⏱', twslot: '📜', hammer: '🔨', clock: '⏱', rush: '⚡', bulb: '💡', chart: '📊', book: '📖', tag: '🏷',
     skb_f: '📄', skb: '📘', skb_plus: '📙', crane: '🏗', tree: '🌳', stone: '🪨', island: '🏝', crew: '👤', day: '📅', bld: '🏘', lock: '🔒'};
   function ic(k){ if (k === 'tc') return '<img class="ic tcn" alt="街コイン" src="' + gImg('coin_silver') + '">';   // 街コインの絵がとどくまで：銀コインを銅色にして見分ける
@@ -13044,9 +13082,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       '<div class="ofsay"><b>' + OFFICE.npcT + 'の' + OFFICE.npc + '</b><p>' + adv[0] + '</p></div></div>' +
       nm + '<div class="oftabs">' + tabs.map(([k, n]) => '<button data-of="' + k + '"' + (officeTab === k ? ' class="on"' : '') + '>' + n + '</button>').join('') + '</div>';
     { const cl = tClaimable(); h += cl.txt ? '<button class="ofget" data-tw="claim">' + ic('box') + ' ここで受け取る<small>' + cl.txt + '</small></button>' : '<div class="ofget off">' + ic('box') + ' いま受け取れるものはありません</div>'; }   // 2026-11-27 本人「管理事務所で受け取れればよくない？」
-    { const ld = Math.floor(town.larder || 0), st = townStat();   // 食料庫
-      h += '<div class="twsec"><h5>' + ic('meat') + ' 食料庫 <small>肉を入れると、住める人の食べものになる（肉3個で1人分・家Lv×30人まで）。食べた分だけ減る</small></h5><p class="twd">いま 肉' + ld.toLocaleString() + '個 → 食べもの +' + st.meatCap + '人分　（持っている肉 ' + meatN().toLocaleString() + '個）</p><div class="rents">' +
-        [50, 200, 500].map(n => '<button data-larder="' + n + '"' + (meatN() >= n ? '' : ' disabled') + '>肉を' + n + '入れる</button>').join('') + '</div></div>'; }
+    h += ecoHTML();   // 2026-12-06 食料庫をやめて「暮らしの資源」：毎日 入る量・使う量・残り何日分
     if (officeTab === 'advice') h += '<ol class="ofadv">' + adv.slice(0, 5).map(t => '<li>' + t + '</li>').join('') + '</ol><button class="ofgo" data-of="build">' + ic('crane') + ' 建てに行く</button>';
     else if (officeTab === 'proc') h += procHTML();
     else if (officeTab === 'town') {
@@ -13101,9 +13137,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         '@@UP@@<div class="twsec"><h5>運営するキャラ（3人まで・向いている：' + TAPT[b.apt] + '）<small>' + (b.train ? '育てるほど修行・試練の経験値が増える（今 ×' + trnCrewMul(x).toFixed(2) + '）' : '育てるほど生産が上がる') + '・キャラを押すと外す</small></h5><div class="twcrew">' +
         [0, 1, 2].map(k => { const u = unitOf(x.crew[k]); return u ? '<button class="twc" data-twoff="' + k + '"><span class="tic" data-ci="' + ciOf(u) + '"></span><b>' + evoName(u) + '</b><small>' + '★'.repeat(aptStars(aptOf(u, b.apt))) + '</small></button>'
           : '<button class="twc add' + (townPick === k ? ' on' : '') + '" data-twadd="' + k + '">＋ 置く</button>'; }).join('') + '</div>@@PICK@@</div>' + (b.train && lvNow(x) >= 1 ? trnHTML(x) : '');
-      if ((TB[x.b].raw || TB[x.b].meat) && lvNow(x) >= 1) { const fs = rawFams(x.b).concat(TB[x.b].meat ? ['meat'] : []);
+      if ((TB[x.b].raw || TB[x.b].meat || TB[x.b].food) && lvNow(x) >= 1) { const fs = rawFams(x.b).concat(TB[x.b].meat ? ['meat'] : [], TB[x.b].food ? ['rice'] : []);
         h += '<div class="twsec"><h5>できるもの（1日） <small>Lvが上がると取れる量が増える</small></h5><div class="twmake">' +
-          fs.map(f => { const k = rawK(f), n = (f === 'meat' ? r.meat : r.raw / rawFams(x.b).length) * 24; return '<div class="on">' + icMat(k) + '<b>' + EX_MAT[k][0] + '</b><small>' + n.toFixed(1) + '個</small></div>'; }).join('') + '</div></div>'; }
+          fs.map(f => { const k = rawK(f), n = (f === 'meat' ? r.meat : f === 'rice' ? r.rice : r.raw / rawFams(x.b).length) * 24; return '<div class="on">' + icMat(k) + '<b>' + EX_MAT[k][0] + '</b><small>' + n.toFixed(1) + '個</small></div>'; }).join('') + '</div></div>'; }
       if (x.b === 'hunter' && lvNow(x) >= 1) h += '<div class="twsec">' + hqHTML(hqLv()) + '</div>';
       if (x.b === 'restaurant' && lvNow(x) >= 1) h += '<div class="twsec">' + cookHTML() + '</div>';   // 2026-12-04 本人「肉料理を作るのはレストランにしようか。ハンター協会だとなんか違う」
       if (x.b === 'petshop' && lvNow(x) >= 1) h += '<div class="twsec">' + petHTML(lvNow(x)) + '</div>';
@@ -13389,7 +13425,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if ((t = q('data-skbbuy'))) { const dk = 'skbbuy_' + new Date().toDateString(), nb = +load(dk, '0') || 0; if (nb >= SKB_BUY_DAY) return toast('破片を買えるのは1日' + SKB_BUY_DAY + '回までです');
       return payAsk('ゴールド ' + SKB_GOLD[1] + ' で、スキルブックの破片を ' + SKB_GOLD[0] + '個 買いますか？', async () => { if (!(await spendGold(SKB_GOLD[1], 'skbook'))) return; giveItem('skb_f', SKB_GOLD[0]); save(dk, String(nb + 1)); saveInv(); refreshCoins(); toast('📄 スキルブックの破片 ×' + SKB_GOLD[0]); drawTown(); }); }
     if ((t = q('data-hq'))) { hqDo(+t.dataset.hq); return; }
-    if ((t = q('data-larder'))) { const n = +t.dataset.larder; if (meatN() < n) return; return twAsk('食料庫に肉を' + n + '個入れますか？<br><small>住める人の食べものになります（もどせません）</small>', '肉×' + n + '（低いグレードから）', () => { if (meatN() < n) return; townClaimQuiet(); popTick(); useMeat(n); town.larder = (town.larder || 0) + n; saveTown(); toast('食料庫に肉を' + n + '個入れました'); drawTown(); }); }
+    if ((t = q('data-larder')) && false) { const n = +t.dataset.larder; if (meatN() < n) return; return twAsk('食料庫に肉を' + n + '個入れますか？<br><small>住める人の食べものになります（もどせません）</small>', '肉×' + n + '（低いグレードから）', () => { if (meatN() < n) return; townClaimQuiet(); popTick(); useMeat(n); town.larder = (town.larder || 0) + n; saveTown(); toast('食料庫に肉を' + n + '個入れました'); drawTown(); }); }
     if ((t = q('data-ofmk'))) { const [f, g0, n0] = t.dataset.ofmk.split(':'), g = +g0, c = PROC_NS[g], n = Math.min(+n0, Math.floor(own(rawK(f)) / c)); if (n < 1) return; const m = 'm_' + PROC[f] + '_' + (g - 1);
       return twAsk(EX_MAT[m][0] + ' を ' + n + '回 錬成しますか？（成功率' + Math.round((PROC_OK[g] || .35) * 100) + '%・失敗すると素材は消えます）', TRAW[f][0] + '×' + (n * c).toLocaleString(), () => procDo(f, g, n)); }
     if ((t = q('data-of')) && t.dataset.of === 'name') { ofNameEd = true; drawTown(); const i = $('ofNameIn'); if (i) { i.focus(); i.select(); i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const b = $('townBody').querySelector('[data-of="nameok"]'); b && b.click(); } }; } return; }
