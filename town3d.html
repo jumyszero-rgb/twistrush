@@ -5,7 +5,7 @@
 (function(){ var L = ''; try { L = localStorage.getItem('twistrush.lang') || ''; } catch (e) {}
   if (L !== 'ja' && L !== 'en') L = /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en';
   window.TR_LANG = L; if (L === 'ja') return;
-  document.documentElement.lang = 'en'; var V = 'e6';
+  document.documentElement.lang = 'en'; var V = 'e7';
   document.write('<script src="lang/en.js?v=' + V + '"><\/script><script src="lang/tr.js?v=' + V + '"><\/script>'); })();
 </script>
 
@@ -505,7 +505,7 @@ function drawBPal(){
   const b = $('bl'); b.classList.add('on'); b.classList.toggle('min', !!placing);
   $('blp').textContent = blist.free > 0 ? '建てたいものをえらんでね（あと' + blist.free + 'こ建てられる）' : '今は建てられる数がいっぱい（家のレベルを上げるとふえる）';
   $('blist').innerHTML = blist.list.map(it => { const s = bsz(it.k, 1), s5 = bsz(it.k, 5);
-    return '<button class="it' + (it.ok ? '' : ' ng') + '" data-b="' + it.k + '"><img alt="" src="img/town3d/' + it.k + '_1.webp"><div><b>' + esc(it.n) + '</b><span class="sz">' + s + '×' + s + 'マス' + (s5 > s ? '（Lv5で' + s5 + '×' + s5 + '）' : '') + '</span>' +
+    return '<button class="it' + (it.ok ? '' : ' ng') + '" data-b="' + it.k + '"><img alt="" src="img/town3d/' + it.k + '_1.webp' + (it.k === 'furnace' ? '?v=2' : '') + '"><div><b>' + esc(it.n) + '</b><span class="sz">' + s + '×' + s + 'マス' + (s5 > s ? '（Lv5で' + s5 + '×' + s5 + '）' : '') + '</span>' +
       '<div class="tg">' + (it.tagsH || []).map(t => '<span>' + t + '</span>').join('') + '</div><div class="d">' + esc(it.d) + '</div><div class="c">' + esc(it.ok ? it.cost : it.why) + '</div></div></button>'; }).join('');
   if (placing) $('blm').textContent = '「' + placing.it.n + '」を建てる場所をタップ（' + placing.s + '×' + placing.s + 'マス・緑なら建てられる）'; }
 $('blist').onclick = e => { const b = e.target.closest('[data-b]'); if (!b) return; const it = blist.list.find(x => x.k === b.dataset.b); if (!it) return;
