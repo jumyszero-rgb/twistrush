@@ -1,5 +1,14 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
+<script>
+// 2026-12-06 英語版：スマホの言語が日本語以外なら英語（設定で切りかえ：twistrush.lang = ja / en）。日本語のときは何も読まない
+(function(){ var L = ''; try { L = localStorage.getItem('twistrush.lang') || ''; } catch (e) {}
+  if (L !== 'ja' && L !== 'en') L = /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en';
+  window.TR_LANG = L; if (L === 'ja') return;
+  document.documentElement.lang = 'en'; var V = 'e4';
+  document.write('<script src="lang/en.js?v=' + V + '"><\/script><script src="lang/tr.js?v=' + V + '"><\/script>'); })();
+</script>
+
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>わたしの街 3D</title>
 <style>
