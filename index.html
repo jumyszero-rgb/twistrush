@@ -5788,6 +5788,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if (Math.random() < stEvoP(st)) { giveItem('evo_c', 1); seqExtra.push('💠 進化の結晶 ×1'); coinNote += '　💠 進化の結晶×1'; }   // 2026-11-26：ボス戦でも進化素材
       if (Math.random() < .25) { const n = 1 + (Math.random() < .3 ? 1 : 0) + (curVar | 0); giveItem('skb_f', n); seqExtra.push('📄 スキルブックの破片 ×' + n); coinNote += '　📄 スキルブックの破片×' + n; }   // 2026-11-29：ボス戦（氷・石は多め）
       try { const sd = enhStoneDrop(st.area, curVar); if (sd) { seqExtra.push(sd); coinNote += '　' + sd; } } catch (_) {}   // 強化石（ボス戦でごくまれ）
+      if (Math.random() < skbBookP(curVar)) { giveItem('skb', 1); saveInv(); seqExtra.push('📘 スキルブック ×1！'); coinNote += '　📘 スキルブック×1！'; }   // 2026-12-06 本人「ごく稀にスキルブック本体を出現させて」
       try { bossBonus().forEach(x => { winGets.push(x.ci); seqExtra.push('確定ボーナス：' + x.why + ' → ' + CHARS[x.ci].name); coinNote += '　確定ボーナス：' + x.why + '（' + CHARS[x.ci].name + '）'; }); } catch(_) {}
       showResStars(lastStars);
       note += coinNote;
@@ -8734,7 +8735,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.583';
+  const APP_VER = '0.9.584';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -9223,13 +9224,14 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       curStage = st; zakoNow = st.char == null ? pickZako(st) : null;
       countPlay(idle.stage, cost / Math.max(1, stamCost(idle.stage))); userExpAdd(stamCost(idle.stage));   // オートと同じスタミナを使い、勝ったときの経験値をもう一度
       try { qAdd('stage'); if (st.kind === 'boss') qAdd('boss'); } catch (_) {}
-      storyWinCoins(idle.stage, st.area, false, 0); teamExp(st); idle.res.exp += lastExpInfo ? lastExpInfo.gain : 0;
+      storyWinCoins(idle.stage, st.area + VAR_SHIFT[varOf(st)], false, 0); teamExp(st);   // 2026-12-06 氷・石のシルバーもオートと同じに（前はふつう扱い） idle.res.exp += lastExpInfo ? lastExpInfo.gain : 0;
       zakoDrop(); bossDrop(); try { varRewards(varOf(st), st.area, st).list.forEach(([k, n]) => idle.res.items[k] = (idle.res.items[k] || 0) + n); } catch (_) {}
       // 2026-12-06 本人「いちごの石でスキルブックの破片は出ないの？」：放置周回ではボス戦のおまけ（宝珠・進化の結晶・スキルブックの破片・強化石）が出ていなかった → オートと同じ確率で出す
       if (st.kind === 'boss') { const v = varOf(st), add = (k, n) => { giveItem(k, n); idle.res.items[k] = (idle.res.items[k] || 0) + n; };
         try { const op = stOrbP(st, v); if (op && Math.random() < op) add('st_' + bossAttrOf(st) + '_2', 1); } catch (_) {}
         try { if (Math.random() < stEvoP(st)) add('evo_c', 1); } catch (_) {}
         if (Math.random() < .25) add('skb_f', 1 + (Math.random() < .3 ? 1 : 0) + v);
+        if (Math.random() < skbBookP(v)) add('skb', 1);
         try { const before = {}; Object.keys(EX_MAT).filter(k => /^enh_[nb]_/.test(k)).forEach(k => before[k] = own(k)); enhStoneDrop(st.area, v); Object.keys(before).forEach(k => { const d = own(k) - before[k]; if (d > 0) idle.res.items[k] = (idle.res.items[k] || 0) + d; }); } catch (_) {}
         saveInv(); }
       idle.done++; ch = true; }
@@ -9238,7 +9240,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (idle.wait && idle.done < idle.total) { idle.t0 = Date.now() - idle.done * idle.per; }   // スタミナ待ち：待った時間は数えない
     if (ch || idle.wait) idleSave(); if (ch) { try { saveUnits(); saveInv(); } catch (_) {} }
     if (idle.done >= idle.total) idleFinish(); else idleDraw(); }
-  function idleFinish(stop){ if (!idle) return; const r = idle.res, st = STORY[idle.stage], n = idle.done;
+  // 2026-12-06 放置周回の終わりにも実績を確かめる（オートと同じに）
+  function idleFinish(stop){ if (!idle) return; try { achvCheck(); } catch (_) {} const r = idle.res, st = STORY[idle.stage], n = idle.done;
     const nm = k => ITEMS[k] ? ITEMS[k].name : EX_MAT[k] ? EX_MAT[k][0] : k, items = Object.keys(r.items).map(k => nm(k) + '×' + r.items[k]);
     msgLog('get', '😴 放置周回 ' + (st ? st.label : '') + ' ' + n + '回：シルバー +' + r.coins + '・経験値 +' + r.exp + (items.length ? '・' + items.join('・') : ''));
     idle = null; idleSave(); idleDraw();
@@ -10989,6 +10992,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // ボスの確定ボーナス（天井の代わり。2026-11-13）：ボスに勝ったエリアで、ふつうルート全クリア・つよいルート全クリア・レインボーブロック全部ゲットのたびにボス本人を1体ずつ
   // 初回クリアの1体と合わせて、1エリアで確定4体
   const BB_KINDS = [['r0', 'ふつうルートを全部クリア'], ['r1', '氷のルートを全部クリア'], ['r2', '石のルートを全部クリア'], ['rb', 'レインボーブロックを全部ゲット']];
+  const skbBookP = v => 0.01 + 0.005 * (v | 0);   // スキルブック本体：ボス戦で1%（氷1.5%・石2%）
   function bossBonus(){
     const given = loadJ('storygiven', null) || [], out = [];
     AREAS.forEach((ar, a) => {
@@ -15213,7 +15217,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     h += '<p>★' + T + 'にするには：' + (lvOk ? '✅' : '❌') + ' キャラLV' + needLv + '以上（いま LV' + u.lv + '）　' + (have ? '✅' : '❌') + ' ★' + T + 'のスキルブック ×1（持っている ' + have + (haveB ? '・おまけ付き ' + haveB : '') + '）</p>' +
       '<div class="skup"><button data-skup="' + bk + '"' + (ok ? '' : ' disabled') + '>' + ic('skb') + ' ★' + T + 'のスキルブックで上げる</button>' +
       SKB_BONUS.map(([k]) => { const kk = bk + '_' + k; return own(kk) > 0 ? '<button data-skup="' + kk + '"' + (lvOk ? '' : ' disabled') + '>' + ic('skb_plus') + ' おまけ付きで上げる<small>' + EX_MAT[kk][0].replace(/^.*（/, '（') + '・' + own(kk) + '冊</small></button>' : ''; }).join('') + '</div>';
-    return h + '<p class="dnote">📄 スキルブックの破片は、ボス戦・遠征で手に入ります。★' + T + 'の本は、街の図書館で破片' + skbCost('library', T) + '個、骨董品屋なら' + skbCost('antique', T) + '個で作ります（いま破片 ' + own('skb_f') + '個）。</p></div>'; }
+    return h + '<p class="dnote">📄 スキルブックの破片は、ボス戦・遠征で手に入ります（ボス戦ではごくまれに📘スキルブックそのものも出ます）。★' + T + 'の本は、街の図書館で破片' + skbCost('library', T) + '個、骨董品屋なら' + skbCost('antique', T) + '個で作ります（いま破片 ' + own('skb_f') + '個）。</p></div>'; }
   function skUp(uid, key){ const u = unitOf(uid); if (!u) return; const sm = starMaxOf(u), s = skOf(u), T = s + 2, bk = skbKey(T);
     const bo = key !== bk && key.indexOf(bk + '_') === 0 ? SKB_BONUS.find(b => key === bk + '_' + b[0]) : null;
     if (s >= sm || T > skBaseMax(u) + 1 || u.lv < 20 * (T - 1) || (key !== bk && !bo) || own(key) < 1) return;
