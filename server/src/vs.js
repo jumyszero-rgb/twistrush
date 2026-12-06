@@ -15,7 +15,7 @@ export const MEDAL_SHOP = [
   { k: 'chr_g103', price: 2500, monthly: 1 },   // メダル交換だけのキャラ：ひかる凛（SR）。月1回まで（2026-11-23 本人）
   { k: 'refresh30', price: 40 },
   { k: 'refresh50', price: 70 },
-  { k: 'refresh80', price: 110 },
+  // refresh80 は 2026-11-18 にやめた（リフレッシュは50%まで）。交換所に残っていたので 2026-12-06 に消した
   { k: 'slow', price: 90 },
   { k: 'star3', price: 90 },
   { k: 'star6', price: 180 },
