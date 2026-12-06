@@ -2369,7 +2369,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
           <section class="ht-card">
             <h3>🤖 オートとスキップ</h3>
             <p>コンティニューもアイテムも使わずにクリアしたステージは、オートとスキップが使えます。</p>
-            <div class="ht-two"><div><b>オート</b><small>チームが自動で戦う。ごほうびは自分で戦うのと同じ。途中から自分で操作もOK</small></div><div><b>スキップ</b><small>一瞬で勝ち。最大10回まとめて。もらえるのは経験値と仲間だけ</small></div></div>
+            <div class="ht-two"><div><b>オート</b><small>チームが自動で戦う。ごほうびは自分で戦うのと同じ（レインボーブロックだけは取れない）。途中から自分で操作もOK</small></div><div><b>スキップ</b><small>一瞬で勝ち。最大10回まとめて。もらえるのは経験値と仲間だけ</small></div></div>
             <details class="ht-more"><summary>くわしく</summary>
               <p><b>SKILL CHECK</b>：オートを使うには、60秒アタックを5回遊びます。直近5回の平均点が「あなたの腕前」になり、オートはそれに合わせて動きます。</p>
               <p><b>オートのレベル</b>：おまかせ（あなたの80%くらい）／しっかり（100%くらい）／ガチ（120%くらい）。</p>
@@ -2546,7 +2546,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       </div>
       <style>#storyStart.busyteam{background:linear-gradient(#6b6f80,#4b4f60)!important;color:#fff!important;box-shadow:none!important;line-height:1.25} #storyStart.busyteam small{display:block;font-size:11px;font-weight:600;opacity:1}</style>
       <div class="how-foot"><button class="btn" id="storyStart">このステージに挑戦</button><div class="autobox" id="autoBox" hidden><div class="autobtns"><button class="btn gold" id="storyAuto">オート</button><button class="btn gold" id="storySkip">スキップ</button></div><small id="autoNote">コンティニュー・アイテムなしでクリアすると使えます</small></div></div>
-      <small id="autoInfo" hidden><b>オート</b>：自動で戦う・ごほうびは自分で戦うのと同じ・途中で手動OK<br><b>スキップ</b>：一瞬で勝ち・10回まとめてOK・もらえるのは経験値と仲間だけ</small>
+      <small id="autoInfo" hidden><b>オート</b>：自動で戦う・ごほうびは自分で戦うのと同じ（レインボーブロックだけは取れない）・途中で手動OK<br><b>スキップ</b>：一瞬で勝ち・10回まとめてOK・もらえるのは経験値と仲間だけ</small>
     </div>
 
     <!-- 練習（イージー・ノーマル・ハード＋お手本） -->
@@ -5728,7 +5728,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (gameMode === 'story' && curStage && lbRun) { const r = lbWin(); coinNote = r.txt; seqExtra = r.extra; lastStars = null; try { qAdd('boss'); } catch (_) {} }
     else if (gameMode === 'story' && curStage) {
       const i = curStage.no - 1;
-      const runMask = misFinal(), oldMask = storyMask[i];
+      const runMask = runAutoUsed ? 0 : misFinal(), oldMask = storyMask[i];   // 2026-12-06 本人「レインボーブロックは手動のみ」：オートで戦った回はお題（レインボーブロック）を取れない
       firstClear = !storyClr[i]; bossBefore = bossesBeaten();
       storyClr[i] = 1; if (!continued && !usedItems.size) storyNC[i] = 1;   // オート・スキップOK：広告のコンティニューもアイテムも使わずに勝った（お題は関係ない）
       storyMask[i] = oldMask | runMask; saveStars();
@@ -6592,7 +6592,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const stage = gameMode === 'story' ? STORY[opt.stage || 0] : null;
     lbRun = null; if (opt.lb) { delete opt.lb; if (lbPend) { lbRun = lbPend; lbPend = null; } } lbLast = !!lbRun; if (!lbRun) try { lbUnswap(); } catch (_) {}   // 骨董品屋の限定ボス（スタミナは使わない）
     if (stage && !lbRun) countPlay(opt.stage || 0, opt.autoGo ? AUTO_LV[autoLv].mult : 1);   // オートはレベルでスタミナが変わる
-    autoOn = !!(stage && opt.autoGo); if (opt) delete opt.autoGo;
+    autoOn = !!(stage && opt.autoGo); runAutoUsed = autoOn; if (opt) delete opt.autoGo;
     demoOn = gameMode === 'practice' && !!opt.demo; if (demoOn) autoOn = true; demoReset();
     lastWasAuto = autoOn;                                // 2026-11-20 本人：「もう一度」は、前がオートならオート・手動なら手動
     autoNext = 0; autoPlan = null; autoT0 = 0; autoS0 = 0; autoHist = []; autoPace = 1; autoSkAt = 0; drawAutoBadge();
@@ -8735,7 +8735,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.584';
+  const APP_VER = '0.9.585';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -9107,7 +9107,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // ===== オート・スキップ（どちらも、広告のコンティニューもアイテムも使わずにクリアしたステージだけ。お題は関係ない） =====
   // オート：自動で戦うのを見る。スタミナだけ使う
   // スキップ：戦わずに結果だけもらう（勝ち確定）。1回ごとにスタミナだけ使う（コインは使わない）。まとめて最大10〜40回（ハンター協会のLv）。お題（レインボーブロック）は取れない
-  let autoOn = false, autoNext = 0, autoPlan = null;
+  let autoOn = false, autoNext = 0, autoPlan = null, runAutoUsed = false;   // runAutoUsed：この戦いでオートを使った（途中で手動にしても）
   // オートのレベル（2026-11-13）：おまかせ＝スタミナ×1で下手め／しっかり＝×1.5でふつう／ガチ＝×2で上手い（前のオート）
   // 2026-11-13 見直し：オートが人より強かったので、まず全体を弱くし（これは基本の値）、さらに SKILL CHECK の腕前に合わせて速さを自動で調整する
   const AUTO_LV = {
@@ -9176,7 +9176,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       const b = $('skipNum'), c = $('skipCost'); if (b) b.textContent = autoN; if (c) c.textContent = 'スタミナ ⚡' + autoCost(i) * autoN + '（1回 ⚡' + autoCost(i) + '・1回ずつ使います）　最大' + skipMax() + '回（ハンター協会のLvで増える）';
       document.querySelectorAll('#askBox [data-alv]').forEach(x => { x.classList.toggle('on', x.dataset.alv === autoLv); x.disabled = Math.floor(stamNow() / autoCost(i, x.dataset.alv)) < 1; });
       const d = $('alvDesc'); if (d) d.textContent = {omakase: 'あなたの80%くらい', shikkari: 'あなたと同じくらい（100%）', gachi: 'あなたより上手い（120%）'}[autoLv]; };
-    askYes('<b>オート</b>（自動で戦う。レインボーブロックも取れる）<small style="display:block;opacity:1">SKILL CHECK：あなたの腕前（どちらも直近' + SK_N + '回の平均・1秒あたりの点）<br>60秒アタック ' + (skList60().length ? Math.round(skList60().reduce((x, y) => x + y, 0) / skList60().length / 60).toLocaleString() : '—') + '・サバイバル ' + (skPpsE() ? Math.round(skPpsE()).toLocaleString() : '—') + ' → あなた <b>' + Math.round(skPps('avg')).toLocaleString() + '</b> 点/秒</small><div class="alv">' + LVH + '</div><small id="alvDesc" style="display:block;opacity:1"></small><div class="skipn"><button data-sn="-1">−</button><b id="skipNum">1</b><button data-sn="1">＋</button><button data-sn="99">最大</button></div><small id="skipCost"></small><label class="alose"><input type="checkbox" id="aLose"' + (autoLoseGo ? ' checked' : '') + '> 負けてもオートを続ける</label><small id="aLoseNote" style="display:block;opacity:1"></small><label class="alose aidle"><input type="checkbox" id="aIdle"> 放置で回す（アプリを閉じてもOK・1回 約' + Math.round(idleSec() / 60) + '分）</label>', () => {
+    askYes('<b>オート</b>（自動で戦う。レインボーブロックは取れない：自分で戦ったときだけ）<small style="display:block;opacity:1">SKILL CHECK：あなたの腕前（どちらも直近' + SK_N + '回の平均・1秒あたりの点）<br>60秒アタック ' + (skList60().length ? Math.round(skList60().reduce((x, y) => x + y, 0) / skList60().length / 60).toLocaleString() : '—') + '・サバイバル ' + (skPpsE() ? Math.round(skPpsE()).toLocaleString() : '—') + ' → あなた <b>' + Math.round(skPps('avg')).toLocaleString() + '</b> 点/秒</small><div class="alv">' + LVH + '</div><small id="alvDesc" style="display:block;opacity:1"></small><div class="skipn"><button data-sn="-1">−</button><b id="skipNum">1</b><button data-sn="1">＋</button><button data-sn="99">最大</button></div><small id="skipCost"></small><label class="alose"><input type="checkbox" id="aLose"' + (autoLoseGo ? ' checked' : '') + '> 負けてもオートを続ける</label><small id="aLoseNote" style="display:block;opacity:1"></small><label class="alose aidle"><input type="checkbox" id="aIdle"> 放置で回す（アプリを閉じてもOK・1回 約' + Math.round(idleSec() / 60) + '分）</label>', () => {
       if (stamNow() < autoCost(i)) { canPlayStage(i); return; }
       save('autolv', autoLv);
       if ($('aIdle') && $('aIdle').checked) { idleStart(i, autoN); return; }
