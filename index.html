@@ -8791,7 +8791,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.618';
+  const APP_VER = '0.9.619';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -9660,7 +9660,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const loadJ = (k, def) => { try { const v = JSON.parse(load(k, '')); return v == null ? def : v; } catch(e) { return def; } };
   const BOX_STEP = 10, BOX_GOLD = 50, BOX_TOP = 500, ITEM_MAX = 999, AZK_DAYS = 30;
   const itemMax = k => /^r_/.test(k) ? 99999 : ITEM_MAX;   // 2026-11-29 街の素材だけ 9,999 → 2026-12-06 本人「素材も99999に」
-  const boxCap = k => Math.min(BOX_TOP, 200 + BOX_STEP * (+load('boxx_' + k, '0') || 0));
+  // 2026-12-07 本人「キャラのボックスは最初から500、その先はゴールドで」：キャラは500から（上限1000）、装備は今のまま200から（上限500）
+  const BOX_BASE = {u: 500, g: 200}, BOX_TOPK = {u: 1000, g: BOX_TOP};
+  const boxTop = k => BOX_TOPK[k] || BOX_TOP;
+  const boxCap = k => Math.min(boxTop(k), (BOX_BASE[k] || 200) + BOX_STEP * (+load('boxx_' + k, '0') || 0));
   let azk = loadJ('azk', []); if (!Array.isArray(azk)) azk = [];
   const saveAzk = () => setTimeout(() => save('azk', JSON.stringify(azk)), 0);
   { const n = azk.length; azk = azk.filter(a => a && Date.now() - a.at < AZK_DAYS * 864e5); if (azk.length !== n) saveAzk(); }
@@ -11001,7 +11004,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   let units = loadJ('units', null);
   function saveUnits(){ save('units', JSON.stringify(units)); try { dexSync(); } catch(_) {} }
   // ===== ボックスの上限とあずかり所（2026-11-28 本人「ボックスそれぞれの上限はあった方が良いよね」→ キャラ200・装備200・素材1種999、あふれたら「あずかり所」）
-  //   キャラ・装備はゴールド50で+10（最大500）。あずかり所は30日で消える。空けてから受け取る
+  //   キャラは500から・装備は200から、ゴールド50で+10（キャラは最大1000・装備は最大500）。あずかり所は30日で消える。空けてから受け取る
   function newUnit(ci, lv, exp){ const u = {u: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), id: ALLC[ci].id, lv: lv || 1, exp: exp || 0};
     if (typeof units !== 'undefined' && Array.isArray(units) && units.length >= boxCap('u')) { azk.push({t: 'u', u, at: Date.now()}); saveAzk(); azkNote('キャラのボックス'); return u; }
     units.push(u); return u; }
@@ -15024,7 +15027,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   function openBox(tab, pick){ audio(); if (tab) boxTab = tab; boxPick = pick || null; boxPage = 0; boxSel = null; boxSlot = -1; boxPut = null; boxDetail = null; $('box').classList.remove('hidden'); drawBox(); }
   const openDetail = (uid, tab) => { { const ru = unitOf(uid); if (ru && ru.rent) { toast('借りているキャラ（' + (ru.rent.name || '？') + 'さんから・成長しない）'); return; } } boxDetail = uid; detTab = tab || 'info'; matPage = 0; matF = 'all'; feedSel.clear(); lbSel.clear(); boxSel = null; boxSlot = -1; drawBox(); $('boxBody').scrollTop = 0; };
   function boxCapHTML(){ azkNorm(); const u = units.length, cu = boxCap('u'), g = gear.length, cg = boxCap('g'), az = azk.length;
-    const row = (n, a, c, k) => '<div class="bcap"><span>' + n + ' <b' + (a >= c ? ' class="full"' : '') + '>' + a + ' / ' + c + '</b></span>' + (c < BOX_TOP ? '<button data-boxx="' + k + '">＋' + BOX_STEP + '<small>' + '<img src="' + gImg('coin_gold') + '" alt="">' + BOX_GOLD + '</small></button>' : '<small>最大</small>') + '</div>';
+    const row = (n, a, c, k) => '<div class="bcap"><span>' + n + ' <b' + (a >= c ? ' class="full"' : '') + '>' + a + ' / ' + c + '</b></span>' + (c < boxTop(k) ? '<button data-boxx="' + k + '">＋' + BOX_STEP + '<small>' + '<img src="' + gImg('coin_gold') + '" alt="">' + BOX_GOLD + '</small></button>' : '<small>最大</small>') + '</div>';
     return '<section class="bcaps">' + row('キャラ', u, cu, 'u') + row('装備', g, cg, 'g') + (az ? '<button class="azkbtn" data-azk="open">' + ic('box') + ' あずかり所 ' + az + '件<small>ボックスを空けて受け取ってね（30日まで）</small></button>' : '') +
       (azkOpen && az ? '<div class="azkl">' + azkNorm().map((a, i) => '<div>' + azkName(a) + '<small>あと' + Math.max(0, Math.ceil((a.at + AZK_DAYS * 864e5 - Date.now()) / 864e5)) + '日</small><button data-azk="' + i + '">受け取る</button></div>').join('') + '<button data-azk="all">まとめて受け取る</button></div>' : '') + '</section>'; }
   let azkOpen = false;
@@ -15362,7 +15365,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     playClip(id, 'me');
   }
   $('boxBody').addEventListener('click', e => {
-    const x = e.target.closest('[data-boxx]'); if (x) { e.stopPropagation(); const k = x.dataset.boxx; if (boxCap(k) >= BOX_TOP) return;
+    const x = e.target.closest('[data-boxx]'); if (x) { e.stopPropagation(); const k = x.dataset.boxx; if (boxCap(k) >= boxTop(k)) return;
       payAsk('ゴールド ' + BOX_GOLD + ' で、' + (k === 'u' ? 'キャラ' : '装備') + 'のボックスを' + BOX_STEP + 'ふやしますか？（' + boxCap(k) + ' → ' + (boxCap(k) + BOX_STEP) + '）', async () => { if (!(await spendGold(BOX_GOLD, 'box-' + k))) return; save('boxx_' + k, String((+load('boxx_' + k, '0') || 0) + 1)); refreshCoins(); toast('ボックスが ' + boxCap(k) + ' になりました'); drawBox(); }); return; }
     const z = e.target.closest('[data-azk]'); if (!z) return; e.stopPropagation(); const v = z.dataset.azk;
     if (v === 'open') { azkOpen = !azkOpen; drawBox(); return; }
