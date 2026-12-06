@@ -1400,6 +1400,7 @@ body.on-menu .battlemain{opacity:0;}
   #idleChip{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 120px);z-index:9650;border:2px solid #a98bff;border-radius:14px;padding:5px 12px;font:inherit;font-weight:900;font-size:12.5px;color:#fff;background:rgba(30,14,60,.92);text-align:left} #idleChip small{display:block;font-size:10.5px;color:#d9ccff;font-weight:700} #idleChip[hidden]{display:none} .aidle{margin-top:6px;color:#d9ccff} #skipRes .srcol{flex-direction:column;align-items:flex-start;gap:4px} #skipRes .srcol b{text-align:left}
   #nagaraBar{position:fixed;z-index:9500;transform:translateY(-50%);display:flex;gap:6px;align-items:center} #nagaraBar[hidden],#nagaraChip[hidden]{display:none} #nagaraBar button{display:flex;flex-direction:row;align-items:center;gap:4px;border:2px solid #ffd34d;border-radius:12px;padding:5px 10px;font:inherit;font-weight:900;font-size:13px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.35);color:#ffe9a8;background:rgba(20,8,40,.85);line-height:1.1} #nagaraBar .ic{width:22px;height:22px}
   /* 2026-12-06 本人「固定タブとかぶるのでボタン押せない」：ボックスでは画面の下に出し、一覧の下に余白をとる（街は下に建てる一覧が出るので上のまま） */
+  .cookbtns{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:46%} .cookbtns button{flex:1 1 auto}
   #nagaraChip.bot{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 16px)} body.ngbot #boxBody{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
   #nagaraChip{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 50px);z-index:9700;border:2px solid #ffd34d;border-radius:999px;padding:6px 16px;font:inherit;font-weight:900;font-size:13px;color:#fff;background:rgba(20,8,40,.92);box-shadow:0 4px 14px rgba(0,0,0,.4);white-space:nowrap;max-width:calc(100vw - 20px)} #nagaraChip small{display:block;font-size:10.5px;color:#ffe9a8;font-weight:700}
   .autorep{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);z-index:9600;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:rgba(20,8,40,.92);border:2px solid #ffd24a;color:#fff;font-size:14px;font-weight:800;white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.5);}
@@ -8733,7 +8734,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.577';
+  const APP_VER = '0.9.578';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -13647,9 +13648,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if ((t = q('data-twup'))) { delete t.dataset.ok; if (!tCanPay(x.b, x.lv + 1) || isBuilding(x) || twNoRoom(townSel)) return; if (!twCanStart()) return toast(twBusyMsg()); const rm = twRoom && twRoom[townSel]; if (rm && rm.ok && Number.isInteger(rm.x)) { x.x = rm.x; x.z = rm.z; } townClaimQuiet(); tPay(x.b, x.lv + 1); x.lv++; x.done = now + buildMs(x.lv); saveTown(); toast('🔨 Lv' + x.lv + 'に工事を始めました'); drawTown(); return; }
     if ((t = q('data-petget'))) { const pt = PETS.find(p => p.k === t.dataset.petget); if (!pt || town.pets && town.pets[pt.k] || tcN() < pt.sv || meatN() < petAdoptMeat) return;
       return twAsk(pt.n + 'をお迎えしますか？', '街コイン ' + pt.sv.toLocaleString() + '・肉×' + petAdoptMeat, () => { if (tcN() < pt.sv || meatN() < petAdoptMeat) return; addTc(-pt.sv); useMeat(petAdoptMeat); town.pets = town.pets || {}; town.pets[pt.k] = 1; saveTown(); toast(pt.n + 'をお迎えしました！'); msgLog('get', '🐾 ペット：' + pt.n + 'をお迎えしました'); drawTown(); }); }
-    if ((t = q('data-cook'))) { const f = FOOD.find(v => v[0] === t.dataset.cook); if (!f) return; const [k, n, st, m, g, tc] = f;
-      if (restLv() < g) return; if (meatN() < m || tcN() < tc) { toast('肉×' + m + 'と街コイン' + tc.toLocaleString() + 'がいります'); return; }
-      return twAsk(n + 'を作りますか？（スタミナ+' + st + '）', '肉×' + m + '・街コイン ' + tc.toLocaleString(), () => { if (meatN() < m || tcN() < tc) return; useMeat(m); addTc(-tc); giveItem(k, 1); saveInv(); toast(n + 'ができた！（ストーリーの⚡から食べられます）'); drawTown(); }); }
+    if ((t = q('data-cook'))) { const [ck, cq] = t.dataset.cook.split(':'), f = FOOD.find(v => v[0] === ck); if (!f) return; const [k, n, st, m, g, tc] = f;
+      // 2026-12-06 本人「肉料理まとめて作る機能」：1個・10個・作れるだけ
+      if (restLv() < g) return; const mx = cookMax(m, tc), c = cq === 'max' ? mx : Math.min(+cq || 1, mx);
+      if (c < 1) { toast('肉×' + m + 'と街コイン' + tc.toLocaleString() + 'がいります'); return; }
+      return twAsk(n + 'を' + c + '個作りますか？（1個でスタミナ+' + st + '）', '肉×' + (m * c).toLocaleString() + '・街コイン ' + (tc * c).toLocaleString(), () => { if (cookMax(m, tc) < c) return; useMeat(m * c); addTc(-tc * c); giveItem(k, c); saveInv(); toast(n + 'が' + c + '個できた！（ストーリーの⚡から食べられます）'); drawTown(); }); }
     if ((t = q('data-petfeed'))) { const pt = PETS.find(p => p.k === t.dataset.petfeed), lv = town.pets && town.pets[pt.k]; if (!lv || lv >= petMaxNow()) return;
       const mg = petMinG(lv), mn = petMeat(lv), tc = petTc(lv), fed = petFedToday(pt.k), gc = fed ? petGold(lv) : 0, af = petAff(pt.k), nd = petNeed(lv);
       if (meatN(mg) < mn) { toast('肉が' + mn + '個いります'); return; } if (tcN() < tc) { toast('街コインが' + tc.toLocaleString() + 'いります'); return; }
@@ -13699,7 +13702,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   function cookHTML(){ const RL = restLv();
     return '<h5>肉料理を作る <small>ストーリーの⚡（スタミナ回復）から食べられる・レストランのLvで作れる料理が増える</small></h5><div class="petlist">' + FOOD.map(([k, n, st, m, g, tc]) =>
       '<div class="petrow' + (RL >= g ? ' on' : ' lock') + '">' + ic('meat') + '<div><b>' + n + ' <span>スタミナ+' + st + '</span></b><small>肉×' + m + '・' + ic('tc') + tc.toLocaleString() + '　持っている ' + own(k) + '個</small></div>' +
-      (RL >= g ? '<button data-cook="' + k + '"' + (meatN() >= m && tcN() >= tc ? '' : ' disabled') + '>作る</button>' : '<em>レストラン<br>Lv' + g + 'で</em>') + '</div>').join('') + '</div>'; }
+      (RL >= g ? '<span class="cookbtns">' + [['1', '1個'], ['10', '10個'], ['max', '作れるだけ' + (cookMax(m, tc) > 0 ? '(' + cookMax(m, tc) + ')' : '')]].map(([q, l]) => '<button data-cook="' + k + ':' + q + '"' + (cookMax(m, tc) >= (q === '10' ? 10 : 1) ? '' : ' disabled') + '>' + l + '</button>').join('') + '</span>' : '<em>レストラン<br>Lv' + g + 'で</em>') + '</div>').join('') + '</div>'; }
+  const cookMax = (m, tc) => Math.max(0, Math.min(Math.floor(meatN() / m), tc ? Math.floor(tcN() / tc) : 1e9));
   function petHTML(L){
     const ps = town.pets || {};
     return '<h5>ペット <small>肉 ' + meatN() + '（ハンター協会で取れる）・ごはんは1日1回でなつき度+1（2回目からはゴールド）・なつき度がたまるとLvアップ・第1章はLv' + petMaxNow() + 'まで・街の効果は全部のペットが効く</small></h5><div class="petlist">' + PETS.filter(p => !p.ant || ps[p.k]).map(p => {
