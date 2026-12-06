@@ -168,7 +168,7 @@ function tex(url, paper){ if (typeof url !== 'string') return url; const key = u
       // 2026-11-30 本人「図書館をクリックすると商店になる」：タップの当たりを、絵が描かれているところだけにする（透明なところは後ろの建物へ）
       const MS = 48, mk = document.createElement('canvas'); mk.width = mk.height = MS; const mg = mk.getContext('2d'); mg.drawImage(im, 0, 0, MS, MS); const md = mg.getImageData(0, 0, MS, MS).data, mask = new Uint8Array(MS * MS); for (let i = 0; i < MS * MS; i++) mask[i] = md[i * 4 + 3] > 60 ? 1 : 0; t.userData.mask = mask; t.userData.ms = MS; } catch (_) {} };
   im.onerror = () => { const fb = TEX_FB[url] || (/\/quarry_\d/.test(url) ? url.replace('quarry_', 'iron_') : null); /* 採石場の絵がとどくまで製鉄所の絵 */ if (fb && im.src.indexOf(fb) < 0) im.src = fb; }; im.src = url; return TEX[key] = t; }
-const TEX_FB = {'img/town3d/office.webp': 'img/town3d/house_2.webp'};   // 管理事務所の絵がとどくまでは民家の絵
+const TEX_FB = {'img/town3d/office.webp': 'img/town3d/house_2.webp', 'img/town3d/mike_shop.webp': 'img/town3d/casino_2.webp', 'img/town3d/smith.webp': 'img/town3d/iron_3.webp'};   // ミケの店・鍛冶屋の絵がとどくまでは、にた建物の絵   // 管理事務所の絵がとどくまでは民家の絵
 const radial = (c0, c1) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); const gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, c0); gr.addColorStop(1, c1); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); };
 const shadowM = bend(new THREE.MeshBasicMaterial({map: radial('rgba(0,0,0,.4)', 'rgba(0,0,0,0)'), transparent: true, depthWrite: false}));
 const GY = .6;
@@ -251,6 +251,14 @@ function addOffice(x, z){ const s = 3, o = {kind: 'ofc', cx: x, cz: z, w: s, d: 
   o.spr = billboard('img/town3d/office.webp', x + s / 2, z + s * .78, s * 1.5, {sw: .62, kind: 'bld', plot: 'office'}); o.spr.tag = '管理事務所'; o.spr.o = o;
   claim(o); office = o; return o; }
 function delOffice(){ if (!office) return; unclaim(office); unbill(office.spr); office = null; }
+// 2026-12-06 本人「ミケと鍛冶屋をマップ内に。LVなし・運営キャラなし（ミケとドワーフがいるから）。最初から建っている。初期位置は任せるが、移動できる」
+//   管理事務所と同じ：3×3・島に1つずつ・なくせない・うごかすのは無料。タップでミケの店／鍛冶屋の画面
+const FIXB = {mkt: {img: 'img/town3d/mike_shop.webp', tag: 'ミケの店'}, forge: {img: 'img/town3d/smith.webp', tag: '鍛冶屋'}};
+const fixed = {};
+function addFix(k, x, z){ const s = 3, o = {kind: 'ofc', fk: k, cx: x, cz: z, w: s, d: s};
+  o.spr = billboard(FIXB[k].img, x + s / 2, z + s * .78, s * 1.5, {sw: .62, kind: 'bld', plot: 'fix:' + k}); o.spr.tag = FIXB[k].tag; o.spr.o = o;
+  claim(o); fixed[k] = o; return o; }
+function delFix(k){ const o = fixed[k]; if (!o) return; unclaim(o); unbill(o.spr); delete fixed[k]; }
 function delBld(o){ unclaim(o); unbill(o.spr); blds.splice(blds.indexOf(o), 1); }
 // 次のレベルの広さが空いているか（2026-11-26 本人「A：まわりを空けてね と出てレベルアップできない」）
 // 広がるのは左右と奥。手前（道のある側）はそのまま
@@ -299,7 +307,7 @@ function defaultRoad(hx, hz, s){
 function build(D, mapIdx){
   DATA = D; M = MAPS[mapIdx] || MAPS[0];
   if (world) { scene.remove(world); sprites.slice().forEach(unbill); walkers.forEach(w => w.el && w.el.remove()); walkers.length = 0; decoS.length = 0; blds.length = 0; document.querySelectorAll('.tag').forEach(e => e.remove()); }
-  occ.clear(); office = null; world = new THREE.Group(); scene.add(world);
+  occ.clear(); office = null; Object.keys(fixed).forEach(k => delete fixed[k]); world = new THREE.Group(); scene.add(world);
   const u = seaM.uniforms; u.base.value = M.base; u.amp.value.set(...M.amp); u.fr.value.set(...M.fr); u.ph.value.set(...M.ph);
   const sTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const s2 = c.getContext('2d'); s2.fillStyle = '#f2dfa4'; s2.fillRect(0, 0, 256, 256); for (let i = 0; i < 1500; i++) { s2.fillStyle = rnd() < .5 ? 'rgba(200,170,110,.25)' : 'rgba(255,250,220,.4)'; s2.fillRect(rnd() * 256, rnd() * 256, 2, 2); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(.25, .25); return t; })();
   const top = new THREE.Mesh(new THREE.ExtrudeGeometry(shapeOf(0), {depth: 1, bevelEnabled: true, bevelThickness: .35, bevelSize: .4, bevelSegments: 4, curveSegments: 1}), [lam({map: grassT}), lam({color: 0x9b7048})]);
@@ -328,6 +336,8 @@ function build(D, mapIdx){
   D.plots.forEach((p, i) => { if (p && p.t === 'bld' && p !== hp) put(i, p); });
   { const o = D.office; if (o && typeof o.x === 'number' && rectFree(o.x, o.z, 3, 3)) addOffice(o.x, o.z);
     else { const h = blds[0], sp = findSpot(3, 3, h ? h.cx + h.w + 2.5 : M.home[0] + 4, h ? h.cz + h.d / 2 : M.home[1]); if (sp) { addOffice(sp[0], sp[1]); moved = true; } } }
+  Object.keys(FIXB).forEach((k, n) => { const o = (D.fix || {})[k]; if (o && typeof o.x === 'number' && rectFree(o.x, o.z, 3, 3)) { addFix(k, o.x, o.z); return; }
+    const h = blds[0], sp = findSpot(3, 3, h ? h.cx - 4 - n * 4 : M.home[0] - 4 - n * 4, h ? h.cz + h.d + 1.5 : M.home[1] + 4); if (sp) { addFix(k, sp[0], sp[1]); moved = true; } });   // はじめは家の左手前に並べる
   drawRoads();
   // 住人
   const h0 = blds[0]; D.walkers.forEach(w => { let x, z, k = 0; const hx = h0 ? h0.cx + h0.w / 2 : M.home[0], hz = h0 ? h0.cz + h0.d + 1 : M.home[1]; do { x = hx + (rnd() - .5) * 16; z = hz + (rnd() - .5) * 16; } while (!free(x, z) && ++k < 300);
@@ -336,7 +346,7 @@ function build(D, mapIdx){
   return moved;
 }
 // 場所を決めた・置きなおしたら、ゲームに保存してもらう（お金はかからない）
-const saveLayout = () => req('layout', {pos: blds.map(o => ({i: o.i, x: o.cx, z: o.cz})), office: office ? {x: office.cx, z: office.cz} : null, deco: decoS.map(s => s.d), roads: [...roads]}).then(() => send({type: 'room', room: roomAll()}));
+const saveLayout = () => req('layout', {pos: blds.map(o => ({i: o.i, x: o.cx, z: o.cz})), office: office ? {x: office.cx, z: office.cz} : null, fix: Object.fromEntries(Object.keys(fixed).map(k => [k, {x: fixed[k].cx, z: fixed[k].cz}])), deco: decoS.map(s => s.d), roads: [...roads]}).then(() => send({type: 'room', room: roomAll()}));
 const free = (x, z) => { if (!inIsland(x, z, .8)) return false; if (onRiver(x, z)) return onBridge(x, z); return !occ.has(ck(Math.floor(x), Math.floor(z))); };
 function pickT(w){ for (let i = 0; i < 30; i++) { const x = w.x + (rnd() - .5) * 10, z = w.z + (rnd() - .5) * 10; let ok = free(x, z); for (let k = 1; ok && k <= 14; k++) ok = free(w.x + (x - w.x) * k / 14, w.z + (z - w.z) * k / 14); if (ok) { w.tx = x; w.tz = z; return; } } w.wait = 1; }
 const SAY = ['いい天気！', 'お店に行こうかな', 'ふぁ〜', 'パズルしたい！', '♪', 'こんにちは！', 'いい街だね', 'がんばるぞ！', '木がふえたね'];
@@ -505,7 +515,7 @@ async function editTap(cx, cy){
     const br = decoS.find(s => s.kind === 'bridge' && Math.hypot(s.x - x, s.z - z) < 1.6);
     if (br || (here && here.kind === 'deco')) { const s = br || here.s, r = await req('unplace', {d: s.d}); if (!r.ok) return toast(r.msg || 'できませんでした'); delDeco(s); send({type: 'room', room: roomAll()}); return; }
     if (here && here.kind === 'bld') return toast('建物は、建物をタップした画面の「こわす」でなくせます');
-    if (here && here.kind === 'ofc') return toast('管理事務所はなくせません（うごかすのは無料）');
+    if (here && here.kind === 'ofc') return toast((here.fk ? FIXB[here.fk].tag : '管理事務所') + 'はなくせません（うごかすのは無料）');
     const k = ck(ix, iz); if (roads.has(k)) { roads.delete(k); const r = await req('roads', {list: [...roads], add: 0}); if (!r.ok) { roads.add(k); return toast(r.msg || 'できませんでした'); } drawRoads(); send({type: 'room', room: roomAll()}); }
     return; }
   if (tool === 'road') return;                                // 道は押した・なぞったところ（下の paintRoad）
@@ -538,9 +548,9 @@ function lpBack(){ if (!lp) return; lp.s.grp.position.set(lp.x0, GY, lp.z0); lp.
 async function lpEnd(){ const L = lp; lp = null; ghost.visible = false; const o = L.o, {nx, nz} = L;
   if (nx === o.cx && nz === o.cz) { lp = L; lpBack(); lp = null; return; }
   if (!rectFree(nx, nz, o.w, o.d, o)) { lp = L; lpBack(); lp = null; return toast('ここには置けません（川・道・ほかのものと重なる）'); }
-  const isB = o.kind === 'bld', isO = o.kind === 'ofc', s = L.s, r = isO ? await req('moveO', {x: nx, z: nz}) : isB ? await req('moveB', {i: o.i, x: nx, z: nz}) : await req('move', {d: s.d, to: {k: s.d.k, x: nx, z: nz}});
+  const isB = o.kind === 'bld', isO = o.kind === 'ofc', s = L.s, r = isO ? await req(o.fk ? 'moveF' : 'moveO', {k: o.fk, x: nx, z: nz}) : isB ? await req('moveB', {i: o.i, x: nx, z: nz}) : await req('move', {d: s.d, to: {k: s.d.k, x: nx, z: nz}});
   if (!r.ok) { lp = L; lpBack(); lp = null; return toast(r.msg || 'お金が足りません'); }
-  if (isO) { delOffice(); addOffice(nx, nz); } else if (isB) { const p = Object.assign({}, o.p, {x: nx, z: nz}); delBld(o); addBld(o.i, p); } else { delDeco(s); addDeco({k: s.d.k, x: nx, z: nz}); }
+  if (isO) { if (o.fk) { delFix(o.fk); addFix(o.fk, nx, nz); } else { delOffice(); addOffice(nx, nz); } } else if (isB) { const p = Object.assign({}, o.p, {x: nx, z: nz}); delBld(o); addBld(o.i, p); } else { delDeco(s); addDeco({k: s.d.k, x: nx, z: nz}); }
   setCoins(r.coins); send({type: 'room', room: roomAll()}); }
 let painted = 0;
 async function paintRoad(cx, cy, end){
@@ -581,6 +591,7 @@ function tap(cx, cy){
   sprites.forEach(s => { delete s.__hm; });
   if (!best) { const [x, z] = groundAt(cx, cy), o = occ.get(ck(Math.floor(x), Math.floor(z))); if (o && (o.kind === 'bld' || o.kind === 'ofc')) best = o.spr; }
   if (best && best.plot === 'office') return send({type: 'office'});
+  if (best && typeof best.plot === 'string' && best.plot.startsWith('fix:')) return send({type: 'fix', k: best.plot.slice(4)});
   if (best) send({type: 'tap', i: best.plot, room: roomAll()});
 }
 el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0;
