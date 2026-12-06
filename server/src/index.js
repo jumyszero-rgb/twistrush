@@ -796,7 +796,8 @@ async function api(env, req, url) {
   if (p === '/api/pay/portal' && M === 'POST') {     // 月パス（サブスク）の確認・解約：Stripe のページへ
     if (!env.STRIPE_SECRET_KEY) return fail(env, req, '準備中です', 503);
     const e = await entsOf(env, me.id); if (!e.customer) return fail(env, req, '契約が見つかりません', 404);
-    const r = await stripe(env, 'billing_portal/sessions', { customer: e.customer, return_url: payOrigin(env, req) + '/' });
+    const pb = await req.json().catch(() => ({}));
+    const r = await stripe(env, 'billing_portal/sessions', { customer: e.customer, return_url: payOrigin(env, req) + '/', locale: pb.lang === 'en' ? 'en' : 'ja' });
     return r.url ? json(env, req, { url: r.url }) : fail(env, req, 'Stripe のページを開けませんでした', 502);
   }
   // 先月の順位のごほうび（見る・受け取る）
@@ -1036,21 +1037,21 @@ async function dmRewards(env, player) {
 // 値段と中身はサーバーが決める（ゲームから送られた値段は使わない）。秘密の鍵は Cloudflare の設定に入れる（STRIPE_SECRET_KEY・STRIPE_WEBHOOK_SECRET）
 // ゴールドはサーバーの財布へ（購入から180日）。初回パックのアイテムは「受け取り待ち」にして、ゲームが受け取る。月パス・広告削除はサーバーが覚える
 const PAY_SKU = {
-  gold300:   { name: 'ゴールドコイン 300枚',    yen: 300,   gold: 300 },
-  gold1050:  { name: 'ゴールドコイン 1,050枚',  yen: 1000,  gold: 1050 },
-  gold3200:  { name: 'ゴールドコイン 3,200枚',  yen: 3000,  gold: 3200 },
-  gold5500:  { name: 'ゴールドコイン 5,500枚',  yen: 5000,  gold: 5500 },
-  gold11500: { name: 'ゴールドコイン 11,500枚', yen: 10000, gold: 11500 },
-  first:     { name: '初回限定パック', yen: 480, once: 'first', items: { gticket_hi: 2, gticket: 10, stampot: 3 } },
+  gold300:   { name: 'ゴールドコイン 300枚', en: '300 Gold Coins',    yen: 300,   gold: 300 },
+  gold1050:  { name: 'ゴールドコイン 1,050枚', en: '1,050 Gold Coins',  yen: 1000,  gold: 1050 },
+  gold3200:  { name: 'ゴールドコイン 3,200枚', en: '3,200 Gold Coins',  yen: 3000,  gold: 3200 },
+  gold5500:  { name: 'ゴールドコイン 5,500枚', en: '5,500 Gold Coins',  yen: 5000,  gold: 5500 },
+  gold11500: { name: 'ゴールドコイン 11,500枚', en: '11,500 Gold Coins', yen: 10000, gold: 11500 },
+  first:     { name: '初回限定パック', en: 'First-Time Pack', yen: 480, once: 'first', items: { gticket_hi: 2, gticket: 10, stampot: 3 } },
   // 2026-11-26 本人「課金しやすいように・全部入れて」：困ったときだけ出すセット（中身と値段は先に見せる）。onceSku＝1人1回（purchases で確かめる）
-  evofirst:  { name: 'はじめての進化パック', yen: 480, onceSku: true, items: { evo_c: 10, evo_g: 3, gticket: 5 } },
-  evoset:    { name: '進化素材セット', yen: 980, items: { evo_c: 10, evo_g: 5 } },
-  bossset:   { name: 'ボス攻略セット', yen: 480, items: { gticket_hi: 1, bomb: 3, slow: 3 } },
-  stamset:   { name: 'スタミナセット', yen: 300, items: { stampot: 4, gticket: 2 } },
+  evofirst:  { name: 'はじめての進化パック', en: 'First Evolution Pack', yen: 480, onceSku: true, items: { evo_c: 10, evo_g: 3, gticket: 5 } },
+  evoset:    { name: '進化素材セット', en: 'Evolution Material Set', yen: 980, items: { evo_c: 10, evo_g: 5 } },
+  bossset:   { name: 'ボス攻略セット', en: 'Boss Battle Set', yen: 480, items: { gticket_hi: 1, bomb: 3, slow: 3 } },
+  stamset:   { name: 'スタミナセット', en: 'Stamina Set', yen: 300, items: { stampot: 4, gticket: 2 } },
   // noads（広告削除・買い切り）は 2026-11-18 に販売終了。月パスの特典「広告なし」に（前に買った人の記録 ents.noads はそのまま）
   // 2026-11-19 本人：パスは シルバー（980円）・ゴールド（4,980円）。どちらも毎月自動更新。シルバー→ゴールドはアップグレードだけ（両方は持てない）
-  pass:      { name: 'シルバーパス（毎月自動更新）', yen: 980, sub: true, tier: 'silver' },
-  gold:      { name: 'ゴールドパス（毎月自動更新）', yen: 4980, sub: true, tier: 'gold' },
+  pass:      { name: 'シルバーパス（毎月自動更新）', en: 'Silver Pass (renews monthly)', yen: 980, sub: true, tier: 'silver' },
+  gold:      { name: 'ゴールドパス（毎月自動更新）', en: 'Gold Pass (renews monthly)', yen: 4980, sub: true, tier: 'gold' },
 };
 const PASS_RANK = { silver: 1, gold: 2 };
 const passTierOf = e => e.pass_until > nowSec() ? (e.pass_tier || 'silver') : '';
@@ -1121,17 +1122,18 @@ async function payCheckout(env, req, me) {
   if (lim.cap && lim.spent + it.yen - credit > lim.cap) return json(env, req, { error: '今月の購入の上限（' + lim.cap.toLocaleString() + '円）をこえるため購入できません。今月はあと ' + Math.max(0, lim.cap - lim.spent).toLocaleString() + '円 まで購入できます', need: 'cap' }, 402);
   const o = payOrigin(env, req), md = { account: me.id, sku };
   if (credit > 0 && e.pass_sub) md.up_from = e.pass_sub;
-  const price = { currency: 'jpy', unit_amount: it.yen, product_data: { name: it.name } };
+  const en = b.lang === 'en';   // 英語版から来たら、Stripe の画面も英語で
+  const price = { currency: 'jpy', unit_amount: it.yen, product_data: { name: en && it.en ? it.en : it.name } };
   if (it.sub) price.recurring = { interval: 'month' };
   const params = {
-    mode: it.sub ? 'subscription' : 'payment', locale: 'ja', client_reference_id: me.id, metadata: md,
+    mode: it.sub ? 'subscription' : 'payment', locale: en ? 'en' : 'ja', client_reference_id: me.id, metadata: md,
     'line_items[0][quantity]': 1, success_url: o + '/?pay=ok', cancel_url: o + '/?pay=cancel',
   };
   Object.keys(price).forEach(k => { params['line_items[0][price_data][' + k + ']'] = price[k]; });
   if (it.sub) params.subscription_data = { metadata: md }; else params.payment_intent_data = { metadata: md };
   if (e.customer) params.customer = e.customer; else if (!it.sub) params.customer_creation = 'always';
   if (credit > 0) {
-    const cp = await stripe(env, 'coupons', { amount_off: credit, currency: 'jpy', duration: 'once', max_redemptions: 1, name: 'シルバーパスの残り日数ぶん' });
+    const cp = await stripe(env, 'coupons', { amount_off: credit, currency: 'jpy', duration: 'once', max_redemptions: 1, name: en ? 'Silver Pass remaining days' : 'シルバーパスの残り日数ぶん' });
     if (!cp.id) return fail(env, req, '割引を作れませんでした' + (cp.error && cp.error.message ? '（' + cp.error.message + '）' : ''), 502);
     params['discounts[0][coupon]'] = cp.id;
   }
