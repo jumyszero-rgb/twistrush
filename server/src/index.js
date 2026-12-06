@@ -342,7 +342,10 @@ async function addGold(env, id, source, amount, reason, ref) {
 //     ニャンコインはお金では買えず、ガチャ・強化・鍛冶屋には使えない
 //   ・1日に預けられるのは5個まで（取り消しても数える）。有料のもの・レベル20未満はゲームの側で止める
 const MK_PER_DAY = 5, MK_FEE = 0.1, MK_SHELF_DAYS = 7, MK_ACTIVE_MAX = 30, MK_SELL_DAY = 100;
-const MK_NYAN_T = 1794912351;   // ニャンコインに変えた時刻：これより前に預けたもの（ゴールドの値段）は売れ残りとして戻す
+const MK_NYAN_T = 1794912351;
+// 2026-12-06 本人「ニャンコインをマチコイン（街コイン）に。通貨価値は計算して反映」：1ニャンコイン＝50街コイン。これより前に預けた品は売れ残りとして戻す
+//   サーバーの残高（nyan 表）は「ミケの店に預けている街コイン」。ゲームの街コインとは deposit / withdraw で行き来する
+const MK_TC_T = 1796515910, MK_TC_X = 50;   // ニャンコインに変えた時刻：これより前に預けたもの（ゴールドの値段）は売れ残りとして戻す
 const MK_WPN_G = n => n <= 12 ? 0 : n <= 24 ? 1 : n <= 36 ? 2 : n <= 44 ? 3 : 4;   // W01〜W50 のグレード（N・R・SR・MR・LR）
 const MK_ARM_G = n => n <= 5 ? 0 : n <= 10 ? 1 : n <= 15 ? 2 : n <= 18 ? 3 : 4;   // 防具 A01〜A20・アクセ X01〜X20（2026-11-18）
 // 2026-12-04：あとから足した武器（W51〜W64）も預けられるように。グレードはゲームの装備表と同じ（0=N〜4=LR）。装備を足したらここにも足す
@@ -352,9 +355,12 @@ const MK_LG_OK = k => /^lg_W(3[7-9]|4\d|50)$/.test(k) || /^lg_[AX](19|20)$/.test
 const MK_W_BASE = [15, 40, 150, 500, 1500];
 const MK_FAM = ['metal', 'wood', 'beast', 'mech', 'polish', 'hide', 'cloth', 'gem', 'craft'];
 const MK_ATTR = ['fire', 'water', 'earth', 'wind', 'thunder', 'none', 'dark', 'light'];
-function mkPrice(item, plus, qty) {   // 預けたときの値段（ニャンコイン）。ゲームと同じ式
+// 2026-12-06 強化の値段：+1〜2＝100%・+3〜20＝80%・失敗で+0（ゲームと同じ）。平均でかかる強化石と街コインの1.5倍を足す
+const MK_WC = [100, 300, 1000, 3000, 8000], MK_ENH_ST = [7, 14, 28, 70, 175];
+function mkEnhCost(g, p) { let t = 0; for (let k = 0; k < Math.min(20, p); k++) { const r = k + 1 <= 2 ? 1 : 0.8, fee = Math.round(MK_WC[g] * 0.3 * (k + 1) / 10) * 10 * 10; t = (t + MK_ENH_ST[g] * MK_TC_X + fee) / r; } return t; }
+function mkPrice(item, plus, qty) {   // 預けたときの値段（街コイン）。ゲームと同じ式
   let m;
-  if ((m = /^w:([WAX])(\d{2,3})$/.exec(item))) { const g = MK_EQ_G(m[1], +m[2]); if (g < 0 || qty !== 1) return 0; return Math.round(MK_W_BASE[g] * Math.pow(1.2, Math.min(20, plus))); }
+  if ((m = /^w:([WAX])(\d{2,3})$/.exec(item))) { const g = MK_EQ_G(m[1], +m[2]); if (g < 0 || qty !== 1) return 0; return Math.round(MK_W_BASE[g] * MK_TC_X + 1.5 * mkEnhCost(g, plus)); }
   if (plus) return 0;
   let u = 0;
   if ((m = /^m_([a-z]+)_([0-4])$/.exec(item)) && MK_FAM.includes(m[1])) u = [4, 10, 30, 100, 300][+m[2]];
@@ -362,11 +368,16 @@ function mkPrice(item, plus, qty) {   // 預けたときの値段（ニャンコ
   else if ((m = /^enh_n_([0-4])$/.exec(item))) u = [7, 14, 28, 70, 175][+m[1]];
   else if ((m = /^enh_b_([0-4])$/.exec(item))) u = [70, 140, 280, 700, 1750][+m[1]];
   else if (MK_LG_OK(item)) u = 400;
-  return u * qty;
+  return u * MK_TC_X * qty;
 }
 const mkSellOf = (item, plus, qty) => { const u = mkPrice(item, plus, 1); return u ? Math.max(1, Math.floor(u / 2)) * qty : 0; };   // ミケに売る：半分（1個あたり最低1）
+async function mkConv(env, id) {   // 前のニャンコインの残高を、1回だけ50倍（街コイン）にする
+  const ins = await env.DB.prepare('INSERT OR IGNORE INTO ledger (account_id, source, delta, reason, ref, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, 'nyan', 0, 'tc:conv', 'tcconv-' + id, nowSec()).run();
+  if (ins.meta.changes) await env.DB.prepare('UPDATE nyan SET balance = balance * ? WHERE account_id = ?').bind(MK_TC_X, id).run();
+}
 async function nyanOf(env, id) { const r = await env.DB.prepare('SELECT balance FROM nyan WHERE account_id = ?').bind(id).first(); return r ? r.balance : 0; }
 async function nyanAdd(env, id, n, reason, ref) {   // 同じ ref は1回だけ
+  await mkConv(env, id);
   const t = nowSec();
   const ins = await env.DB.prepare('INSERT OR IGNORE INTO ledger (account_id, source, delta, reason, ref, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, 'nyan', n, reason, ref, t).run();
   if (!ins.meta.changes) return false;
@@ -374,23 +385,43 @@ async function nyanAdd(env, id, n, reason, ref) {   // 同じ ref は1回だけ
   return true;
 }
 const mkDayStart = t => Math.floor((t + TZ) / 86400) * 86400 - TZ;
-const mkPhase = (r, t, test) => r.status === 'sold' ? 'sold' : r.status !== 'on' ? r.status : (r.expires_at <= t || r.created_at < MK_NYAN_T) ? 'back' : (r.show_at > t && !test) ? 'wait' : 'on';
+const mkPhase = (r, t, test) => r.status === 'sold' ? 'sold' : r.status !== 'on' ? r.status : (r.expires_at <= t || r.created_at < MK_NYAN_T || r.created_at < MK_TC_T) ? 'back' : (r.show_at > t && !test) ? 'wait' : 'on';
 async function market(env, req, url, me) {
   const p = url.pathname, M = req.method, t = nowSec();
+  await mkConv(env, me.id);
   if (p === '/api/market/list' && M === 'GET') {   // 棚：並んでいるものを、ばらばらの順で
     const cat = url.searchParams.get('cat') === 'm' ? 'm' : 'w', g = url.searchParams.get('g');
-    const { results } = await env.DB.prepare("SELECT id, item, plus, qty, price FROM market WHERE status = 'on' AND show_at <= ? AND expires_at > ? AND created_at >= ? AND seller <> ? AND item " + (cat === 'w' ? "LIKE 'w:%'" : "NOT LIKE 'w:%'") + " ORDER BY RANDOM() LIMIT 300").bind(t, t, MK_NYAN_T, me.id).all();
+    const { results } = await env.DB.prepare("SELECT id, item, plus, qty, price FROM market WHERE status = 'on' AND show_at <= ? AND expires_at > ? AND created_at >= ? AND seller <> ? AND item " + (cat === 'w' ? "LIKE 'w:%'" : "NOT LIKE 'w:%'") + " ORDER BY RANDOM() LIMIT 300").bind(t, t, MK_TC_T, me.id).all();
     let rows = results || [];
     if (g != null && /^[0-4]$/.test(g)) rows = rows.filter(r => mkGrade(r.item) === +g);
     return json(env, req, { items: rows.slice(0, 40), nyan: await nyanOf(env, me.id) });
   }
   if (p === '/api/market/mine' && M === 'GET') {
-    const { results } = await env.DB.prepare("SELECT id, item, plus, qty, price, status, show_at, expires_at, sold_at FROM market WHERE seller = ? AND status IN ('on', 'sold') ORDER BY created_at DESC LIMIT 60").bind(me.id).all();
+    const { results } = await env.DB.prepare("SELECT id, item, plus, qty, price, status, show_at, expires_at, sold_at, created_at FROM market WHERE seller = ? AND status IN ('on', 'sold') ORDER BY created_at DESC LIMIT 60").bind(me.id).all();
     const c = await env.DB.prepare('SELECT COUNT(*) AS c FROM market WHERE seller = ? AND created_at >= ?').bind(me.id, mkDayStart(t)).first();
-    return json(env, req, { items: (results || []).map(r => ({ id: r.id, item: r.item, plus: r.plus, qty: r.qty, price: r.price, get: Math.floor(r.price * (1 - MK_FEE)), phase: mkPhase(r, t) })), today: c ? c.c : 0, perDay: MK_PER_DAY, nyan: await nyanOf(env, me.id) });
+    return json(env, req, { items: (results || []).map(r => { const x = r.created_at < MK_TC_T ? MK_TC_X : 1; return { id: r.id, item: r.item, plus: r.plus, qty: r.qty, price: r.price * x, get: Math.floor(r.price * (1 - MK_FEE)) * x, phase: mkPhase(r, t) }; }), today: c ? c.c : 0, perDay: MK_PER_DAY, nyan: await nyanOf(env, me.id) });
   }
   const b = await req.json().catch(() => ({}));
-  if (p === '/api/market/sell' && M === 'POST') {   // ミケに売る（その場でニャンコイン）
+  if (p === '/api/market/deposit' && M === 'POST') {   // 街コインを店に預ける（買う前に足りない分）
+    const n = Math.floor(Number(b.n) || 0), ref = String(b.ref || '');
+    if (!/^[A-Za-z0-9_-]{8,40}$/.test(ref)) return fail(env, req, 'ref が不正です');
+    if (!(n >= 1 && n <= 50000000)) return fail(env, req, '数が不正です');
+    await nyanAdd(env, me.id, n, 'tc:deposit', 'dp-' + ref);
+    return json(env, req, { ok: true, nyan: await nyanOf(env, me.id) });
+  }
+  if (p === '/api/market/withdraw' && M === 'POST') {   // 店にある街コインを全部ゲームにもどす
+    const ref = String(b.ref || '');
+    if (!/^[A-Za-z0-9_-]{8,40}$/.test(ref)) return fail(env, req, 'ref が不正です');
+    const old = await env.DB.prepare("SELECT delta FROM ledger WHERE account_id = ? AND ref = ? AND source = 'nyan'").bind(me.id, 'wd-' + ref).first();
+    if (old) return json(env, req, { ok: true, again: true, n: -old.delta, nyan: await nyanOf(env, me.id) });
+    const n = await nyanOf(env, me.id);
+    if (n <= 0) return json(env, req, { ok: true, n: 0, nyan: n });
+    const up = await env.DB.prepare('UPDATE nyan SET balance = balance - ? WHERE account_id = ? AND balance >= ?').bind(n, me.id, n).run();
+    if (!up.meta.changes) return json(env, req, { ok: true, n: 0, nyan: await nyanOf(env, me.id) });
+    await env.DB.prepare('INSERT OR IGNORE INTO ledger (account_id, source, delta, reason, ref, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(me.id, 'nyan', -n, 'tc:withdraw', 'wd-' + ref, t).run();
+    return json(env, req, { ok: true, n, nyan: await nyanOf(env, me.id) });
+  }
+  if (p === '/api/market/sell' && M === 'POST') {   // ミケに売る（その場で街コイン）
     const item = String(b.item || ''), plus = Math.floor(Number(b.plus) || 0), qty = Math.floor(Number(b.qty) || 1), ref = String(b.ref || '');
     if (!/^[A-Za-z0-9_-]{8,40}$/.test(ref)) return fail(env, req, 'ref が不正です');
     if (!(plus >= 0 && plus <= 999 && qty >= 1 && qty <= 99)) return fail(env, req, '数が不正です');
@@ -423,13 +454,13 @@ async function market(env, req, url, me) {
     const r = await env.DB.prepare('SELECT * FROM market WHERE id = ?').bind(id).first();
     if (r && r.buyer === me.id && (r.status === 'sold' || r.status === 'done')) return json(env, req, { ok: true, again: true, item: r.item, plus: r.plus, qty: r.qty, price: r.price, nyan: await nyanOf(env, me.id) });   // 返事が届かなかった買い物のやり直し
     if (!r || mkPhase(r, t) !== 'on' || r.seller === me.id) return json(env, req, { error: 'もう売れてしまいました', gone: true }, 409);
-    if ((await nyanOf(env, me.id)) < r.price) return json(env, req, { error: 'ニャンコインが足りません', nyan: await nyanOf(env, me.id) }, 402);
+    if ((await nyanOf(env, me.id)) < r.price) return json(env, req, { error: '街コインが足りません', nyan: await nyanOf(env, me.id) }, 402);
     const up = await env.DB.prepare("UPDATE market SET status = 'sold', buyer = ?, sold_at = ? WHERE id = ? AND status = 'on' AND seller <> ?").bind(me.id, t, id, me.id).run();
     if (!up.meta.changes) return json(env, req, { error: 'もう売れてしまいました', gone: true }, 409);
     const pay = await env.DB.prepare('UPDATE nyan SET balance = balance - ? WHERE account_id = ? AND balance >= ?').bind(r.price, me.id, r.price).run();
     if (!pay.meta.changes) {
       await env.DB.prepare("UPDATE market SET status = 'on', buyer = NULL, sold_at = NULL WHERE id = ?").bind(id).run();
-      return json(env, req, { error: 'ニャンコインが足りません', nyan: await nyanOf(env, me.id) }, 402);
+      return json(env, req, { error: '街コインが足りません', nyan: await nyanOf(env, me.id) }, 402);
     }
     await env.DB.prepare('INSERT OR IGNORE INTO ledger (account_id, source, delta, reason, ref, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(me.id, 'nyan', -r.price, 'market:buy', 'mkb-' + id, t).run();
     await nyanAdd(env, r.seller, Math.floor(r.price * (1 - MK_FEE)), 'market:sold', 'mks-' + id);
@@ -441,7 +472,7 @@ async function market(env, req, url, me) {
     if (!r) return fail(env, req, '見つかりません', 404);
     const ph = mkPhase(r, t);
     if (r.status === 'back' || r.status === 'done') return json(env, req, { error: '受け取り済みです', gone: true }, 409);
-    if (ph === 'sold') { await env.DB.prepare("UPDATE market SET status = 'done' WHERE id = ? AND status = 'sold'").bind(id).run(); return json(env, req, { ok: true, sold: true, get: r.created_at < MK_NYAN_T ? 0 : Math.floor(r.price * (1 - MK_FEE)), item: r.item, plus: r.plus, qty: r.qty, nyan: await nyanOf(env, me.id) }); }
+    if (ph === 'sold') { await env.DB.prepare("UPDATE market SET status = 'done' WHERE id = ? AND status = 'sold'").bind(id).run(); return json(env, req, { ok: true, sold: true, get: r.created_at < MK_NYAN_T ? 0 : Math.floor(r.price * (1 - MK_FEE)) * (r.created_at < MK_TC_T ? MK_TC_X : 1), item: r.item, plus: r.plus, qty: r.qty, nyan: await nyanOf(env, me.id) }); }
     if (ph === 'back' || (b.cancel && (ph === 'wait' || ph === 'on'))) {
       const up = await env.DB.prepare("UPDATE market SET status = 'back' WHERE id = ? AND status = 'on'").bind(id).run();
       if (!up.meta.changes) return json(env, req, { error: 'もう売れてしまいました', gone: true }, 409);
