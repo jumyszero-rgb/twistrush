@@ -8735,7 +8735,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.586';
+  const APP_VER = '0.9.587';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -9602,7 +9602,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const loadJ = (k, def) => { try { const v = JSON.parse(load(k, '')); return v == null ? def : v; } catch(e) { return def; } };
   const BOX_STEP = 10, BOX_GOLD = 50, BOX_TOP = 500, ITEM_MAX = 999, AZK_DAYS = 30;
-  const itemMax = k => /^r_/.test(k) ? 9999 : ITEM_MAX;   // 2026-11-29 街の素材だけ 9,999
+  const itemMax = k => /^r_/.test(k) ? 99999 : ITEM_MAX;   // 2026-11-29 街の素材だけ 9,999 → 2026-12-06 本人「素材も99999に」
   const boxCap = k => Math.min(BOX_TOP, 200 + BOX_STEP * (+load('boxx_' + k, '0') || 0));
   let azk = loadJ('azk', []); if (!Array.isArray(azk)) azk = [];
   const saveAzk = () => setTimeout(() => save('azk', JSON.stringify(azk)), 0);
@@ -12864,7 +12864,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const L = [[rawK(F[0]), 2 * q(.4)], [rawK(F[1]), 2 * q(.25)], [rawK(F[0]), 2 * q(F[2] ? .2 : .35)]]; if (F[2]) L.push([rawK(F[2]), 2 * q(.15)]);
     return L.reduce((o, [k, n]) => { const e = o.find(v => v[0] === k); if (e) e[1] += n; else o.push([k, n]); return o; }, []); };
   const tMatCostOld = (b, lv) => { const f = b === 'iron' ? 'wood' : b === 'lumber' ? 'metal' : lv % 2 ? 'wood' : 'metal', t = Math.max(0, tMatTier(lv) - 1); return [['m_' + f + '_' + t, (b === 'home' ? 4 : 2) + 2 * lv]]; };
-  const tDayCap = lv => 10000 * lv;                           // 1日に入る街コインの上限（家のレベル×10,000。2026-11-28 本人「1日の街コインの上限を上げよう」4,000→10,000）
+  const tDayCap = lv => Infinity;   // 2026-12-06 本人「マチコイン上限無しにして」（前は 家Lv×10,000）                           // 1日に入る街コインの上限（家のレベル×10,000。2026-11-28 本人「1日の街コインの上限を上げよう」4,000→10,000）
   let town = loadJ('town', null);
   if (!town || !Array.isArray(town.p)) { town = {p: Array(TOWN_N * TOWN_N).fill(null), day: '', got: 0}; town.p[TOWN_HOME] = {b: 'home', lv: 1, crew: [], t: Date.now()}; }
   // 2026-11-28 ペットの上限を章ごとに：前の作りでLv10まで上げた分は、今の章の上限（第1章はLv5）にそろえる
@@ -13213,7 +13213,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (!tHas('shop')) L.push([80, '商店を建てると、街コインが毎時間入ってくるよ。建物を建てたり飾ったりするのは街コインだよ。']);
     if (!tHas('castle') && pop >= 60) L.push([75, '人口が' + pop + '人になったね。城を建てると、人口に合わせて税金（街コイン）が入るよ。']);
     { const hm = town.p[TOWN_HOME]; if (hm && hm.lv < TOWN_MAXLV && !isBuilding(hm) && tCanPay('home', hm.lv + 1)) L.push([70, '自分の家をLv' + (hm.lv + 1) + 'に上げられるよ！ 建てられる数と、建物の最大レベルが上がるよ。']); }
-    if (got >= cap) L.push([65, '今日の街コインは上限（' + cap.toLocaleString() + '）まで受け取ったよ。家のレベルを上げると上限も上がるよ。']);
+    if (isFinite(cap) && got >= cap) L.push([65, '今日の街コインは上限（' + cap.toLocaleString() + '）まで受け取ったよ。家のレベルを上げると上限も上がるよ。']);
     TB_ORDER.forEach(k => { const b = TB[k]; if (tHas(k) || !b.one || (b.needHome && homeLv() < b.needHome)) return;
       L.push([55, b.n + 'が建てられるよ。' + b.d.split('。')[0] + '。']); });
     if (!tHas('lumber') || !tHas('quarry') || !tHas('iron')) L.push([50, '建物を上げるには木材・石材・金属がいるよ。伐採所・採石場・製鉄所を建てよう。Lvを上げると、取れる量が増えるよ。']);
@@ -13266,7 +13266,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         '<p class="twd">いちばん少ないもの（黄色）まで人がふえる／へる。仕事：商業 ' + st.jc['商業'] + '・農業 ' + st.jc['農業'] + '・生産 ' + st.jc['生産'] + '人／人手 ' + Math.round(workRate() * 100) + '%</p></div>';
       h += '<div class="ofst">' + [ [ic('home') + ' 自分の家', 'Lv' + homeLv()], [ic('house') + ' 建物', bs.length + ' / ' + (bs.length + tFree()) + '軒'],
         [ic('tc') + ' 1時間の街コイン', Math.round(sum.silver).toLocaleString()], [ic('wood') + ' 1時間の素材', Math.round(sum.mat * 10) / 10 + '個'], [ic('meat') + ' 1時間の肉', Math.round(sum.meat * 10) / 10 + '個'],
-        [ic('tc') + ' 持っている街コイン', tcN().toLocaleString()], [ic('day') + ' 今日の街コイン', got.toLocaleString() + ' / ' + cap.toLocaleString()], [ic('box') + ' 受け取れる分', tClaimable().txt || 'なし']].map(([a, b]) => '<div><span>' + a + '</span><b>' + b + '</b></div>').join('') + '</div>' +
+        [ic('tc') + ' 持っている街コイン', tcN().toLocaleString()], [ic('day') + ' 今日の街コイン', got.toLocaleString() + (isFinite(cap) ? ' / ' + cap.toLocaleString() : '')], [ic('box') + ' 受け取れる分', tClaimable().txt || 'なし']].map(([a, b]) => '<div><span>' + a + '</span><b>' + b + '</b></div>').join('') + '</div>' +
         '<h4 class="ofh">工事</h4>' + twSlotHTML() + town.p.map((x, i) => isBuilding(x) ? '<div class="ofbw">' + ic(x.b) + ' ' + TB[x.b].n + ' Lv' + x.lv + twWorkHTML(i) + '</div>' : '').join('') +
         '<h4 class="ofh">建物のようす</h4><div class="oflist">' + town.p.filter(Boolean).map(x => '<div>' + ic(x.b) + '<b>' + TB[x.b].n + '</b><span>Lv' + Math.max(1, lvNow(x)) + (isBuilding(x) ? '・' + ic('hammer') + tLeft(x) : '') + '・' + ic('crew') + x.crew.filter(unitOf).length + '</span></div>').join('') + '</div>';
     } else {
@@ -13283,7 +13283,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     let h = twGotHTML() + '<div class="twhead"><div><b>' + ic('home') + ' ' + townName() + '</b><span>家 Lv' + homeLv() + '・人口 ' + townPop().toLocaleString() + '人</span><button class="tw3dbtn" data-tw="3d">' + ic('island') + ' 3Dで見る</button><button class="tw3dbtn" data-tw="office">' + ic('office') + ' 管理事務所</button></div>' +
       '<button class="twclaim" data-tw="claim">受け取る<small>' + (tClaimable().txt || 'まだありません')   // 2026-11-28 本人「受け取るアイコンが全て皮になってる」：中身ごとの絵（管理事務所と同じ）
       + '</small></button></div>' +
-      '<div class="twcap">' + ic('tc') + '街コイン <b>' + tcN().toLocaleString() + '</b>　今日 ' + got.toLocaleString() + ' / ' + cap.toLocaleString() + '　<small>閉じているあいだも' + TOWN_CAP_H + '時間ぶんまでたまる</small></div>' +
+      '<div class="twcap">' + ic('tc') + '街コイン <b>' + tcN().toLocaleString() + '</b>　今日 ' + got.toLocaleString() + (isFinite(cap) ? ' / ' + cap.toLocaleString() : '') + '　<small>閉じているあいだも' + TOWN_CAP_H + '時間ぶんまでたまる</small></div>' +
       '<div class="twmap"><div class="twgrid">' + town.p.map((x, i) => {
         if (!plotOk(i)) return TOWN_ART ? '<div class="twp lock deco"><img alt="" src="img/town3d/' + TW_DECO[i % TW_DECO.length] + '.webp"><b>🔒</b></div>' : '<div class="twp lock">🔒</div>';
         if (!x) return '<button class="twp empty' + (townSel === i ? ' sel' : '') + '" data-twp="' + i + '">＋</button>';
