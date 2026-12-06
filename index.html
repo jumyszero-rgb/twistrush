@@ -7,7 +7,7 @@
 (function(){ var L = ''; try { L = localStorage.getItem('twistrush.lang') || ''; } catch (e) {}
   if (L !== 'ja' && L !== 'en') L = /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en';
   window.TR_LANG = L; if (L === 'ja') return;
-  document.documentElement.lang = 'en'; var V = 'f3';
+  document.documentElement.lang = 'en'; var V = 'f4';
   document.write('<script src="lang/en.js?v=' + V + '"><\/script><script src="lang/tr.js?v=' + V + '"><\/script>'); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8762,7 +8762,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.607';
+  const APP_VER = '0.9.608';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -16129,6 +16129,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   let wdots = [], wPierce = [0, 0], wCrit = [0, 0], wDrain = [0, 0];   // 武器の効果：出血・毒／貫通／クリティカル率／HPドレイン
   let regens = [];                                       // 時間をかけて回復：{per: 1秒ごとの%, end: 終わる時刻, next: 次に回復する時刻, total}
   // ===== 2026-11-27 スキル作りなおし：新しい効果（本人と決めた。Notion「スキル作りなおし案（2026-11-27）」）=====
+  // 2026-12-06 固有スキル（1人ずつ専用）：新しい効果の状態。skillReset で毎回まっさら
+  let uq = {};
+  const uqReset = () => { uq = {nobuf: 0, immune: 0, nodot: 0, halfnext: 0, seal: 0, thorns: [], chgx: [1, 0], chgself: {}, balloon: 0, hitheal: [0, 0], hitbuf: [], healup: [1, 0], nohealE: 0, uses: {}}; };
+  uqReset();
   let zbuf2 = {atk: [1, 0], def: [1, 0], spd: [1, 0]};                         // さらに〇%アップ（重ねがけ）
   let pdeb = {atk: [1, 0], def: [1, 0], spd: [1, 0]};
   let potb = {atk: [1, 0], def: [1, 0], spd: [1, 0]}, potDD = [1, 0];   // 骨董品屋のポッド（10秒・上限をこえるオーバー性能）
@@ -16186,8 +16190,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     try { playVoice(e.kind === 'sp' ? 'special' : 'ougi'); } catch(_) {}   // 2026-12-02 技の声を鳴らす（奥義は奥義の声）
     enemySay(name + '！');
     try { playAnim('en', 'atk'); } catch(_) {}
+    if (uq.seal > 0) { uq.seal--; floatTxt('封印！'); enemySay('……！'); return; }
+    if (uq.balloon > 0) { uq.balloon--; floatTxt('🎈 受け止めた！'); uqAfterHit(); return; }
     const before = stacks.slice();
-    addStackAll(EN_SK_DMG[e.kind]); reflectBack(before);
+    addStackAll(EN_SK_DMG[e.kind] * (uq.halfnext > 0 ? (uq.halfnext--, 0.5) : 1)); reflectBack(before); uqAfterHit();
     const got = Math.round(stacks.reduce((a, v, k) => a + v - before[k], 0) / TYPES * (statOn() ? unitPts() : 1)).toLocaleString();
     const efx = id ? enFxOf(id, e.kind) : null, el = efx && efx.length ? runEnemyFx(efx) : [];   // 2026-11-27 本人「回復持ちは回復もする。デバフも当然かかる」
     if (ci != null) cutIn({kind: e.kind, ci, enemy: true}, name, ['敵の' + (e.kind === 'sp' ? '必殺技' : '奥義') + '！ 全色のカラーHP +' + got].concat(el), true);
@@ -16205,7 +16211,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (on2(evade) && Math.random() > evade[0]) { enemySay('ミス！'); floatTxt('回避！'); return; }      // ダメージ回避：敵の命中率ダウン
     try { playAnim('en', 'atk'); } catch(_) {}
     spawnBolt(Math.min(n, 6));
-    const before = stacks.slice(); addStack(n); reflectBack(before);
+    if (uq.balloon > 0) { uq.balloon--; floatTxt('🎈 受け止めた！'); uqAfterHit(); return; }
+    const before = stacks.slice(); addStack(n); reflectBack(before); uqAfterHit();
   }
   function enSkTick(dt){
     if (!enSk.length || !running || pausedAt) return;
@@ -16237,7 +16244,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     wdots = []; wPierce = [0, 0]; wCrit = [0, 0]; wDrain = [0, 0];
     zbuf2 = {atk: [1, 0], def: [1, 0], spd: [1, 0]}; pdeb = {atk: [1, 0], def: [1, 0], spd: [1, 0]}; pdots = []; pshock = [0, 0]; pblind = [1, 0]; pfield = [0, 0];
     enBuf = {atk: [1, 0], def: [1, 0], spd: [1, 0]}; enDeb = {atk: [1, 0], def: [1, 0]}; enRegens = [];
-    eshock = 0; evade = [1, 0]; defPierce = [0, 0]; reflect = [0, 0]; critUp = [0, 1.5, 0]; flip = [0, 0]; guard = [0, 0]; parry = 0; fightMs = 0; rampStep = 0; drawVfx();
+    uqReset(); eshock = 0; evade = [1, 0]; defPierce = [0, 0]; reflect = [0, 0]; critUp = [0, 1.5, 0]; flip = [0, 0]; guard = [0, 0]; parry = 0; fightMs = 0; rampStep = 0; drawVfx();
     { const tu = curTeam().map(unitOf).filter(Boolean); eqT = gameMode === 'story' ? eqTeamFx(tu) : {}; if (gameMode === 'story') { const pf = petFx(); ['chgSp', 'crit'].forEach(k => { if (pf[k]) eqT[k] = (eqT[k] || 0) + pf[k]; }); }
       eqT.darkMul = eqT.darkAtk && tu.length ? 1 + eqT.darkAtk / 100 * tu.filter(u => attrOf(u.id) === 'dark').length / tu.length : 1;
     }
@@ -16251,7 +16258,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (!skillOn() || pausedAt) return;
     skList.forEach(s2 => {
       if (s2.ready) return;
-      s2.charge = Math.min(skMs(s2), s2.charge + dt * onlSkMul() * (pshockLock() ? 0 : 1));   // 感電で止まっている間はたまらない
+      s2.charge = Math.min(skMs(s2), s2.charge + dt * onlSkMul() * (pshockLock() ? 0 : 1) * uqChgMul(s2));   // 感電で止まっている間はたまらない
       if (s2.charge >= skMs(s2)) {
         s2.ready = true;
         const msg = (s2.main ? '' : fullName(ALLC[s2.ci]) + 'の') + (s2.kind === 'sp' ? '必殺技チャージ完了！' : '奥義チャージ完了！');
@@ -16537,6 +16544,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     el.innerHTML = L.map(x => { const s = Math.ceil(x.left / 1000); return '<span class="bf ' + x.cls + (s <= 3 && !x.nos ? ' end' : '') + '" title="' + String(x.name).replace(/["<>&]/g, '') + '"><em>' + bfIc(x.ic) + '</em>' + (x.v ? '<i>' + x.v + '</i>' : '') + (x.nos ? '' : '<b>' + s + '</b>') + '</span>'; }).join('');
   }
   function healPct(p, fx){
+    if (uq.healup && uq.healup[1] > now()) p *= uq.healup[0];
     if (fx && running) healFx((fx === 'tick' ? '+' + (Math.round(p * 1000) / 10) + '%' : '全色 ' + Math.round(p * 100) + '% ヒール'), fx === 'tick' ? 'tick' : 'big');
     const was = stacks.slice();
     stacks = stacks.map(v => Math.max(0, v - Math.ceil(v * p - 1e-9))); updateGauges();
@@ -16737,7 +16745,31 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   };
   // 2026-11-27 技は tools/skill_gen.py で作りなおした（秒数もそのまま使う）
   const ZST = {atk: '攻撃力', def: '防御力', spd: 'スピード'};
-  const fxText = f => f[0] === 'diag' ? 'ななめに' + f[1] + '個消す' : f[0] === 'octaCol' ? '縦1列（最大' + f[1] + '個）をオクタブロックに変える' : f[0] === 'clr' ? 'ランダムで' + f[1] + '個消す' : f[0] === 'octa' ? 'ランダムで' + f[1] + '個をオクタブロックに変える'
+  // 2026-12-06 固有スキルの新しい効果の説明
+  const UQ_TXT = {
+    evo: f => f[1].map(fxText).join('。') + '（★MAXで化ける：' + f[2].map(fxText).join('。') + '）',
+    ifally: f => '（' + String(f[1]).split('|').map(id => { const c = ALLC[ALLC_IDX.get(id)]; return c ? c.name : id; }).join('・') + 'がチームにいると効果×' + f[2] + '）',
+    attrn: f => '（チームの' + ATTR[f[1]].n + '属性の仲間が1人ふえるごとに効果+' + Math.round(f[2] * 100) + '%）',
+    lucky: f => '（' + f[1] + '%の確率で効果2倍）', gamble: f => '（' + f[1] + '%で失敗して何も起きない、成功すると効果1.5倍）',
+    rvar: f => '（効果は×' + f[1] / 100 + '〜×' + f[2] / 100 + 'でランダム）', late: f => '（バトル開始' + f[1] + '秒後からは効果×' + f[2] + '）',
+    ramp: f => '（バトルが1分長引くごとに効果+' + f[1] + '%、最大2倍）', pinch: f => '（HPが' + f[1] + '%以上減った色があると効果×' + f[2] + '）',
+    usestk: f => '（使うたびに効果+' + f[1] + '%、最大' + f[2] + '回）', debn: f => '（敵の弱体1つにつき効果+' + f[1] + '%）', bufn: f => '（敵の強化1つにつき効果+' + f[1] + '%）',
+    echo: f => f[1] + '秒後に、同じ効果がもう一度（' + f[2] + '%の強さ）', delay: f => '（' + f[1] + '秒後に効く）',
+    dispel: f => f[1] >= 9 ? '敵の強化をすべて消す' : '敵の強化を' + f[1] + 'つ消す', steal: f => f[1] >= 9 ? '敵の強化をすべてうばって自分たちにかける' : '敵の強化を' + f[1] + 'つうばって自分たちにかける',
+    bflip: f => f[1] >= 9 ? '敵の強化をすべて弱体にひっくり返す' : '敵の強化を' + f[1] + 'つ弱体にひっくり返す', nobuf: f => f[1] + '秒間、敵は強化を使えない',
+    immune: f => f[1] + '秒間、毒・感電などの状態異常を受けない', nodot: f => f[1] + '秒間、じわじわダメージを受けない',
+    halfnext: f => '敵の次の技' + (f[1] > 1 ? f[1] + '回' : '') + 'のダメージを半分にする', seal: f => '敵の次の技' + (f[1] > 1 ? f[1] + '回' : '') + 'を封印する',
+    thorn: f => f[2] + '秒間、攻撃してきた敵に' + ({dmg: f[1] + '%のダメージ', burn: 'やけど', shock: '感電（' + f[1] + '秒）', slow: 'スピード −' + f[1] + '%'}[f[3] || 'dmg']),
+    chgx: f => f[2] + '秒間、仲間全員の技が' + (100 + f[1]) + '%の速さでたまる', chgself: f => f[1] <= -100 ? f[2] + '秒間、自分の技はたまらない' : f[2] + '秒間、自分の技が' + (100 + f[1]) + '%の速さでたまる',
+    ready: f => (f[1] === 'rand' ? 'ランダムな仲間' : 'いちばんたまっている仲間') + 'の技を、今すぐ使えるようにする',
+    balloon: f => '次に受ける攻撃' + f[1] + '回を受け止める', hitheal: f => f[2] + '秒間、攻撃を受けるたびに' + f[1] + '%回復',
+    hitbuf: f => f[3] + '秒間、攻撃を受けるたびに' + ZST[f[1]] + '+' + f[2] + '%', healup: f => f[2] + '秒間、回復量+' + f[1] + '%',
+    extend: f => '今かかっている強化の時間を' + f[1] + '秒のばす', edebext: f => '敵にかかっている弱体の時間を' + f[1] + '秒のばす',
+    nohealE: f => f[1] + '秒間、敵は回復できない', echg: f => '敵の技のたまりを' + f[1] + '秒ぬすんで、仲間の技のたまりに足す',
+    spddmg: f => '自分たちのスピードが高いほど大きなダメージ（基本' + f[1] + '%）', lowhp: f => '敵のHPが少ないほど大きなダメージ（基本' + f[1] + '%、最大3倍）',
+    overheal: f => '全色を' + f[1] + '%回復し、あふれた分を敵へのダメージにする',
+  };
+  const fxText = f => UQ_TXT[f[0]] ? UQ_TXT[f[0]](f) : f[0] === 'diag' ? 'ななめに' + f[1] + '個消す' : f[0] === 'octaCol' ? '縦1列（最大' + f[1] + '個）をオクタブロックに変える' : f[0] === 'clr' ? 'ランダムで' + f[1] + '個消す' : f[0] === 'octa' ? 'ランダムで' + f[1] + '個をオクタブロックに変える'
     : f[0] === 'heart' ? 'ブロンズハート（全色10%回復）を' + f[1] + '個ためる' : f[0] === 'sheart' ? 'シルバーハート（全色30%回復）を' + f[1] + '個ためる' : f[0] === 'buf' ? f[2] + '秒間 ' + ZST[f[1]] + 'が' + f[3] + '%になる'
     : f[0] === 'shuf' ? (f[1] ? '盤面をシャッフルして、' + f[1] + '%くらいをそろう並びにする' : '盤面をシャッフルする') : f[0] === 'cut' ? 'いちばんたまっている色のカラーHPを' + f[1] + '%下げる'
     : f[0] === 'dmg' ? (f[2] ? f[2] + '：' : '') + '相手のHPに直接 ' + f[1] + '%のダメージ'
@@ -16798,6 +16830,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // ===== 限界突破で技が育つ：★が最大のときが、書いてある内容そのもの =====
   // 必殺技は★1から、奥義は★2から強くなる。★0は数値が半分くらい。2つ目の効果は途中の★で追加される
   const FX_DEF = {};
+  const UQ_MOD = new Set(['ifally', 'attrn', 'lucky', 'gamble', 'rvar', 'late', 'ramp', 'pinch', 'usestk', 'debn', 'bufn', 'echo', 'delay']);
   function skLevel(kind, star, smax){ const lv = skLevel0(kind, star, smax); return lv >= 1 ? 1 : .3 + .7 * lv; }   // 2026-11-29 スキルLv1でも前の★0より強く（最大は同じ）
   function skLevel0(kind, star, smax){
     if (smax <= 0) return 1;
@@ -16834,6 +16867,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       case 'claws': return lv < 0.5 ? ['clr', 5] : f.slice();
       case 'atk2': case 'def2': return [f[0], r(f[1], 2)];
       case 'shuf': case 'tempest': return f[1] ? [f[0], r(f[1], 5)] : f.slice();
+      case 'thorn': case 'hitheal': case 'healup': case 'chgx': case 'chgself': return [f[0], r(f[1], 1)].concat(f.slice(2));
+      case 'spddmg': case 'lowhp': case 'overheal': return [f[0], r(f[1], 3)];
+      case 'hitbuf': return [f[0], f[1], r(f[2], 3), f[3]];
       case 'doom': return f[1] === 'all' ? (lv < 1 ? ['doom', 'half'] : f.slice()) : (lv < 0.5 ? ['clr', 12] : f.slice());
       default: return f.slice();
     } })();
@@ -16844,10 +16880,13 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   function fxKeyed(fx){ return fx.map((f, i) => { const g = f.slice(); g._k = i; if (f._h) g._h = 1; return g; }); }
   // その★で使える効果：奥義のハートは★0から必ず入る。ほかの効果は★0で半分くらい、★MAXで全部
   function fxAtRaw(fx, kind, star, smax){
+    // 2026-12-06 ★MAXで化ける固有スキル：['evo', [★MAX前], [★MAX]]
+    fx = fx.flatMap(f => f[0] === 'evo' ? (smax && (star || 0) >= smax ? f[2] : f[1]) : [f]);
+    const mods = fx.filter(f => UQ_MOD.has(f[0])); fx = fx.filter(f => !UQ_MOD.has(f[0]));
     const lv = skLevel(kind, star || 0, smax || 0), kf = fxKeyed(fx);
     const hearts = kind === 'ougi' ? kf.filter(isHeartFx) : [], rest = kf.filter(f => !hearts.includes(f));
     const n = Math.max(1, Math.round(rest.length * (0.5 + 0.5 * lv)));
-    return rest.slice(0, n).concat(hearts).sort((a, b) => a._k - b._k).map(f => scaleFx(f, lv));
+    return mods.concat(rest.slice(0, n).concat(hearts).sort((a, b) => a._k - b._k).map(f => scaleFx(f, lv)));
   }
   // ★が1つ上がるごとに、必ずどこかが強くなるようにする（同じ中身の★が続かない）。奥義の★0と★1は同じ（★2から育つ）
   const NUMP = {clr: [[1, 1]], cross: [[1, 1]], octa: [[1, 1]], octaDrop: [[1, 1]], heart: [[1, 1]], sheart: [[1, 1]], gheart: [[1, 1]], chg: [[1, 1]], stop: [[1, 1]],
@@ -16928,7 +16967,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     }
     return fxCache[key][Math.max(0, Math.min(smax, star || 0))];
   }
-  const fxDesc = list => list.map(fxText).join('。') + '。';
+  const fxDesc = list => { const L = [], M = []; list.forEach(f => { const t = fxText(f); if (UQ_MOD.has(f[0]) && t[0] === '（') M.push(t.slice(1, -1)); else L.push(t); }); return L.join('。') + '。' + (M.length ? '※' + M.join('。') + '。' : ''); };   // 条件（ラッキー・仲間ボーナスなど）は最後に※で
   // クリティカルヒット：相手の全色に、防御力に関係なく決まった量のダメージ
   // ===== 武器の効果を出す（奥義のとき） =====
   function wpnFire(s2, lines){
@@ -17097,8 +17136,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   function runEnemyFx(fx){
     const t = now(), L = [];
     fx.forEach(f => {
-      if (f[0] === 'heal') { enHeal(f[1]); L.push('敵が回復 ' + f[1] + '%'); }
+      if (f[0] === 'heal' && uq.nohealE > t) L.push('敵は回復できない');
+      else if (f[0] === 'heal') { enHeal(f[1]); L.push('敵が回復 ' + f[1] + '%'); }
       else if (f[0] === 'regen') { enRegens.push({per: f[1] / f[2], end: t + f[2] * 1000, next: t + 1000}); L.push('敵が' + f[2] + '秒間 じわじわ回復'); }
+      else if (f[0] === 'buf' && uq.nobuf > t) L.push('見回り中：敵は強化できない');
+      else if (['pdeb', 'dot', 'shock', 'blind'].includes(f[0]) && (uq.immune > t || (f[0] === 'dot' && uq.nodot > t))) L.push('🛡 状態異常を防いだ');
       else if (f[0] === 'buf') { enBuf[f[1]] = [f[3] / 100, t + f[2] * 1000]; L.push('敵の' + ZST[f[1]] + ' ' + f[3] + '%（' + f[2] + '秒）'); }
       else if (f[0] === 'pdeb') { const sec = debSec(f[2]); pdeb[f[1]] = [1 - f[3] / 100, t + sec * 1000]; L.push('こちらの' + ZST[f[1]] + ' −' + f[3] + '%（' + Math.round(sec) + '秒）'); }
       else if (f[0] === 'dot') { const sec = debSec(f[2]); pdots.push({per: f[1], end: t + sec * 1000, next: t + 1000, nm: f[3] || '延焼'}); L.push((DOT_IC[f[3]] || '🔥') + (f[3] || '延焼') + '（' + Math.round(sec) + '秒）'); }
@@ -17139,7 +17181,86 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const pos = cellsWhere(v => isNormal(v)), vals = shuf(pos.map(([r, c]) => grid[r][c]));
     pos.forEach(([r, c], i) => { grid[r][c] = vals[i]; });
   }
+  // ===== 2026-12-06 固有スキル用の新しい効果（第1段）=====
+  // 条件で強さが変わるもの（ifally・attrn・lucky…）は、技の最初に書いて、ほかの効果の数字にかける
+  const uqTeamIds = () => ((teams && teams[teamNo]) || []).map(u => u && (unitOf(u) || {}).id).filter(Boolean);
+  const uqActive = a => a && a[1] > now();
+  const uqEnBufs = () => ['atk', 'def', 'spd'].filter(k => enBuf[k] && enBuf[k][1] > now() && enBuf[k][0] > 1);
+  const uqEnDebs = () => ['atk', 'def'].filter(k => enDeb[k] && enDeb[k][1] > now()).length + (ebuf[1] > now() ? 1 : 0) + (eshock > now() ? 1 : 0) + wdots.filter(d => d.end > now()).length;
+  const uqWorst = () => Math.max(...stacks) / Math.max(1, CFG.STACK_MAX);          // いちばん減っている色（0〜1）
+  function uqScale(f, m){
+    if (m === 1 || UQ_MOD.has(f[0])) return f;
+    const g = f.slice(), ix = (NUMP[f[0]] || UQ_NUMP[f[0]] || [[1, 1]]).map(x => x[0]);
+    ix.forEach(i => { if (typeof g[i] === 'number') g[i] = Math.max(1, Math.round(g[i] * m)); });
+    return g;
+  }
+  const UQ_NUMP = {thorn: [[1, 1]], chgx: [[1, 1]], chgself: [[1, 1]], hitheal: [[1, 1]], hitbuf: [[2, 1]], healup: [[1, 1]], spddmg: [[1, 1]], lowhp: [[1, 1]], overheal: [[1, 1]], echg: [[1, 1]]};
+  function uqChgMul(s2){ let m = 1; if (uqActive(uq.chgx)) m *= uq.chgx[0]; const c = uq.chgself[s2.id]; if (uqActive(c)) m *= c[0]; return m; }
+  function uqAfterHit(){
+    const t = now();
+    uq.thorns = uq.thorns.filter(x => x.end > t);
+    uq.thorns.forEach(x => {
+      if (x.k === 'burn') wdots.push({per: x.p, end: t + 4000, next: t + 1000, nm: '延焼'});
+      else if (x.k === 'shock') eshock = Math.max(eshock, t + x.p * 1000);
+      else if (x.k === 'slow') ebuf = [Math.max(.3, (ebuf[1] > t ? ebuf[0] : 1) - x.p / 100), t + 4000];
+      else directDmg(x.p / 100);
+    });
+    if (uqActive(uq.hitheal)) healPct(uq.hitheal[0] / 100, 'tick');
+    uq.hitbuf = uq.hitbuf.filter(x => x.end > t);
+    uq.hitbuf.forEach(x => { const cur = zbuf[x.st] && zbuf[x.st][1] > t ? zbuf[x.st][0] : 1; zbuf[x.st] = [Math.min(2.5, cur + x.p / 100), t + 5000]; });
+  }
+  // 条件の効果を先に処理して、残りの効果（数字をかけたもの）を返す。null のときは何もしない（失敗）
+  function uqPre(fx){
+    let m = 1, out = fx.filter(f => !UQ_MOD.has(f[0])), echo = null, delay = 0;
+    for (const f of fx) {
+      if (f[0] === 'ifally') { const ids = uqTeamIds(); if (String(f[1]).split('|').some(x => ids.includes(x))) { m *= f[2]; fxExtra.push('🤝 仲間がいて ×' + f[2]); } }
+      else if (f[0] === 'attrn') { const n = uqTeamIds().filter(id => attrOf(id) === f[1]).length; if (n > 1) { m *= 1 + f[2] * (n - 1); fxExtra.push('👥 ' + ATTR[f[1]].n + '属性 ' + n + '人で ×' + (Math.round((1 + f[2] * (n - 1)) * 100) / 100)); } }
+      else if (f[0] === 'lucky') { if (Math.random() * 100 < f[1]) { m *= 2; fxExtra.push('🍀 ラッキー！ 効果2倍'); } }
+      else if (f[0] === 'gamble') { if (Math.random() * 100 < f[1]) { fxExtra.push('💨 失敗…何も起きなかった'); return null; } m *= 1.5; fxExtra.push('✨ 成功！ 効果1.5倍'); }
+      else if (f[0] === 'rvar') { const r = (f[1] + Math.random() * (f[2] - f[1])) / 100; m *= r; fxExtra.push('🎲 ×' + (Math.round(r * 100) / 100)); }
+      else if (f[0] === 'late') { if (fightMs >= f[1] * 1000) { m *= f[2]; fxExtra.push('🌕 時間がたって ×' + f[2]); } }
+      else if (f[0] === 'ramp') { const r = Math.min(2, 1 + f[1] / 100 * fightMs / 60000); m *= r; if (r > 1.05) fxExtra.push('⏳ 長期戦で ×' + (Math.round(r * 100) / 100)); }
+      else if (f[0] === 'pinch') { if (uqWorst() >= f[1] / 100) { m *= f[2]; fxExtra.push('🔥 ピンチで ×' + f[2]); } }
+      else if (f[0] === 'usestk') { const k = skUsing ? skUsing.id + skUsing.kind : '?', n = Math.min(f[2], uq.uses[k] || 0); uq.uses[k] = n + 1; if (n) { m *= 1 + f[1] / 100 * n; fxExtra.push('📈 ' + (n + 1) + '回目：効果 ×' + (Math.round((1 + f[1] / 100 * n) * 100) / 100)); } }
+      else if (f[0] === 'debn') { const n = uqEnDebs(); if (n) { m *= 1 + f[1] / 100 * n; fxExtra.push('📚 敵の弱体 ' + n + 'つで ×' + (Math.round((1 + f[1] / 100 * n) * 100) / 100)); } }
+      else if (f[0] === 'bufn') { const n = uqEnBufs().length; if (n) { m *= 1 + f[1] / 100 * n; fxExtra.push('😈 敵の強化 ' + n + 'つで ×' + (Math.round((1 + f[1] / 100 * n) * 100) / 100)); } }
+      else if (f[0] === 'echo') echo = f;
+      else if (f[0] === 'delay') delay = f[1];
+    }
+    out = out.map(f => uqScale(f, m));
+    if (echo) { const again = out.map(f => uqScale(f, echo[2] / 100)); setTimeout(() => { if (running) { fxExtra = []; runZakoFx(again); floatTxt('もう一度！'); } }, echo[1] * 1000); fxExtra.push('🔂 ' + echo[1] + '秒後にもう一度（' + echo[2] + '%）'); }
+    if (delay) { const later = out; setTimeout(() => { if (running) { fxExtra = []; runZakoFx(later); } }, delay * 1000); fxExtra.push('⏱ ' + delay + '秒後に効く'); return []; }
+    return out;
+  }
+  function uqRun(f){
+    const t = now();
+    if (f[0] === 'dispel') { const L = uqEnBufs().slice(0, f[1]); L.forEach(k => { enBuf[k] = [1, 0]; }); fxExtra.push(L.length ? '🌪 敵の強化を ' + L.length + 'つ消した' : '敵に強化はなかった'); return true; }
+    if (f[0] === 'steal') { const L = uqEnBufs().slice(0, f[1]); L.forEach(k => { zbuf[k] = [Math.max(enBuf[k][0], zbuf[k][1] > t ? zbuf[k][0] : 1), enBuf[k][1]]; enBuf[k] = [1, 0]; }); fxExtra.push(L.length ? '🃏 敵の強化を ' + L.length + 'つうばった' : '敵に強化はなかった'); return true; }
+    if (f[0] === 'bflip') { const L = uqEnBufs().slice(0, f[1]); L.forEach(k => { const v = enBuf[k][0], end = enBuf[k][1]; enBuf[k] = [1, 0]; if (k === 'spd') ebuf = [Math.max(.3, 2 - v), end]; else enDeb[k] = [Math.max(.3, 2 - v), end]; }); fxExtra.push(L.length ? '🔃 敵の強化を ' + L.length + 'つ弱体にひっくり返した' : '敵に強化はなかった'); return true; }
+    if (f[0] === 'nobuf') { uq.nobuf = Math.max(uq.nobuf, t + f[1] * 1000); fxExtra.push('🚓 ' + f[1] + '秒間 敵は強化できない'); return true; }
+    if (f[0] === 'immune') { uq.immune = Math.max(uq.immune, t + f[1] * 1000); fxExtra.push('🛡 ' + f[1] + '秒間 状態異常を受けない'); return true; }
+    if (f[0] === 'nodot') { uq.nodot = Math.max(uq.nodot, t + f[1] * 1000); pdots = []; fxExtra.push('☂ ' + f[1] + '秒間 じわじわダメージを受けない'); return true; }
+    if (f[0] === 'halfnext') { uq.halfnext += f[1]; fxExtra.push('👂 敵の次の技 ' + f[1] + '回をダメージ半分に'); return true; }
+    if (f[0] === 'seal') { uq.seal += f[1]; fxExtra.push('📕 敵の次の技を封印'); return true; }
+    if (f[0] === 'thorn') { uq.thorns.push({p: f[1], end: t + f[2] * 1000, k: f[3] || 'dmg'}); fxExtra.push({dmg: '🌵 ' + f[2] + '秒間 攻撃してきた敵に ' + f[1] + '%ダメージ', burn: '🔥 ' + f[2] + '秒間 攻撃してきた敵にやけど', shock: '⚡ ' + f[2] + '秒間 攻撃してきた敵を感電', slow: '🍭 ' + f[2] + '秒間 攻撃してきた敵のスピード −' + f[1] + '%'}[f[3] || 'dmg']); return true; }
+    if (f[0] === 'chgx') { uq.chgx = [1 + f[1] / 100, t + f[2] * 1000]; fxExtra.push('🥁 ' + f[2] + '秒間 仲間全員の技が ' + (100 + f[1]) + '%の速さでたまる'); return true; }
+    if (f[0] === 'chgself') { if (skUsing) uq.chgself[skUsing.id] = [1 + f[1] / 100, t + f[2] * 1000]; fxExtra.push(f[1] <= -100 ? '🧹 ' + f[2] + '秒間 自分の技はたまらない' : '🧹 ' + f[2] + '秒間 自分の技が ' + (100 + f[1]) + '%の速さでたまる'); return true; }
+    if (f[0] === 'ready') { const c = skList.filter(o => o !== skUsing && !o.ready); const o = f[1] === 'rand' ? c[Math.floor(Math.random() * c.length)] : c.sort((a, b) => b.charge / skMs(b) - a.charge / skMs(a))[0]; if (o) { o.charge = skMs(o); fxExtra.push('📮 ' + fullName(ALLC[o.ci]) + 'の技がすぐ使える'); } return true; }
+    if (f[0] === 'balloon') { uq.balloon += f[1]; fxExtra.push('🎈 次の攻撃 ' + f[1] + '回を受け止める'); return true; }
+    if (f[0] === 'hitheal') { uq.hitheal = [f[1], t + f[2] * 1000]; fxExtra.push('🌙 ' + f[2] + '秒間 攻撃を受けるたびに ' + f[1] + '%回復'); return true; }
+    if (f[0] === 'hitbuf') { uq.hitbuf.push({st: f[1], p: f[2], end: t + f[3] * 1000}); fxExtra.push('💢 ' + f[3] + '秒間 攻撃を受けるたびに' + ZST[f[1]] + 'アップ'); return true; }
+    if (f[0] === 'healup') { uq.healup = [1 + f[1] / 100, t + f[2] * 1000]; fxExtra.push('🌿 ' + f[2] + '秒間 回復量 +' + f[1] + '%'); return true; }
+    if (f[0] === 'extend') { ['atk', 'def', 'spd'].forEach(k => { if (zbuf[k][1] > t) zbuf[k][1] += f[1] * 1000; if (zbuf2[k][1] > t) zbuf2[k][1] += f[1] * 1000; }); fxExtra.push('🔖 今の強化を ' + f[1] + '秒のばした'); return true; }
+    if (f[0] === 'edebext') { ['atk', 'def'].forEach(k => { if (enDeb[k][1] > t) enDeb[k][1] += f[1] * 1000; }); if (ebuf[1] > t) ebuf[1] += f[1] * 1000; fxExtra.push('🔭 敵の弱体を ' + f[1] + '秒のばした'); return true; }
+    if (f[0] === 'nohealE') { uq.nohealE = Math.max(uq.nohealE, t + f[1] * 1000); enRegens = []; fxExtra.push('🦂 ' + f[1] + '秒間 敵は回復できない'); return true; }
+    if (f[0] === 'echg') { let got = 0; enSk.forEach(e => { const d = Math.min(e.charge, f[1] * 1000); e.charge -= d; got = Math.max(got, d); }); skList.forEach(o => { if (o !== skUsing && !o.ready) o.charge = Math.min(skMs(o), o.charge + got); }); fxExtra.push('🐾 敵の技のたまりを ' + Math.round(got / 1000) + '秒ぬすんだ'); return true; }
+    if (f[0] === 'spddmg') { const r = clampF((runMy[3] || 1) * bm('spd') / Math.max(1, runEn[3] || 1), .5, 2.5); directDmg(f[1] * r / 100); fxExtra.push('🚀 速さで ' + Math.round(f[1] * r * 10) / 10 + '%ダメージ'); return true; }
+    if (f[0] === 'lowhp') { let lost = 0; cpus.forEach(c => { if (c.alive) lost = Math.max(lost, c.stacks.reduce((a, v) => a + v, 0) / (TYPES * enemyHP)); }); const p2 = f[1] * (1 + 2 * lost); directDmg(p2 / 100); fxExtra.push('🐆 とどめ：' + Math.round(p2 * 10) / 10 + '%ダメージ'); return true; }
+    if (f[0] === 'overheal') { const need = stacks.reduce((a, v) => a + v, 0) / (TYPES * CFG.STACK_MAX), over = Math.max(0, f[1] / 100 - need); healPct(f[1] / 100, 'big'); if (over > 0) { directDmg(over); fxExtra.push('☀ あふれた回復 ' + Math.round(over * 100) + '%をダメージに'); } return true; }
+    return false;
+  }
   function runZakoFx(fx){
+    fx = uqPre(fx); if (!fx) return; fx = fx.filter(f => !uqRun(f));
     let clr = 0, doom = null; const msg = [], shape = [];
     fx.forEach(f => {                                // 形で消す効果（十字・四角・ひっかき・横列）
       if (f[0] === 'cross') shape.push(...cross(f[1]));
@@ -17244,6 +17365,14 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     SKILL_DESC[id] = {sp: z.sp.fx.map(fxText).join('。') + '。', ougi: z.ougi.fx.map(fxText).join('。') + '。'};
     }
     CHAR_BIO[id] = z.bio;
+  });
+  // 2026-12-06 固有スキル（1人ずつ専用）で組みなおした技（tools/skill_gen2.py が書く）。名前は今のまま、中身だけ入れかえる
+  const SKILL_V2 = {"titan":{"sp":[["heal",14],["chg",5],["allup",6,120],["colorx"]],"ougi":[["heal",20],["chg",6],["allup",8,130],["field",70,17],["colorx"],["tempest",30]]},"windy":{"sp":[["dispel",1],["tempest",25],["buf","atk",9,140],["heal",6],["rect",3,3]],"ougi":[["dispel",2],["tempest",35],["buf","atk",12,160],["focus",16],["heal",7],["colorx"],["octa",6]]},"ciel":{"sp":[["attrn","water",0.14],["heal",20],["gheart",1],["colorx"]],"ougi":[["attrn","water",0.17],["heal",26],["allup",9,125],["field",60,21],["colorx"],["tempest",25]]},"nefer":{"sp":[["erew",3],["buf2","def",8,125],["edeb","def",7,15],["tempest",20]],"ougi":[["erew",4],["buf2","def",9,135],["reflect",50,11],["edeb","def",11,25],["colorx"],["tempest",30]]},"joker":{"sp":[["steal",2],["buf","atk",8,140],["focus",11],["octa",4]],"ougi":[["steal",2],["buf","atk",10,160],["focus",18],["heal",8],["colorx"],["tempest",30]]},"rinpan":{"sp":[["echo",3,45],["buf","atk",6,140],["focus",12],["colorx"]],"ougi":[["echo",3,50],["buf","atk",8,160],["dmg",19],["pierce",70,7],["octa",6],["clr",10]]},"z_a1_02":{"sp":[["nodot",6],["dmg",6],["buf","spd",7,130],["evade",60,21],["rect",2,3]],"ougi":[["nodot",6],["dmg",6],["buf","spd",9,140],["heal",6],["rect",4,3]]},"z_a1_05":{"sp":[["parry",1],["buf","def",6,130],["heal",5],["rect",2,2]]},"z_a1_06":{"sp":[["lucky",15],["buf","def",5,130],["edeb","def",3,5],["tempest",10]]},"z_a1_08":{"sp":[["halfnext",1],["buf","spd",5,120],["critup",30,200,5],["octa",2]]},"z_a1_09":{"sp":[["focus",6],["eslow",20,7],["buf","atk",7,130],["dmg",7],["octa",3]],"ougi":[["focus",8],["eslow",25,8],["buf","atk",9,140],["edeb","atk",9,25],["octa",4]]},"z_a1_10":{"sp":[["rows",2],["buf2","atk",4,115],["edeb","atk",5,25],["rect",2,3]],"ougi":[["rows",2],["buf2","atk",5,115],["pierce",50,5],["rect",4,3]]},"z_a2_01":{"sp":[["usestk",5,5],["buf","atk",5,120],["focus",5],["octa",2]]},"z_a2_02":{"sp":[["ifally","mocha",1.5],["buf","def",5,140],["heal",5],["octa",2]],"ougi":[["ifally","mocha",1.5],["buf","def",7,160],["reflect",20,6],["colorx"]]},"z_a2_03":{"sp":[["guard",40,6],["chgself",-100,6],["buf","def",6,130],["heal",5],["octa",2]]},"z_a2_07":{"sp":[["buf2","atk",6,110],["heal",5],["allup",6,110],["tempest",10]]},"z_a2_08":{"sp":[["chgx",20,5],["buf","spd",5,120],["critup",30,200,5],["colorx"]]},"z_a2_09":{"sp":[["buf2","spd",3,150],["critup",50,210,3],["eslow",25,5],["colorx"]],"ougi":[["buf2","spd",3,160],["critup",55,220,3],["evade",50,15],["tempest",20]]},"z_a2_10":{"sp":[["gamble",20],["buf","atk",8,140],["focus",12],["octa",4]],"ougi":[["gamble",20],["buf","atk",9,150],["heal",7],["tempest",25]]},"z_a3_02":{"sp":[["dmg",5],["edeb","atk",5,10],["buf","atk",6,130],["pierce",40,5],["octa",3]]},"z_a3_03":{"sp":[["evo",[["edeb","atk",5,10]],[["seal",1]]],["buf","atk",8,140],["dmg",12],["tempest",20]],"ougi":[["evo",[["edeb","atk",6,15]],[["seal",1]]],["buf","atk",9,150],["dmg",15],["tempest",25]]},"z_a3_07":{"sp":[["heal",5],["eslow",20,5],["flip",110,10],["tempest",10]]},"z_a3_09":{"sp":[["heal",7],["shock",1],["allup",6,115],["colorx"]],"ougi":[["heal",9],["shock",1],["gheart",1],["rect",4,3]]},"z_a3_10":{"sp":[["late",45,2],["dmg",7],["buf","atk",5,130],["focus",9],["colorx"]],"ougi":[["late",45,2],["dmg",9],["buf","atk",6,140],["heal",6],["rect",4,3]]},"z_a4_01":{"sp":[["chgself",60,6],["buf","spd",8,140],["evade",50,19],["rect",2,3]],"ougi":[["chgself",70,7],["buf","spd",9,150],["critup",40,240,15],["colorx"]]},"z_a4_02":{"sp":[["heal",8],["erew",3],["cleanse",30],["rect",2,2]]},"z_a4_06":{"sp":[["debn",10],["dmg",7],["buf","atk",5,130],["pierce",40,4],["colorx"]],"ougi":[["debn",15],["dmg",9],["buf","atk",6,140],["edeb","atk",6,30],["tempest",20]]},"z_a4_07":{"sp":[["edeb","atk",5,10],["dot",1,4,"延焼"],["buf","atk",6,130],["dmg",9],["octa",3]]},"z_a4_08":{"sp":[["critup",30,200,4],["buf","spd",5,120],["heal",5],["tempest",10]]},"z_a5_02":{"sp":[["heal",6],["dmg",4],["buf2","atk",4,110],["regen",15,10],["rect",2,3]],"ougi":[["heal",8],["dmg",5],["buf2","atk",5,115],["regen",25,11],["tempest",25]]},"z_a5_03":{"sp":[["echg",2],["buf","spd",6,130],["evade",55,17],["tempest",15]],"ougi":[["echg",3],["buf","spd",8,140],["eslow",30,8],["octa",4]]},"z_a5_05":{"sp":[["ready","top"],["buf","spd",4,120],["critup",30,200,5],["octa",2]]},"z_a5_06":{"sp":[["nobuf",8],["buf","def",5,140],["reflect",10,5],["colorx"]],"ougi":[["nobuf",9],["buf","def",7,160],["heal",6],["rect",4,3]]},"z_a5_07":{"sp":[["guard",15,8],["regen",10,10],["heal",5],["allup",6,110],["rect",2,2]]},"z_a5_10":{"sp":[["pinch",50,1.5],["buf2","atk",6,130],["heal",7],["flip",111,10],["octa",2]],"ougi":[["pinch",50,1.5],["buf2","atk",7,135],["heal",13],["gheart",1],["rect",4,3]]},"z_a6_01":{"sp":[["immune",6],["buf","def",6,160],["reflect",20,6],["colorx"]]},"z_a6_02":{"sp":[["cleanse",30],["buf2","atk",5,110],["dmg",9],["colorx"]]},"z_a6_04":{"sp":[["evo",[["buf2","def",4,125]],[["reflect",50,5]]],["heal",6],["rect",2,3]],"ougi":[["evo",[["buf2","def",5,130]],[["reflect",50,6]]],["edeb","def",5,20],["tempest",20]]},"z_a6_06":{"sp":[["spddmg",7],["buf","spd",5,120],["heal",5],["rect",2,2]]},"z_a6_07":{"sp":[["balloon",1],["buf","spd",5,120],["evade",60,15],["rect",2,2]]},"z_a6_09":{"sp":[["rvar",60,200],["heal",8],["regen",10,9],["tempest",15]]},"z_a6_10":{"sp":[["buf2","atk",7,110],["chg",3],["edeb","atk",7,20],["tempest",15]],"ougi":[["buf2","atk",8,115],["chg",4],["dmg",10],["colorx"]]},"z_a7_04":{"sp":[["balloon",2],["heal",5],["flip",110,10],["octa",2]]},"z_a7_05":{"sp":[["buf2","spd",6,110],["evade",85,6],["critup",40,230,12],["octa",4]],"ougi":[["buf2","spd",7,115],["evade",80,7],["stop",3],["rect",4,3]]},"z_a7_10":{"sp":[["hitbuf","spd",8,10],["buf","def",5,140],["heal",5],["rect",2,3]],"ougi":[["hitbuf","spd",9,11],["buf","def",7,160],["edeb","def",5,15],["tempest",15]]},"z_a8_01":{"sp":[["buf2","spd",6,140],["buf","atk",6,85],["heal",5],["tempest",10]]},"z_a8_02":{"sp":[["evade",20,3],["buf","spd",7,130],["chg",4],["colorx"]],"ougi":[["evade",20,3],["buf","spd",9,140],["critup",35,220,13],["tempest",20]]},"z_a8_03":{"sp":[["tempest",20],["edeb","atk",5,10],["buf","atk",8,140],["focus",12],["octa",4]],"ougi":[["tempest",25],["edeb","atk",6,15],["buf","atk",9,150],["dmg",15],["rect",4,3]]},"z_a8_04":{"sp":[["guard",50,5],["buf","def",5,130],["heal",5],["rect",2,2]]},"z_a8_08":{"sp":[["heal",10],["immune",4],["allup",5,110],["rect",2,3]],"ougi":[["heal",11],["immune",4],["gheart",1],["colorx"]]},"z_a8_09":{"sp":[["eslow",40,4],["evade",80,6],["buf","spd",5,120],["chg",3],["octa",2]],"ougi":[["eslow",45,4],["evade",80,7],["buf","spd",7,130],["stop",3],["rect",4,3]]},"z_vol_04":{"sp":[["heal",5],["thorn",1,8,"burn"],["gheart",1],["octa",2]]},"z_vol_06":{"sp":[["regen",10,6],["cleanse",30],["heal",7],["gheart",1],["colorx"]]},"z_vol_07":{"sp":[["immune",5],["buf2","def",5,115],["reflect",5,5],["colorx"]]},"z_vol_08":{"sp":[["rows",1],["dot",1,6,"延焼"],["buf","atk",5,120],["dmg",6],["octa",2]],"ougi":[["rows",1],["dot",1,6,"延焼"],["buf","atk",7,130],["edeb","atk",7,25],["rect",4,3]]},"z_sea_01":{"sp":[["heal",5],["evade",85,6],["regen",5,8],["octa",2]]},"z_sea_02":{"sp":[["usestk",8,4],["buf2","def",6,115],["edeb","def",4,5],["tempest",10]]},"z_sea_03":{"sp":[["thorn",1,8,"dmg"],["buf","def",6,130],["edeb","def",4,5],["tempest",10]]},"z_sea_06":{"sp":[["delay",4],["heal",15],["gheart",1],["tempest",10]]},"z_sea_10":{"sp":[["regen",15,8],["heal",8],["allup",7,115],["tempest",15]],"ougi":[["regen",20,8],["heal",14],["allup",9,120],["colorx"]]},"z_pyr_01":{"sp":[["delay",3],["dmg",8],["buf","def",6,160],["heal",6],["octa",3]]},"z_pyr_02":{"sp":[["regen",10,18],["buf","def",6,130],["reflect",5,6],["colorx"]]},"z_pyr_04":{"sp":[["erew",2],["dmg",4],["buf","atk",5,120],["pierce",30,3],["tempest",10]]},"z_pyr_06":{"sp":[["lucky",30],["heal",5],["gheart",1],["colorx"]]},"z_pyr_08":{"sp":[["buf2","def",16,110],["reflect",10,7],["colorx"]],"ougi":[["buf2","def",18,115],["reflect",25,8],["colorx"]]},"z_pyr_09":{"sp":[["evo",[["evade",85,5],["tempest",20]],[["evade",80,6],["tempest",25],["dot",1,6,"砂嵐"]]],["buf","atk",8,140],["dmg",12],["colorx"]],"ougi":[["evo",[["evade",80,6],["tempest",25]],[["evade",75,7],["tempest",30],["dot",1,7,"砂嵐"]]],["buf","atk",9,150],["edeb","atk",9,30],["rect",4,3]]},"z_pyr_10":{"sp":[["heal",6],["dispel",1],["regen",10,11],["tempest",15]],"ougi":[["heal",8],["dispel",1],["flip",113,14],["tempest",20]]},"z_park_01":{"sp":[["pinch",40,1.6],["buf2","spd",6,120],["heal",5],["tempest",10]]},"z_park_04":{"sp":[["rects",3,2,1],["buf","atk",4,120],["dmg",6],["colorx"]]},"z_park_06":{"sp":[["thorn",10,8,"slow"],["buf","spd",6,120],["eslow",20,6],["octa",2]]},"z_park_08":{"sp":[["allup",5,110],["heal",5],["dmg",5],["buf","spd",5,120],["stop",2],["rect",2,3]],"ougi":[["allup",6,110],["heal",5],["dmg",5],["buf","spd",7,130],["eslow",25,7],["tempest",15]]},"z_park_09":{"sp":[["delay",4],["buf2","def",6,150],["edeb","def",4,10],["tempest",15]],"ougi":[["delay",4],["buf2","def",7,150],["heal",6],["octa",4]]},"z_park_10":{"sp":[["ifally","joker",1.5],["buf","atk",5,120],["edeb","atk",5,20],["colorx"]],"ougi":[["ifally","joker",1.5],["buf","atk",7,130],["focus",9],["colorx"]]},"z_clk_02":{"sp":[["ramp",30],["heal",5],["regen",10,9],["tempest",15]]},"z_clk_08":{"sp":[["edebext",3],["buf","atk",8,140],["focus",12],["colorx"]],"ougi":[["edebext",4],["buf","atk",9,150],["edeb","atk",9,30],["octa",5]]},"z_a9_01":{"sp":[["pinch",40,1.5],["buf2","def",5,120],["heal",6],["octa",3]]},"z_a9_02":{"sp":[["attrn","light",0.15],["buf2","atk",6,110],["heal",5],["rect",2,2]]},"z_a9_05":{"sp":[["cleanse",100],["buf","spd",6,130],["eslow",25,6],["octa",3]]},"z_a9_06":{"sp":[["late",40,1.8],["buf2","def",6,125],["heal",6],["rect",2,3]],"ougi":[["late",40,1.8],["buf2","def",7,130],["heal",6],["octa",4]]},"z_a9_07":{"sp":[["dmg",5],["edeb","def",4,15],["buf","atk",5,130],["heal",6],["tempest",15]],"ougi":[["dmg",6],["edeb","def",5,15],["buf","atk",6,140],["pierce",50,5],["rect",4,3]]},"z_a9_10":{"sp":[["evade",80,6],["heal",5],["gheart",1],["colorx"]],"ougi":[["evade",75,7],["heal",7],["flip",116,12],["tempest",25]]},"x_g01":{"sp":[["dot",1,6,"延焼"],["eslow",25,6],["shock",1],["buf","atk",7,130],["edeb","atk",7,25],["tempest",15]],"ougi":[["dot",2,7,"延焼"],["eslow",30,7],["shock",1],["buf","atk",9,150],["edeb","atk",9,35],["dmg",16],["tempest",25],["octa",5]]},"x_g02":{"sp":[["buf2","def",9,125],["hitheal",3,9],["heal",6],["octa",4]],"ougi":[["buf2","def",10,135],["hitheal",3,10],["reflect",50,11],["edeb","def",11,25],["colorx"],["tempest",30]]},"x_g04":{"sp":[["dot",1,7,"延焼"],["buf","atk",9,150],["focus",15],["octa",5]],"ougi":[["dot",2,8,"延焼"],["buf","atk",12,170],["focus",21],["heal",8],["octa",7],["clr",10]]},"x_g05":{"sp":[["pinch",40,1.4],["critup",45,230,8],["buf","spd",9,140],["heal",6],["rect",3,3]],"ougi":[["pinch",40,1.4],["critup",55,250,9],["buf","spd",12,160],["heal",7],["eslow",35,12],["colorx"],["tempest",30]]},"x_g06":{"sp":[["reflect",40,6],["hitheal",2,6],["buf","def",8,170],["heal",6],["rect",3,3]],"ougi":[["reflect",50,7],["hitheal",3,7],["buf","def",10,220],["heal",8],["edeb","def",9,30],["rect",4,4],["colorx"]]},"x_g07":{"sp":[["delay",4],["dmg",16],["buf","atk",9,150],["pierce",60,8],["octa",5]],"ougi":[["delay",4],["dmg",22],["buf","atk",12,170],["focus",21],["heal",8],["colorx"],["tempest",35]]},"x_g08":{"sp":[["heal",15],["stop",1],["regen",15,9],["octa",3]],"ougi":[["heal",20],["stop",2],["regen",25,11],["allup",9,125],["rect",4,4],["colorx"]]},"x_g09":{"sp":[["cols",1],["pierce",80,5],["buf","atk",7,130],["heal",6],["tempest",15]],"ougi":[["cols",1],["pierce",90,6],["buf","atk",9,150],["edeb","atk",9,35],["dmg",16],["octa",5],["clr",10]]},"x_g10":{"sp":[["ifally","x_g11|x_g12",1.5],["regen",20,9],["heal",23],["allup",9,125],["colorx"]],"ougi":[["ifally","x_g11|x_g12",1.5],["regen",25,10],["heal",34],["gheart",1],["flip",120,13],["octa",7],["clr",10]]},"x_g11":{"sp":[["ifally","x_g10|x_g12",1.4],["buf2","spd",6,115],["heal",4],["buf","atk",9,150],["pierce",60,8],["tempest",25]],"ougi":[["ifally","x_g10|x_g12",1.4],["buf2","spd",7,120],["heal",5],["buf","atk",12,170],["focus",21],["edeb","atk",12,40],["octa",7],["clr",10]]},"x_g15":{"sp":[["bflip",9],["buf","spd",9,140],["eslow",25,9],["octa",4]],"ougi":[["bflip",9],["buf","spd",12,160],["chg",6],["evade",45,28],["octa",6],["clr",10]]},"x_g16":{"sp":[["heal",12],["cleanse",50],["gheart",1],["octa",4]],"ougi":[["heal",16],["cleanse",50],["gheart",1],["flip",118,12],["octa",6],["clr",10]]},"x_g18":{"sp":[["evo",[["pierce",100,4],["dmg",14]],[["pierce",100,5],["dmg",17],["dot",2,7,"延焼"]]],["buf","atk",10,160],["focus",18],["octa",6]],"ougi":[["evo",[["pierce",100,5],["dmg",20]],[["pierce",100,6],["dmg",23],["dot",3,8,"延焼"]]],["buf","atk",14,190],["focus",28],["heal",10],["colorx"],["tempest",45]]},"x_g20":{"sp":[["bufn",20],["dmg",14],["buf","atk",10,160],["focus",18],["octa",6]],"ougi":[["bufn",25],["dmg",20],["buf","atk",14,190],["focus",28],["heal",10],["colorx"],["tempest",45]]},"x_g23":{"sp":[["pinch",40,1.6],["dmg",17],["buf","atk",12,160],["edeb","atk",12,35],["colorx"]],"ougi":[["pinch",40,1.6],["dmg",24],["buf","atk",19,200],["focus",29],["heal",10],["octa",10],["clr",14]]},"x_g24":{"sp":[["flip",125,9],["heal",30],["allup",8,130],["octa",6]],"ougi":[["flip",130,10],["heal",50],["gheart",1],["regen",50,11],["octa",10],["clr",14]]},"x_g25":{"sp":[["guard",60,6],["immune",6],["buf","def",8,220],["heal",8],["octa",6]],"ougi":[["guard",70,8],["immune",8],["buf","def",11,300],["heal",10],["reflect",100,9],["octa",10],["clr",14]]},"x_g28":{"sp":[["heal",5],["chgself",50,6],["allup",6,110],["tempest",10]]},"x_g29":{"sp":[["nodot",9],["buf","def",5,130],["heal",5],["octa",2]]},"x_g30":{"sp":[["mslow",20,5],["heal",3],["gheart",1],["octa",2]]},"x_g31":{"sp":[["cols",1],["buf2","spd",6,110],["chg",3],["octa",2]]},"x_g34":{"sp":[["usestk",9,5],["heal",6],["buf","def",4,140],["edeb","def",3,5],["tempest",10]]},"x_g35":{"sp":[["buf2","def",7,150],["buf","spd",7,80],["heal",5],["octa",2]]},"x_g36":{"sp":[["heal",5],["edeb","atk",5,10],["regen",5,8],["tempest",10]]},"x_g37":{"sp":[["colorx"],["buf","atk",4,120],["pierce",30,3],["tempest",10]]},"x_g38":{"sp":[["clr",3],["buf2","spd",6,115],["stop",2],["tempest",10]]},"x_g40":{"sp":[["ready","rand"],["buf","atk",6,130],["dmg",9],["colorx"]]},"x_g43":{"sp":[["extend",3],["buf","def",6,130],["reflect",5,6],["colorx"]]},"x_g44":{"sp":[["bflip",1],["buf","atk",5,120],["focus",5],["colorx"]]},"x_g45":{"sp":[["nodot",3],["heal",7],["allup",5,110],["tempest",10]]},"x_g46":{"sp":[["eslow",15,5],["buf2","spd",5,110],["critup",30,200,5],["octa",2]]},"x_g49":{"sp":[["cols",1],["shock",1],["buf","atk",5,120],["heal",5],["rect",2,3]],"ougi":[["cols",1],["shock",1],["buf","atk",7,130],["heal",6],["tempest",15]]},"x_g50":{"sp":[["stop",1],["buf2","def",4,120],["reflect",20,5],["colorx"]],"ougi":[["stop",2],["buf2","def",5,125],["heal",6],["octa",4]]},"x_g51":{"sp":[["heal",9],["cleanse",60],["allup",5,115],["tempest",15]],"ougi":[["heal",11],["cleanse",60],["flip",114,9],["octa",4]]},"x_g52":{"sp":[["rows",2],["dmg",6],["buf","atk",6,130],["pierce",40,4],["colorx"]],"ougi":[["rows",2],["dmg",8],["buf","atk",8,140],["pierce",50,6],["rect",4,3]]},"x_g53":{"sp":[["nohealE",9],["buf","atk",6,130],["edeb","atk",6,25],["colorx"]],"ougi":[["nohealE",10],["buf","atk",8,140],["dmg",11],["colorx"]]},"x_g56":{"sp":[["hitbuf","atk",6,9],["buf","atk",6,130],["pierce",40,4],["tempest",15]],"ougi":[["hitbuf","atk",8,10],["buf","atk",8,140],["dmg",11],["colorx"]]},"x_g57":{"sp":[["rvar",50,200],["dmg",9],["buf","spd",8,140],["critup",40,230,12],["octa",4]],"ougi":[["rvar",50,200],["dmg",10],["buf","spd",9,150],["heal",7],["rect",4,3]]},"x_g60":{"sp":[["delay",5],["steal",9],["buf","spd",7,130],["chg",4],["colorx"]],"ougi":[["delay",5],["steal",9],["buf","spd",9,140],["evade",55,23],["tempest",20]]},"x_g61":{"sp":[["mslow",20,8],["buf2","def",8,115],["reflect",10,7],["colorx"]],"ougi":[["mslow",25,9],["buf2","def",9,120],["reflect",25,8],["colorx"]]},"x_g62":{"sp":[["late",60,1.8],["buf2","atk",6,125],["edeb","atk",5,20],["colorx"]],"ougi":[["late",60,1.8],["buf2","atk",7,130],["edeb","atk",7,25],["colorx"]]},"x_g63":{"sp":[["cleanse",50],["evade",80,5],["buf","def",5,160],["reflect",20,5],["colorx"]],"ougi":[["cleanse",50],["evade",80,6],["buf","def",6,180],["reflect",35,5],["colorx"]]},"x_g65":{"sp":[["buf2","def",6,125],["cleanse",40],["reflect",10,5],["colorx"]],"ougi":[["buf2","def",7,125],["cleanse",40],["heal",6],["octa",3]]},"x_g67":{"sp":[["tempest",25],["evade",80,5],["buf","spd",5,130],["eslow",25,5],["colorx"]],"ougi":[["tempest",25],["evade",80,6],["buf","spd",6,140],["critup",40,230,9],["colorx"]]},"x_g69":{"sp":[["focus",5],["shock",1],["buf","atk",6,120],["heal",5],["octa",2]]},"x_g70":{"sp":[["usestk",10,6],["buf2","atk",6,120],["focus",11],["octa",4]],"ougi":[["usestk",15,6],["buf2","atk",7,130],["focus",18],["heal",8],["colorx"],["tempest",30]]},"x_g72":{"sp":[["dot",3,8,"雷撃"],["buf","atk",8,140],["dmg",12],["colorx"]],"ougi":[["dot",4,10,"雷撃"],["buf","atk",12,170],["pierce",80,11],["focus",22],["rect",5,4],["colorx"]]},"x_g73":{"sp":[["late",50,1.7],["buf2","spd",6,115],["critup",30,200,6],["colorx"]]},"x_g76":{"sp":[["evo",[["drain",10,50]],[["drain",12,100]]],["buf","atk",9,150],["edeb","atk",9,30],["octa",5]],"ougi":[["evo",[["drain",12,50]],[["drain",14,100]]],["buf","atk",12,170],["dmg",21],["pierce",80,11],["octa",7],["clr",10]]},"x_g80":{"sp":[["dispel",9],["heal",21],["gheart",1],["octa",4]],"ougi":[["dispel",9],["heal",29],["allup",12,135],["field",80,25],["tempest",35],["octa",7]]},"x_g81":{"sp":[["eslow",25,9],["edeb","atk",9,20],["buf","def",11,190],["heal",7],["rect",3,4]],"ougi":[["eslow",35,11],["edeb","atk",11,30],["buf","def",16,250],["heal",8],["reflect",70,13],["octa",8],["clr",12]]},"x_g83":{"sp":[["evade",20,4],["thorn",2,6,"burn"],["buf","def",12,240],["heal",8],["rect",4,4]],"ougi":[["evade",20,5],["thorn",2,8,"burn"],["buf","def",15,300],["heal",10],["reflect",100,12],["rect",5,5],["colorx"]]},"x_g84":{"sp":[["chgx",150,4],["dmg",15],["buf","spd",8,160],["stop",4],["tempest",30]],"ougi":[["chgx",200,5],["dmg",20],["buf","spd",11,200],["critup",60,300,22],["heal",10],["colorx"],["tempest",50]]},"x_g85":{"sp":[["parry",3],["thorn",6,10,"dmg"],["buf","def",10,220],["edeb","def",9,30],["tempest",30]],"ougi":[["parry",3],["thorn",8,12,"dmg"],["buf","def",15,300],["reflect",100,12],["edeb","def",15,50],["colorx"],["tempest",50]]},"x_g87":{"sp":[["heal",34],["regen",30,8],["flip",118,10],["colorx"]],"ougi":[["heal",45],["regen",40,9],["flip",125,11],["allup",11,150],["octa",10],["clr",14]]},"x_g88":{"sp":[["guard",40,9],["thorn",1,9,"shock"],["buf","def",11,190],["heal",7],["rect",3,4]],"ougi":[["guard",50,11],["thorn",1,11,"shock"],["buf","def",16,250],["heal",8],["reflect",70,13],["rect",5,4],["colorx"]]},"x_g89":{"sp":[["buf2","def",8,135],["healup",40,8],["heal",7],["octa",5]],"ougi":[["buf2","def",9,150],["healup",50,9],["reflect",75,10],["edeb","def",12,40],["colorx"],["tempest",40]]},"x_g90":{"sp":[["hitheal",4,13],["heal",20],["gheart",1],["tempest",25]],"ougi":[["hitheal",6,16],["heal",36],["allup",16,140],["field",80,33],["rect",5,4],["colorx"]]},"x_g91":{"sp":[["lowhp",11],["buf","spd",10,160],["heal",8],["rect",3,4]],"ougi":[["lowhp",15],["buf","spd",14,190],["chg",9],["evade",35,28],["octa",9],["clr",12]]},"x_g92":{"sp":[["stop",2],["dmg",12],["buf","atk",11,150],["pierce",50,9],["colorx"]],"ougi":[["stop",3],["dmg",16],["buf","atk",16,180],["pierce",80,15],["focus",22],["rect",5,4],["colorx"]]},"x_g93":{"sp":[["cols",3],["dmg",12],["buf","atk",11,150],["heal",7],["rect",3,4]],"ougi":[["cols",3],["dmg",16],["buf","atk",16,180],["edeb","atk",16,40],["pierce",80,15],["tempest",40],["octa",8]]},"x_g94":{"sp":[["overheal",30],["heal",24],["allup",7,125],["tempest",25]],"ougi":[["overheal",41],["heal",41],["field",90,20],["gheart",1],["octa",8],["clr",12]]},"x_g95":{"sp":[["heal",11],["allup",8,115],["gheart",1],["tempest",20]],"ougi":[["heal",16],["allup",9,115],["field",60,28],["gheart",1],["octa",6],["clr",10]]},"x_g98":{"sp":[["heal",15],["cleanse",60],["healup",35,8],["allup",7,115],["colorx"]],"ougi":[["heal",20],["cleanse",60],["healup",40,9],["field",60,21],["gheart",1],["tempest",25],["octa",5]]},"x_g99":{"sp":[["heal",15],["thorn",1,8,"shock"],["flip",113,11],["colorx"]],"ougi":[["heal",20],["thorn",1,9,"shock"],["gheart",1],["flip",116,12],["octa",5],["clr",10]]},"x_g100":{"sp":[["dot",2,7,"延焼"],["gheart",1],["buf","spd",9,150],["heal",7],["tempest",25]],"ougi":[["dot",2,7,"延焼"],["gheart",1],["buf","spd",12,170],["critup",50,260,21],["heal",8],["octa",7],["clr",10]]},"x_g101":{"sp":[["diag",6],["critup",45,230,5],["buf","atk",9,140],["heal",6],["tempest",20]],"ougi":[["diag",6],["critup",55,250,6],["buf","atk",12,160],["heal",7],["edeb","atk",12,35],["tempest",30],["octa",6]]}};
+  Object.keys(SKILL_V2).forEach(id => {
+    const d = SKILL_V2[id]; if (!FX_DEF[id]) return;
+    FX_DEF[id] = d; SKILL_DESC[id] = {sp: fxDesc(d.sp)};
+    SKILLS[id] = {sp: s2 => runZakoFx(s2 ? fxAt(id, 'sp', s2.star, s2.smax) : d.sp)};
+    if (d.ougi && OUGI_NAME[id]) { SKILL_DESC[id].ougi = fxDesc(d.ougi); SKILLS[id].ougi = s2 => runZakoFx(s2 ? fxAt(id, 'ougi', s2.star, s2.smax) : d.ougi); }
   });
   const canMainId = id => !!(SKILLS[id] && SKILLS[id].ougi);
   function useSkill(i, fromQueue){
