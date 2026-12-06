@@ -14,10 +14,10 @@
   var RXD = dkeys.length ? new RegExp(dkeys.map(esc).join('|'), 'g') : null;
   // 数字が入る文（# のところに数字）。英語の {1} {2} は日本語の何番目の数字か（なければ順番どおり）
   var NUM = '([+\\-−]?\\d[\\d,]*(?:\\.\\d+)?)';
-  var PAT = (window.TR_PAT || []).map(function(p){ return [new RegExp(esc(p[0]).split('#').join(NUM).split('\\*').join('(.+?)'), 'g'), p[1]]; });   // * は名前など（何でも）
+  var PAT = (window.TR_PAT || []).map(function(p){ var a = p[0].charAt(0) === '^', src = esc(a ? p[0].slice(1) : p[0]).split('#').join(NUM).split('\\*').join('(.+?)'); return [new RegExp(a ? '^' + src + '$' : src, 'g'), p[1], a]; });   // 先頭が ^ ＝文全体が一致するときだけ   // * は名前など（何でも）
   function fillPat(en, nums){ if (/\{\d\}/.test(en)) return en.replace(/\{(\d)\}/g, function(m, i){ return nums[+i - 1] != null ? String(nums[+i - 1]).trim() : ''; }); var k = 0; return en.replace(/#/g, function(){ return nums[k++] != null ? nums[k - 1] : ''; }); }
   // 1文字だけ残った漢字（属性・ステータスなど）
-  var ONE = {'攻': 'ATK', '防': 'DEF', '速': 'SPD', '氷': 'Ice', '石': 'Stone', '火': 'Fire', '水': 'Water', '風': 'Wind', '雷': 'Thunder', '光': 'Light', '闇': 'Dark', '土': 'Earth', '無': 'None', '剣': 'Sword', '槍': 'Spear', '弓': 'Bow', '杖': 'Staff', '斧': 'Axe', '刀': 'Katana', '銃': 'Gun', '拳': 'Fist', '城': 'Castle', '肉': 'Meat', '米': 'Rice', '皮': 'Hide', '大': 'L', '小': 'S', '中': 'M', '券': 'Ticket', '枠': 'slot', '技': 'Skill', '極': 'Ult.', '人': '', '個': '', '体': '', '枚': '', '冊': '', '匹': ''};
+  var ONE = {'攻': 'ATK', '防': 'DEF', '速': 'SPD', '氷': 'Ice', '石': 'Stone', '火': 'Fire', '水': 'Water', '風': 'Wind', '雷': 'Thunder', '光': 'Light', '闇': 'Dark', '土': 'Earth', '無': 'None', '剣': 'Sword', '槍': 'Spear', '弓': 'Bow', '杖': 'Staff', '斧': 'Axe', '刀': 'Katana', '銃': 'Gun', '拳': 'Fist', '城': 'Castle', '肉': 'Meat', '米': 'Rice', '皮': 'Hide', '大': 'L', '小': 'S', '券': 'Ticket', '枠': 'slot', '技': 'Skill', '極': 'Ult.', '人': '', '個': '', '体': '', '枚': '', '冊': '', '匹': ''};
   var ONE_RX = new RegExp('[' + Object.keys(ONE).join('') + ']', 'g');
   // 数字のあとの1文字（単位）
   var UNIT = {'票': ' votes', '個': '', '回': 'x', '体': '', '人': '', '秒': 's', '分': 'min', '時間': 'h', '日': 'd', '枚': '', '冊': '', '匹': '', '本': '', '点': ' pts', '位': '', '件': '', '段': '', '章': '', '周': ' laps', '連': '-pull', '倍': 'x', '円': ' yen', '週': 'w', '年': 'y', '歳': '', '月': '', '杯': '', '台': '', '軒': '', '頭': '', '着': '', '発': ''};
@@ -36,6 +36,8 @@
     else if (D[core] != null) r = D[core];
     else {
       r = core;
+      // 文全体が一致する形（^）は、ほかの置きかえより先に
+      for (var q = 0; q < PAT.length; q++) { var pq = PAT[q]; if (pq[2] && pq[0].test(r)) { pq[0].lastIndex = 0; r = r.replace(pq[0], function(){ var a = Array.prototype.slice.call(arguments, 1, -2); return fillPat(pq[1], a); }); break; } pq[0].lastIndex = 0; }
       if (RXD) r = r.replace(RXD, function(m){ return ' ' + D[m] + ' '; });
       PAT.forEach(function(p){ if (p[0].test(r)) { p[0].lastIndex = 0; r = r.replace(p[0], function(){ var a = Array.prototype.slice.call(arguments, 1, -2); return ' ' + fillPat(p[1], a) + ' '; }); } p[0].lastIndex = 0; });
       if (RX) r = r.replace(RX, function(m){ return ' ' + D[m] + ' '; });
