@@ -70,7 +70,9 @@ const SCHEMA = [
   "CREATE INDEX IF NOT EXISTS idx_reports ON reports(created_at)",
   "CREATE INDEX IF NOT EXISTS idx_reports_ip ON reports(ip, created_at)",
   // ベータ版からの引き継ぎ（2026-11-26）：本番のアカウントごとに1回。src はテスト版のログイン（provider:sub）で、同じベータのデータは1つのアカウントにしか入らない
-  "CREATE TABLE IF NOT EXISTS beta_claims ( account_id TEXT PRIMARY KEY, src TEXT NOT NULL UNIQUE, created_at INTEGER NOT NULL )"
+  "CREATE TABLE IF NOT EXISTS beta_claims ( account_id TEXT PRIMARY KEY, src TEXT NOT NULL UNIQUE, created_at INTEGER NOT NULL )",
+  // 2026-12-06 本人「SNSごとにどこから来たか数えたい」：はじめて来たときのリンクの ?ref=（tt・yt・x・ig など）を端末ごとに1回だけ
+  "CREATE TABLE IF NOT EXISTS visit_ref ( did TEXT PRIMARY KEY, ref TEXT NOT NULL, day TEXT NOT NULL, created_at INTEGER NOT NULL )"
   ];
 
 // ---------- 小さな道具 ----------
@@ -504,6 +506,8 @@ async function api(env, req, url) {
   if (p === '/api/hello' && M === 'POST') {
     const b = await req.json().catch(() => ({})), did = String(b.did || '');
     if (/^[A-Za-z0-9_-]{8,40}$/.test(did)) await env.DB.prepare('INSERT OR IGNORE INTO daily_active (day, did) VALUES (?, ?)').bind(jstDay(nowSec()), did).run();
+    const ref = String(b.ref || '');
+    if (/^[A-Za-z0-9_-]{8,40}$/.test(did) && /^[a-z0-9_-]{1,16}$/.test(ref)) await env.DB.prepare('INSERT OR IGNORE INTO visit_ref (did, ref, day, created_at) VALUES (?, ?, ?, ?)').bind(did, ref, jstDay(nowSec()), nowSec()).run();
     return json(env, req, await flagsOf(env));
   }
   if (p === '/api/flags' && M === 'GET') return json(env, req, await flagsOf(env));

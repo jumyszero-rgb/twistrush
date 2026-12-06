@@ -211,3 +211,5 @@ CREATE INDEX IF NOT EXISTS idx_fmsg_to ON fmsg(to_id, id);
 CREATE TABLE IF NOT EXISTS finv ( id INTEGER PRIMARY KEY AUTOINCREMENT, from_id TEXT NOT NULL, to_id TEXT NOT NULL, room TEXT NOT NULL, kind TEXT NOT NULL, status TEXT NOT NULL, created_at INTEGER NOT NULL );
 CREATE INDEX IF NOT EXISTS idx_finv_to ON finv(to_id, status);
 CREATE INDEX IF NOT EXISTS idx_finv_from ON finv(from_id, status);
+-- 2026-12-06 SNSの流入（?ref=）。端末ごとに最初の1回
+CREATE TABLE IF NOT EXISTS visit_ref ( did TEXT PRIMARY KEY, ref TEXT NOT NULL, day TEXT NOT NULL, created_at INTEGER NOT NULL );
