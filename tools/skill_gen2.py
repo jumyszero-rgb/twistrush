@@ -175,7 +175,7 @@ U = {
  'busy': lambda v: [['center', 2 + int(v.a > .6), v(1, 2)]],
  'camilla': lambda v: [['pick', 1, [['heal', v(20, 45)]], [['buf', 'atk', v.sec(6, 10), v(140, 200, 10)]], [['stop', v(2, 4)]]]],
  'chiyo': lambda v: [['twin', v.sec(4, 8)]],
- 'gilbert': lambda v: [['cover', v.sec(5, 10)]],
+ 'gilbert': lambda v: [['absorb', v(40, 60, 5), v.sec(5, 10)]],   # 2026-12-06 本人「かばう（1色に集める）は死亡フラグになるので、ダメージ吸収に」
  'kagura': lambda v: [['onatk', 'burn', v(1, 2), v.sec(6, 10), v(3, 6)]],
  'chronoa': lambda v: [['rewind', v(5, 12)]],
  'z_a1_01': lambda v: [['heal', v(4, 10)], ['heallow', v(10, 30, 5)]],
