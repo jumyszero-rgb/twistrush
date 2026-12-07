@@ -610,7 +610,9 @@ async function api(env, req, url) {
     // ほかの端末が先に保存していたら、上書きせずにサーバーの方を返す（端末側でどちらを使うか決める）
     // 同じ端末（端末ごとの乱数ID「|」つき）が前に保存したものなら、ぶつかりではない（アプリを閉じる直前の保存の返事を受け取れなかっただけ）
     const sameDev = cur && String(b.device || '').includes('|') && cur.device === String(b.device || '').slice(0, 40);
-    if (!b.force && !sameDev && Number(b.baseRev) !== curRev) return json(env, req, { conflict: true, rev: curRev, data: cur ? JSON.parse(cur.data) : null, updated: cur ? cur.updated_at : 0, device: cur ? cur.device : '' }, 409);
+    // 2026-12-07 巻き戻したデータを、同じ端末の古いデータが上書きした → 同じ端末でも、番号がずれていて、キャラLvの合計が減るときはぶつかりとして返す
+    let shrink = false; if (!b.force && sameDev && Number(b.baseRev) !== curRev) { const a0 = saveSum(cur.data), a1 = saveSum(b.data); shrink = !!(a0 && a1 && a1.sum < a0.sum); }
+    if (!b.force && (!sameDev || shrink) && Number(b.baseRev) !== curRev) return json(env, req, { conflict: true, rev: curRev, data: cur ? JSON.parse(cur.data) : null, updated: cur ? cur.updated_at : 0, device: cur ? cur.device : '' }, 409);
     const rev = curRev + 1, t = nowSec(), device = String(b.device || '').slice(0, 40), data = JSON.stringify(b.data);
     // 前の保存を履歴に残す：ちがう端末からの上書き・強制の上書きは必ず、同じ端末は30分に1回
     if (cur) { const last = await env.DB.prepare('SELECT saved_at, device FROM save_hist WHERE account_id = ? ORDER BY id DESC LIMIT 1').bind(me.id).first();
