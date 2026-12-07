@@ -13,7 +13,12 @@ export { Lobby, Room };
 const enc = new TextEncoder(), dec = new TextDecoder();
 const nowSec = () => Math.floor(Date.now() / 1000);
 const SESSION_DAYS = 90;                    // ログイン状態が続く日数
-const SAVE_MAX_BYTES = 400 * 1024;          // セーブ1件の上限
+const SAVE_MAX_BYTES = 400 * 1024;          // セーブ1件の上限（ベータ版の引き継ぎ）
+// 2026-12-07 セーブが大きくなって保存できず、3日分消えた → 圧縮して送る・保存する。上限も上げる
+const SAVE_BODY_MAX = 1536 * 1024;          // 送られてくる中身（圧縮したもの）の上限
+const SAVE_RAW_MAX = 8 * 1024 * 1024;       // ほどいた中身の上限
+const SAVE_STORE_MAX = 1900 * 1000;         // データベース1行の上限（D1は2MB）
+const SV_OWNER = '6DruEp95pgKGchmj';         // 運営（ほかの人のデータを戻せる）
 const GOLD_SOURCES = ['free', 'web', 'google', 'apple'];   // どこで手に入れたか
 const PAID_SOURCES = ['web', 'google', 'apple'];           // 買ったゴールド（購入ごとに期限つきで持つ）
 const GOLD_DAYS = 180;                                     // 買ったゴールドの有効期間（購入から180日）
@@ -557,7 +562,7 @@ async function api(env, req, url) {
   if (p === '/api/me' && M === 'GET') {
     const { results } = await env.DB.prepare('SELECT provider FROM identities WHERE account_id = ?').bind(me.id).all();
     const sv = await env.DB.prepare('SELECT rev, updated_at, device FROM saves WHERE account_id = ?').bind(me.id).first();
-    return json(env, req, { id: me.id, name: me.name, since: me.created_at, logins: (results || []).map(r => r.provider), gold: await walletOf(env, me.id), save: sv ? { rev: sv.rev, updated: sv.updated_at, device: sv.device } : null, beta: !!(await env.DB.prepare('SELECT 1 FROM beta_claims WHERE account_id = ?').bind(me.id).first()) });
+    return json(env, req, { id: me.id, name: me.name, since: me.created_at, logins: (results || []).map(r => r.provider), gold: await walletOf(env, me.id), save: sv ? { rev: sv.rev, updated: sv.updated_at, device: sv.device } : null, admin: me.id === SV_OWNER || env.DEV_LOGIN === '1', beta: !!(await env.DB.prepare('SELECT 1 FROM beta_claims WHERE account_id = ?').bind(me.id).first()) });
   }
   if (p === '/api/beta/check' && M === 'GET') return json(env, req, await betaCheck(env, me));
   if (p === '/api/beta/claim' && M === 'POST') { const r = await betaClaim(env, me); return r.error ? fail(env, req, r.error, r.status || 400) : json(env, req, r); }
@@ -577,6 +582,7 @@ async function api(env, req, url) {
     await env.DB.batch([
       env.DB.prepare('DELETE FROM identities WHERE account_id = ?').bind(me.id),
       env.DB.prepare('DELETE FROM saves WHERE account_id = ?').bind(me.id),
+      env.DB.prepare('DELETE FROM save_hist WHERE account_id = ?').bind(me.id),
       env.DB.prepare('DELETE FROM wallet WHERE account_id = ?').bind(me.id),
       env.DB.prepare("UPDATE gold_lots SET account_id = 'deleted' WHERE account_id = ?").bind(me.id),
       env.DB.prepare('DELETE FROM scores WHERE player = ?').bind(me.id),
@@ -590,37 +596,61 @@ async function api(env, req, url) {
   // セーブ
   if (p === '/api/save' && M === 'GET') {
     const sv = await env.DB.prepare('SELECT rev, data, updated_at, device FROM saves WHERE account_id = ?').bind(me.id).first();
-    return json(env, req, sv ? { rev: sv.rev, data: JSON.parse(sv.data), updated: sv.updated_at, device: sv.device } : { rev: 0, data: null });
+    return json(env, req, sv ? { rev: sv.rev, data: JSON.parse(await unz(sv.data)), updated: sv.updated_at, device: sv.device } : { rev: 0, data: null });
   }
   if (p === '/api/save/hist' && M === 'GET') {
-    const rs = await env.DB.prepare('SELECT id, rev, data, device, updated_at FROM save_hist WHERE account_id = ? ORDER BY id DESC LIMIT 10').bind(me.id).all();
-    return json(env, req, { list: (rs.results || []).map(r => ({ id: r.id, rev: r.rev, device: r.device, updated: r.updated_at, sum: saveSum(r.data) })) });
+    return json(env, req, { list: await histList(env, me.id) });
   }
   if (p === '/api/save/hist' && M === 'POST') {
     const b = await req.json().catch(() => ({})), r = await env.DB.prepare('SELECT data FROM save_hist WHERE account_id = ? AND id = ?').bind(me.id, Number(b.id) || 0).first();
-    return r ? json(env, req, { data: JSON.parse(r.data) }) : fail(env, req, 'その保存はありません', 404);
+    return r ? json(env, req, { data: JSON.parse(await unz(r.data)) }) : fail(env, req, 'その保存はありません', 404);
+  }
+  // 置きかえる前に、この端末のデータをサーバーの履歴に残す（クラウドのデータを読み込む前に必ず呼ぶ）
+  if (p === '/api/save/backup' && M === 'POST') {
+    const s = await svBody(req); if (s.err) return fail(env, req, s.err[0], s.err[1]);
+    const cur = await env.DB.prepare('SELECT rev FROM saves WHERE account_id = ?').bind(me.id).first(), t = nowSec();
+    await histPush(env, me.id, { rev: cur ? cur.rev : 0, data: s.z, updated_at: t }, 'bk:' + String(s.b.device || '').split('|')[0].slice(0, 30), t);
+    return json(env, req, { ok: true });
+  }
+  // 運営：ほかの人のデータの履歴を見て、戻す（問い合わせのとき）。テスト版はテストのため誰でも
+  if (p.startsWith('/api/admin/save')) {
+    if (!(me.id === SV_OWNER || env.DEV_LOGIN === '1')) return fail(env, req, 'できません', 403);
+    if (p === '/api/admin/save' && M === 'GET') {
+      const acc = String(url.searchParams.get('acc') || '').trim().slice(0, 40);
+      const a = await env.DB.prepare('SELECT id, name FROM accounts WHERE id = ?').bind(acc).first();
+      if (!a) return fail(env, req, 'そのアカウントはありません', 404);
+      const cur = await env.DB.prepare('SELECT rev, data, updated_at, device FROM saves WHERE account_id = ?').bind(acc).first();
+      return json(env, req, { acc: a, cur: cur ? { rev: cur.rev, updated: cur.updated_at, device: cur.device, sum: await svSum(cur.data) } : null, list: await histList(env, acc) });
+    }
+    if (p === '/api/admin/save/restore' && M === 'POST') {
+      const b = await req.json().catch(() => ({})), acc = String(b.acc || '').slice(0, 40);
+      const r = await env.DB.prepare('SELECT data FROM save_hist WHERE account_id = ? AND id = ?').bind(acc, Number(b.id) || 0).first();
+      if (!r) return fail(env, req, 'その保存はありません', 404);
+      const cur = await env.DB.prepare('SELECT rev, data, updated_at, device FROM saves WHERE account_id = ?').bind(acc).first(), t = nowSec();
+      if (cur) await histPush(env, acc, cur, cur.device || '', t);   // 戻す前のデータも残す
+      await env.DB.prepare("INSERT INTO saves (account_id, rev, data, device, updated_at) VALUES (?, ?, ?, 'admin', ?) ON CONFLICT(account_id) DO UPDATE SET rev = excluded.rev, data = excluded.data, device = excluded.device, updated_at = excluded.updated_at").bind(acc, (cur ? cur.rev : 0) + 1, r.data, t).run();
+      return json(env, req, { ok: true });
+    }
+    return fail(env, req, 'ありません', 404);
   }
   if (p === '/api/save' && M === 'PUT') {
-    const raw = await req.text();
-    if (raw.length > SAVE_MAX_BYTES) return fail(env, req, 'セーブが大きすぎます', 413);
-    let b; try { b = JSON.parse(raw); } catch (e) { return fail(env, req, 'JSONが読めません'); }
-    if (!b.data || typeof b.data !== 'object') return fail(env, req, 'data がありません');
+    const s = await svBody(req); if (s.err) return fail(env, req, s.err[0], s.err[1]);
+    const b = s.b;
     const cur = await env.DB.prepare('SELECT rev, data, updated_at, device FROM saves WHERE account_id = ?').bind(me.id).first();
     const curRev = cur ? cur.rev : 0;
     // ほかの端末が先に保存していたら、上書きせずにサーバーの方を返す（端末側でどちらを使うか決める）
     // 同じ端末（端末ごとの乱数ID「|」つき）が前に保存したものなら、ぶつかりではない（アプリを閉じる直前の保存の返事を受け取れなかっただけ）
     const sameDev = cur && String(b.device || '').includes('|') && cur.device === String(b.device || '').slice(0, 40);
     // 2026-12-07 巻き戻したデータを、同じ端末の古いデータが上書きした → 同じ端末でも、番号がずれていて、キャラLvの合計が減るときはぶつかりとして返す
-    let shrink = false; if (!b.force && sameDev && Number(b.baseRev) !== curRev) { const a0 = saveSum(cur.data), a1 = saveSum(b.data); shrink = !!(a0 && a1 && a1.sum < a0.sum); }
-    if (!b.force && (!sameDev || shrink) && Number(b.baseRev) !== curRev) return json(env, req, { conflict: true, rev: curRev, data: cur ? JSON.parse(cur.data) : null, updated: cur ? cur.updated_at : 0, device: cur ? cur.device : '' }, 409);
-    const rev = curRev + 1, t = nowSec(), device = String(b.device || '').slice(0, 40), data = JSON.stringify(b.data);
+    let shrink = false; if (!b.force && sameDev && Number(b.baseRev) !== curRev) { const a0 = await svSum(cur.data), a1 = s.sum; shrink = !!(a0 && a1 && a1.sum < a0.sum); }
+    if (!b.force && (!sameDev || shrink) && Number(b.baseRev) !== curRev) return json(env, req, { conflict: true, rev: curRev, data: cur ? JSON.parse(await unz(cur.data)) : null, updated: cur ? cur.updated_at : 0, device: cur ? cur.device : '' }, 409);
+    const rev = curRev + 1, t = nowSec(), device = String(b.device || '').slice(0, 40), data = s.z;
     // 前の保存を履歴に残す：ちがう端末からの上書き・強制の上書きは必ず、同じ端末は30分に1回
     if (cur) { const last = await env.DB.prepare('SELECT saved_at, device FROM save_hist WHERE account_id = ? ORDER BY id DESC LIMIT 1').bind(me.id).first();
       if (b.force || cur.device !== device || !last || t - last.saved_at >= 1800) {
-        await env.DB.prepare('INSERT INTO save_hist (account_id, rev, data, device, updated_at, saved_at) VALUES (?, ?, ?, ?, ?, ?)').bind(me.id, cur.rev, cur.data, cur.device || '', cur.updated_at, t).run();
-        await env.DB.prepare('DELETE FROM save_hist WHERE account_id = ? AND id NOT IN (SELECT id FROM save_hist WHERE account_id = ? ORDER BY id DESC LIMIT 10)').bind(me.id, me.id).run(); } }
+        await histPush(env, me.id, cur, cur.device || '', t); } }
     await env.DB.prepare('INSERT INTO saves (account_id, rev, data, device, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(account_id) DO UPDATE SET rev = excluded.rev, data = excluded.data, device = excluded.device, updated_at = excluded.updated_at').bind(me.id, rev, data, device, t).run();
-    return json(env, req, { ok: true, rev, updated: t });
+    return json(env, req, { ok: true, rev, updated: t, size: data.length });
   }
 
   // ゴールドコイン
@@ -905,6 +935,42 @@ const PLAY_MEDAL = { sixty: () => 10, sv: sc => sc >= 100000 ? 100 : sc >= 50000
 function saveSum(raw) {
   try { const d = typeof raw === 'string' ? JSON.parse(raw) : raw, u = JSON.parse(d.units || '[]');
     return { n: u.length, top: u.reduce((a, x) => Math.max(a, +x.lv || 0), 0), sum: u.reduce((a, x) => a + (+x.lv || 0), 0) }; } catch (_) { return null; }
+}
+// 圧縮（gzip＋base64）。保存は 'z:' をつける。前の圧縮していないデータもそのまま読める
+const b64e = u8 => { let x = ''; for (let i = 0; i < u8.length; i += 0x8000) x += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(x); };
+async function gzip(str) { return b64e(new Uint8Array(await new Response(new Blob([enc.encode(str)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer())); }
+async function gunzip(b64, max) {
+  const rd = new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+  const parts = []; let n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.length; if (max && n > max) { rd.cancel(); throw new Error('big'); } parts.push(value); }
+  const u = new Uint8Array(n); let o = 0; for (const q of parts) { u.set(q, o); o += q.length; } return dec.decode(u);
+}
+async function unz(raw) { return typeof raw === 'string' && raw.startsWith('z:') ? gunzip(raw.slice(2)) : raw; }
+async function svSum(raw) { try { return saveSum(await unz(raw)); } catch (_) { return null; } }
+// 送られてきたセーブを読む：dataZ（圧縮）か data（そのまま）
+async function svBody(req) {
+  const raw = await req.text();
+  if (raw.length > SAVE_BODY_MAX) return { err: ['セーブが大きすぎます', 413] };
+  let b; try { b = JSON.parse(raw); } catch (e) { return { err: ['JSONが読めません', 400] }; }
+  let js;
+  if (typeof b.dataZ === 'string') { try { js = await gunzip(b.dataZ, SAVE_RAW_MAX); } catch (e) { return { err: ['セーブが読めません（大きすぎるか、こわれています）', 413] }; } }
+  else if (b.data && typeof b.data === 'object') js = JSON.stringify(b.data);
+  else return { err: ['data がありません', 400] };
+  if (js.length > SAVE_RAW_MAX) return { err: ['セーブが大きすぎます', 413] };
+  let d; try { d = JSON.parse(js); } catch (e) { return { err: ['セーブが読めません', 400] }; }
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return { err: ['data がありません', 400] };
+  const z = 'z:' + (typeof b.dataZ === 'string' ? b.dataZ : await gzip(js));
+  if (z.length > SAVE_STORE_MAX) return { err: ['セーブが大きすぎます', 413] };
+  return { b, z, sum: saveSum(js) };
+}
+// 履歴に残す：最新10件＋この7日間は1日1件（日本時間で日ごとのいちばん新しいもの）
+async function histPush(env, acc, row, device, t) {
+  await env.DB.prepare('INSERT INTO save_hist (account_id, rev, data, device, updated_at, saved_at) VALUES (?, ?, ?, ?, ?, ?)').bind(acc, row.rev, row.data, device, row.updated_at, t).run();
+  await env.DB.prepare('DELETE FROM save_hist WHERE account_id = ?1 AND id NOT IN (SELECT id FROM save_hist WHERE account_id = ?1 ORDER BY id DESC LIMIT 10) AND id NOT IN (SELECT MAX(id) FROM save_hist WHERE account_id = ?1 AND saved_at >= ?2 GROUP BY (saved_at + 32400) / 86400)').bind(acc, t - 7 * 86400).run();
+}
+async function histList(env, acc) {
+  const rs = await env.DB.prepare('SELECT id, rev, data, device, updated_at, saved_at FROM save_hist WHERE account_id = ? ORDER BY id DESC LIMIT 20').bind(acc).all();
+  return Promise.all((rs.results || []).map(async r => ({ id: r.id, rev: r.rev, device: r.device, updated: r.updated_at, saved: r.saved_at, sum: await svSum(r.data) })));
 }
 async function rankPost(env, req, me) {
   const t = nowSec();
