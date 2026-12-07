@@ -7,7 +7,7 @@
 (function(){ var L = ''; try { L = localStorage.getItem('twistrush.lang') || ''; } catch (e) {}
   if (L !== 'ja' && L !== 'en') L = /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en';
   window.TR_LANG = L; if (L === 'ja') return;
-  document.documentElement.lang = 'en'; var V = 'h5';
+  document.documentElement.lang = 'en'; var V = 'h6';
   document.write('<script src="lang/en.js?v=' + V + '"><\/script><script src="lang/tr.js?v=' + V + '"><\/script>'); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2481,7 +2481,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
           <section class="ht-card">
             <h3>🪙 街コインと自分の家</h3>
             <p><b>街コイン</b>は、建物を建てる・レベルを上げる・街のお店で買い物するのに使います。</p>
-            <p><b>自分の家</b>のレベルで、使える土地の広さと、建物のレベルの上限が決まります。まずは家を上げよう。</p>
+            <p><b>自分の家</b>のレベルで、建物のレベルの上限が決まります。建物の数に上限はなく、島の空いているところに建てられます。まずは家を上げよう。</p>
           </section>
           <section class="ht-card">
             <h3>👨‍👩‍👧 人口と食べもの</h3>
@@ -8913,7 +8913,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.646';
+  const APP_VER = '0.9.647';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -12970,7 +12970,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const maxLvB = b => (b === 'library' || b === 'antique' || b === 'hunter') ? 10 : TOWN_MAXLV;   // 2026-12-06 本人「ハンター協会はMAX LV10。建物はLV+2ごとに大きく」   // 2026-12-01 図書館・骨董品屋は最大Lv10（絵は5段階）
   //   apt：向いている「まちづくりステータス」 pol＝政治 biz＝商売 tec＝技術 cha＝魅力 pow＝力仕事
   const TB = {
-    home:   {n: '自分の家', i: '🏠', apt: 'cha', d: '本拠地。家のレベルで、使える土地と建物の最大レベルが上がる', fixed: true},
+    home:   {n: '自分の家', i: '🏠', apt: 'cha', d: '本拠地。家のレベルで、建物の最大レベルが上がる', fixed: true},
     castle: {n: '城', i: '🏰', apt: 'pol', d: '人口に合わせて税金（街コイン）が入る', silver: 'tax', one: true},
     house:  {n: '民家', i: '🏘', apt: 'cha', d: '住める人がふえる（1レベルで20人）。人口がふえるのは民家だけ', pop: 20},
     farm:   {n: '農場', i: '🌾', apt: 'pow', d: '米を作る（1レベルで1日25人分）。住民は1人1日 米1個を食べる。米が足りないと人が出ていく', food: 25},
@@ -13172,10 +13172,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   function useMeat(n){ const u = Math.min(n, own('r_meat_1')); if (u) useMat('r_meat_1', u); saveInv(); }
   const tcN = () => town.tc | 0, addTc = n => { town.tc = Math.max(0, tcN() + n); saveTown(); if (n < 0) { try { playSeFile('shop_coin', 1); } catch (_) {} } };   // 2026-12-04 本人「研磨剤とか買ったときくらいチャリンって音鳴らしてよ」→ 街コインを払ったらチャリン
   const homeLv = () => town.p[TOWN_HOME].lv;
-  // 2026-11-29 本人「最初は一通り建てられる数を上限に」：家Lv1で 自分の家＋全種類1つずつ（15か所）。家Lvが1上がるごとに3か所ふえる（Lv5で25か所）
-  const plotsOpen = () => Math.min(TOWN_N * TOWN_N, 1 + TB_ORDER.length + 3 * (homeLv() - 1));
+  // 2026-12-08 本人「上限なしで」：建てる数の上限はなし（前は家Lvで19〜25か所）。3Dの島の空いているところに建てられる。家Lvで決まるのは建物の最大レベル
+  //   town.p は昔の2Dのマス目の名残で25こ。いっぱいになったら後ろにふやす
+  const plotsOpen = () => Infinity;
   const plotOrder = (() => { const c = 2, o = []; for (let i = 0; i < TOWN_N * TOWN_N; i++) o.push(i); return o.sort((a, b) => (Math.abs(a % 5 - c) + Math.abs((a / 5 | 0) - c)) - (Math.abs(b % 5 - c) + Math.abs((b / 5 | 0) - c)) || a - b); })();
-  const plotOk = i => plotOrder.indexOf(i) < plotsOpen();
+  const plotOk = i => i >= 0;
   // ===== 道場・試練場（2026-11-28 本人）
   //   道場「戦う師範代に応じて戻ってくる時間6〜24時間3段階が違う。経験値の取得数も違う。師範に勝てないと経験値は少ない。稀にスキルの内容がアップ（例：回復0.5%増加）」
   //   試練場「経験値は少ないが、ステータスアップする可能性がある。+が上がるごとに可能性は低くなる。稀にスキルが追加。試練中はチームに入れられない。他で使っている場合も使えない」
@@ -13480,7 +13481,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const townName = () => town.name || 'わたしの街';
   const twNameClean = v => String(v || '').replace(/[<>&"'\\`\n\r\t]/g, '').trim().slice(0, 12);
   const tHas = k => town.p.some(p => p && p.b === k);
-  const tFree = () => plotOrder.filter(i => plotOk(i) && !town.p[i]).length;
+  const tFree = () => Infinity;   // 2026-12-08 建てる数の上限なし
   // アドバイス：いま一番やるといいことから順に（p が大きいほど先）
   function tClaimable(){                                     // 受け取れるもの（2026-11-27 本人「受け取れるものが溜まってるよって言ってるけど、0って表示されてるよ」→中身を出す）
     const pd = townPending(), today = dmKey(), got = town.day === today ? town.got : 0, silver = Math.min(pd.silver, Math.max(0, tDayCap(homeLv()) - got)), L = [];
@@ -13501,7 +13502,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     { const dn = trnSess().filter(a => a.e <= Date.now()).length; if (dn) L.push([99, '道場・試練場から' + dn + '人帰ってきたよ。「受け取る」で結果が見られるよ。']); }
     if (cl.txt) L.push([100, '受け取れるものがたまってるよ（' + cl.txt + '）。上の「ここで受け取る」でどうぞ。8時間ぶんでたまるのが止まっちゃうから、こまめにね。']);
     town.p.forEach(x => { if (x && TB[x.b].needCrew && lvNow(x) >= 1 && !x.crew.some(unitOf)) L.push([95, TB[x.b].n + 'は、キャラを置くまで動かないよ。建物をタップして、育てたいキャラを置いてね。']); });
-    if (free > 0 && twCanStart()) L.push([90, 'あと' + free + '軒建てられるよ。3Dの街の「建てる」から選んでね。']);
+    if (twCanStart()) L.push([90, '島の空いているところに建物を建てられるよ。3Dの街の「建てる」から選んでね。']);
     if (!tHas('house')) L.push([85, 'まずは民家を建てよう！ 人がふえるのは民家だけ。人口がふえると、城の税金もふえるんだ。']);
     { const st = townStat(), w = workRate(), p = townPop();
       if (st.target < p - 1) L.push([92, (st.target === st.food ? '食べものが足りなくて' : st.target < st.home && st.target < st.food ? '仕事が足りなくて' : '住む所が足りなくて') + '、人が出ていってるよ（' + p + '人 → ' + st.target + '人）。' + (st.target === st.food ? '農場を建てるかLvを上げよう。' : st.target < st.home ? '商店・伐採所・採石場など、働く所をふやそう。' : '民家をふやそう。')]);
@@ -13509,7 +13510,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if (st.jobs && w < .8) L.push([78, '人手が足りないよ（' + Math.round(w * 100) + '%）。働く建物は、人がそろうほどたくさん作れるんだ。民家と農場で人をふやそう。']); }
     if (!tHas('shop')) L.push([80, '商店を建てると、街コインが毎時間入ってくるよ。建物を建てたり飾ったりするのは街コインだよ。']);
     if (!tHas('castle') && pop >= 60) L.push([75, '人口が' + pop + '人になったね。城を建てると、人口に合わせて税金（街コイン）が入るよ。']);
-    { const hm = town.p[TOWN_HOME]; if (hm && hm.lv < TOWN_MAXLV && !isBuilding(hm) && tCanPay('home', hm.lv + 1)) L.push([70, '自分の家をLv' + (hm.lv + 1) + 'に上げられるよ！ 建てられる数と、建物の最大レベルが上がるよ。']); }
+    { const hm = town.p[TOWN_HOME]; if (hm && hm.lv < TOWN_MAXLV && !isBuilding(hm) && tCanPay('home', hm.lv + 1)) L.push([70, '自分の家をLv' + (hm.lv + 1) + 'に上げられるよ！ 建物の最大レベルが上がるよ。']); }
     if (isFinite(cap) && got >= cap) L.push([65, '今日の街コインは上限（' + cap.toLocaleString() + '）まで受け取ったよ。家のレベルを上げると上限も上がるよ。']);
     TB_ORDER.forEach(k => { const b = TB[k]; if (tHas(k) || !b.one || (b.needHome && homeLv() < b.needHome)) return;
       L.push([55, b.n + 'が建てられるよ。' + b.d.split('。')[0] + '。']); });
@@ -13561,7 +13562,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       h += '<div class="ofpop"><b>' + ic('pop') + ' 人口 ' + pp + '人</b><small>' + (st.target > pp ? '↑ ふえている（' + st.target + '人まで）' : st.target < pp ? '↓ 出ていっている（' + st.target + '人まで）' : '→ おちついている') + '</small>' +
         [['住める数', st.home, '民家'], ['食べもの', st.food, '農場'], ['仕事×1.2', Math.round(st.jobs * 1.2) + 10, '働く建物']].map(([n, v, by]) => '<div class="ofbar' + (v === st.target ? ' lim' : '') + '"><span>' + n + '<small>（' + by + '）</small></span><u><i style="width:' + Math.min(100, Math.round(pp / Math.max(1, v) * 100)) + '%"></i></u><em>' + v + '人</em></div>').join('') +
         '<p class="twd">いちばん少ないもの（黄色）まで人がふえる／へる。仕事：商業 ' + st.jc['商業'] + '・農業 ' + st.jc['農業'] + '・生産 ' + st.jc['生産'] + '人／人手 ' + Math.round(workRate() * 100) + '%</p></div>';
-      h += '<div class="ofst">' + [ [ic('home') + ' 自分の家', 'Lv' + homeLv()], [ic('house') + ' 建物', bs.length + ' / ' + (bs.length + tFree()) + '軒'],
+      h += '<div class="ofst">' + [ [ic('home') + ' 自分の家', 'Lv' + homeLv()], [ic('house') + ' 建物', bs.length + '軒'],
         [ic('tc') + ' 1時間の街コイン', Math.round(sum.silver).toLocaleString()], [ic('wood') + ' 1時間の素材', Math.round(sum.mat * 10) / 10 + '個'], [ic('meat') + ' 1時間の肉', Math.round(sum.meat * 10) / 10 + '個'],
         [ic('tc') + ' 持っている街コイン', tcN().toLocaleString()], [ic('day') + ' 今日の街コイン', got.toLocaleString() + (isFinite(cap) ? ' / ' + cap.toLocaleString() : '')], [ic('box') + ' 受け取れる分', tClaimable().txt || 'なし']].map(([a, b]) => '<div><span>' + a + '</span><b>' + b + '</b></div>').join('') + '</div>' +
         '<h4 class="ofh">工事</h4>' + twSlotHTML() + town.p.map((x, i) => isBuilding(x) ? '<div class="ofbw">' + ic(x.b) + ' ' + TB[x.b].n + ' Lv' + x.lv + twWorkHTML(i) + '</div>' : '').join('') +
@@ -13603,7 +13604,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       }
       // 2026-12-04 本人「街のそれぞれと建物だけど、開いた時に雰囲気出したいから画像入れようか」→ いちばん上に建物の背景の絵（img/town/bg/建物.webp。絵がない建物は出さない）
       h += '<div class="twpanel"><div class="twbg"><img src="img/town/bg/' + x.b + '.webp" alt="" onerror="this.parentNode.remove()"></div><h4>' + ic(x.b) + ' ' + b.n + ' <span>Lv' + Math.max(1, lvNow(x)) + (bld ? '（Lv' + x.lv + 'に工事中・あと' + tLeft(x) + '）' : '') + '</span></h4><p class="twd">' + b.d + '</p>' +
-        '<p class="twd">' + (b.needCrew && !x.crew.some(unitOf) ? '※キャラを置くと動きます　' : '') + (b.pop ? '住める +' + Math.round(b.pop * Math.max(0, lvNow(x)) * crewMul(x)) + '人　' : '') + (b.food ? '食べもの +' + Math.round(b.food * Math.max(0, lvNow(x)) * crewMul(x)) + '人分　' : '') + (JOBS[x.b] && lvNow(x) >= 1 ? '働き口 ' + JOBS[x.b][1] * lvNow(x) + '人（' + JOBS[x.b][0] + '・人手 ' + Math.round(workRate() * 100) + '%）　' : '') + (r.silver ? ic('tc') + ' ' + Math.round(r.silver).toLocaleString() + ' / 時間　' : '') + (r.raw ? rawFams(x.b).map(f => TRAW[f][0]).join('・') + ' ' + r.raw.toFixed(1) + '個 / 時間　' : '') + (r.meat ? ic('meat') + ' ' + r.meat.toFixed(1) + '個 / 時間' : '') + (r.evo ? ic('evo_c') + ' ' + (r.evo * 24).toFixed(1) + '個 / 日' : '') + (r.evog ? '　' + ic('evo_g') + ' ' + (r.evog * 24).toFixed(1) + '個 / 日' : '') + (r.xp ? ic('xp') + ' 経験値 ' + Math.round(r.xp) + ' / 時間（1人）' : '') + (r.tr ? ic('tr') + ' 約' + Math.round(1 / r.tr) + '時間ごとに＋1（1人・1つのステータスは＋' + trCap(lvNow(x)) + 'まで）' : '') + (x.b === 'home' ? '建てられる数 ' + plotsOpen() + 'こ（自分の家もふくむ）・建物はLv' + homeLv() + 'まで' : '') + '</p>' +
+        '<p class="twd">' + (b.needCrew && !x.crew.some(unitOf) ? '※キャラを置くと動きます　' : '') + (b.pop ? '住める +' + Math.round(b.pop * Math.max(0, lvNow(x)) * crewMul(x)) + '人　' : '') + (b.food ? '食べもの +' + Math.round(b.food * Math.max(0, lvNow(x)) * crewMul(x)) + '人分　' : '') + (JOBS[x.b] && lvNow(x) >= 1 ? '働き口 ' + JOBS[x.b][1] * lvNow(x) + '人（' + JOBS[x.b][0] + '・人手 ' + Math.round(workRate() * 100) + '%）　' : '') + (r.silver ? ic('tc') + ' ' + Math.round(r.silver).toLocaleString() + ' / 時間　' : '') + (r.raw ? rawFams(x.b).map(f => TRAW[f][0]).join('・') + ' ' + r.raw.toFixed(1) + '個 / 時間　' : '') + (r.meat ? ic('meat') + ' ' + r.meat.toFixed(1) + '個 / 時間' : '') + (r.evo ? ic('evo_c') + ' ' + (r.evo * 24).toFixed(1) + '個 / 日' : '') + (r.evog ? '　' + ic('evo_g') + ' ' + (r.evog * 24).toFixed(1) + '個 / 日' : '') + (r.xp ? ic('xp') + ' 経験値 ' + Math.round(r.xp) + ' / 時間（1人）' : '') + (r.tr ? ic('tr') + ' 約' + Math.round(1 / r.tr) + '時間ごとに＋1（1人・1つのステータスは＋' + trCap(lvNow(x)) + 'まで）' : '') + (x.b === 'home' ? '建物はLv' + homeLv() + 'まで（建てる数は上限なし）' : '') + '</p>' +
         '@@UP@@<div class="twsec"><h5>運営するキャラ（3人まで・使うステータス：' + bStatTxt(x.b) + '）<small>' + (b.train ? '育てるほど修行・試練の経験値が増える（今 ×' + trnCrewMul(x).toFixed(2) + '）' : '育てるほど生産が上がる') + '・置いているあいだ経験値 1時間に' + CREW_XP * Math.max(1, lvNow(x)) + '〜' + CREW_XP * 2 * Math.max(1, lvNow(x)) + '（向いているほど多い）・キャラを押すと外す</small></h5><div class="twcrew">' +
         [0, 1, 2].map(k => { const u = unitOf(x.crew[k]); return u ? '<button class="twc" data-twoff="' + k + '"><span class="tic" data-ci="' + ciOf(u) + '"></span><b>' + evoName(u) + '</b><small>' + '★'.repeat(aptStars(aptOf(u, x.b))) + '</small></button>'
           : '<button class="twc add' + (townPick === k ? ' on' : '') + '" data-twadd="' + k + '">＋ 置く</button>'; }).join('') + '</div>@@PICK@@</div>' + (b.train && lvNow(x) >= 1 ? trnHTML(x) : '');
@@ -13683,7 +13684,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const twTags = b => { const k = Object.keys(TB).find(q => TB[q] === b), job = k in JOBS ? JOBS[k][0] : '';
     return [b.pop && ic('pop') + '住まい', b.food && ic('farm') + '食べもの', job && ic(JOB_IC[job] || 'crew') + job, b.silver && ic('tc') + '街コイン', b.raw && ic('box') + '素材', b.meat && ic('meat') + '肉', b.evo && ic('evo_c') + '進化素材',
       b.train === 'xp' && ic('xp') + '経験値', b.train === 'tr' && ic('tr') + 'ステータス', b === TB.petshop && '<img class="ic" alt="" src="img/pet/koro.webp">ペット', b === TB.casino && ic('casino') + 'ルーレット', b.one ? '1つだけ' : (b.raw || b.meat) && '2つまで'].filter(Boolean); };
-  const twFreeSlot = () => plotOrder.find(i => plotOk(i) && !town.p[i]);
+  const twFreeSlot = () => { const i = plotOrder.find(i => !town.p[i]); if (i != null) return i; const j = town.p.findIndex((x, k) => k >= TOWN_N * TOWN_N && !x); return j >= 0 ? j : town.p.length; };
   const tCostTxt = (b, lv) => (lv <= 1 ? 'シルバー ' : '街コイン ') + tSilverCost(b, lv).toLocaleString() + tMatCost(b, lv).map(([k, n]) => '・' + EX_MAT[k][0] + '×' + n).join('');
   // 2026-11-28 本人「それぞれのボタンを押したときは、確認をだしなよ。いきなりアイテム変えちゃったでしょ？」：使う・買う・建てるボタンは、何を使うかを見せてから
   const twAsk = (msg, use, fn) => askYes(msg + (use ? '<br><small>使うもの：' + use + '</small>' : ''), fn);
@@ -13704,7 +13705,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (d.op === 'moveO') { if (!twInt(d.x) || !twInt(d.z)) return {ok: false}; town.office = {x: d.x, z: d.z}; saveTown(); return {ok: true, coins: tcN()}; }   // 管理事務所をうごかすのは無料
     // 建てられるものの一覧
     if (d.op === 'blist') { const fr = twFreeSlot();
-      return {ok: true, free: plotOrder.filter(i => plotOk(i) && !town.p[i]).length, list: TB_ORDER.map(k => { const b = TB[k], dup = tDup(k), lock = b.needHome && homeLv() < b.needHome;
+      return {ok: true, free: 999, list: TB_ORDER.map(k => { const b = TB[k], dup = tDup(k), lock = b.needHome && homeLv() < b.needHome;
         const why = fr == null ? '建てられる数がいっぱい' : !twCanStart() ? '工事中（同時に' + twSlots() + '軒まで）' : dup ? tDupTxt(k) : lock ? '家Lv' + b.needHome + 'から' : !tCanPay(k, 1) ? '足りない：' + tCostTxt(k, 1) : '';
         return {k, n: b.n, ok: !why, why, cost: tCostTxt(k, 1), d: b.d, tagsH: twTags(b)}; })}; }
     if (d.op === 'build') { const k = d.b, b = TB[k], i = twFreeSlot(); if (!b || b.fixed || i == null || !twInt(d.x) || !twInt(d.z)) return {ok: false, msg: '建てられません'};
