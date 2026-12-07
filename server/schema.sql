@@ -29,6 +29,13 @@ CREATE TABLE IF NOT EXISTS saves (
   updated_at  INTEGER NOT NULL
 );
 
+-- セーブの履歴（上書きする前の保存。最新10件＋7日間1日1件）
+CREATE TABLE IF NOT EXISTS save_hist ( id INTEGER PRIMARY KEY AUTOINCREMENT, account_id TEXT NOT NULL, rev INTEGER NOT NULL, data TEXT NOT NULL, device TEXT NOT NULL DEFAULT '', updated_at INTEGER NOT NULL, saved_at INTEGER NOT NULL );
+CREATE INDEX IF NOT EXISTS idx_save_hist ON save_hist(account_id, id);
+
+-- 引っ越し方式：アカウントを使っている端末（1台だけ）
+CREATE TABLE IF NOT EXISTS active_dev ( account_id TEXT PRIMARY KEY, did TEXT NOT NULL, device TEXT NOT NULL DEFAULT '', since INTEGER NOT NULL );
+
 -- ゴールドコインの残高（どこで買ったか別に持つ。返金のときにその分だけ引くため）
 --   source: 'free'（配布）| 'web'（Stripe）| 'google'（Google Play）| 'apple'（App Store）
 CREATE TABLE IF NOT EXISTS wallet (

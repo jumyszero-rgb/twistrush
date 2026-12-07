@@ -32,6 +32,8 @@ const SCHEMA = [
   // 2026-12-07 本人のデータが古い端末の保存で3日前に戻った → 上書きする前の保存を残す（1人10件まで）。設定からえらんで戻せる
   "CREATE TABLE IF NOT EXISTS save_hist ( id INTEGER PRIMARY KEY AUTOINCREMENT, account_id TEXT NOT NULL, rev INTEGER NOT NULL, data TEXT NOT NULL, device TEXT NOT NULL DEFAULT '', updated_at INTEGER NOT NULL, saved_at INTEGER NOT NULL )",
   "CREATE INDEX IF NOT EXISTS idx_save_hist ON save_hist(account_id, id)",
+  // 2026-12-07 引っ越し方式：1つのアカウントを使えるのは1台（端末ごとの印 did）だけ。ほかの端末は「この端末で遊ぶ」を押して引っ越す
+  "CREATE TABLE IF NOT EXISTS active_dev ( account_id TEXT PRIMARY KEY, did TEXT NOT NULL, device TEXT NOT NULL DEFAULT '', since INTEGER NOT NULL )",
   "CREATE TABLE IF NOT EXISTS wallet ( account_id TEXT NOT NULL, source TEXT NOT NULL, balance INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (account_id, source) )",
   "CREATE TABLE IF NOT EXISTS ledger ( id INTEGER PRIMARY KEY AUTOINCREMENT, account_id TEXT NOT NULL, source TEXT NOT NULL, delta INTEGER NOT NULL, reason TEXT NOT NULL, ref TEXT NOT NULL, created_at INTEGER NOT NULL )",
   "CREATE UNIQUE INDEX IF NOT EXISTS idx_ledger_ref ON ledger(account_id, ref, source)",
@@ -96,7 +98,7 @@ function corsHeaders(env, req) {
   return {
     'Access-Control-Allow-Origin': ok ? (origin || '*') : (allow[0] || ''),
     'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Did',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin',
   };
@@ -558,6 +560,21 @@ async function api(env, req, url) {
 
   const me = await who(env, req);
   if (!me) return fail(env, req, 'ログインしてください', 401);
+  // 引っ越し方式：使っている端末でないときは、データやゴールドが変わる操作をさせない（ほかの端末のデータとぶつかって消えないように）
+  const did = String(req.headers.get('X-Did') || '').slice(0, 40);
+  if (M !== 'GET' && did && !p.startsWith('/api/save') && !MOVE_FREE.has(p) && !p.startsWith('/api/admin/') && !p.startsWith('/api/friend')) {
+    const ad = await activeOf(env, me.id);
+    if (ad && ad.did !== did) return movedRes(env, req, ad);
+  }
+  if (p === '/api/save/active' && M === 'GET') { const ad = await activeOf(env, me.id); return json(env, req, { active: ad ? { me: ad.did === did, device: ad.device.split('|')[0], since: ad.since } : null }); }
+  // この端末で遊ぶ：この端末を使う1台にして、クラウドの最新データを返す
+  if (p === '/api/save/claim' && M === 'POST') {
+    if (!did) return fail(env, req, '端末の印がありません');
+    const b = await req.json().catch(() => ({})), t = nowSec();
+    await env.DB.prepare('INSERT INTO active_dev (account_id, did, device, since) VALUES (?, ?, ?, ?) ON CONFLICT(account_id) DO UPDATE SET did = excluded.did, device = excluded.device, since = excluded.since').bind(me.id, did, String(b.device || '').slice(0, 40), t).run();
+    const sv = await env.DB.prepare('SELECT rev, data, updated_at, device FROM saves WHERE account_id = ?').bind(me.id).first();
+    return json(env, req, sv ? { ok: true, rev: sv.rev, data: JSON.parse(await unz(sv.data)), updated: sv.updated_at, device: sv.device } : { ok: true, rev: 0, data: null });
+  }
 
   if (p === '/api/me' && M === 'GET') {
     const { results } = await env.DB.prepare('SELECT provider FROM identities WHERE account_id = ?').bind(me.id).all();
@@ -583,6 +600,7 @@ async function api(env, req, url) {
       env.DB.prepare('DELETE FROM identities WHERE account_id = ?').bind(me.id),
       env.DB.prepare('DELETE FROM saves WHERE account_id = ?').bind(me.id),
       env.DB.prepare('DELETE FROM save_hist WHERE account_id = ?').bind(me.id),
+      env.DB.prepare('DELETE FROM active_dev WHERE account_id = ?').bind(me.id),
       env.DB.prepare('DELETE FROM wallet WHERE account_id = ?').bind(me.id),
       env.DB.prepare("UPDATE gold_lots SET account_id = 'deleted' WHERE account_id = ?").bind(me.id),
       env.DB.prepare('DELETE FROM scores WHERE player = ?').bind(me.id),
@@ -595,8 +613,9 @@ async function api(env, req, url) {
 
   // セーブ
   if (p === '/api/save' && M === 'GET') {
-    const sv = await env.DB.prepare('SELECT rev, data, updated_at, device FROM saves WHERE account_id = ?').bind(me.id).first();
-    return json(env, req, sv ? { rev: sv.rev, data: JSON.parse(await unz(sv.data)), updated: sv.updated_at, device: sv.device } : { rev: 0, data: null });
+    const sv = await env.DB.prepare('SELECT rev, data, updated_at, device FROM saves WHERE account_id = ?').bind(me.id).first(), ad = await activeOf(env, me.id);
+    const active = ad ? { me: !!did && ad.did === did, device: ad.device.split('|')[0], since: ad.since } : null;
+    return json(env, req, sv ? { rev: sv.rev, data: JSON.parse(await unz(sv.data)), updated: sv.updated_at, device: sv.device, active } : { rev: 0, data: null, active });
   }
   if (p === '/api/save/hist' && M === 'GET') {
     return json(env, req, { list: await histList(env, me.id) });
@@ -635,15 +654,17 @@ async function api(env, req, url) {
   }
   if (p === '/api/save' && M === 'PUT') {
     const s = await svBody(req); if (s.err) return fail(env, req, s.err[0], s.err[1]);
-    const b = s.b;
+    const b = s.b, bdid = String(b.device || '').split('|')[1] || '';
+    // 引っ越し方式：使っている端末でなければ保存しない（強制の上書きでも）。まだ決まっていなければ、この端末にする
+    const ad = await activeOf(env, me.id);
+    if (ad && ad.did !== bdid) return movedRes(env, req, ad);
+    if (!ad && bdid) await env.DB.prepare('INSERT OR IGNORE INTO active_dev (account_id, did, device, since) VALUES (?, ?, ?, ?)').bind(me.id, bdid, String(b.device || '').slice(0, 40), nowSec()).run();
     const cur = await env.DB.prepare('SELECT rev, data, updated_at, device FROM saves WHERE account_id = ?').bind(me.id).first();
     const curRev = cur ? cur.rev : 0;
     // ほかの端末が先に保存していたら、上書きせずにサーバーの方を返す（端末側でどちらを使うか決める）
     // 同じ端末（端末ごとの乱数ID「|」つき）が前に保存したものなら、ぶつかりではない（アプリを閉じる直前の保存の返事を受け取れなかっただけ）
     const sameDev = cur && String(b.device || '').includes('|') && cur.device === String(b.device || '').slice(0, 40);
-    // 2026-12-07 巻き戻したデータを、同じ端末の古いデータが上書きした → 同じ端末でも、番号がずれていて、キャラLvの合計が減るときはぶつかりとして返す
-    let shrink = false; if (!b.force && sameDev && Number(b.baseRev) !== curRev) { const a0 = await svSum(cur.data), a1 = s.sum; shrink = !!(a0 && a1 && a1.sum < a0.sum); }
-    if (!b.force && (!sameDev || shrink) && Number(b.baseRev) !== curRev) return json(env, req, { conflict: true, rev: curRev, data: cur ? JSON.parse(await unz(cur.data)) : null, updated: cur ? cur.updated_at : 0, device: cur ? cur.device : '' }, 409);
+    if (!b.force && !sameDev && Number(b.baseRev) !== curRev) return json(env, req, { conflict: true, rev: curRev, data: cur ? JSON.parse(await unz(cur.data)) : null, updated: cur ? cur.updated_at : 0, device: cur ? cur.device : '' }, 409);
     const rev = curRev + 1, t = nowSec(), device = String(b.device || '').slice(0, 40), data = s.z;
     // 前の保存を履歴に残す：ちがう端末からの上書き・強制の上書きは必ず、同じ端末は30分に1回
     if (cur) { const last = await env.DB.prepare('SELECT saved_at, device FROM save_hist WHERE account_id = ? ORDER BY id DESC LIMIT 1').bind(me.id).first();
@@ -968,6 +989,9 @@ async function histPush(env, acc, row, device, t) {
   await env.DB.prepare('INSERT INTO save_hist (account_id, rev, data, device, updated_at, saved_at) VALUES (?, ?, ?, ?, ?, ?)').bind(acc, row.rev, row.data, device, row.updated_at, t).run();
   await env.DB.prepare('DELETE FROM save_hist WHERE account_id = ?1 AND id NOT IN (SELECT id FROM save_hist WHERE account_id = ?1 ORDER BY id DESC LIMIT 10) AND id NOT IN (SELECT MAX(id) FROM save_hist WHERE account_id = ?1 AND saved_at >= ?2 GROUP BY (saved_at + 32400) / 86400)').bind(acc, t - 7 * 86400).run();
 }
+const MOVE_FREE = new Set(['/api/hello', '/api/me/name', '/api/score', '/api/report', '/api/vs/cpu']);
+async function activeOf(env, acc) { return env.DB.prepare('SELECT did, device, since FROM active_dev WHERE account_id = ?').bind(acc).first(); }
+function movedRes(env, req, ad) { return json(env, req, { error: 'このアカウントは、ほかの端末で使われています', moved: true, device: String(ad.device || '').split('|')[0] }, 409); }
 async function histList(env, acc) {
   const rs = await env.DB.prepare('SELECT id, rev, data, device, updated_at, saved_at FROM save_hist WHERE account_id = ? ORDER BY id DESC LIMIT 20').bind(acc).all();
   return Promise.all((rs.results || []).map(async r => ({ id: r.id, rev: r.rev, device: r.device, updated: r.updated_at, saved: r.saved_at, sum: await svSum(r.data) })));

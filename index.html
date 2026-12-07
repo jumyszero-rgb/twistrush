@@ -7,7 +7,7 @@
 (function(){ var L = ''; try { L = localStorage.getItem('twistrush.lang') || ''; } catch (e) {}
   if (L !== 'ja' && L !== 'en') L = /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en';
   window.TR_LANG = L; if (L === 'ja') return;
-  document.documentElement.lang = 'en'; var V = 'g9';
+  document.documentElement.lang = 'en'; var V = 'h1';
   document.write('<script src="lang/en.js?v=' + V + '"><\/script><script src="lang/tr.js?v=' + V + '"><\/script>'); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7578,11 +7578,13 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const headers = Object.assign({}, opt.headers || {});
     const tok = opt.tok !== undefined ? opt.tok : acctToken;     // ランキングはゲストの札でも送れる
     if (tok) headers.Authorization = 'Bearer ' + tok;
+    if (tok) try { headers['X-Did'] = myDid(); } catch (_) {}   // 引っ越し方式：どの端末か
     if (opt.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
     const res = await fetch(base + path, Object.assign({}, opt, {headers}));
     let body = null; try { body = await res.json(); } catch(_) {}
     if (res.status === 401 && tok && tok === guestTok && !acctToken) { guestTok = ''; save('rank_token', ''); }
     else if (res.status === 401 && acctToken) { acctLogoutLocal(); toast('ログインが切れました。もう一度ログインしてください'); }
+    if (res.status === 409 && body && body.moved) { try { onMoved(body); } catch (_) {} const e = new Error(body.error || 'ほかの端末で使われています'); e.status = 409; e.moved = true; throw e; }
     if (!res.ok && res.status !== 409 && res.status !== 402) { const e = new Error((body && body.error) || 'HTTP ' + res.status); e.status = res.status; throw e; }
     return Object.assign(body || {}, {_status: res.status});
   }
@@ -7648,7 +7650,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       syncRev = r.rev; save('sync_rev', String(syncRev)); syncDirty = false; syncHold = false;
       save('sync_at', String(r.updated)); save('sync_size', String(r.size || body.length)); syncFail('');
       drawAcct();
-    } catch (e) { if (!e || e.status !== 401) syncFail(e && e.status ? (e.message || 'HTTP ' + e.status) : 'サーバーにつながりません', !!(e && e.status)); }
+    } catch (e) { if (e && e.moved) {} else if (!e || e.status !== 401) syncFail(e && e.status ? (e.message || 'HTTP ' + e.status) : 'サーバーにつながりません', !!(e && e.status)); }
     syncBusy = false;
   }
   function saveSumC(d){ try { const u = JSON.parse((d || {}).units || '[]'); return {n: u.length, top: u.reduce((a, x) => Math.max(a, +x.lv || 0), 0), sum: u.reduce((a, x) => a + (+x.lv || 0), 0)}; } catch (_) { return null; } }
@@ -7662,18 +7664,39 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     try { await api('/api/save/backup', {method: 'POST', body: await svBodyC({device: myDev()}, d)}); ok = true; } catch (_) {}
     return ok;
   }
+  // クラウドのデータを読み込む。この端末に保存できていなかった変更があるときだけ、先に履歴に残す（ちゃんと保存されていたものはクラウドの履歴にもうある）
   async function applyCloud(data, rev){
-    const cs = saveSumC(data), ls = saveSumC(collectSave());
-    const go = () => { if (rev != null) { syncRev = rev; save('sync_rev', String(rev)); }
-      try { if (cs && ls && ls.sum > cs.sum) localStorage.setItem('trbk_note', '1'); } catch (_) {}
+    const dirty = syncDirty || !!load('sync_err', '');
+    const go = bk => { if (rev != null) { syncRev = rev; save('sync_rev', String(rev)); }
+      if (bk) try { localStorage.setItem('trbk_note', '1'); } catch (_) {}
       applySave(data); };
-    if (await backupLocal()) go();
-    else askChoice('この端末のデータを残せませんでした。<br>それでもクラウドのデータを読み込みますか？<br><small>この端末のデータは消えます</small>', '読み込む', 'やめる', go, () => { syncHold = true; drawAcct(); });
+    if (!dirty) return go(false);
+    if (await backupLocal()) go(true);
+    else askChoice('この端末の保存できていなかった変更を残せませんでした。<br>それでもクラウドのデータを読み込みますか？<br><small>読み込むと、その変更は消えます</small>', '読み込む', 'やめる', () => go(false), () => { syncHold = true; drawAcct(); });
   }
+  // 引っ越し方式（2026-12-07 Jeyさんの決定）：1つのアカウントを同時に使えるのは1台（ブラウザとアプリも別の1台）
+  //   ほかの端末で使われていたら「この端末で遊ぶ」を押して引っ越す。前の端末は止まる（サーバーでも保存・ゴールドの操作を断る）
+  let movedOpen = false, movedBk = false;
+  function onMoved(b){
+    syncHold = true; try { drawAcct(); } catch (_) {}
+    if (!movedBk && (syncDirty || load('sync_err', ''))) { movedBk = true; backupLocal(); }
+    if (movedOpen) return; movedOpen = true;
+    askChoice('このアカウントは、ほかの端末' + (b && b.device ? '（' + escH(devTxt(b.device)) + '）' : '') + 'で使われています。<br><small>同時には使えません。<br>この端末で遊ぶと、クラウドの最新データを読み込みます。前の端末は止まります</small>',
+      'この端末で遊ぶ', 'ログアウト', () => { movedOpen = false; moveHere(); }, () => { movedOpen = false; acctLogoutLocal(); toast('ログアウトしました'); });
+  }
+  async function moveHere(){
+    try {
+      if (!movedBk && (syncDirty || load('sync_err', ''))) { movedBk = true; await backupLocal(); }
+      const r = await api('/api/save/claim', {method: 'POST', body: JSON.stringify({device: myDev()})});
+      if (r.rev) { syncRev = r.rev; save('sync_rev', String(r.rev)); if (movedBk) try { localStorage.setItem('trbk_note', '1'); } catch (_) {} applySave(r.data); }
+      else { syncHold = false; syncDirty = true; await syncUp(true); toast('この端末で遊びます'); drawAcct(); }
+    } catch (e) { if (!(e && e.moved)) { toast('サーバーにつながりませんでした。もう一度押してください'); onMoved({}); } }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && acctToken && !syncHold) api('/api/save/active').then(r => { if (r && r.active && !r.active.me) onMoved(r.active); }).catch(() => {}); });
   // ほかの端末で保存されている：いつもクラウドの最新のデータを使う（2026-12-07 Jeyさんの決定）
   //   この端末のデータは、読み込む前に必ず残す（設定 →「前の保存に戻す」で戻せる）
-  function chooseSave(r){ toast('クラウドの最新のデータを読み込みます'); applyCloud(r.data, r.rev); }
-  try { if (localStorage.getItem('trbk_note')) { localStorage.removeItem('trbk_note'); setTimeout(() => askChoice('クラウドの最新のデータを読み込みました。<br><small>読み込む前のこの端末のデータの方が、キャラのLvが高かったので、残してあります。<br>そちらを使うときは、設定 →「前の保存に戻す」から選んでください</small>', 'OK', 'とじる', () => {}, () => {}), 1200); } } catch (_) {}
+  function chooseSave(r){ toast('クラウドの最新のデータを読み込みます'); applyCloud(r.data, r.rev); }   // 運営や「前の保存に戻す」でクラウドが変わったとき
+  try { if (localStorage.getItem('trbk_note')) { localStorage.removeItem('trbk_note'); setTimeout(() => askChoice('クラウドの最新のデータを読み込みました。<br><small>この端末の保存できていなかった変更は、履歴に残してあります。<br>必要なときは、設定 →「前の保存に戻す」から選んでください</small>', 'OK', 'とじる', () => {}, () => {}), 1200); } } catch (_) {}
   // ベータ版からの引き継ぎ（2026-11-26）：本番で、テスト版と同じGoogleなどでログインしたら、テスト版の進み具合をそのまま使える（1回だけ）
   //   本番のデータがまだないときは自動で引き継ぐ。もう本番で遊んでいるときは、どちらにするか聞く
   //   ゴールド・パス・ランキング・アリーナは引き継がない（サーバー側の別のデータ）。お礼は称号とゴールド
@@ -7704,12 +7727,13 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       drawAcct();
       if (me.beta && load('beta_thx', '')) { const g = load('beta_thx', ''); save('beta_thx', ''); setTimeout(() => askChoice('ベータ版のデータを引き継ぎました。<br>テストに協力してくれて、ありがとう！<br><small>お礼：称号「ベータテスター」・ゴールドコイン ' + g + '枚</small>', 'OK', 'とじる', () => {}, () => {}), 700); }
       if (await betaTry(me)) return;
-      const sv = await api('/api/save');
+      const sv = await api('/api/save'), act = sv.active;
+      if (act && !act.me) { window.__justLoggedIn = false; return onMoved(act); }   // ほかの端末が使っている
+      if (!act && sv.rev && sv.device !== myDev() && sv.rev !== syncRev) { window.__justLoggedIn = false; return onMoved({device: sv.device}); }   // 引っ越し方式の前に、ほかの端末で保存されていた
       if (!sv.rev) { await syncUp(true); if (window.__justLoggedIn) toast('ログインしました。この端末のデータをクラウドに保存しました'); }
       else if (sv.rev === syncRev) { if (syncDirty) syncUp(); }
-      else if (sv.device === myDev()) { const cs = saveSumC(sv.data), ls = saveSumC(collectSave());   // 2026-12-07 データを巻き戻したときに、古い端末のデータで上書きしないように
-        if (cs && ls && cs.sum > ls.sum) chooseSave(sv); else { syncRev = sv.rev; save('sync_rev', String(syncRev)); if (syncDirty) syncUp(); } }   // 自分が前に保存したもの：そのまま続ける
-      else chooseSave(sv);   // ほかの端末で保存された：いつもクラウドの最新を使う（この端末のデータは残してから）
+      else if (sv.device === myDev()) { syncRev = sv.rev; save('sync_rev', String(syncRev)); if (syncDirty) syncUp(); }   // 自分が前に保存したもの（返事を受け取れなかった）：そのまま続ける
+      else chooseSave(sv);   // 運営や「前の保存に戻す」でクラウドが変わった：クラウドを使う
       window.__justLoggedIn = false;
     } catch (e) { drawAcct('サーバーにつながりませんでした'); }
   }
@@ -8835,7 +8859,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.634';
+  const APP_VER = '0.9.635';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
