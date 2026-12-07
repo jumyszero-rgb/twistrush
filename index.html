@@ -8913,7 +8913,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.645';
+  const APP_VER = '0.9.646';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -13240,21 +13240,30 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const TS9 = [['I', '知力'], ['B', '商才'], ['T', '技術'], ['V', '体力'], ['S', '腕力'], ['A', '敏捷'], ['D', '頑丈'], ['C', '魅力'], ['K', '話術']], TS9N = Object.fromEntries(TS9);
   const TS_RAW = 'ichigo:ACB,mocha:DSC,rinpan:ITC,busy:IKC,camilla:CAK,titan:CTK,windy:ACI,chiyo:ASI,gilbert:DSV,kagura:SVA,ciel:KBC,nefer:KIC,joker:KCA,chronoa:ITK,z_a1_01:VS,z_a1_02:CA,z_a1_03:CV,z_a1_04:AV,z_a1_05:DV,z_a1_06:AC,z_a1_07:CT,z_a1_08:AC,z_a1_09:TBV,z_a1_10:VSD,z_a2_01:SV,z_a2_02:DSV,z_a2_03:DV,z_a2_04:AST,z_a2_05:KA,z_a2_06:TS,z_a2_07:CV,z_a2_08:VC,z_a2_09:ADC,z_a2_10:ITK,z_a3_01:DV,z_a3_02:SA,z_a3_03:IKT,z_a3_04:AI,z_a3_05:DSV,z_a3_06:KA,z_a3_07:CV,z_a3_08:KI,z_a3_09:CIT,z_a3_10:IAC,z_a4_01:AIC,z_a4_02:VD,z_a4_03:AT,z_a4_04:AK,z_a4_05:TI,z_a4_06:IKT,z_a4_07:CK,z_a4_08:CA,z_a4_09:DVS,z_a4_10:ITK,z_a5_01:BK,z_a5_02:TBC,z_a5_03:ABK,z_a5_04:KC,z_a5_05:VA,z_a5_06:DKV,z_a5_07:CV,z_a5_08:BC,z_a5_09:CK,z_a5_10:CKB,z_a6_01:VI,z_a6_02:TS,z_a6_03:IK,z_a6_04:DVS,z_a6_05:ITK,z_a6_06:AV,z_a6_07:KI,z_a6_08:SVD,z_a6_09:CV,z_a6_10:KID,z_a7_01:CA,z_a7_02:VD,z_a7_03:AT,z_a7_04:CA,z_a7_05:ACI,z_a7_06:AV,z_a7_07:ASV,z_a7_08:VDC,z_a7_09:CK,z_a7_10:DAC,z_a8_01:AS,z_a8_02:CIA,z_a8_03:ASI,z_a8_04:DK,z_a8_05:KC,z_a8_06:TD,z_a8_07:KB,z_a8_08:VDK,z_a8_09:AST,z_a8_10:AV,z_vol_01:AV,z_vol_02:SA,z_vol_03:SV,z_vol_04:VD,z_vol_05:AC,z_vol_06:VC,z_vol_07:DV,z_vol_08:ICS,z_vol_09:DSV,z_vol_10:TSD,z_sea_01:CV,z_sea_02:DS,z_sea_03:DC,z_sea_04:AC,z_sea_05:BD,z_sea_06:VD,z_sea_07:TI,z_sea_08:VAK,z_sea_09:SVK,z_sea_10:ITK,z_pyr_01:SV,z_pyr_02:DV,z_pyr_03:AK,z_pyr_04:AS,z_pyr_05:VS,z_pyr_06:IK,z_pyr_07:DV,z_pyr_08:DIV,z_pyr_09:ITK,z_pyr_10:DBS,z_park_01:CA,z_park_02:DT,z_park_03:CV,z_park_04:BC,z_park_05:KC,z_park_06:AC,z_park_07:BA,z_park_08:ACK,z_park_09:TDK,z_park_10:SDA,z_clk_01:TA,z_clk_02:IK,z_clk_03:CI,z_clk_04:IT,z_clk_05:TD,z_clk_06:CK,z_clk_07:AV,z_clk_08:ITK,z_clk_09:DTS,z_clk_10:IKD,z_a9_01:DA,z_a9_02:SC,z_a9_03:DSV,z_a9_04:DV,z_a9_05:KA,z_a9_06:DSV,z_a9_07:SCV,z_a9_08:IA,z_a9_09:DI,z_a9_10:CKI,x_g01:SVA,x_g02:DSV,x_g03:AST,x_g04:CAT,x_g05:ASK,x_g06:DTV,x_g07:SAC,x_g08:TSV,x_g09:SDC,x_g10:CKB,x_g11:VCK,x_g12:ACK,x_g13:ICK,x_g14:ASV,x_g15:KAC,x_g16:CKI,x_g17:ASK,x_g18:SVD,x_g19:CKI,x_g20:IKS,x_g21:DCV,x_g22:ITK,x_g23:SCD,x_g24:IKT,x_g25:CDI,x_g26:TIS,x_g27:ASV,x_g28:TBV,x_g29:VD,x_g30:VC,x_g31:AT,x_g32:TC,x_g33:VA,x_g34:TV,x_g35:DV,x_g36:CA,x_g37:TC,x_g38:AB,x_g39:TA,x_g40:KT,x_g41:CB,x_g42:CA,x_g43:IT,x_g44:TB,x_g45:CV,x_g46:AV,x_g47:DV,x_g48:ASV,x_g49:ATV,x_g50:DSV,x_g51:CAI,x_g52:BSK,x_g53:SDA,x_g54:TIK,x_g55:ACV,x_g56:SVT,x_g57:BKI,x_g58:VCK,x_g59:ADC,x_g60:AKB,x_g61:IDK,x_g62:CIA,x_g63:VDT,x_g64:SAC,x_g65:TDI,x_g66:VCD,x_g67:ASV,x_g68:TA,x_g69:VS,x_g70:SVA,x_g71:CAI,x_g72:SIV,x_g73:AK,x_g74:AD,x_g75:TKC,x_g76:CKI,x_g77:BV,x_g78:KB,x_g79:CKV,x_g80:CKI,x_g81:DSV,x_g82:ASC,x_g83:DSV,x_g84:ACD,x_g85:DVS,x_g86:DVB,x_g87:ACI,x_g88:DTS,x_g89:DST,x_g90:CIK,x_g91:ASV,x_g92:SAD,x_g93:SVD,x_g94:CKV,x_g95:TBV,x_g96:AVC,x_g97:DAV,x_g98:TIB,x_g99:VCB,x_g100:CAK,x_g101:ASI,x_g102:SAK,x_g103:ATB';
   const TS_FAV = Object.fromEntries(TS_RAW.split(',').map(v => v.split(':')));
-  const TS_TIER = {sN: [28, 20, 0, 5], sR: [26, 20, 14, 6], gN: [26, 18, 0, 5], gR: [24, 19, 14, 7], SR: [21, 18, 15, 9], MR: [22, 19, 16, 10], LR: [23, 20, 18, 11]};   // 段ごとの [主, 副, 従, ほか]
+  const TS_TIER = {N: [40, 36, 32, 4], R: [34, 30, 26, 7], SR: [24, 21, 18, 12], MR: [25, 22, 19, 15], LR: [26, 23, 20, 18]};   // 段ごとの [主, 副, 従, ほか]
+  // 2026-12-08 本人「N・Rは建物特化（レストラン特化など）で、その建物に要るステータスを高く。グレードが高いほど特化はなく、全体的に平均より高め」
+  //   → N・Rは「得意な建物」を1つ持ち、その建物が使う3つが [主, 副, 従]（ほかは低い）。得意な建物は、もとの得意ステータスに一番合う建物。SR以上はもとの得意3つ＋ほかの底上げ
   // 建物ごとに使う3つ（左ほど重い 50%・30%・20%）。2026-12-06 本人OK（火力炉は 技術・体力・腕力）
   const TB_STAT = {home: 'CID', castle: 'IKC', house: 'CKV', farm: 'VSD', shop: 'BKI', tavern: 'BCK', lumber: 'SVD', quarry: 'SDV', iron: 'TSD', hunter: 'VSA', restaurant: 'TBA',
     casino: 'BKA', petshop: 'CAV', alchemy: 'ITA', dojo: 'SVA', library: 'ITK', antique: 'IBK', trial: 'DVI', furnace: 'TVS'};
-  function tsOf(id){ const fav = TS_FAV[id] || '', cs = CHAR_STAT[id] || {}, g = cs.grade || 'N', story = !/^x_g/.test(id);
-    const tier = TS_TIER[g === 'N' ? (story ? 'sN' : 'gN') : g === 'R' ? (story ? 'sR' : 'gR') : g] || TS_TIER.SR;
+  // N・Rの得意な建物：もとの得意ステータスに合う順に決める。1つの建物に集まりすぎないよう、1建物あたり（N・Rの数÷建物の数）まで
+  let TS_SPEC = null;
+  const tsSpecOf = id => { if (!TS_SPEC) { TS_SPEC = {}; const w = [.5, .3, .2], bs = Object.keys(TB_STAT), ids = Object.keys(CHAR_STAT).filter(i => /^(N|R)$/.test(CHAR_STAT[i].grade)), cap = Math.ceil(ids.length / bs.length), cnt = {}, pr = [];
+      ids.forEach((i, n) => { const fav = TS_FAV[i] || '', fv = k => { const f = fav.indexOf(k); return f < 0 ? 0 : [3, 2, 1][f]; }; bs.forEach((b, m) => pr.push([TB_STAT[b].split('').reduce((a, k, j) => a + fv(k) * w[j], 0), n, m, i, b])); });
+      pr.sort((a, c) => c[0] - a[0] || a[1] - c[1] || a[2] - c[2]).forEach(([, , , i, b]) => { if (TS_SPEC[i] || (cnt[b] || 0) >= cap) return; TS_SPEC[i] = b; cnt[b] = (cnt[b] || 0) + 1; }); }
+    return TS_SPEC[id] || 'farm'; };
+  const TS_CACHE = {};
+  function tsOf(id){ if (TS_CACHE[id]) return TS_CACHE[id]; const fav = TS_FAV[id] || '', cs = CHAR_STAT[id] || {}, g = cs.grade || 'N';
+    const tier = TS_TIER[g] || TS_TIER.SR, spec = (g === 'N' || g === 'R') ? bStat(tsSpecOf(id)) : fav;
     let hsh = 0; for (const ch of id) hsh = (hsh * 31 + ch.charCodeAt(0)) >>> 0;
-    const o = {}; TS9.forEach(([k], i) => { const f = fav.indexOf(k); o[k] = f >= 0 && tier[f] ? tier[f] : Math.max(1, tier[3] + ((hsh >>> (i * 3)) % 5) - 2); }); return o; }
+    const o = {}; TS9.forEach(([k], i) => { const f = spec.indexOf(k); o[k] = f >= 0 && f < 3 ? tier[f] : Math.max(1, tier[3] + ((hsh >>> (i * 3)) % 3) - 1); }); return (TS_CACHE[id] = o); }
   const maxLvU = u => { try { return LV_STEP + LV_STEP * starMaxOf(u); } catch (_) { return 100; } };
   const tsGrow = u => 1 + 4 * Math.min(1, (u.lv || 1) / Math.max(1, maxLvU(u)));
   const bStat = b => TB_STAT[b] || 'VSD', bStatTxt = b => bStat(b).split('').map(k => TS9N[k]).join('・');
   // キャラ詳細：街運営ステータス（素質×育ち）と、向いている建物ベスト3
   function tsDetailHTML(u){ try { const t = tsOf(u.id), g = tsGrow(u), top = Object.keys(TB_STAT).filter(k => TB[k]).map(k => [k, aptOf(u, k)]).sort((a, b) => b[1] - a[1]).slice(0, 3);
     return '<div class="dsec tsd"><h4>街運営ステータス <span>LVを上げるほど育つ（いま ×' + g.toFixed(1) + '・最大×5）</span></h4><div class="tsg">' + TS9.map(([k, n]) => { const v = t[k];
-      return '<div class="' + (v >= 20 ? 'hi' : v >= 14 ? 'md' : '') + '"><small>' + n + '</small><b>' + Math.round(v * g) + '</b><i style="width:' + Math.min(100, v / 28 * 100) + '%"></i></div>'; }).join('') + '</div>' +
+      return '<div class="' + (v >= 20 ? 'hi' : v >= 14 ? 'md' : '') + '"><small>' + n + '</small><b>' + Math.round(v * g) + '</b><i style="width:' + Math.min(100, v / 40 * 100) + '%"></i></div>'; }).join('') + '</div>' +
       '<p class="tsbest">向いている建物：' + top.map(([k, v]) => ic(k) + TB[k].n + ' <b>' + '★'.repeat(aptStars(v)) + '</b>').join('　') + '</p></div>'; } catch (_) { return ''; } }
   // 管理事務所：街運営キャラデータベース（持っていないキャラも。どこで仲間になるか）
   let tsDbKey = 'I', tsDbOwn = false;
