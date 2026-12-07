@@ -7,7 +7,7 @@
 (function(){ var L = ''; try { L = localStorage.getItem('twistrush.lang') || ''; } catch (e) {}
   if (L !== 'ja' && L !== 'en') L = /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en';
   window.TR_LANG = L; if (L === 'ja') return;
-  document.documentElement.lang = 'en'; var V = 'h2';
+  document.documentElement.lang = 'en'; var V = 'h3';
   document.write('<script src="lang/en.js?v=' + V + '"><\/script><script src="lang/tr.js?v=' + V + '"><\/script>'); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7683,8 +7683,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (load('sync_act', '') && load('sync_act', '') === load('sync_acct', '')) {
       if (movedOpen) return; movedOpen = true;
       if (!movedBk && (syncDirty || load('sync_err', ''))) { movedBk = true; await backupLocal(); }
-      acctLogoutLocal();
-      askChoice('ほかの端末' + (b && b.device ? '（' + escH(devTxt(b.device)) + '）' : '') + 'に引っ越したので、この端末はログアウトしました。<br><small>この端末でまた遊ぶときは、ログインし直してください（そのときは、いま使っている端末がログアウトになります）' + (movedBk ? '<br>この端末の保存できていなかった変更は、履歴に残してあります' : '') + '</small>', 'OK', 'とじる', () => { movedOpen = false; }, () => { movedOpen = false; });
+      // ログアウトして、この端末のデータも初期化する（データはクラウドと履歴に残っている）。端末の印とサーバーの設定だけ残す
+      try { localStorage.setItem('trbk_out', JSON.stringify({dev: b && b.device ? devTxt(b.device) : '', bk: movedBk ? 1 : 0})); } catch (_) {}
+      window.__wipe = true; syncDirty = false;
+      try { Object.keys(localStorage).filter(k => /^(twistrush|rotmatch)\./.test(k) && !/^twistrush\.(did|api)$/.test(k)).forEach(k => localStorage.removeItem(k)); sessionStorage.clear(); } catch (_) {}
+      location.reload();
       return;
     }
     if (!movedBk && (syncDirty || load('sync_err', ''))) { movedBk = true; backupLocal(); }
@@ -7705,6 +7708,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // ほかの端末で保存されている：いつもクラウドの最新のデータを使う（2026-12-07 Jeyさんの決定）
   //   この端末のデータは、読み込む前に必ず残す（設定 →「前の保存に戻す」で戻せる）
   function chooseSave(r){ toast('クラウドの最新のデータを読み込みます'); applyCloud(r.data, r.rev); }   // 運営や「前の保存に戻す」でクラウドが変わったとき
+  try { const o = JSON.parse(localStorage.getItem('trbk_out') || 'null'); if (o) { localStorage.removeItem('trbk_out'); setTimeout(() => askChoice('ほかの端末' + (o.dev ? '（' + escH(o.dev) + '）' : '') + 'に引っ越したので、この端末はログアウトして、データを初期化しました。<br><small>データはクラウドに残っています。この端末でまた遊ぶときは、ログインし直してください（そのときは、いま使っている端末がログアウトになります）' + (o.bk ? '<br>この端末の保存できていなかった変更は、履歴に残してあります' : '') + '</small>', 'OK', 'とじる', () => {}, () => {}), 1200); } } catch (_) {}
   try { if (localStorage.getItem('trbk_note')) { localStorage.removeItem('trbk_note'); setTimeout(() => askChoice('クラウドの最新のデータを読み込みました。<br><small>この端末の保存できていなかった変更は、履歴に残してあります。<br>必要なときは、設定 →「前の保存に戻す」から選んでください</small>', 'OK', 'とじる', () => {}, () => {}), 1200); } } catch (_) {}
   // ベータ版からの引き継ぎ（2026-11-26）：本番で、テスト版と同じGoogleなどでログインしたら、テスト版の進み具合をそのまま使える（1回だけ）
   //   本番のデータがまだないときは自動で引き継ぐ。もう本番で遊んでいるときは、どちらにするか聞く
@@ -8773,7 +8777,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // クラウドに送らないもの（この端末だけの設定・ログイン情報・サーバーが持つゴールドコイン）
   var SYNC_SKIP = /^(acct_|sync_|vol_|api$|theme$|side$|gold$|pid$|pname$|lite$|liteauto$|did$|httab$|beta_thx$|pass_(end|tier|credit|auto|srv|sub|v2)$|noads$)/;   // 2026-11-29 パス・広告なしは買った記録（サーバー）だけが正。テスト環境で無料で入れたパスが引っ越しで本番に入っていた   // var：上の方の行から save() が呼ばれても大丈夫なように
   var syncDirty = false;
-  function save(k, v){ try { localStorage.setItem('twistrush.' + k, v); } catch(e) {} if (SYNC_SKIP && !SYNC_SKIP.test(k)) syncDirty = true; }
+  function save(k, v){ if (window.__wipe) return; try { localStorage.setItem('twistrush.' + k, v); } catch(e) {} if (SYNC_SKIP && !SYNC_SKIP.test(k)) syncDirty = true; }
   function load(k, def){ try { return localStorage.getItem('twistrush.' + k) || def; } catch(e) { return def; } }
   function markSel(key, v){
     document.querySelectorAll('.modesel[data-key="' + key + '"] button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
@@ -8868,7 +8872,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.636';
+  const APP_VER = '0.9.637';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
