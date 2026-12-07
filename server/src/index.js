@@ -24,6 +24,9 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS identities ( provider TEXT NOT NULL, sub TEXT NOT NULL, account_id TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (provider, sub) )",
   "CREATE INDEX IF NOT EXISTS idx_ident_account ON identities(account_id)",
   "CREATE TABLE IF NOT EXISTS saves ( account_id TEXT PRIMARY KEY, rev INTEGER NOT NULL, data TEXT NOT NULL, device TEXT NOT NULL DEFAULT '', updated_at INTEGER NOT NULL )",
+  // 2026-12-07 本人のデータが古い端末の保存で3日前に戻った → 上書きする前の保存を残す（1人10件まで）。設定からえらんで戻せる
+  "CREATE TABLE IF NOT EXISTS save_hist ( id INTEGER PRIMARY KEY AUTOINCREMENT, account_id TEXT NOT NULL, rev INTEGER NOT NULL, data TEXT NOT NULL, device TEXT NOT NULL DEFAULT '', updated_at INTEGER NOT NULL, saved_at INTEGER NOT NULL )",
+  "CREATE INDEX IF NOT EXISTS idx_save_hist ON save_hist(account_id, id)",
   "CREATE TABLE IF NOT EXISTS wallet ( account_id TEXT NOT NULL, source TEXT NOT NULL, balance INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (account_id, source) )",
   "CREATE TABLE IF NOT EXISTS ledger ( id INTEGER PRIMARY KEY AUTOINCREMENT, account_id TEXT NOT NULL, source TEXT NOT NULL, delta INTEGER NOT NULL, reason TEXT NOT NULL, ref TEXT NOT NULL, created_at INTEGER NOT NULL )",
   "CREATE UNIQUE INDEX IF NOT EXISTS idx_ledger_ref ON ledger(account_id, ref, source)",
@@ -589,6 +592,14 @@ async function api(env, req, url) {
     const sv = await env.DB.prepare('SELECT rev, data, updated_at, device FROM saves WHERE account_id = ?').bind(me.id).first();
     return json(env, req, sv ? { rev: sv.rev, data: JSON.parse(sv.data), updated: sv.updated_at, device: sv.device } : { rev: 0, data: null });
   }
+  if (p === '/api/save/hist' && M === 'GET') {
+    const rs = await env.DB.prepare('SELECT id, rev, data, device, updated_at FROM save_hist WHERE account_id = ? ORDER BY id DESC LIMIT 10').bind(me.id).all();
+    return json(env, req, { list: (rs.results || []).map(r => ({ id: r.id, rev: r.rev, device: r.device, updated: r.updated_at, sum: saveSum(r.data) })) });
+  }
+  if (p === '/api/save/hist' && M === 'POST') {
+    const b = await req.json().catch(() => ({})), r = await env.DB.prepare('SELECT data FROM save_hist WHERE account_id = ? AND id = ?').bind(me.id, Number(b.id) || 0).first();
+    return r ? json(env, req, { data: JSON.parse(r.data) }) : fail(env, req, 'その保存はありません', 404);
+  }
   if (p === '/api/save' && M === 'PUT') {
     const raw = await req.text();
     if (raw.length > SAVE_MAX_BYTES) return fail(env, req, 'セーブが大きすぎます', 413);
@@ -601,6 +612,11 @@ async function api(env, req, url) {
     const sameDev = cur && String(b.device || '').includes('|') && cur.device === String(b.device || '').slice(0, 40);
     if (!b.force && !sameDev && Number(b.baseRev) !== curRev) return json(env, req, { conflict: true, rev: curRev, data: cur ? JSON.parse(cur.data) : null, updated: cur ? cur.updated_at : 0, device: cur ? cur.device : '' }, 409);
     const rev = curRev + 1, t = nowSec(), device = String(b.device || '').slice(0, 40), data = JSON.stringify(b.data);
+    // 前の保存を履歴に残す：ちがう端末からの上書き・強制の上書きは必ず、同じ端末は30分に1回
+    if (cur) { const last = await env.DB.prepare('SELECT saved_at, device FROM save_hist WHERE account_id = ? ORDER BY id DESC LIMIT 1').bind(me.id).first();
+      if (b.force || cur.device !== device || !last || t - last.saved_at >= 1800) {
+        await env.DB.prepare('INSERT INTO save_hist (account_id, rev, data, device, updated_at, saved_at) VALUES (?, ?, ?, ?, ?, ?)').bind(me.id, cur.rev, cur.data, cur.device || '', cur.updated_at, t).run();
+        await env.DB.prepare('DELETE FROM save_hist WHERE account_id = ? AND id NOT IN (SELECT id FROM save_hist WHERE account_id = ? ORDER BY id DESC LIMIT 10)').bind(me.id, me.id).run(); } }
     await env.DB.prepare('INSERT INTO saves (account_id, rev, data, device, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(account_id) DO UPDATE SET rev = excluded.rev, data = excluded.data, device = excluded.device, updated_at = excluded.updated_at').bind(me.id, rev, data, device, t).run();
     return json(env, req, { ok: true, rev, updated: t });
   }
@@ -883,6 +899,11 @@ function svRate(st) {
   return { rate, g: [svGr(T, [330, 270, 210, 150, 90]), svGr(dn, [14, 10, 7, 4.5, 2.5]), svGr(Q, [1.5, 1.35, 1.2, 1.05, 0.9])] };
 }
 const PLAY_MEDAL = { sixty: () => 10, sv: sc => sc >= 100000 ? 100 : sc >= 50000 ? 50 : sc >= 30000 ? 30 : 0 }, PLAY_MEDAL_DAY = 3;
+// 保存の中身のあらまし（履歴で見分けるため）：キャラの数・いちばん高いLv・Lvの合計
+function saveSum(raw) {
+  try { const d = typeof raw === 'string' ? JSON.parse(raw) : raw, u = JSON.parse(d.units || '[]');
+    return { n: u.length, top: u.reduce((a, x) => Math.max(a, +x.lv || 0), 0), sum: u.reduce((a, x) => a + (+x.lv || 0), 0) }; } catch (_) { return null; }
+}
 async function rankPost(env, req, me) {
   const t = nowSec();
   const b = await req.json().catch(() => null); if (!b) return fail(env, req, 'JSONが読めません');
