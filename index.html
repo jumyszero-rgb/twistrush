@@ -5214,7 +5214,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     }
     score += gain;
     dec.forEach((d, i) => { if (d) { stacks[i] = Math.max(0, stacks[i] - d); bump(i); popMinus(i, d); } });
-    const decA = pendingDmgMul !== 1 ? dec.map(d => d * pendingDmgMul) : dec;   // 消し方（同時消し・COMBO・RUSH）でダメージが増える
+    const decA = dmg2On() ? (() => { const sm = dec.reduce((a, b) => a + b, 0) || 1; return dec.map(d => pendingGain / 10 * d / sm); })() : pendingDmgMul !== 1 ? dec.map(d => d * pendingDmgMul) : dec;   // 新しい式：点数を消した色に分ける   // 消し方（同時消し・COMBO・RUSH）でダメージが増える
     attackFromPlayer(clearSet.size, decA);       // 消した色のぶんだけ相手のHPを削る
     onlAttack(decA);                             // オンライン対戦：相手のカラーHPへ
     lapStart = t0;                               // 消せたらタイムゲージは1周目から
@@ -5718,6 +5718,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     spawnSay(n); playAnim('me', 'atk');          // 自分の攻撃はセリフと動きで見せる
     if (isZako()) zakoFx('hit');                   // 暴走ブロックは当たると揺れる
     if (gameMode === 'story' && on2(pblind) && !uqActive(uq.sure) && Math.random() > pblind[0]) { floatTxt('MISS'); return; }
+    if (dmg2On() && Math.random() >= dmg2Hit(runMy[3] * bm('spd'), runEn[3] * ebm())) { floatTxt('MISS'); return; }   // 新しい式：こちらが遅いと当たりにくい
     if (gameMode === 'story' && dec && uqActive(uq.weak)) dec = dec.map((d, i) => i === uq.weak[2] ? d * uq.weak[0] : d);   // 閃光などで命中ダウン
     let dealt = 0;
     const crR = (wCrit[1] && now() < wCrit[1] ? wCrit[0] : 0) + (eqT.crit || 0) / 100 + (on2(critUp) ? critUp[0] : 0), crit = crR > 0 && Math.random() < crR;   // 武器・防具・アクセの効果：クリティカルは1.5倍（＋クリティカルダメージ）
@@ -8914,7 +8915,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.651';
+  const APP_VER = '0.9.652';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -11466,7 +11467,13 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   //   こちらのHPも敵と同じ「体力×EN_HP_H」。カラーHPは5色×30目もりなので、1ブロック分（同じステータス）＝150÷EN_HP_H 目もり
   //   2026-12-07 本人「HPの件は前に決めた。全部がボス級なんだよ？辞めるだろ」：「HPを3倍に」はボス戦を長くするためのもの → 体力×144 はボスだけ。ザコ・中ボスはもとの 体力×96
   const EN_HP_ZAKO = 288;   // 2026-12-08 本人「雑魚修正」：ザコ・中ボスのHPを3倍（96→288）。ボスは144のまま
-  const enHpH = st => st && st.kind === 'boss' ? EN_HP_H : EN_HP_ZAKO;
+  const enHpH = st => st && st.kind === 'boss' ? (DMG2_M > 0 ? DMG2_M : EN_HP_H) : EN_HP_ZAKO;
+  // 2026-12-08 本人「ダメージの新しい式」（まずボスで試し）：点数（60秒と同じ点数÷10）×（攻撃＋攻撃×（攻撃÷相手の防御）÷10）。HP＝体力×DMG2_M。
+  //   敵からも同じ計算（こちらのカラーHP全体＝体力×DMG2_M）。スピードは今の仕組みに加えて、遅い側の命中率＝遅い÷速い
+  let DMG2_M = 0;   // 0＝使わない（試し中）
+  const dmg2On = () => DMG2_M > 0 && gameMode === 'story' && !!curStage && curStage.kind === 'boss' && !lbRun;
+  const dmg2A = (a, d) => a + a * (a / Math.max(1, d)) / 10;
+  const dmg2Hit = (a, b) => Math.min(1, Math.max(1, a) / Math.max(1, b));   // 自分のスピードa・相手のスピードb のときの命中率
   const EN_HP_H = 144, EN_ATK_BASE = 5000;   // 2026-11-27 本人「HPを3倍に」：96→144（ボスは攻撃・防御半分と合わせて、もとの3倍）
   const STACK_K = 30 * 5 / EN_HP_H;
   //   2026-11-23 本人「ザコが弱いのは1回の重さ。中心をザコ6・中ボス8・ボス10に寄せて出る率を割り振る」：[いちばん少ない, いちばん多い, 中心]
@@ -11485,11 +11492,12 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const storyV3 = () => gameMode === 'story' && !!curStage;
   function incoming(n){ return incoming0(n) * (statOn() ? potIn() : 1); }
   function incoming0(n){ if (!statOn()) return n;
+    if (storyV3() && dmg2On()) { const ea = runEn[1] * ebm() * enK('atk'); return n * dmg2A(ea, myDef()) * runAttr.inn * (1 - (eqT.cut || 0) / 100) * (on2(guard) ? 1 - guard[0] : 1) * rampMul() / Math.max(1, runMy[0]) * CFG.STACK_MAX * TYPES / DMG2_M; }
     if (storyV3()) { const ea = runEn[1] * ebm() * adMul() * enK('atk'), md = myDef() * adMul(); return n * ea * ratioC(ea / Math.max(1, md)) * runAttr.inn * (1 - (eqT.cut || 0) / 100) * (on2(guard) ? 1 - guard[0] : 1) * rampMul() / Math.max(1, runMy[0]) * STACK_K; }
     const pts = n * runEn[1] * corr(runEn[1], myDef()) * runAttr.inn * (1 - (eqT.cut || 0) / 100); return pts / unitPts() / (gameMode === 'story' ? FIGHT_T : 1); }
   // 与えるダメージ：敵のHPの1目もり＝敵の体力（同じステータスならブロック1個で1目もり）
   function outgoing(d){ return outgoing0(d) * potM('atk'); }
-  function outgoing0(d){ if (!statOn()) return d * atkMul(); if (storyV3()) { const ma = myAtk() * adMul(), ed = runEn[2] * adMul() * enK('def') * (on2(defPierce) ? 1 - defPierce[0] : 1); return d * ma * ratioC(ma / Math.max(1, ed)) * attrOut() * rampMul() / Math.max(1, runEn[0]); } return d * myAtk() * corr(myAtk(), runEn[2]) * runAttr.out / Math.max(1, runEn[0]); }
+  function outgoing0(d){ if (!statOn()) return d * atkMul(); if (storyV3() && dmg2On()) { const ed = runEn[2] * enK('def') * (on2(defPierce) ? 1 - defPierce[0] : 1); return d * dmg2A(myAtk(), ed) * attrOut() * rampMul() / Math.max(1, runEn[0]); } if (storyV3()) { const ma = myAtk() * adMul(), ed = runEn[2] * adMul() * enK('def') * (on2(defPierce) ? 1 - defPierce[0] : 1); return d * ma * ratioC(ma / Math.max(1, ed)) * attrOut() * rampMul() / Math.max(1, runEn[0]); } return d * myAtk() * corr(myAtk(), runEn[2]) * runAttr.out / Math.max(1, runEn[0]); }
   const enUnitPts = () => statOn() ? Math.max(1, runEn[0]) : 1;
   // スピード：自分が速いほど、外周の光とカラーHPの時計がゆっくりになる
   // 2026-11-20 本人：1エリアのふつうルートは、強さ（戦闘力）はそのままで、敵の速さだけ下げる（練習用。弱すぎると案内の途中で勝ってしまうため）
@@ -16452,6 +16460,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const k = curStage ? (curStage.kind === 'boss' ? 'boss' : curStage.kind === 'mid' ? 'mid' : 'normal') : 'normal';
     const n = enAtkRoll(EN_ATK_RANGE[k]);
     if (n <= 0) { enemySay('ミス！'); return; }
+    if (dmg2On() && Math.random() >= dmg2Hit(runEn[3] * ebm(), runMy[3] * bm('spd'))) { enemySay('ミス！'); return; }   // 新しい式：敵が遅いと当たりにくい
     if (parry > 0) { parry--; enemySay('ミス！'); floatTxt('見切り！'); uqDodge(); return; }                       // 見切り：1回よける
     if (on2(evade) && Math.random() > evade[0]) { enemySay('ミス！'); floatTxt('回避！'); uqDodge(); return; }      // ダメージ回避：敵の命中率ダウン
     try { playAnim('en', 'atk'); } catch(_) {}
