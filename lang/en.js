@@ -6,3 +6,4 @@ Object.assign(window.TR_DICT,{"島の空いているところに建物を建て�
 window.TR_PAT.unshift(["^自分の家をLv#に上げられるよ！ 建物の最大レベルが上がるよ。","You can raise My Home to Lv{1}! Max building level goes up."],["^建物はLv#まで（建てる数は上限なし）","Buildings up to Lv{1} (no limit on number of buildings)"]);
 Object.assign(window.TR_DICT,{"：レベルが上がるとき、そのステータスがよく伸びる（ほかのステータスより多く上がる）。ストーリーのザコ・中ボス戦では苦手なステータスを補う：攻撃型は防御+40%・スピード+10%、スピード型は攻撃+20%・防御+20%、HP型は攻撃+40%・スピード+20%、防御型は攻撃+40%・スピード+10%。": ": That stat grows the most when leveling up (more than the other stats). In story battles against regular enemies and mid-bosses, each type gets a boost to its weak stats: Attack type DEF +40% / SPD +10%, Speed type ATK +20% / DEF +20%, HP type ATK +40% / SPD +20%, Defense type ATK +40% / SPD +10%."});
 window.TR_PAT.push(["格下の相手のため、経験値・シルバー・出る率 ×#。", "Weaker opponent: EXP, silver and drop rates ×{1}."]);
+window.TR_PAT.push(["格上の相手のため、経験値・シルバー・出る率 ×#。", "Stronger opponent: EXP, silver and drop rates ×{1}."]);
