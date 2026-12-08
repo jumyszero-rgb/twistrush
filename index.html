@@ -7,7 +7,7 @@
 (function(){ var L = ''; try { L = localStorage.getItem('twistrush.lang') || ''; } catch (e) {}
   if (L !== 'ja' && L !== 'en') L = /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en';
   window.TR_LANG = L; if (L === 'ja') return;
-  document.documentElement.lang = 'en'; var V = 'h7';
+  document.documentElement.lang = 'en'; var V = 'h8';
   document.write('<script src="lang/en.js?v=' + V + '"><\/script><script src="lang/tr.js?v=' + V + '"><\/script>'); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -5310,7 +5310,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   function misScale(st){
     if (!st) return 1;
     try {
-      const A = teamStats()[1], E = enemyStats(st);
+      const A = teamStats(zakoBon(st))[1], E = enemyStats(st);
       const per = A * corr(A, E[2]) * teamAttr(st).out / Math.max(1, E[0]);   // ブロック1個で削る目もり（属性の相性も入れる）
       return per > 1 ? 1 / per : 1;
     } catch(_) { return 1; }
@@ -8913,7 +8913,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.648';
+  const APP_VER = '0.9.649';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -11242,11 +11242,13 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const tpList = t => [].concat(teamPets[t == null ? teamNo : t] || []).filter(Boolean);
   const petSlots = () => 1 + Math.min(2, +load('pslot', '0') || 0);
   function petFx(t){ const o = {}; tpList(t).slice(0, petSlots()).forEach(k => { const L = petLvOf(k); if (L && PET_BT[k]) o[PET_BT[k][0]] = (o[PET_BT[k][0]] || 0) + L * PET_TEAM_P * (() => { try { return petM(k); } catch (_) { return 1; } })(); }); return o; }   // 2026-11-28 本人：チームの効果は1Lv +0.5%
-  // 2026-12-08 本人「タイプ補填」：戦いのとき、型ごとに苦手なステータスを補う（大40%・中20%・小10%）。並びは [HP, 攻撃, 防御, スピード]
+  // 2026-12-08 本人「タイプ補填」：型ごとに苦手なステータスを補う（大40%・中20%・小10%）。並びは [HP, 攻撃, 防御, スピード]
+  // 本人「雑魚戦だけで良い」：ストーリーのザコ・中ボス戦だけ（ボス・対戦・表示の戦闘力にはかけない）
+  const zakoBon = st => !!(st && st.kind !== 'boss');
   const TYPE_BON = {atk: [1, 1, 1.4, 1.1], spd: [1, 1.2, 1.2, 1], hp: [1, 1.4, 1, 1.2], def: [1, 1.4, 1, 1.1], none: [1, 1, 1, 1]};
-  function teamStats(){
+  function teamStats(bon){
     const sum = [0, 0, 0, 0];
-    const ms = teamMembers(); ms.forEach(u => { const m = TYPE_BON[(CHAR_STAT[u.id] || {}).type] || TYPE_BON.none; unitStats(u).forEach((v, k) => sum[k] += Math.round(v * m[k])); });
+    const ms = teamMembers(); ms.forEach(u => { const m = bon ? (TYPE_BON[(CHAR_STAT[u.id] || {}).type] || TYPE_BON.none) : TYPE_BON.none; unitStats(u).forEach((v, k) => sum[k] += Math.round(v * m[k])); });
     const ps = pskTeam(ms), pk = ['hpP', 'atkP', 'defP', 'spdP'];        // 常時スキルのステータス+%（チーム全員）
     { const pf = petFx(); Object.keys(pf).forEach(k => ps[k] = (ps[k] || 0) + pf[k]); }   // ペット
     return sum.map((v, k) => ps[pk[k]] ? Math.round(v * (1 + ps[pk[k]] / 100)) : v);
@@ -11284,7 +11286,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     return h;
   }
   function teamBal(st){
-    const t = teamStats(), e = enemyStats(st), a = teamAttr(st);
+    const t = teamStats(zakoBon(st)), e = enemyStats(st), a = teamAttr(st);
     const off = t[1] * a.out * corr(t[1], e[2]) / Math.max(1, e[0]);   // 2026-11-22：攻めは「こちらの攻撃 対 敵の体力」、守りは「こちらの体力 対 敵の攻撃」（前は逆になっていて、攻撃型のボスを弱く見ていた）
     const spd = (e[3] + t[3]) / (2 * Math.max(1, e[3]));
     const heal = teamHeal();
@@ -11427,7 +11429,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const attrHelp = () => helpFold('attrmark', '<div class="amk">' + ['fire', 'water', 'earth', 'wind', 'thunder', 'light', 'dark', 'none'].map(k => '<span><i class="abadge inl">' + attrMark(k) + '</i>' + ATTR[k].n + '属性</span>').join('') + '</div>' +
     '<p class="amkp"><b>相性</b>：火→風→土→雷→水→火（矢印の先の相手に強い。与えるダメージ×1.5、反対向きは×0.75）。光と闇はおたがいに強い（×1.5）。無属性は相性なし。</p>' +
     '<div class="amk">' + Object.keys(TYPE_INFO).map(k => '<span><i class="tbadge" style="background:' + TYPE_INFO[k].col + '">' + TYPE_INFO[k].mark + '</i>' + TYPE_INFO[k].name + '</span>').join('') + '</div>' +
-    '<p class="amkp"><b>タイプ</b>：レベルが上がるとき、そのステータスがよく伸びる（ほかのステータスより多く上がる）。戦いでは苦手なステータスを補う：攻撃型は防御+40%・スピード+10%、スピード型は攻撃+20%・防御+20%、HP型は攻撃+40%・スピード+20%、防御型は攻撃+40%・スピード+10%。</p>', 'マークの見かた');
+    '<p class="amkp"><b>タイプ</b>：レベルが上がるとき、そのステータスがよく伸びる（ほかのステータスより多く上がる）。ストーリーのザコ・中ボス戦では苦手なステータスを補う：攻撃型は防御+40%・スピード+10%、スピード型は攻撃+20%・防御+20%、HP型は攻撃+40%・スピード+20%、防御型は攻撃+40%・スピード+10%。</p>', 'マークの見かた');
   const attrBadge = (id, inl) => { const k = attrOf(id), a = ATTR[k]; return '<i class="abadge' + (inl ? ' inl' : '') + '" data-notr="1" style="background:' + a.col + '" title="' + a.n + '属性">' + attrMark(k) + '</i>'; };
   // ステージの敵：ボスはボス本人、ほかはその面のザコ（決まった並び）
   function stageEnemyId(st){ if (!st) return null; if (st.char != null && CHARS[st.char]) return CHARS[st.char].id; const z = st.kind === 'boss' ? null : zakoAt(st); return z ? 'z_' + z.k : null; }
@@ -11441,7 +11443,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   let runAttr = {out: 1, inn: 1};
   function statsBegin(){
-    runMy = statOn() ? teamStats() : [100, 100, 100, 100];
+    runMy = statOn() ? teamStats(gameMode === 'story' && zakoBon(curStage)) : [100, 100, 100, 100];
     runAttr = gameMode === 'story' && curStage ? teamAttr(curStage) : {out: 1, inn: 1};
     runEn = !statOn() ? [100, 100, 100, 100] : gameMode === 'online' ? ((onl.opp && onl.opp.team && onl.opp.team.st) || [100, 100, 100, 100]).map(v => Math.max(1, +v || 1)) : enemyStats(curStage);
     // 戦闘力 v3：ストーリーの敵もステータスそのまま（隠れた倍率なし）
