@@ -7,7 +7,7 @@
 (function(){ var L = ''; try { L = localStorage.getItem('twistrush.lang') || ''; } catch (e) {}
   if (L !== 'ja' && L !== 'en') L = /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en';
   window.TR_LANG = L; if (L === 'ja') return;
-  document.documentElement.lang = 'en'; var V = 'h10';
+  document.documentElement.lang = 'en'; var V = 'h11';
   document.write('<script src="lang/en.js?v=' + V + '"><\/script><script src="lang/tr.js?v=' + V + '"><\/script>'); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8915,7 +8915,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.652';
+  const APP_VER = '0.9.653';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -9723,19 +9723,21 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // ポット：アイテムガチャとゴールドの秘密のショップだけで手に入る（メダル交換・ランキングの賞品には入らない）
   // SR・MR・LR＝限界突破ポット（1個で★+1。LR2は2個、LR3〜LR5は3個）
   // N・R＝経験値ポット（小・大）。中のキーは pot_N・pot_R のまま（前に持っていたN・Rのポットはそのまま経験値ポットになる）
-  const POT_G = ['N', 'R', 'SR', 'MR', 'LR'];
+  // 2026-12-08 本人「N・Rの限界突破ポットも」：中のキーは pot_NL・pot_RL（pot_N・pot_R は経験値ポットのまま）
+  const POT_G = ['N', 'NL', 'R', 'RL', 'SR', 'MR', 'LR'];
   const XP_POT = {N: 1000, R: 5000};                 // 1個で入る経験値
   const isXpPot = g => g in XP_POT;
   const LB_POT_G = POT_G.filter(g => !isXpPot(g));
-  const POT_COL = {N: '#8ee66b', R: '#2fc46a', SR: '#b77bff', MR: '#ffc83d', LR: '#ff5fd0'};
+  const POT_COL = {N: '#8ee66b', R: '#2fc46a', NL: '#9aa7b8', RL: '#4fa3ff', SR: '#b77bff', MR: '#ffc83d', LR: '#ff5fd0'};
   const potKey = g => 'pot_' + g;
-  const potName = g => isXpPot(g) ? '経験値ポット（' + (g === 'N' ? '小' : '大') + '）' : '限界突破ポット（' + g + '）';
+  const potName = g => isXpPot(g) ? '経験値ポット（' + (g === 'N' ? '小' : '大') + '）' : '限界突破ポット（' + g.replace(/L$/, '') + '）';
+  const lbPotG = g => isXpPot(g) ? g + 'L' : g;      // キャラのグレード → 限界突破ポットのグレード
   const potImg = g => { const c = POT_COL[g];
     return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><radialGradient id="a" cx=".4" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="' + c + '"/><stop offset="1" stop-color="#222"/></radialGradient></defs>' +
       '<circle cx="32" cy="34" r="30" fill="' + c + '" opacity=".25"/><rect x="24" y="8" width="16" height="8" rx="3" fill="#8a5a2b"/><path d="M22 16h20l-2 6c9 4 14 11 14 19 0 11-10 17-22 17S10 52 10 41c0-8 5-15 14-19z" fill="url(#a)" stroke="#fff" stroke-width="2"/>' +
       (isXpPot(g) ? '<text x="32" y="44" font-size="13" font-weight="900" text-anchor="middle" fill="#fff" stroke="#145a2a" stroke-width="2.5" paint-order="stroke" font-family="sans-serif">EXP</text>'
         : '<path d="M32 30l3 7 7 .6-5.4 4.6 1.7 7-6.3-3.8-6.3 3.8 1.7-7L22 37.6l7-.6z" fill="#fff"/>') +
-      '<text x="32" y="62" font-size="11" font-weight="900" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="2" paint-order="stroke" font-family="sans-serif">' + (g === 'N' ? 'S' : g === 'R' ? 'L' : g) + '</text></svg>'); };
+      '<text x="32" y="62" font-size="11" font-weight="900" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="2" paint-order="stroke" font-family="sans-serif">' + (g === 'N' ? 'S' : g === 'R' ? 'L' : g.replace(/L$/, '')) + '</text></svg>'); };
   const potNeed = u => { const t = tierOf(u.id); return t >= 3 ? 3 : t === 2 ? 2 : 1; };
   const LOAD_MAX = 2;          // 持っていけるアイテムの種類
   const CONT_MAX = 3;          // ストーリーのコンティニュー（1ステージ）
@@ -10230,12 +10232,12 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
 
   // ----- ポットの販売（ふだんはショップに並ばない） -----
-  const POT_PRICE = {N: 90, R: 300, SR: 900, MR: 2400, LR: 6000};   // ゴールドコイン
+  const POT_PRICE = {N: 90, NL: 90, R: 300, RL: 300, SR: 900, MR: 2400, LR: 6000};   // ゴールドコイン
   // イベント販売：期間と個数を決めて並べる（例）{id: 'xmas26', name: 'クリスマス', from: '2026-12-20', to: '2026-12-26', items: [{g: 'SR', limit: 2}, {g: 'LR', limit: 1}]}
   const EVENT_SALE = [];
   const evNow = () => { const d = today(); return EVENT_SALE.filter(e => e.from <= d && d <= e.to); };
   // 秘密のショップ：1日1回、ショップを開いたときに20%で出る。ポット2つ・各1個だけ・その日かぎり
-  const SECRET_RATE = 0.2, SECRET_W = {N: 30, R: 30, SR: 25, MR: 11, LR: 4};
+  const SECRET_RATE = 0.2, SECRET_W = {N: 15, NL: 15, R: 15, RL: 15, SR: 25, MR: 11, LR: 4};   // 2026-12-08 N・Rは経験値ポットと限界突破ポットで半分ずつ
   function secretToday(){
     let s = loadJ('secret', null);
     if (!s || s.day !== today()) {
@@ -10252,7 +10254,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const evBought = () => loadJ('evbuy', {});
   function potRow(g, left, tag){
     return '<div class="shoprow"><img src="' + potImg(g) + '" alt=""><div class="tx"><div class="nm">' + potName(g) + '<small>所持 ' + own(potKey(g)) + '　のこり ' + left + '個</small></div>' +
-      '<div class="ds">同じグレードのキャラの上限開放を1段（レベル上限に届いてから）。ふだんはアイテムガチャでしか出ません。</div></div>' +
+      '<div class="ds">' + (isXpPot(g) ? 'どのキャラにも経験値 +' + XP_POT[g].toLocaleString() + '（LVアップで使う）。' : (g.replace(/L$/, '')) + 'のキャラの上限開放を1段（レベル上限に届いてから）。') + 'ふだんはアイテムガチャで出ます。</div></div>' +
       '<button class="buybtn" data-pbuy="' + tag + '"' + (left > 0 ? '' : ' disabled') + '><img src="' + gImg('coin_gold') + '" alt="">' + POT_PRICE[g].toLocaleString() + '</button></div>';
   }
   function drawSpecial(){
@@ -13887,6 +13889,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if ((t = q('data-ucbuy'))) { const n = +t.dataset.ucbuy || 1, c = UNCURSE_PRICE * n; if (tcN() < c) return;
       return twAsk('解呪の薬を' + n + '個 買いますか？', '街コイン ' + c.toLocaleString(), () => { if (tcN() < c) return; addTc(-c); giveItem('uncurse', n); saveInv(); toast('⚗️ 解呪の薬 ×' + n); drawTown(); }); }
     if ((t = q('data-twnow'))) { const i = +t.dataset.twnow; return twAsk('工事すぐ完成券を使って、工事をすぐ終わらせますか？', '工事すぐ完成券×1（のこり' + ownAny('twnow') + '枚）', () => { const x = town.p[i]; if (!isBuilding(x) || ownAny('twnow') <= 0) return; save('twnow', String(ownAny('twnow') - 1)); x.done = Date.now() - 1; saveTown(); toast('⚡ 工事が終わりました！'); twRefresh(); }); }
+    if ((t = q('data-lbpbuy'))) { const g = t.dataset.lbpbuy, c = LBP_TOWN[g]; if (!c || tcN() < c || lbpBought(g) >= LBP_DAY) return;
+      return twAsk(potName(g) + 'を1個 買いますか？（今日あと' + (LBP_DAY - lbpBought(g)) + '個）', '街コイン ' + c.toLocaleString(), () => { if (tcN() < c || lbpBought(g) >= LBP_DAY) return; addTc(-c); giveItem(potKey(g), 1); saveInv();
+        const d = loadJ('lbpbuy', {}), b = d.day === today() ? d : {day: today()}; b[g] = (b[g] | 0) + 1; save('lbpbuy', JSON.stringify(b)); toast(potName(g) + ' を買いました（所持 ' + own(potKey(g)) + '）'); drawTown(); }); }
     if ((t = q('data-fixbuy'))) { const n = +t.dataset.fixbuy || 1, c = FIX_PRICE * n; if (tcN() < c) return;
       return twAsk('修復剤を' + n + '個 買いますか？', '街コイン ' + c.toLocaleString(), () => { if (tcN() < c) return; addTc(-c); giveItem('fixx', n); saveInv(); toast('🩹 修復剤 ×' + n); drawTown(); }); }
     if ((t = q('data-agbuy'))) { const k = t.dataset.agbuy, c = ANT_GOLD[k]; if (!c || agUsed(k) >= agMax(k)) return;
@@ -14932,8 +14937,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 2026-11-20 本人：アイテムガチャに スタミナポット・回復（リフレッシュ）・進化素材（ごくまれ）なども入れる
   //   グレードで「どの箱か」が決まり、箱の中身から1つ（数字は箱の中の重み）
   const IG_BOX = {
-    N:  [['pot_N', 55], ['refresh30', 20], ['star3', 15], ['slow', 10]],
-    R:  [['pot_R', 45], ['stampot', 25], ['refresh50', 12], ['bomb', 10], ['star6', 8], ['twtime', 12]],
+    N:  [['pot_N', 28], ['pot_NL', 27], ['refresh30', 20], ['star3', 15], ['slow', 10]],   // 2026-12-08 本人：経験値ポットを半分に分けて限界突破ポットN・R
+    R:  [['pot_R', 23], ['pot_RL', 22], ['stampot', 25], ['refresh50', 12], ['bomb', 10], ['star6', 8], ['twtime', 12]],
     SR: [['pot_SR', 60], ['exticket', 20], ['star9', 20], ['twslot', 4]],
     MR: [['pot_MR', 75], ['evo_c', 25]],
     LR: [['pot_LR', 70], ['evo_g', 30]],
@@ -15348,7 +15353,12 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         '<div class="antrow"><div class="antn">💌 持っている招待券</div><ul class="antk">' + IV_G.map(([n], g) => '<li>' + n + ' ' + own('ivt_' + g) + '枚</li>').join('') + '</ul></div>',
       note('洗う', '洗浄剤', WASH_PRICE));
     return h; }
-  function polishHTML(){ return polishHTML0() + '<h5 class="prodt">⚗️ 解呪の薬 <small>骨董品屋の呪われた装備品の呪いをとく。1個 街コイン' + UNCURSE_PRICE + '</small></h5><p class="twd">持っている ' + own('uncurse') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-ucbuy="' + n + '"' + (tcN() >= UNCURSE_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (UNCURSE_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>' + '<h5 class="prodt">🩹 修復剤 <small>骨董品屋の賞味期限切れのポッドを直すのに使う。1個 街コイン' + FIX_PRICE + '</small></h5><p class="twd">持っている ' + own('fixx') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-fixbuy="' + n + '"' + (tcN() >= FIX_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (FIX_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>' + '<h5 class="prodt">🧽 洗浄剤 <small>骨董品屋の汚れて読めない招待券を洗うのに使う。1個 街コイン' + WASH_PRICE + '</small></h5><p class="twd">持っている ' + own('washx') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-washbuy="' + n + '"' + (tcN() >= WASH_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (WASH_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>'; }
+  // 2026-12-08 本人：限界突破ポット（N・R）を商店で。街コイン N 2,000・R 10,000、1日それぞれ3個まで
+  const LBP_TOWN = {NL: 2000, RL: 10000}, LBP_DAY = 3;
+  const lbpBought = g => { const d = loadJ('lbpbuy', {}); return d.day === today() ? (d[g] | 0) : 0; };
+  const lbpHTML = () => Object.keys(LBP_TOWN).map(g => { const c = LBP_TOWN[g], left = LBP_DAY - lbpBought(g);
+    return '<h5 class="prodt"><img src="' + potImg(g) + '" alt="" style="width:1.4em;vertical-align:middle"> ' + potName(g) + ' <small>' + g.replace(/L$/, '') + 'のキャラの上限開放を1段。1個 街コイン' + c.toLocaleString() + '・1日' + LBP_DAY + '個まで</small></h5><p class="twd">持っている ' + own(potKey(g)) + '個　今日あと ' + left + '個</p><div class="rents"><button data-lbpbuy="' + g + '"' + (left > 0 && tcN() >= c ? '' : ' disabled') + '>1個 買う<small>街コイン' + c.toLocaleString() + '</small></button></div>'; }).join('');
+  function polishHTML(){ return lbpHTML() + polishHTML0() + '<h5 class="prodt">⚗️ 解呪の薬 <small>骨董品屋の呪われた装備品の呪いをとく。1個 街コイン' + UNCURSE_PRICE + '</small></h5><p class="twd">持っている ' + own('uncurse') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-ucbuy="' + n + '"' + (tcN() >= UNCURSE_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (UNCURSE_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>' + '<h5 class="prodt">🩹 修復剤 <small>骨董品屋の賞味期限切れのポッドを直すのに使う。1個 街コイン' + FIX_PRICE + '</small></h5><p class="twd">持っている ' + own('fixx') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-fixbuy="' + n + '"' + (tcN() >= FIX_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (FIX_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>' + '<h5 class="prodt">🧽 洗浄剤 <small>骨董品屋の汚れて読めない招待券を洗うのに使う。1個 街コイン' + WASH_PRICE + '</small></h5><p class="twd">持っている ' + own('washx') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-washbuy="' + n + '"' + (tcN() >= WASH_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (WASH_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>'; }
   function polishHTML0(){ return '<h5 class="prodt">🧴 研磨剤 <small>骨董品屋の錆びた装備を磨くのに使う。1個 街コイン' + POLISH_PRICE + '</small></h5><p class="twd">持っている ' + own('polishx') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-polbuy="' + n + '"' + (tcN() >= POLISH_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (POLISH_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>'; }
   function bindDo(kd, T, n){ const c = skbCost(kd, T), p = bindP(kd, T), loss = kd === 'antique' ? .5 : .2; let ok = 0, ng = 0, used = 0;
     for (let i = 0; i < n; i++) { if (own('skb_f') - used < c) break; if (Math.random() < p) { ok++; used += c; } else { ng++; used += Math.max(1, Math.round(c * loss)); } }
@@ -15824,7 +15834,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const g = CHAR_STAT[u.id].grade, ot = hasSame ? [] : lbOthers(u);
     if (hasSame) lbSel.clear();
     [...lbSel].forEach(id => { if (!ot.some(m => m.u === id)) lbSel.delete(id); });
-    const need = lbOtherNeed(u), pn = potNeed(u), have = own(potKey(g)), rd = u.lv >= capOf(u);
+    const need = lbOtherNeed(u), pn = potNeed(u), pg = lbPotG(g), have = own(potKey(pg)), rd = u.lv >= capOf(u);
     let h = hasSame ? '<div class="dsec lbsub"><p><b>ほかのキャラで上限開放</b>：同じキャラがいるあいだは出ません（同じキャラ1体で1段進められます）</p>' : '<div class="dsec lbsub"><p><b>ほかのキャラで上限開放</b>：同じグレード（' + g + '）のほかのキャラ <b>' + need + '体</b>で1段（同じキャラの3倍以上かかります' + (g === 'LR' ? '。LRで中の段が違うキャラがまざると4体' : '') + '）。' +
       (GRADE_DOWN[g] ? '<br><small>' + GRADE_DOWN[g] + 'でLV' + LV_REF + 'まで育てたキャラ（<i class="maxmk">MAX</i>）も使えます。使うと消えずに LV1・◆1 に戻ります。</small>' : '') + '</p>';
     const grp = []; ot.forEach(m => { const key = (isUpMat(u, m) ? 'up:' : '') + m.id, last = grp[grp.length - 1]; if (last && last.key === key) last.list.push(m); else grp.push({key, m, list: [m]}); });
@@ -15834,9 +15844,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
          '<button class="lbgo" data-ogo="1" data-rd="' + (rd ? 1 : 0) + '" data-need="' + need + '"' + (rd && lbSel.size >= need ? '' : ' disabled') + '>選んだ' + lbSel.size + '体で◆+1（必要 ' + need + '体）</button>'
        : hasSame ? '' : '<p>材料にできる同じグレードのほかのキャラがいません。</p>';
     if (!hasSame) h += '<p class="lbnote"><small>ロック中のキャラは出ません。チームに入っているキャラ（編成中）は選べません。選べるのは' + need + '体まで。LV1・◆なしでないキャラは赤い枠です。</small></p>';
-    if (isXpPot(g)) return h + '</div>';                // N・Rは限界突破ポットなし（同じキャラ・ほかのキャラで上げる）
-    h += '</div><div class="dsec lbsub"><p><b>ポットで上限開放</b>：' + potName(g) + 'を <b>' + pn + '個</b>使って1段。ポットはアイテムガチャと、ゴールドの秘密のショップで手に入ります。</p>' +
-         '<button class="lbgo potbtn" data-pot="1"' + (rd && have >= pn ? '' : ' disabled') + '><img src="' + potImg(g) + '" alt="">ポットを使う（所持 ' + have + '個／必要 ' + pn + '個）</button></div>';
+    h += '</div><div class="dsec lbsub"><p><b>ポットで上限開放</b>：' + potName(pg) + 'を <b>' + pn + '個</b>使って1段。ポットはアイテムガチャと、ゴールドの秘密のショップで手に入ります。' + (isXpPot(g) ? '街の商店でも買えます（1日3個まで）。' : '') + '</p>' +
+         '<button class="lbgo potbtn" data-pot="1"' + (rd && have >= pn ? '' : ' disabled') + '><img src="' + potImg(pg) + '" alt="">ポットを使う（所持 ' + have + '個／必要 ' + pn + '個）</button></div>';
     return h;
   }
   function lbStarUp(u, matIds, label){
@@ -15868,8 +15877,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   function limitBreakPot(uid){
     const u = unitOf(uid); if (!u || !lbReady(u)) return;
-    const g = CHAR_STAT[u.id].grade, k = potKey(g), pn = potNeed(u);
-    if (isXpPot(g)) return;
+    const g = lbPotG(CHAR_STAT[u.id].grade), k = potKey(g), pn = potNeed(u);
     if (own(k) < pn) { toast(potName(g) + 'が足りません'); return; }
     askYes(potName(g) + 'を' + pn + '個使って、上限開放を1段進めますか？<br>レベル上限 LV' + capOf(u) + ' → LV' + (capOf(u) + LV_STEP), () => {
       inv[k] = own(k) - pn; saveInv(); lbStarUp(u, [], potName(g) + ' ×' + pn);
@@ -15946,7 +15954,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const g = CHAR_STAT[u.id].grade, free = x => x.u !== u.u && CHAR_STAT[x.id] && !x.lock && !teams.some(t => t.includes(x.u));
     if (units.some(x => free(x) && x.id === u.id)) return true;
     if (units.filter(x => free(x) && ((x.id !== u.id && CHAR_STAT[x.id].grade === g) || isUpMat(u, x))).length >= 3) return true;
-    return !isXpPot(g) && own(potKey(g)) >= potNeed(u);
+    return own(potKey(lbPotG(g))) >= potNeed(u);
   }
   function growVal(u){
     const top = statsOf(ciOf(u), lvMaxOf(u)).reduce((a, b) => a + b, 0);
