@@ -9,3 +9,4 @@ window.TR_PAT.push(["格下の相手のため、経験値・シルバー・出�
 window.TR_PAT.push(["格上の相手のため、経験値・シルバー・出る率 ×#。", "Stronger opponent: EXP, silver and drop rates ×{1}."]);
 Object.assign(window.TR_DICT, {"街の商店でも買えます（1日3個まで）。": "Also sold at the town Shop (up to 3 a day).", "ふだんはアイテムガチャで出ます。": "Normally drops from the Item Gacha."});
 window.TR_PAT.push(["^*のキャラの上限開放を1段。1個 街コイン*・1日*個まで", "Limit Break +1 for {1} characters. {2} Town Coins each, up to {3} a day"], ["^持っている *個　今日あと *個", "Owned {1} · {2} left today"], ["^*を1個 買いますか？（今日あと*個）", "Buy 1 {1}? ({2} left today)"], ["^どのキャラにも経験値 +*（LVアップで使う）。", "+{1} EXP for any character (use in LV Up). "], ["^*のキャラの上限開放を1段（レベル上限に届いてから）。", "Limit Break +1 for {1} characters (after reaching the level cap). "]);
+window.TR_PAT.push(["格下の相手のため、経験値・シルバー ×#。", "Weaker opponent: EXP and silver ×{1}."]);
