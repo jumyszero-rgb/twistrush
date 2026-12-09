@@ -3533,7 +3533,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     }
   });
   // ステージの目標の文
-  const goalText = st => '相手のHP ' + (enHpH(st) * enemyStats(st)[0]).toLocaleString() + ' を削りきる（どれか1色を削りきれば勝ち）';
+  const goalText = st => '相手のHP ' + Math.round(enHpH(st) * enemyStats(st)[0] / 10).toLocaleString() + ' を削りきる（どれか1色を削りきれば勝ち）';
   const misText = m => MISSION[m.t].text(m);
   // 2026-12-07 本人「お題3個中1個にスキルブックの破片。ほかの2つはランダム」：初めて達成したときにもらえる（面ごとに決まっている）
   const MIS_REW_POOL = [['stampot', 1, 30], ['aticket', 1, 25], ['evo_c', 1, 20], ['stone', 1, 25]];
@@ -5695,12 +5695,12 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       row.querySelectorAll('.bars .cbar').forEach(cb => {
         const k = +cb.dataset.k;
         cb.querySelector('b').style.width = (Math.min(enemyHP, c.stacks[k]) / enemyHP * 100) + '%';
-        const left = Math.max(0, enemyHP - c.stacks[k]), pts = enUnitPts();
+        const left = Math.max(0, enemyHP - c.stacks[k]), pts = enDispPts();
         const em = cb.querySelector('em');
         em.textContent = Math.ceil(left * pts);
         em.className = left <= Math.ceil(enemyHP / 3) ? 'low' : '';
       });
-      $('vsst' + i).textContent = c.alive ? ('残' + Math.ceil(Math.max(0, enemyHP - cpuDone(c)) * enUnitPts())) : 'LOSE';
+      $('vsst' + i).textContent = c.alive ? ('残' + Math.ceil(Math.max(0, enemyHP - cpuDone(c)) * enDispPts())) : 'LOSE';
     });
   }
   // n個ぶんの攻撃を受ける（色はランダムに散らす）
@@ -5741,10 +5741,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       c.stacks.forEach((v, i) => { dealt += Math.max(0, v - was[i]); });
       checkCpuOut(c);
     });
-    if (statOn() && dealt > 0) floatDmg(dealt * enUnitPts(), crit ? 'direct' : '', crit ? 'CRITICAL ' : '');
+    if (statOn() && dealt > 0) floatDmg(dealt * enDispPts(), crit ? 'direct' : '', crit ? 'CRITICAL ' : '');
     if (dealt > 0 && wDrain[1] && now() < wDrain[1]) drainHeal(dealt * (statOn() ? enUnitPts() / unitPts() : 1) * wDrain[0]);
     if (dealt > 0 && gameMode === 'story') { eqOnHit(dec); uqOnAtk(); }
-    if (gameMode === 'story' && dealt > 0) feed.push({calc: '', pts: '−' + Math.round(dealt * enUnitPts()).toLocaleString(), t: now()});   // ストーリー：盤面の右には点数の代わりに与えたダメージ
+    if (gameMode === 'story' && dealt > 0) feed.push({calc: '', pts: '−' + Math.round(dealt * enDispPts()).toLocaleString(), t: now()});   // ストーリー：盤面の右には点数の代わりに与えたダメージ
     drawVsPanel();
   }
   // 与えたダメージを、敵の上に大きく浮かべる
@@ -8917,7 +8917,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.673';
+  const APP_VER = '0.9.674';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -11536,6 +11536,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   function outgoing(d){ return outgoing0(d) * potM('atk'); }
   function outgoing0(d){ if (!statOn()) return d * atkMul(); if (storyV3() && dmg2On()) { const ed = runEn[2] * enK('def') * (on2(defPierce) ? 1 - defPierce[0] : 1); return d * dmg2A(myAtk(), ed) * attrOut() * rampMul() / Math.max(1, runEn[0]); } if (storyV3()) { const ma = myAtk() * adMul(), ed = runEn[2] * adMul() * enK('def') * (on2(defPierce) ? 1 - defPierce[0] : 1); return d * ma * ratioC(ma / Math.max(1, ed)) * attrOut() * rampMul() / Math.max(1, runEn[0]); } return d * myAtk() * corr(myAtk(), runEn[2]) * runAttr.out / Math.max(1, runEn[0]); }
   const enUnitPts = () => statOn() ? Math.max(1, runEn[0]) : 1;
+  // 2026-12-09 本人「敵のHPが100000とかで見づらい。見た目だけ0を一つとる」：ストーリーの敵のHP・ダメージの表示だけ1/10（計算はそのまま）
+  const enDispPts = () => enUnitPts() / (gameMode === 'story' ? 10 : 1);
   // スピード：自分が速いほど、外周の光とカラーHPの時計がゆっくりになる
   // 2026-11-20 本人：1エリアのふつうルートは、強さ（戦闘力）はそのままで、敵の速さだけ下げる（練習用。弱すぎると案内の途中で勝ってしまうため）
   const practiceSlow = () => { const st = gameMode === 'story' ? curStage : null; if (!st || st.area !== 0 || st.kind === 'boss' || varOf(st) !== 0) return 1; return 1.5 - 0.05 * Math.min(4, st.step || 0); };
@@ -17212,7 +17214,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (!vsOn) return;
     let dealt = 0;
     cpus.forEach(c => { if (!c.alive) return; const was = c.stacks.slice(); c.stacks = c.stacks.map(v => Math.min(enemyHP, v + enemyHP * p)); c.stacks.forEach((v, i) => { dealt += v - was[i]; }); checkCpuOut(c); });
-    if (dealt > 0) floatDmg(enemyHP * p * enUnitPts(), 'direct', '全色 ');
+    if (dealt > 0) floatDmg(enemyHP * p * enDispPts(), 'direct', '全色 ');
     playAnim('me', 'atk'); if (isZako()) zakoFx('hit'); drawVsPanel();
   }
   // ===== 限界突破で技が育つ：★が最大のときが、書いてある内容そのもの =====
@@ -17400,7 +17402,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (eqT.chain5 && chain === 5 && vsOn) {
       const add = outgoing(N) / TYPES;
       cpus.forEach(c => { if (!c.alive) return; c.stacks = c.stacks.map(v => Math.min(enemyHP, v + add)); checkCpuOut(c); });
-      floatDmg(add * TYPES * enUnitPts(), 'direct', '5連鎖 '); drawVsPanel();
+      floatDmg(add * TYPES * enDispPts(), 'direct', '5連鎖 '); drawVsPanel();
     }
   }
   // 武器の特殊効果：技を使ったとき
@@ -17430,14 +17432,14 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   function hitColors(cols, p, pre){
     if (!vsOn) return;
     cpus.forEach(c => { if (!c.alive) return; cols.forEach(i => { c.stacks[i] = Math.min(enemyHP, c.stacks[i] + enemyHP * p); }); checkCpuOut(c); });
-    floatDmg(enemyHP * p * cols.length * enUnitPts(), 'direct', pre || ''); if (isZako()) zakoFx('hit'); drawVsPanel();
+    floatDmg(enemyHP * p * cols.length * enDispPts(), 'direct', pre || ''); if (isZako()) zakoFx('hit'); drawVsPanel();
   }
   // 出血・毒：1秒ごとに全色へ少しずつ
   function dotHit(pct, nm){
     if (!vsOn || !running) return;
     const u = enemyHP * pct / 100;
     cpus.forEach(c => { if (!c.alive) return; c.stacks = c.stacks.map(v => Math.min(enemyHP, v + u)); checkCpuOut(c); });
-    floatDmg(u * enUnitPts(), 'direct', nm + ' '); drawVsPanel();
+    floatDmg(u * enDispPts(), 'direct', nm + ' '); drawVsPanel();
   }
   // HPドレイン：たまっているカラーHPを、多い色から h ぶん減らす
   function drainHeal(h){
@@ -17460,7 +17462,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const got = stacks.reduce((a, v, k) => a + Math.max(0, v - before[k]), 0); if (got <= 0) return;
     const u = got / TYPES / CFG.STACK_MAX * enemyHP * reflect[0] * (statOn() ? Math.max(1, runMy[0]) / Math.max(1, runEn[0]) : 1);
     cpus.forEach(c => { if (!c.alive) return; c.stacks = c.stacks.map(v => Math.min(enemyHP, v + u)); checkCpuOut(c); });
-    floatDmg(u * enUnitPts(), 'direct', '反射 '); drawVsPanel();
+    floatDmg(u * enDispPts(), 'direct', '反射 '); drawVsPanel();
   }
   // こちらの全色に、最大HPの p% のダメージ（敵の延焼・雷撃・直接ダメージ）
   function hurtPct(p, nm){
