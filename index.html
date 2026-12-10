@@ -7,7 +7,7 @@
 (function(){ var L = ''; try { L = localStorage.getItem('twistrush.lang') || ''; } catch (e) {}
   if (L !== 'ja' && L !== 'en') L = /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en';
   window.TR_LANG = L; if (L === 'ja') return;
-  document.documentElement.lang = 'en'; var V = 'h15';
+  document.documentElement.lang = 'en'; var V = 'h16';
   document.write('<script src="lang/en.js?v=' + V + '"><\/script><script src="lang/tr.js?v=' + V + '"><\/script>'); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1022,6 +1022,18 @@ html:not(.is-staging) #stgTools{display:none;}
   .petrow>i{font-style:normal;font-size:30px;text-align:center} .petrow>img{width:40px;height:40px;object-fit:contain} .petrow b{font-size:14px} .petrow b span{font-size:12px;color:#ffd34d} .petrow small{display:block;font-size:11px;color:#fff;line-height:1.45}
   .petrow.lock{opacity:.5} .petrow.on{background:rgba(255,211,77,.12)} .petrow em{font-style:normal;font-size:12px;font-weight:900;color:#ffd34d}
   .petrow button{border:0;border-radius:10px;padding:6px 10px;font:inherit;font-weight:900;font-size:13px;color:#3a2a00;background:#ffd34d;cursor:pointer} .petrow button small{color:#3a2a00;font-size:10px} .petrow button:disabled{opacity:.4}
+  #rlOv{position:fixed;inset:0;z-index:9800;background:rgba(10,4,24,.78);display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden}
+  #rlOv .rlbox{width:min(92vw,380px);background:linear-gradient(#3a1d5c,#1d0d33);border:3px solid #ffcf4a;border-radius:22px;padding:14px 14px 10px;text-align:center;color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+  #rlOv h3{margin:0 0 8px;font-size:20px;color:#ffe27a} #rlOv .rlwrap{position:relative;width:min(80vw,300px);margin:0 auto}
+  #rlOv canvas{width:100%;height:auto;display:block;border-radius:50%;box-shadow:0 0 24px rgba(255,207,74,.45)}
+  #rlOv .rlpin{position:absolute;left:50%;top:-10px;width:0;height:0;margin-left:-15px;border-left:15px solid transparent;border-right:15px solid transparent;border-top:30px solid #ff3d5a;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6));z-index:2;transform-origin:50% 0}
+  #rlOv .rlpin.hit{animation:rlpin .12s ease-out} @keyframes rlpin{50%{transform:rotate(-14deg)}}
+  #rlOv .rlres{min-height:30px;margin-top:10px} #rlOv .rlt{font-size:30px;font-weight:900;color:#ffe27a;text-shadow:0 0 12px #ff9a3c;animation:rlpop .5s cubic-bezier(.2,1.6,.4,1)}
+  #rlOv .rlg b{display:block;font-size:20px;margin:4px 0;animation:rlpop .5s .1s both} @keyframes rlpop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+  #rlOv .rlbtn{display:flex;gap:8px;justify-content:center;margin-top:10px} #rlOv .rlbtn button{min-height:46px;padding:0 16px;font:inherit;font-weight:800;font-size:15px;border-radius:12px;border:0;background:#ffcf4a;color:#2a1640}
+  #rlOv .rlbtn button[data-rl=close]{background:#ddd} #rlOv .rlodds{font-size:10.5px;color:#cbb8e8;margin:8px 0 0}
+  #rlOv.big .rlbox{animation:rlglow 1s ease-in-out infinite alternate} @keyframes rlglow{to{box-shadow:0 0 50px #ffcf4a,0 0 90px #ff5d7a}}
+  #rlOv .rlcf{position:absolute;top:-30px;font-size:24px;font-style:normal;animation:rlfall 2.6s linear forwards;pointer-events:none} @keyframes rlfall{to{transform:translateY(110vh) rotate(540deg)}}
   .twspin{display:flex;align-items:center;gap:14px} .twspin .wheel{width:56px;height:56px;flex:none;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);background:conic-gradient(#ff5d7a 0 45deg,#ffd23f 0 90deg,#4fc3ff 0 135deg,#7be06a 0 180deg,#ff5d7a 0 225deg,#ffd23f 0 270deg,#4fc3ff 0 315deg,#b98cff 0 360deg);position:relative} .twspin .wheel::after{content:'';position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#fff} .twspin .wheel.go{animation:twSpin 1s cubic-bezier(.2,.8,.3,1)} .twspin button{flex:1;border:0;border-radius:12px;padding:10px;font:inherit;font-weight:900;font-size:16px;color:#fff;background:linear-gradient(#ff6fa0,#e23a75);box-shadow:0 3px 0 #a3204f;cursor:pointer} .twspin button:disabled{opacity:.4}
   @keyframes twSpin{from{transform:rotate(0)}to{transform:rotate(1440deg)}}
   .twdel{margin-top:10px;width:100%;border:1px solid rgba(255,120,140,.5);border-radius:10px;padding:7px;background:transparent;color:#ff9fb2;font:inherit;font-size:12px;cursor:pointer}
@@ -8925,7 +8937,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.685';
+  const APP_VER = '0.9.686';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -14091,7 +14103,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         townClaimQuiet(); useMeat(mn, mg); addTc(-tc); petFedMark(pt.k); town.petAff = town.petAff || {}; const a2 = petAff(pt.k) + 1;
         if (a2 >= nd) { town.pets[pt.k] = lv + 1; town.petAff[pt.k] = 0; toast(pt.n + ' が Lv' + (lv + 1) + ' になった！'); } else { town.petAff[pt.k] = a2; toast(pt.n + ' がよろこんでいる（なつき度 ' + a2 + ' / ' + nd + '）'); }
         saveTown(); refreshCoins(); drawTown(); }); }
-    if ((t = q('data-spin'))) { casinoSpin(lvNow(x)); return; }
+    if ((t = q('data-spin'))) { if (!rlBusy) casinoSpin(lvNow(x)); return; }
     if ((t = q('data-rent'))) { const [a, ...v] = t.dataset.rent.split(':'), val = v.join(':'), L = lvNow(x), go = () => rentDo(a, val, L);
       if (a === 'use') { const row = rentData && (rentData.list || []).find(r => r.rid === val); if (!row) return; return twAsk(fullName(ALLC[ALLC_IDX.get(row.cid)]) + 'を24時間借りますか？', '街コイン ' + rentCost(row.pow).toLocaleString(), go); }
       if (a === 'put') { const u = unitOf(val); if (!u) return; return twAsk(evoName(u) + '（LV' + u.lv + '）を貸し出しますか？<br><small>いまの強さで登録されます。貸していても自分で使えます</small>', '', go); }
@@ -14144,8 +14156,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         (lv >= petMaxNow() ? '<em>' + (lv >= PET_MAX ? 'MAX' : '第2章で<br>上限アップ') + '</em>' : '<button data-petfeed="' + p.k + '"' + (meatN(petMinG(lv)) >= petMeat(lv) && tcN() >= petTc(lv) ? '' : ' disabled') + '>' + (petFedToday(p.k) ? '今日はあげた<small>' + ic('gold') + petGold(lv) + 'でもう1回</small>' : 'ごはん<small>' + ic('meat') + '×' + petMeat(lv) + '・' + ic('tc') + petTc(lv).toLocaleString() + '</small>') + '</button>') + '</div>'; }).join('') + '</div>';
   }
   // カジノのルーレット：1日にカジノのレベルの回数だけ無料（シルバーをかけるものではない）
-  const ROULETTE = [{w: 45, t: 'あたり', f: L => ({silver: 300 * L})}, {w: 20, t: 'いい感じ', f: L => ({silver: 1000 * L})}, {w: 15, t: 'あたり', f: L => ({meat: 5 + 3 * L})},
-    {w: 14, t: 'あたり', f: L => ({mat: 2 + L})}, {w: 5, t: '大当たり', f: L => ({silver: 5000 * L})}, {w: 1, t: '超大当たり', f: () => ({evo: 1})}];
+  const ROULETTE = [{w: 45, t: '当たり', f: L => ({silver: 300 * L})}, {w: 20, t: 'いい感じ', f: L => ({silver: 1000 * L})}, {w: 15, t: '当たり', f: L => ({meat: 5 + 3 * L})},
+    {w: 14, t: '当たり', f: L => ({mat: 2 + L})}, {w: 5, t: '大当たり', f: L => ({silver: 5000 * L})}, {w: 1, t: '超大当たり', f: () => ({evo: 1})}];
   // ===== カジノ（2026-11-28 本人「求めてるのは税金ではなく、簡単なゲームを遊んでシルバーをかけにして儲ける（負けることも当然ある）ことができる遊技場」）
   //   シルバーをかける：スロット（期待値 約93%）／ハイ＆ロー（当たりの倍率は確率から決まる・期待値 約95%・5回まで続けられる）。かけられる上限＝カジノLv×1,000
   const CAS_BETS = [100, 500, 1000, 2000, 5000], SLOT_SYM = [['wood', .32], ['meat', .26], ['box', .18], ['gem', .13], ['evo_g', .07], ['rush', .04]];
@@ -14345,9 +14357,55 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (g.meat) { giveItem('r_meat_1', g.meat); out.push('肉 ×' + g.meat); }
     if (g.mat) { const c = {}; for (let i = 0; i < g.mat; i++) { const k = 'r_' + ['wood', 'stone', 'metal', 'hide', 'beast'][Math.floor(Math.random() * 5)] + '_1'; giveItem(k, 1); c[k] = (c[k] || 0) + 1; } Object.keys(c).forEach(k => out.push(EX_MAT[k][0] + ' ×' + c[k])); }
     if (g.evo) { giveItem('evo_c', 1); out.push(EX_MAT.evo_c[1] + EX_MAT.evo_c[0] + ' ×1'); }
-    saveTown(); saveInv();
-    const w = $('twWheel'); if (w) { w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); }
-    setTimeout(() => { toast((k >= 4 ? '🎉 ' : '') + ROULETTE[k].t + '！ ' + out.join('・')); msgLog('get', '🎡 ルーレット：' + out.join('・')); drawTown(); }, 1100);
+    saveTown(); saveInv(); msgLog('get', '🎡 ルーレット：' + out.join('・'));
+    rlShow(L, k, out);
+  }
+  // 2026-12-11 本人「カジノのルーレット。何が当たったのかわからないのと、演出が弱い、音がないので、意味がない」
+  //   → 大きいルーレットを画面の真ん中に出す。6つのマスに賞品を書き、カチカチ鳴りながらゆっくり止まって、止まったマスを光らせ、当たったものを大きく出す
+  const RL_ORDER = [0, 2, 1, 3, 4, 5], RL_COL = ['#ffd23f', '#7be06a', '#4fc3ff', '#ff9a5d', '#ff5d7a', '#b98cff'];
+  const rlLabel = (k, L) => { const g = ROULETTE[k].f(L);
+    return g.silver ? ['🪙', g.silver.toLocaleString()] : g.meat ? ['🍖', '肉×' + g.meat] : g.mat ? ['🪵', '素材×' + g.mat] : [EX_MAT.evo_c[1], '進化の結晶']; };
+  let rlBusy = false;
+  function rlDraw(cv, L){
+    const n = RL_ORDER.length, W = cv.width, R = W / 2, x = cv.getContext('2d'), a0 = -Math.PI / 2, da = Math.PI * 2 / n;
+    x.clearRect(0, 0, W, W);
+    RL_ORDER.forEach((k, i) => { const a = a0 + i * da;
+      x.beginPath(); x.moveTo(R, R); x.arc(R, R, R - 8, a, a + da); x.closePath(); x.fillStyle = RL_COL[i]; x.fill(); x.lineWidth = 4; x.strokeStyle = '#fff'; x.stroke();
+      const [ic, tx] = rlLabel(k, L); x.save(); x.translate(R, R); x.rotate(a + da / 2 + Math.PI / 2); x.textAlign = 'center'; x.fillStyle = '#2a1640';
+      x.font = (W * 0.11 | 0) + 'px sans-serif'; x.fillText(ic, 0, -R * 0.66);
+      let fs = W * 0.06 | 0; x.font = 'bold ' + fs + 'px sans-serif'; while (fs > 12 && x.measureText(tx).width > R * 0.5) { fs -= 2; x.font = 'bold ' + fs + 'px sans-serif'; } x.fillText(tx, 0, -R * 0.44);
+      if (k >= 4) { x.font = 'bold ' + (W * 0.045 | 0) + 'px sans-serif'; x.fillStyle = '#fff'; x.fillText(ROULETTE[k].t, 0, -R * 0.28); }
+      x.restore(); });
+    x.beginPath(); x.arc(R, R, R - 6, 0, Math.PI * 2); x.lineWidth = 10; x.strokeStyle = '#ffcf4a'; x.stroke();
+    for (let i = 0; i < n * 2; i++) { const a = a0 + i * da / 2; x.beginPath(); x.arc(R + Math.cos(a) * (R - 6), R + Math.sin(a) * (R - 6), 5, 0, Math.PI * 2); x.fillStyle = '#fff8d0'; x.fill(); }
+    x.beginPath(); x.arc(R, R, R * 0.13, 0, Math.PI * 2); x.fillStyle = '#2a1640'; x.fill(); x.lineWidth = 5; x.strokeStyle = '#ffcf4a'; x.stroke();
+  }
+  function rlShow(L, k, out){
+    rlBusy = true; let ov = $('rlOv'); if (ov) ov.remove();
+    ov = document.createElement('div'); ov.id = 'rlOv';
+    ov.innerHTML = '<div class="rlbox"><h3>🎡 ルーレット</h3><div class="rlwrap"><div class="rlpin"></div><canvas id="rlCv" width="560" height="560"></canvas></div><div class="rlres" id="rlRes"></div>' +
+      '<p class="rlodds">当たる確率：' + RL_ORDER.map(j => rlLabel(j, L)[1] + ' ' + ROULETTE[j].w + '%').join('／') + '</p></div>';
+    document.body.appendChild(ov); const cv = $('rlCv'); rlDraw(cv, L);
+    const n = RL_ORDER.length, seg = 360 / n, pos = RL_ORDER.indexOf(k), jit = (Math.random() - 0.5) * seg * 0.7;
+    const end = 360 * 6 - (pos * seg + seg / 2) + jit, dur = 4200, t0 = performance.now();
+    let lastSeg = -1, lastTick = 0;
+    try { const t = T(); noise(t, 0.35, 'bandpass', 600, 2400, 0.12, 0.8); } catch (_) {}
+    const step = now => { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3.2), ang = end * e;
+      cv.style.transform = 'rotate(' + ang + 'deg)';
+      const sg = Math.floor((ang + seg / 2) / seg); if (sg !== lastSeg && now - lastTick > 28) { lastSeg = sg; lastTick = now; try { sndMove(); } catch (_) {} const pin = ov.querySelector('.rlpin'); if (pin) { pin.classList.remove('hit'); void pin.offsetWidth; pin.classList.add('hit'); } }
+      if (p < 1) requestAnimationFrame(step); else setTimeout(() => rlDone(L, k, out, ov), 250); };
+    requestAnimationFrame(step);
+  }
+  function rlDone(L, k, out, ov){
+    const big = k >= 4, today = dmKey(), left = Math.max(0, L - (town.spin && town.spin.day === today ? town.spin.n : 0));
+    ov.classList.add(big ? 'big' : 'win');
+    const r = $('rlRes'); if (r) r.innerHTML = '<div class="rlt">' + (big ? '🎉 ' : '') + ROULETTE[k].t + '！</div><div class="rlg">' + out.map(o => '<b>' + o + '</b>').join('') + '</div>' +
+      '<div class="rlbtn">' + (left ? '<button data-rl="again">もう1回（あと' + left + '回）</button>' : '') + '<button data-rl="close">とじる</button></div>';
+    try { const t = T(); if (big) { sndShine(t, true); sndFanfare(t + 0.2, 0.08); } else { if (!playSeFile('shop_coin')) bell(1568, t, 0.6, 0.06); sndReady(); } } catch (_) {}
+    if (big) for (let i = 0; i < 26; i++) { const c = document.createElement('i'); c.className = 'rlcf'; c.textContent = ['✨', '🎉', '⭐', '🪙'][i % 4];
+      c.style.left = (Math.random() * 100) + '%'; c.style.animationDelay = (Math.random() * 0.8) + 's'; ov.appendChild(c); }
+    rlBusy = false; drawTown();
+    ov.onclick = e => { const b = e.target.closest('[data-rl]'); if (!b) return; ov.remove(); if (b.dataset.rl === 'again') casinoSpin(L); };
   }
   function townClaimQuiet(){ /* 置きかえ・レベル上げの前に、それまでの分を確定（受け取りは「受け取る」で） */
     // 2026-11-30 本人「建物のLVを上げたり、人を置いたり、肉を入れると素材が一気に入ってくる」：townPending() はもう預かり分（bank）を含んでいるのに、さらに足していた（するたびに倍になっていた）→ 置きかえる
