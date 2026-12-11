@@ -7,7 +7,7 @@
 (function(){ var L = ''; try { L = localStorage.getItem('twistrush.lang') || ''; } catch (e) {}
   if (L !== 'ja' && L !== 'en') L = /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en';
   window.TR_LANG = L; if (L === 'ja') return;
-  document.documentElement.lang = 'en'; var V = 'h17';
+  document.documentElement.lang = 'en'; var V = 'h18';
   document.write('<script src="lang/en.js?v=' + V + '"><\/script><script src="lang/tr.js?v=' + V + '"><\/script>'); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7293,10 +7293,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
           drawStamShop(); return; }
         if (cur === 'pot') { if (stamPots() <= 0) return; save('stampot', String(stamPots() - 1)); stamAdd(STAM_POT, 'スタミナ +' + STAM_POT + '（スタミナポット のこり ' + stamPots() + '個）'); return; }
         b.disabled = true;
-        if (cur === 'gold') { if (await spendGold(pk.gold, 'stamina')) stamAdd(pk.n); else drawStamShop(); return; }
+        if (cur === 'gold') { if (await spendGold(pk.gold, 'stamina')) { stamAdd(pk.n); antBuyFx('⚡', 'スタミナ +' + pk.n, 'いま ' + stamNow()); } else drawStamShop(); return; }
         if (cur === 'silver') { if (stamSilverLeft() <= 0) { toast('シルバーで買えるのは1日' + STAM_SILVER_DAY + '回までです'); drawStamShop(); return; }
-          if (coins < pk.silver) { toast('シルバーが足りません'); drawStamShop(); return; } addCoins(-pk.silver); stamSilverUse(); stamAdd(pk.n); return; }
-        if (cur === 'medal') { try { const r = await api('/api/medal/buy', {method: 'POST', body: JSON.stringify({k: 'stam' + pk.n}), tok: rankTok()}); stamMedal = r.balance; if (olInfo) olInfo.balance = r.balance; stamAdd(pk.n); }
+          if (coins < pk.silver) { toast('シルバーが足りません'); drawStamShop(); return; } addCoins(-pk.silver); stamSilverUse(); stamAdd(pk.n); antBuyFx('⚡', 'スタミナ +' + pk.n, 'いま ' + stamNow()); return; }
+        if (cur === 'medal') { try { const r = await api('/api/medal/buy', {method: 'POST', body: JSON.stringify({k: 'stam' + pk.n}), tok: rankTok()}); stamMedal = r.balance; if (olInfo) olInfo.balance = r.balance; stamAdd(pk.n); antBuyFx('⚡', 'スタミナ +' + pk.n, 'いま ' + stamNow()); }
           catch (er) { toast(er.message || 'サーバーにつながりませんでした'); drawStamShop(); } }
       });
     }
@@ -8957,7 +8957,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.691';
+  const APP_VER = '0.9.692';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -10328,8 +10328,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if (!(await spendGold(POT_PRICE[g], 'pot'))) return; bt[key] = (bt[key] | 0) + 1; save('evbuy', JSON.stringify(bt)); ok = true; }
     if (!ok) return;
     inv[potKey(g)] = own(potKey(g)) + 1; saveInv();
-    try { sndSpeed(); } catch(_) {}
-    toast(potName(g) + ' を買いました（所持 ' + own(potKey(g)) + '）'); drawShop();
+    antBuyFx((EX_MAT[potKey(g)] ? EX_MAT[potKey(g)][1] : '🧪'), potName(g), '持っている ' + own(potKey(g)) + '個'); drawShop();
   }
   // ----- チケット：シルバーでもゴールドでも買える -----
   const TICKET_SHOP = [
@@ -10350,8 +10349,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (cur === 's') { if (coins < t.silver) { toast('シルバーコインが足りません'); return; } addCoins(-t.silver); }
     else if (!(await spendGold(t.gold, 'ticket'))) return;
     save(t.k, String((+load(t.k, '0') || 0) + 1));
-    try { sndSpeed(); } catch(_) {}
-    toast(t.name + ' を買いました（所持 ' + load(t.k, '0') + '）'); drawShop();
+    antBuyFx('🎟', t.name, '持っている ' + load(t.k, '0') + '枚'); drawShop();
   }
   // ----- ショップ -----
   // 月パス（テスト：決済なしで有効にできる）。30日間、毎日はじめて開いたときにチケットとポットを受け取る
@@ -10592,8 +10590,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const b = e.target.closest('.buybtn'); if (!b || b.disabled) return;
     const k = b.dataset.k, it = ITEMS[k]; if (!it || coins < it.price) return;
     addCoins(-it.price); inv[k] = own(k) + 1; saveInv();
-    try { sndSpeed(); } catch(_) {}
-    toast(it.name + ' を買いました（所持 ' + own(k) + '）');
+    antBuyFx(it.icon || '🛍', it.name, '持っている ' + own(k) + '個');
     drawShop(); drawLoadout();
   });
   function openShop(){ audio(); drawShop(); $('shop').classList.remove('hidden'); $('shop').querySelector('.how-body').scrollTop = 0; }
@@ -13579,11 +13576,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   function twTime(i){ const x = town.p[i]; if (!isBuilding(x) || ownAny('twtime') <= 0) return; save('twtime', String(ownAny('twtime') - 1));
     x.done = Math.max(Date.now() - 1, x.done - 36e5); saveTown(); toast(isBuilding(x) ? '⏱ 1時間はやくなりました（のこり ' + tLeft(x) + '）' : '⏱ 工事が終わりました！'); twRefresh(); }
   function twRush(i){ const x = town.p[i]; if (!isBuilding(x)) return; const c = twRushGold(x);
-    payAsk('ゴールド ' + c + ' で「' + TB[x.b].n + '」の工事をすぐ終わらせますか？', async () => { if (!(await spendGold(c, 'town-rush'))) return; x.done = Date.now() - 1; saveTown(); refreshCoins(); toast('⚡ 工事が終わりました！'); twRefresh(); }); }
+    payAsk('ゴールド ' + c + ' で「' + TB[x.b].n + '」の工事をすぐ終わらせますか？', async () => { if (!(await spendGold(c, 'town-rush'))) return; x.done = Date.now() - 1; saveTown(); refreshCoins(); twRefresh(); antFx({tier: 'good', label: '工事完了！', ic: '⚡', t: TB[x.b].n, s: '工事が終わりました'}); }); }
   function twSlotUp(useItem){ if (twSlots() >= TW_SLOT_MAX) return;
     if (useItem) { if (ownAny('twslot') <= 0) return; save('twslot', String(ownAny('twslot') - 1)); town.slot = (town.slot | 0) + 1; saveTown(); toast('🏗 工事枠が' + twSlots() + 'つになりました'); twRefresh(); return; }
     const c = TW_SLOT_GOLD[twSlots()]; payAsk('ゴールド ' + c.toLocaleString() + ' で、工事枠をずっと1つ増やしますか？（' + twSlots() + '→' + (twSlots() + 1) + '）', async () => {
-      if (!(await spendGold(c, 'town-slot'))) return; town.slot = (town.slot | 0) + 1; saveTown(); refreshCoins(); toast('🏗 工事枠が' + twSlots() + 'つになりました'); twRefresh(); }); }
+      if (!(await spendGold(c, 'town-slot'))) return; town.slot = (town.slot | 0) + 1; saveTown(); refreshCoins(); twRefresh(); antFx({tier: 'good', label: '工事枠アップ！', ic: '🏗', t: '工事枠 ' + twSlots() + 'つ', s: '同時に' + twSlots() + 'つ工事できます'}); }); }
   function twBuyMat(b, lv){ const sh = matShort(tMatCost(b, lv)); if (!sh.ok || !sh.cost) return;
     payAsk('足りない素材（' + sh.list.map(([k, n]) => EX_MAT[k][0] + '×' + n).join('・') + '）をゴールド ' + sh.cost + ' で買いますか？', async () => { if (!(await spendGold(sh.cost, 'town-mat'))) return; sh.list.forEach(([k, n]) => giveNt(k, n)); refreshCoins(); toast('素材を買いました'); twRefresh(); }); }
   const twRefresh = () => { drawTown(); try { const w = $('tw3d'); if (w && w.style.display !== 'none') w.querySelector('iframe').contentWindow.postMessage({src: 'game', type: 'hud', hud: twHud()}, location.origin); } catch (_) {} };
@@ -13681,8 +13678,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     return h + (any ? '' : '<p class="twd">まだ街の素材がありません。伐採所・採石場・製鉄所・ハンター協会で取れます</p>') + '</div>'; }
   function procDo(f, g, n){ const k = rawK(f), c = PROC_NS[g], m = 'm_' + PROC[f] + '_' + (g - 1); n = Math.min(n, Math.floor(own(k) / c)); if (!PROC[f] || n < 1 || procLv(f) < g) return;
     let ok = 0; for (let i = 0; i < n; i++) if (Math.random() < (PROC_OK[g] || .35)) ok++;
-    useMat(k, n * c); if (ok) giveItem(m, ok); saveInv(); try { sfx(ok ? 'shop_coin' : 'ng'); } catch (_) {}
-    toast('錬成 ' + n + '回：成功 ' + ok + '回・失敗 ' + (n - ok) + '回' + (ok ? '（' + EX_MAT[m][0] + ' ×' + ok + '）' : '')); drawTown(); }
+    useMat(k, n * c); if (ok) giveItem(m, ok); saveInv(); drawTown();
+    antFx({pre: '🔨 錬成しています…', preIc: EX_MAT[m][1], tier: !ok ? 'bad' : ok === n ? 'good' : 'normal', label: !ok ? '全部失敗…' : ok === n ? '全部成功！' : '成功 ' + ok + '回', ic: EX_MAT[m][1], t: ok ? EX_MAT[m][0] + ' ×' + ok : '何もできなかった', s: '錬成 ' + n + '回<br>成功 ' + ok + '回<br>失敗 ' + (n - ok) + '回'}); }
   function officeHTML(){
     const nm = ofNameEd ? '<div class="ofname ed"><input id="ofNameIn" maxlength="12" placeholder="例：いちごタウン" value="' + (town.name || '') + '"><button data-of="nameok">決定</button></div>'
       : '<div class="ofname">' + ic('tag') + ' <b>' + townName() + '</b><button data-of="name">' + (town.name ? '名前をかえる' : '名前をつける') + '</button></div>';
@@ -14014,7 +14011,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if ((t = q('data-twnow'))) { const i = +t.dataset.twnow; return twAsk('工事すぐ完成券を使って、工事をすぐ終わらせますか？', '工事すぐ完成券×1（のこり' + ownAny('twnow') + '枚）', () => { const x = town.p[i]; if (!isBuilding(x) || ownAny('twnow') <= 0) return; save('twnow', String(ownAny('twnow') - 1)); x.done = Date.now() - 1; saveTown(); toast('⚡ 工事が終わりました！'); twRefresh(); }); }
     if ((t = q('data-lbpbuy'))) { const g = t.dataset.lbpbuy, c = LBP_TOWN[g]; if (!c || tcN() < c || lbpBought(g) >= LBP_DAY) return;
       return twAsk(potName(g) + 'を1個 買いますか？（今日あと' + (LBP_DAY - lbpBought(g)) + '個）', '街コイン ' + c.toLocaleString(), () => { if (tcN() < c || lbpBought(g) >= LBP_DAY) return; addTc(-c); giveItem(potKey(g), 1); saveInv();
-        const d = loadJ('lbpbuy', {}), b = d.day === today() ? d : {day: today()}; b[g] = (b[g] | 0) + 1; save('lbpbuy', JSON.stringify(b)); toast(potName(g) + ' を買いました（所持 ' + own(potKey(g)) + '）'); drawTown(); }); }
+        const d = loadJ('lbpbuy', {}), b = d.day === today() ? d : {day: today()}; b[g] = (b[g] | 0) + 1; save('lbpbuy', JSON.stringify(b)); drawTown(); antBuyFx((EX_MAT[potKey(g)] ? EX_MAT[potKey(g)][1] : '🧪'), potName(g), '持っている ' + own(potKey(g)) + '個'); }); }
     if ((t = q('data-fixbuy'))) { const n = +t.dataset.fixbuy || 1, c = FIX_PRICE * n; if (tcN() < c) return;
       return twAsk('修復剤を' + n + '個 買いますか？', '街コイン ' + c.toLocaleString(), () => { if (tcN() < c) return; addTc(-c); giveItem('fixx', n); saveInv(); antBuyFx('🩹', '修復剤 ×' + n, '持っている ' + own('fixx') + '個'); drawTown(); }); }
     if ((t = q('data-agbuy'))) { const k = t.dataset.agbuy, c = ANT_GOLD[k]; if (!c || agUsed(k) >= agMax(k)) return;
@@ -14071,7 +14068,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if ((t = q('data-polbuy'))) { const n = +t.dataset.polbuy || 1, c = POLISH_PRICE * n; if (tcN() < c) return;
       return twAsk('研磨剤を' + n + '個 買いますか？', '街コイン ' + c.toLocaleString(), () => { if (tcN() < c) return; addTc(-c); giveItem('polishx', n); saveInv(); antBuyFx('🧴', '研磨剤 ×' + n, '持っている ' + own('polishx') + '個'); drawTown(); }); }
     if ((t = q('data-skbbuy'))) { const dk = 'skbbuy_' + new Date().toDateString(), nb = +load(dk, '0') || 0; if (nb >= SKB_BUY_DAY) return toast('破片を買えるのは1日' + SKB_BUY_DAY + '回までです');
-      return payAsk('ゴールド ' + SKB_GOLD[1] + ' で、スキルブックの破片を ' + SKB_GOLD[0] + '個 買いますか？', async () => { if (!(await spendGold(SKB_GOLD[1], 'skbook'))) return; giveItem('skb_f', SKB_GOLD[0]); save(dk, String(nb + 1)); saveInv(); refreshCoins(); toast('📄 スキルブックの破片 ×' + SKB_GOLD[0]); drawTown(); }); }
+      return payAsk('ゴールド ' + SKB_GOLD[1] + ' で、スキルブックの破片を ' + SKB_GOLD[0] + '個 買いますか？', async () => { if (!(await spendGold(SKB_GOLD[1], 'skbook'))) return; giveItem('skb_f', SKB_GOLD[0]); save(dk, String(nb + 1)); saveInv(); refreshCoins(); drawTown(); antBuyFx('📄', 'スキルブックの破片 ×' + SKB_GOLD[0], '持っている ' + own('skb_f') + '個'); }); }
     if ((t = q('data-hq'))) { hqDo(+t.dataset.hq); return; }
     if ((t = q('data-larder')) && false) { const n = +t.dataset.larder; if (meatN() < n) return; return twAsk('食料庫に肉を' + n + '個入れますか？<br><small>住める人の食べものになります（もどせません）</small>', '肉×' + n + '（低いグレードから）', () => { if (meatN() < n) return; townClaimQuiet(); popTick(); useMeat(n); town.larder = (town.larder || 0) + n; saveTown(); toast('食料庫に肉を' + n + '個入れました'); drawTown(); }); }
     if ((t = q('data-tsdb'))) { tsDbKey = t.dataset.tsdb; drawTown(); return; }
@@ -14099,7 +14096,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       const fd = trnFoodOn && meatN() >= trnFoodN(tt); if (fd) useMeat(trnFoodN(tt));
       const now = Date.now(); x2.ts.push({u: u.u, t: tt, s: now, e: now + TRN[tt].h * 36e5, f: fd ? 1 : 0}); trnPickU = null; saveTown(); toast(evoName(u) + 'が' + TRN[tt].n + 'のところへ（' + TRN[tt].h + '時間）'); drawTown(); return; }
     if ((t = q('data-trrush'))) { const x2 = town.p[townSel], a = x2 && x2.ts && x2.ts[+t.dataset.trrush]; if (!a) return; const c = Math.max(10, Math.ceil((a.e - Date.now()) / 36e5) * TW_RUSH_GOLD_H);
-      payAsk('ゴールド ' + c + ' で、すぐ終わらせますか？', async () => { if (!(await spendGold(c, 'town-train'))) return; a.e = Date.now() - 1; saveTown(); refreshCoins(); drawTown(); }); return; }
+      payAsk('ゴールド ' + c + ' で、すぐ終わらせますか？', async () => { if (!(await spendGold(c, 'town-train'))) return; a.e = Date.now() - 1; saveTown(); refreshCoins(); drawTown(); antFx({tier: 'good', label: '完了！', ic: '⚡', t: 'すぐ終わらせました'}); }); return; }
     if ((t = q('data-twtime'))) { const i = +t.dataset.twtime; return twAsk('時短券を使って、工事を1時間はやくしますか？', '建築時短券×1（のこり' + ownAny('twtime') + '枚）', () => twTime(i)); }
     if ((t = q('data-twrush'))) { twRush(+t.dataset.twrush); return; }
     if ((t = q('data-twslot'))) { if (t.dataset.twslot === 'item') return twAsk('建築許可証を使って、工事枠を1つふやしますか？', '建築許可証×1', () => twSlotUp(true)); twSlotUp(false); return; }
@@ -14114,12 +14111,12 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       const mn = BUILD_MIN[x.lv + 1]; twAsk('「' + TB[x.b].n + '」をLv' + (x.lv + 1) + 'に上げますか？', tCostTxt(x.b, x.lv + 1) + '・' + (mn >= 60 ? mn / 60 + '時間' : mn + '分'), () => { b0.dataset.ok = 1; b0.click(); }); return; }
     if ((t = q('data-twup'))) { delete t.dataset.ok; if (!tCanPay(x.b, x.lv + 1) || isBuilding(x) || twNoRoom(townSel)) return; if (!twCanStart()) return toast(twBusyMsg()); const rm = twRoom && twRoom[townSel]; if (rm && rm.ok && Number.isInteger(rm.x)) { x.x = rm.x; x.z = rm.z; } townClaimQuiet(); tPay(x.b, x.lv + 1); x.lv++; x.done = now + buildMs(x.lv); saveTown(); toast('🔨 Lv' + x.lv + 'に工事を始めました'); drawTown(); return; }
     if ((t = q('data-petget'))) { const pt = PETS.find(p => p.k === t.dataset.petget); if (!pt || town.pets && town.pets[pt.k] || tcN() < pt.sv || meatN() < petAdoptMeat) return;
-      return twAsk(pt.n + 'をお迎えしますか？', '街コイン ' + pt.sv.toLocaleString() + '・肉×' + petAdoptMeat, () => { if (tcN() < pt.sv || meatN() < petAdoptMeat) return; addTc(-pt.sv); useMeat(petAdoptMeat); town.pets = town.pets || {}; town.pets[pt.k] = 1; saveTown(); toast(pt.n + 'をお迎えしました！'); msgLog('get', '🐾 ペット：' + pt.n + 'をお迎えしました'); drawTown(); }); }
+      return twAsk(pt.n + 'をお迎えしますか？', '街コイン ' + pt.sv.toLocaleString() + '・肉×' + petAdoptMeat, () => { if (tcN() < pt.sv || meatN() < petAdoptMeat) return; addTc(-pt.sv); useMeat(petAdoptMeat); town.pets = town.pets || {}; town.pets[pt.k] = 1; saveTown(); antFx({tier: 'good', label: 'お迎えしました！', ic: pt.i || '🐾', t: pt.n}); msgLog('get', '🐾 ペット：' + pt.n + 'をお迎えしました'); drawTown(); }); }
     if ((t = q('data-cook'))) { const [ck, cq] = t.dataset.cook.split(':'), f = FOOD.find(v => v[0] === ck); if (!f) return; const [k, n, st, m, g, tc] = f;
       // 2026-12-06 本人「肉料理まとめて作る機能」：1個・10個・作れるだけ
       if (restLv() < g) return; const mx = cookMax(m, tc), c = cq === 'max' ? mx : Math.min(+cq || 1, mx);
       if (c < 1) { toast('肉×' + m + 'と街コイン' + tc.toLocaleString() + 'がいります'); return; }
-      return twAsk(n + 'を' + c + '個作りますか？（1個でスタミナ+' + st + '）', '肉×' + (m * c).toLocaleString() + '・街コイン ' + (tc * c).toLocaleString(), () => { if (cookMax(m, tc) < c) return; useMeat(m * c); addTc(-tc * c); giveItem(k, c); saveInv(); toast(n + 'が' + c + '個できた！（ストーリーの⚡から食べられます）'); drawTown(); }); }
+      return twAsk(n + 'を' + c + '個作りますか？（1個でスタミナ+' + st + '）', '肉×' + (m * c).toLocaleString() + '・街コイン ' + (tc * c).toLocaleString(), () => { if (cookMax(m, tc) < c) return; useMeat(m * c); addTc(-tc * c); giveItem(k, c); saveInv(); drawTown(); antFx({pre: '🍳 料理しています…', preIc: '🍳', tier: 'normal', label: 'できました！', ic: (EX_MAT[k] ? EX_MAT[k][1] : '🍱'), t: n + ' ×' + c, s: 'ストーリーの⚡から食べられます'}); }); }
     if ((t = q('data-petfeed'))) { const pt = PETS.find(p => p.k === t.dataset.petfeed), lv = town.pets && town.pets[pt.k]; if (!lv || lv >= petMaxNow()) return;
       const mg = petMinG(lv), mn = petMeat(lv), tc = petTc(lv), fed = petFedToday(pt.k), gc = fed ? petGold(lv) : 0, af = petAff(pt.k), nd = petNeed(lv);
       if (meatN(mg) < mn) { toast('肉が' + mn + '個いります'); return; } if (tcN() < tc) { toast('街コインが' + tc.toLocaleString() + 'いります'); return; }
@@ -14138,7 +14135,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if ((t = q('data-casslot'))) { casSlotGo(lvNow(x)); return; }
     if ((t = q('data-cashl'))) { casHLGo(lvNow(x), t.dataset.cashl); return; }
     if ((t = q('data-tana'))) { const i = +t.dataset.tana, o = town.shop && town.shop.it[i]; if (!o) return; return twAsk(shopLabel(o.k) + (o.n > 1 ? ' ×' + o.n : '') + ' を買いますか？', '街コイン ' + o.p.toLocaleString(), () => shopBuy(i)); }
-    if ((t = q('data-tanare'))) { payAsk('ゴールド 20 で、今日の5タナを並べかえますか？', async () => { if (!(await spendGold(20, 'town-shop'))) return; shopGen(); refreshCoins(); drawTown(); }); return; }
+    if ((t = q('data-tanare'))) { payAsk('ゴールド 20 で、今日の5タナを並べかえますか？', async () => { if (!(await spendGold(20, 'town-shop'))) return; shopGen(); refreshCoins(); drawTown(); antFx({tier: 'normal', label: '並べかえました', ic: '🔄', t: '今日の5タナ', s: '新しい商品が並びました'}); }); return; }
     if ((t = q('data-alc'))) { const r = ALC[t.dataset.alc], L = lvNow(x); if (!r) return; return twAsk(EX_MAT[r.k][0] + 'を作りますか？', '街コイン ' + r.sv.toLocaleString() + r.cost.map(([k, n]) => '・' + (EX_MAT[k] ? EX_MAT[k][0] : k) + '×' + n).join(''), () => alcMake(t.dataset.alc, L)); }
     if ((t = q('data-twadd'))) { townPick = townPick === +t.dataset.twadd ? null : +t.dataset.twadd; drawTown(); if (townPick != null) setTimeout(() => { const e = $('townBody').querySelector('.twpickh'); e && e.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }, 30); return; }
     if ((t = q('data-twpickx'))) { townPick = null; drawTown(); return; }
@@ -14162,7 +14159,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   function alcMake(id, L){
     const r = ALC[id], td = alcToday(); if (!r || (td[id] || 0) >= r.day(L) || !alcCan(r, L)) return;
     addTc(-r.sv); r.cost.forEach(([k, n]) => useMat(k, n)); giveItem(r.k, 1); saveInv(); td[id] = (td[id] || 0) + 1; saveTown();
-    const m = EX_MAT[r.k]; toast('⚗️ ' + m[1] + m[0] + 'ができました！'); msgLog('get', '⚗️ 錬金：' + m[0] + ' ×1'); drawTown();
+    const m = EX_MAT[r.k]; msgLog('get', '⚗️ 錬金：' + m[0] + ' ×1'); drawTown(); antFx({pre: '⚗️ 錬金しています…', preIc: '⚗️', tier: 'good', label: 'できました！', ic: m[1], t: m[0], s: '持っている ' + own(r.k) + '個'});
   }
   // 2026-12-06 肉のグレードをやめたので、料理はレストランのLvで作れるものが増える（焼き鳥Lv1・からあげLv2・ステーキLv3・炙り焼きLv4）
   const restLv = () => Math.max(0, ...town.p.filter(x => x && x.b === 'restaurant').map(lvNow));
@@ -14293,7 +14290,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     return '<h5>' + ic('box') + ' 今日の5タナ <small>毎日0時に入れかわる・街コインで買える・1つ1回</small></h5><div class="tana">' + town.shop.it.map((o, i) => '<div' + (o.sold ? ' class="sold"' : '') + '>' + shopImg(o.k) +
       '<b>' + shopLabel(o.k) + (o.n > 1 ? ' ×' + o.n : '') + '</b>' + (o.only ? '<em>ここだけ</em>' : '') + '<button data-tana="' + i + '"' + (o.sold || tcN() < o.p ? ' disabled' : '') + '>' + (o.sold ? '売り切れ' : ic('tc') + o.p.toLocaleString()) + '</button></div>').join('') + '</div>' +
       '<button class="twbuy" data-tanare="1">' + ic('gold') + '20 ですぐ並べかえる</button>'; }
-  function shopBuy(i){ const o = town.shop && town.shop.it[i]; if (!o || o.sold || tcN() < o.p) return; addTc(-o.p); giveItem(o.k, o.n); o.sold = true; saveTown(); refreshCoins(); toast(shopLabel(o.k) + ' ×' + o.n + ' を買いました'); drawTown(); }
+  function shopBuy(i){ const o = town.shop && town.shop.it[i]; if (!o || o.sold || tcN() < o.p) return; addTc(-o.p); giveItem(o.k, o.n); o.sold = true; saveTown(); refreshCoins(); drawTown(); antBuyFx((EX_MAT[o.k] ? EX_MAT[o.k][1] : '🛍'), shopLabel(o.k) + ' ×' + o.n, '持っている ' + own(o.k) + '個'); }
   // ===== 酒場の貸し借り（2026-11-28 本人「強さによって必要な街コインが必要。貸し出ししてても自分でも使える。使ってもらった回数に応じて経験値ポッド。
   //   借りたものはチームに編成可能。成長はしない。貸し出し登録した時のステータスが有効」）
   //   貸す枠＝酒場のLv（3まで）。借りられる数＝同時に1人（Lv3で2人・Lv5で3人）・24時間。借りるのに街コイン＝(200＋強さ÷2)。1回使ってもらうと経験値ポット小1つ
@@ -14367,7 +14364,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if (a === 'use') { const row = (rentData.list || []).find(r => r.rid === v); if (!row) return; const c = rentCost(row.pow); if (tcN() < c) return toast('街コインが足りません'); if (rentU.length >= rentMax(L)) return toast('いまは' + rentMax(L) + '人まで借りられます');
         const r = await post('use', {rid: v}); if (r.error) return toast(r.error); const w = r.unit; addTc(-c);
         rentU.push({u: 'R' + w.rid, id: w.cid, lv: w.lv, star: w.star, evo: w.evo, exp: 0, rs: w.st, rent: {rid: w.rid, name: w.name, until: Date.now() + 864e5}}); save('rentu', JSON.stringify(rentU));
-        toast(fullName(ALLC[ALLC_IDX.get(w.cid)]) + 'を借りました（24時間）'); return rentLoad(); }
+        antFx({tier: 'good', label: '借りました', ic: '🤝', t: fullName(ALLC[ALLC_IDX.get(w.cid)]), s: '24時間 使えます'}); return rentLoad(); }
     } catch (e) { toast(e.message || 'サーバーにつながりませんでした'); }
   }
   function casinoHTML(L){
@@ -14847,7 +14844,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
           catch (er) { addTc(need); mkBusy = mkBuying = false; mkMsg = 'サーバーにつながりませんでした。もう一度ためしてください。'; drawMkt(); return; } }
         try { const r = await api('/api/market/buy', {method: 'POST', body: JSON.stringify({id: it.id})});
           setNyan(r);
-          if (r.ok) { mkGive(it.id, r.item, r.plus, r.qty); playSeFile('shop_coin', 1); mkSay('buy', 'happy'); mkMsg = '🛍 ' + mkName(r.item, r.plus, r.qty) + ' を買いました。' + (mkIsW(r.item) ? 'キャラの詳細 →「装備」で付けられます。' : ''); msgLog('get', '🐈 ミケの店で買った：' + mkName(r.item, r.plus, r.qty).replace(/<[^>]+>/g, '')); mkShelf = mkShelf.filter(x => x.id !== it.id); }
+          if (r.ok) { mkGive(it.id, r.item, r.plus, r.qty); mkSay('buy', 'happy'); antBuyFx(mkIsW(r.item) ? '⚔️' : '🛍', mkName(r.item, r.plus, r.qty), mkIsW(r.item) ? 'キャラの詳細 →「装備」で付けられます' : '持ち物に入りました'); mkMsg = '🛍 ' + mkName(r.item, r.plus, r.qty) + ' を買いました。' + (mkIsW(r.item) ? 'キャラの詳細 →「装備」で付けられます。' : ''); msgLog('get', '🐈 ミケの店で買った：' + mkName(r.item, r.plus, r.qty).replace(/<[^>]+>/g, '')); mkShelf = mkShelf.filter(x => x.id !== it.id); }
           else if (r._status === 402) { mkSay('lack', 'sad'); mkMsg = '街コインが足りません。'; }
           else { mkMsg = 'ひと足ちがいで売れてしまいました。'; mkShelf = mkShelf.filter(x => x.id !== it.id); }
         } catch (er) { mkPend.push({op: 'buy', id: it.id}); mkPendSave(); mkMsg = 'サーバーにつながりませんでした。次に店を開いたときに確かめます。'; }
@@ -15260,7 +15257,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       const b = e.target.closest('[data-bgt]'); if (!b) return; const i = +b.dataset.bgt;
       if (i < 0 || bgOwn().includes(i)) { save('bgsel', String(i)); toast(i < 0 ? '背景はランダムになります' : '背景を「' + (AREAS[i] ? AREAS[i].name : '') + '」にしました'); openBgTheme(); return; }
       askYes('背景テーマ「' + (AREAS[i] ? AREAS[i].name : '') + '」を ゴールド' + BGT_GOLD + 'で買いますか？<br><small>見た目だけ・ずっと使えます</small>', async () => {
-        if (!(await spendGold(BGT_GOLD, 'bgtheme'))) return; const o2 = bgOwn(); o2.push(i); save('bgown', JSON.stringify(o2)); save('bgsel', String(i)); toast('🎨 背景テーマを手に入れました'); openBgTheme(); });
+        if (!(await spendGold(BGT_GOLD, 'bgtheme'))) return; const o2 = bgOwn(); o2.push(i); save('bgown', JSON.stringify(o2)); save('bgsel', String(i)); openBgTheme(); antBuyFx('🎨', '背景テーマ', '手に入れて、いま使っています'); });
       const ab = $('askBox'); if (ab) ab.style.zIndex = 9600;
     });
     document.body.appendChild(d);
@@ -15786,10 +15783,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   $('boxBody').addEventListener('click', e => {
     const x = e.target.closest('[data-boxx]'); if (x) { e.stopPropagation(); const k = x.dataset.boxx; if (boxCap(k) >= boxTop(k)) return;
-      payAsk('ゴールド ' + BOX_GOLD + ' で、' + (k === 'u' ? 'キャラ' : '装備') + 'のボックスを' + BOX_STEP + 'ふやしますか？（' + boxCap(k) + ' → ' + (boxCap(k) + BOX_STEP) + '）', async () => { if (!(await spendGold(BOX_GOLD, 'box-' + k))) return; save('boxx_' + k, String((+load('boxx_' + k, '0') || 0) + 1)); refreshCoins(); toast('ボックスが ' + boxCap(k) + ' になりました'); drawBox(); }); return; }
+      payAsk('ゴールド ' + BOX_GOLD + ' で、' + (k === 'u' ? 'キャラ' : '装備') + 'のボックスを' + BOX_STEP + 'ふやしますか？（' + boxCap(k) + ' → ' + (boxCap(k) + BOX_STEP) + '）', async () => { if (!(await spendGold(BOX_GOLD, 'box-' + k))) return; save('boxx_' + k, String((+load('boxx_' + k, '0') || 0) + 1)); refreshCoins(); drawBox(); antBuyFx('📦', (k === 'u' ? 'キャラ' : '装備') + 'のボックス ' + boxCap(k), 'ボックスが広がりました'); }); return; }
     const xs = e.target.closest('[data-boxs]'); if (xs) { e.stopPropagation(); const k = xs.dataset.boxs; if (boxCap(k) >= boxTop(k)) return;
       if (coins < BOX_SILVER) return toast('シルバーが足りません（' + BOX_SILVER.toLocaleString() + '）');
-      askYes('シルバー ' + BOX_SILVER.toLocaleString() + ' で、キャラのボックスを' + BOX_STEP + 'ふやしますか？（' + boxCap(k) + ' → ' + (boxCap(k) + BOX_STEP) + '）', () => { if (coins < BOX_SILVER) return; addCoins(-BOX_SILVER); save('boxx_' + k, String((+load('boxx_' + k, '0') || 0) + 1)); toast('ボックスが ' + boxCap(k) + ' になりました'); drawBox(); }); return; }
+      askYes('シルバー ' + BOX_SILVER.toLocaleString() + ' で、キャラのボックスを' + BOX_STEP + 'ふやしますか？（' + boxCap(k) + ' → ' + (boxCap(k) + BOX_STEP) + '）', () => { if (coins < BOX_SILVER) return; addCoins(-BOX_SILVER); save('boxx_' + k, String((+load('boxx_' + k, '0') || 0) + 1)); drawBox(); antBuyFx('📦', (k === 'u' ? 'キャラ' : '装備') + 'のボックス ' + boxCap(k), 'ボックスが広がりました'); }); return; }
     const z = e.target.closest('[data-azk]'); if (!z) return; e.stopPropagation(); const v = z.dataset.azk;
     if (v === 'open') { azkOpen = !azkOpen; drawBox(); return; }
     if (v === 'all') { let n = 0; for (let i = azk.length - 1; i >= 0; i--) if (azkTake(i)) n++; if (n) toast(n + '件 受け取りました'); drawBox(); return; }
