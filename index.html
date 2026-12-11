@@ -7,7 +7,7 @@
 (function(){ var L = ''; try { L = localStorage.getItem('twistrush.lang') || ''; } catch (e) {}
   if (L !== 'ja' && L !== 'en') L = /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en';
   window.TR_LANG = L; if (L === 'ja') return;
-  document.documentElement.lang = 'en'; var V = 'h16';
+  document.documentElement.lang = 'en'; var V = 'h17';
   document.write('<script src="lang/en.js?v=' + V + '"><\/script><script src="lang/tr.js?v=' + V + '"><\/script>'); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1022,6 +1022,15 @@ html:not(.is-staging) #stgTools{display:none;}
   .petrow>i{font-style:normal;font-size:30px;text-align:center} .petrow>img{width:40px;height:40px;object-fit:contain} .petrow b{font-size:14px} .petrow b span{font-size:12px;color:#ffd34d} .petrow small{display:block;font-size:11px;color:#fff;line-height:1.45}
   .petrow.lock{opacity:.5} .petrow.on{background:rgba(255,211,77,.12)} .petrow em{font-style:normal;font-size:12px;font-weight:900;color:#ffd34d}
   .petrow button{border:0;border-radius:10px;padding:6px 10px;font:inherit;font-weight:900;font-size:13px;color:#3a2a00;background:#ffd34d;cursor:pointer} .petrow button small{color:#3a2a00;font-size:10px} .petrow button:disabled{opacity:.4}
+  #antOv{position:fixed;inset:0;z-index:9800;background:rgba(10,4,24,.78);display:flex;align-items:center;justify-content:center;padding:16px;overflow:hidden}
+  #antOv .antbox{width:min(88vw,340px);background:linear-gradient(#3a1d5c,#1d0d33);border:3px solid #ffcf4a;border-radius:22px;padding:22px 16px 16px;text-align:center;color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+  #antOv .antic{font-size:76px;line-height:1.1;margin:4px 0 6px} #antOv .antic.shk{animation:antshk .16s linear infinite} @keyframes antshk{0%{transform:rotate(-8deg)}50%{transform:rotate(8deg) scale(1.05)}100%{transform:rotate(-8deg)}}
+  #antOv .antpre p{font-size:18px;font-weight:800;margin:6px 0} #antOv .antic.pop{animation:rlpop .55s cubic-bezier(.2,1.6,.4,1)}
+  #antOv .antlb{font-size:22px;font-weight:900;color:#ffe27a;min-height:4px} #antOv .antt{font-size:22px;font-weight:900;margin:4px 0 6px;animation:rlpop .5s .1s both} #antOv .ants{font-size:15px;font-weight:700;line-height:1.5;margin-bottom:4px}
+  #antOv .antok{margin-top:12px;min-height:50px;min-width:150px;font:inherit;font-weight:900;font-size:17px;border-radius:14px;border:0;background:#ffcf4a;color:#2a1640}
+  #antOv.t-bad .antbox{border-color:#8a8aa0} #antOv.t-bad .antlb{color:#fff} #antOv.t-good .antbox{box-shadow:0 0 30px #7be06a}
+  #antOv .rlcf{position:absolute;top:-30px;font-size:24px;font-style:normal;animation:rlfall 2.6s linear forwards;pointer-events:none}
+  #antOv.t-great .antbox{animation:rlglow 1s ease-in-out infinite alternate} #antOv.t-great .antlb{font-size:28px;text-shadow:0 0 12px #ff9a3c}
   #rlOv{position:fixed;inset:0;z-index:9800;background:rgba(10,4,24,.78);display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden}
   #rlOv .rlbox{width:min(92vw,380px);background:linear-gradient(#3a1d5c,#1d0d33);border:3px solid #ffcf4a;border-radius:22px;padding:14px 14px 10px;text-align:center;color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.6)}
   #rlOv h3{margin:0 0 8px;font-size:20px;color:#ffe27a} #rlOv .rlwrap{position:relative;width:min(80vw,300px);margin:0 auto}
@@ -8948,7 +8957,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.690';
+  const APP_VER = '0.9.691';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -13988,74 +13997,79 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if ((t = q('data-bind'))) { const [kd, Ts, nn] = t.dataset.bind.split(':'), T = +Ts, c = skbCost(kd, T), n = Math.min(+nn || 1, Math.floor(own('skb_f') / c)); if (n < 1) return;
       return twAsk((kd === 'library' ? '図書館' : '骨董品屋') + 'で ★' + T + 'の本を ' + n + '回 復元しますか？（成功' + Math.round(bindP(kd, T) * 100) + '%・失敗すると破片の' + (kd === 'antique' ? '半分' : '2割') + 'がなくなる）', '📄スキルブックの破片 最大' + n * c + '個', () => bindDo(kd, T, n)); }
     if ((t = q('data-antbuy'))) { const k = t.dataset.antbuy; if (!RUST[k] || tcN() < ANT_PRICE) return;
-      return twAsk(RUST[k][0] + 'を買いますか？', '街コイン ' + ANT_PRICE.toLocaleString(), () => { if (tcN() < ANT_PRICE) return; addTc(-ANT_PRICE); giveItem(k, 1); saveInv(); toast(RUST[k][2] + ' ' + RUST[k][0] + 'を買いました'); drawTown(); }); }
+      return twAsk(RUST[k][0] + 'を買いますか？', '街コイン ' + ANT_PRICE.toLocaleString(), () => { if (tcN() < ANT_PRICE) return; addTc(-ANT_PRICE); giveItem(k, 1); saveInv(); antBuyFx(RUST[k][2], RUST[k][0], '研磨剤で磨くと、N〜LRの装備になります'); drawTown(); }); }
     if ((t = q('data-ivbuy'))) { if (tcN() < IV_PRICE) return;
-      return twAsk('汚れて読めない招待券を買いますか？', '街コイン ' + IV_PRICE.toLocaleString(), () => { if (tcN() < IV_PRICE) return; addTc(-IV_PRICE); giveItem('ivt', 1); saveInv(); toast('✉️ 汚れて読めない招待券を買いました。洗浄剤で洗うと読めるようになります'); drawTown(); }); }
+      return twAsk('汚れて読めない招待券を買いますか？', '街コイン ' + IV_PRICE.toLocaleString(), () => { if (tcN() < IV_PRICE) return; addTc(-IV_PRICE); giveItem('ivt', 1); saveInv(); antBuyFx('✉️', '汚れて読めない招待券', '洗浄剤で洗うと読めるようになります'); drawTown(); }); }
     if ((t = q('data-opbuy'))) { if (tcN() < OP_PRICE) return;
-      return twAsk('賞味期限切れのポッドを買いますか？', '街コイン ' + OP_PRICE.toLocaleString(), () => { if (tcN() < OP_PRICE) return; addTc(-OP_PRICE); giveItem('opx', 1); saveInv(); toast('🧪 賞味期限切れのポッドを買いました。修復剤で直すと中身がわかります'); drawTown(); }); }
+      return twAsk('賞味期限切れのポッドを買いますか？', '街コイン ' + OP_PRICE.toLocaleString(), () => { if (tcN() < OP_PRICE) return; addTc(-OP_PRICE); giveItem('opx', 1); saveInv(); antBuyFx('🧪', '賞味期限切れのポッド', '修復剤で直すと中身がわかります'); drawTown(); }); }
     if ((t = q('data-opfix'))) { if (!own('opx') || !own('fixx')) return;
       return twAsk('賞味期限切れのポッドを修復剤で直しますか？', '修復剤 ×1', () => { if (!own('opx') || !own('fixx')) return; const k = opRoll(), nt = ntIn('opx'); useMat('opx', 1); useMat('fixx', 1);
-        if (k === 'stampot') { save('stampot', String((+load('stampot', '0') || 0) + 1)); toast('🧪 ふつうのスタミナポットだった'); }
-        else { opReg(k); (nt ? giveNt : giveItem)(k, 1); const nm = k === 'pot_N' ? 'ふつうの' + potName('N') : opName(k), o = opOf(k); toast((o && o.kind === 'junk' ? '🗑 ' : o && o.kind === 'death' ? '💀 ' : '🧪 ') + nm + (o && o.kind === 'junk' ? '…ハズレ' : o && o.kind === 'death' ? '…持っていくと戦いが終わる' : 'になった！')); }
-        saveInv(); drawTown(); }); }
+        let fx;
+        if (k === 'stampot') { save('stampot', String((+load('stampot', '0') || 0) + 1)); fx = {tier: 'normal', ic: '🧪', t: 'ふつうのスタミナポット', s: 'スタミナを回復できます'}; }
+        else { opReg(k); (nt ? giveNt : giveItem)(k, 1); const nm = k === 'pot_N' ? 'ふつうの' + potName('N') : opName(k), o = opOf(k), bad = o && (o.kind === 'junk' || o.kind === 'death');
+          fx = {tier: bad ? 'bad' : 'good', label: bad ? 'ハズレ…' : '', ic: o && o.kind === 'junk' ? '🗑' : o && o.kind === 'death' ? '💀' : '🧪', t: nm, s: o && o.kind === 'death' ? '持っていくと戦いが終わる' : o && o.kind === 'junk' ? '' : '持ち物に入りました'}; }
+        saveInv(); drawTown(); antFx(Object.assign({pre: '🩹 修復剤で直しています…', preIc: '🧪'}, fx)); }); }
     if ((t = q('data-ucbuy'))) { const n = +t.dataset.ucbuy || 1, c = UNCURSE_PRICE * n; if (tcN() < c) return;
-      return twAsk('解呪の薬を' + n + '個 買いますか？', '街コイン ' + c.toLocaleString(), () => { if (tcN() < c) return; addTc(-c); giveItem('uncurse', n); saveInv(); toast('⚗️ 解呪の薬 ×' + n); drawTown(); }); }
+      return twAsk('解呪の薬を' + n + '個 買いますか？', '街コイン ' + c.toLocaleString(), () => { if (tcN() < c) return; addTc(-c); giveItem('uncurse', n); saveInv(); antBuyFx('⚗️', '解呪の薬 ×' + n, '持っている ' + own('uncurse') + '個'); drawTown(); }); }
     if ((t = q('data-twnow'))) { const i = +t.dataset.twnow; return twAsk('工事すぐ完成券を使って、工事をすぐ終わらせますか？', '工事すぐ完成券×1（のこり' + ownAny('twnow') + '枚）', () => { const x = town.p[i]; if (!isBuilding(x) || ownAny('twnow') <= 0) return; save('twnow', String(ownAny('twnow') - 1)); x.done = Date.now() - 1; saveTown(); toast('⚡ 工事が終わりました！'); twRefresh(); }); }
     if ((t = q('data-lbpbuy'))) { const g = t.dataset.lbpbuy, c = LBP_TOWN[g]; if (!c || tcN() < c || lbpBought(g) >= LBP_DAY) return;
       return twAsk(potName(g) + 'を1個 買いますか？（今日あと' + (LBP_DAY - lbpBought(g)) + '個）', '街コイン ' + c.toLocaleString(), () => { if (tcN() < c || lbpBought(g) >= LBP_DAY) return; addTc(-c); giveItem(potKey(g), 1); saveInv();
         const d = loadJ('lbpbuy', {}), b = d.day === today() ? d : {day: today()}; b[g] = (b[g] | 0) + 1; save('lbpbuy', JSON.stringify(b)); toast(potName(g) + ' を買いました（所持 ' + own(potKey(g)) + '）'); drawTown(); }); }
     if ((t = q('data-fixbuy'))) { const n = +t.dataset.fixbuy || 1, c = FIX_PRICE * n; if (tcN() < c) return;
-      return twAsk('修復剤を' + n + '個 買いますか？', '街コイン ' + c.toLocaleString(), () => { if (tcN() < c) return; addTc(-c); giveItem('fixx', n); saveInv(); toast('🩹 修復剤 ×' + n); drawTown(); }); }
+      return twAsk('修復剤を' + n + '個 買いますか？', '街コイン ' + c.toLocaleString(), () => { if (tcN() < c) return; addTc(-c); giveItem('fixx', n); saveInv(); antBuyFx('🩹', '修復剤 ×' + n, '持っている ' + own('fixx') + '個'); drawTown(); }); }
     if ((t = q('data-agbuy'))) { const k = t.dataset.agbuy, c = ANT_GOLD[k]; if (!c || agUsed(k) >= agMax(k)) return;
-      return payAsk('ゴールド ' + c.toLocaleString() + ' で「' + EX_MAT[k][0] + '」を1つ買いますか？（今日あと' + (agMax(k) - agUsed(k)) + '回・取引できない印がつきます）', async () => { if (agUsed(k) >= agMax(k)) return; if (!(await spendGold(c, 'antique-' + k))) return; agAdd(k); giveNt(k, 1); saveInv(); refreshCoins(); toast('🏺 ' + EX_MAT[k][0] + ' を買いました'); drawTown(); }); }
+      return payAsk('ゴールド ' + c.toLocaleString() + ' で「' + EX_MAT[k][0] + '」を1つ買いますか？（今日あと' + (agMax(k) - agUsed(k)) + '回・取引できない印がつきます）', async () => { if (agUsed(k) >= agMax(k)) return; if (!(await spendGold(c, 'antique-' + k))) return; agAdd(k); giveNt(k, 1); saveInv(); refreshCoins(); antBuyFx('🏺', EX_MAT[k][0], '取引できない印がつきます'); drawTown(); }); }
     if ((t = q('data-cubuy'))) { if (tcN() < CURSE_PRICE) return;
-      return twAsk('呪われた装備品を買いますか？', '街コイン ' + CURSE_PRICE.toLocaleString(), () => { if (tcN() < CURSE_PRICE) return; addTc(-CURSE_PRICE); giveItem('cursex', 1); saveInv(); toast('👿 呪われた装備品を買いました。解呪の薬で呪いをとくと使えます'); drawTown(); }); }
+      return twAsk('呪われた装備品を買いますか？', '街コイン ' + CURSE_PRICE.toLocaleString(), () => { if (tcN() < CURSE_PRICE) return; addTc(-CURSE_PRICE); giveItem('cursex', 1); saveInv(); antBuyFx('👿', '呪われた装備品', '解呪の薬で呪いをとくと使えます'); drawTown(); }); }
     if ((t = q('data-cuopen'))) { if (!own('cursex') || !own('uncurse')) return;
       return twAsk('解呪の薬で、呪われた装備品の呪いをときますか？', '解呪の薬 ×1', () => { const r = curseOpen(); if (!r) return;
-        toast((r.ty === '✨スキル付き' ? '✨ スキル付き！ ' : r.ty === '⚠ステータスダウン' ? '⚠ 呪いが残った… ' : '') + EQ_ICON[r.e.s] + ' ' + r.e.n + '（' + r.e.g + '）' + (r.g.cx ? '：' + eqFxLines(gE(r.g)).slice(-Object.keys(r.g.cx).length).join('・') : r.g.cm ? '：ステータス' + Math.round(r.g.cm * 100) + '%' : ''));
-        msgLog('get', '👿 解呪：' + r.e.n + '（' + r.e.g + '・' + r.ty + '）'); drawTown(); }); }
+        msgLog('get', '👿 解呪：' + r.e.n + '（' + r.e.g + '・' + r.ty + '）'); drawTown();
+        antFx({pre: '⚗️ 呪いをといています…', preIc: '👿', tier: r.ty === '✨スキル付き' ? 'great' : r.ty === '⚠ステータスダウン' ? 'bad' : 'normal', label: r.ty === '✨スキル付き' ? 'スキル付き！' : r.ty === '⚠ステータスダウン' ? '呪いが残った…' : '呪いがとけた',
+          ic: EQ_ICON[r.e.s], t: r.e.n + '（' + r.e.g + '）', s: (r.g.cx ? eqFxLines(gE(r.g)).slice(-Object.keys(r.g.cx).length).join('<br>') : r.g.cm ? 'ステータス ' + Math.round(r.g.cm * 100) + '%' : '') + '<br>装備の一覧に入りました'}); }); }
     if ((t = q('data-otbuy'))) { if (tcN() < OLDTK_PRICE) return;
-      return twAsk('古びたチケットを買いますか？', '街コイン ' + OLDTK_PRICE.toLocaleString(), () => { if (tcN() < OLDTK_PRICE) return; addTc(-OLDTK_PRICE); giveItem('oldtk', 1); saveInv(); toast('🎟 古びたチケットを買いました。修復剤で直すと読めるようになります'); drawTown(); }); }
+      return twAsk('古びたチケットを買いますか？', '街コイン ' + OLDTK_PRICE.toLocaleString(), () => { if (tcN() < OLDTK_PRICE) return; addTc(-OLDTK_PRICE); giveItem('oldtk', 1); saveInv(); antBuyFx('🎟', '古びたチケット', '修復剤で直すと読めるようになります'); drawTown(); }); }
     if ((t = q('data-otfix'))) { if (!own('oldtk') || !own('fixx')) return;
       return twAsk('古びたチケットを修復剤で直しますか？', '修復剤 ×1', () => { if (!own('oldtk') || !own('fixx')) return; useMat('oldtk', 1); useMat('fixx', 1); const k = pickW(OLDTK.map(o => [o[0], o[2]])), o = OLDTK.find(x => x[0] === k);
-        if (k === 'junk') toast('🗑 直してみたら…ただの紙切れだった');
-        else { const n = k === 'gticket' ? 1 + Math.floor(Math.random() * 3) : 1; giveItem(k, n); toast('🎟 ' + o[1].replace(/ 1〜3枚/, '') + ' ×' + n + ' になった！'); msgLog('get', '🎟 古びたチケット：' + o[1].replace(/ 1〜3枚/, '') + ' ×' + n); }
-        saveInv(); drawTown(); }); }
+        let fx;
+        if (k === 'junk') fx = {tier: 'bad', label: 'ハズレ…', ic: '🗑', t: 'ただの紙切れだった'};
+        else { const n = k === 'gticket' ? 1 + Math.floor(Math.random() * 3) : 1; giveItem(k, n); msgLog('get', '🎟 古びたチケット：' + o[1].replace(/ 1〜3枚/, '') + ' ×' + n); fx = {tier: k === 'gticket' ? 'good' : 'normal', ic: '🎟', t: o[1].replace(/ 1〜3枚/, '') + ' ×' + n, s: '持ち物に入りました'}; }
+        saveInv(); drawTown(); antFx(Object.assign({pre: '🩹 修復剤で直しています…', preIc: '🎟'}, fx)); }); }
     if ((t = q('data-lbbuy'))) { if (tcN() < LB_PRICE) return;
-      return twAsk('変色した召喚券を買いますか？', '街コイン ' + LB_PRICE.toLocaleString(), () => { if (tcN() < LB_PRICE) return; addTc(-LB_PRICE); giveItem('lbx', 1); saveInv(); toast('📜 変色した召喚券を買いました。修復剤で直すと読めるようになります'); drawTown(); }); }
+      return twAsk('変色した召喚券を買いますか？', '街コイン ' + LB_PRICE.toLocaleString(), () => { if (tcN() < LB_PRICE) return; addTc(-LB_PRICE); giveItem('lbx', 1); saveInv(); antBuyFx('📜', '変色した召喚券', '修復剤で直すと読めるようになります'); drawTown(); }); }
     if ((t = q('data-lbfix'))) { if (!own('lbx') || !own('fixx')) return;
-      return twAsk('変色した召喚券を修復剤で直しますか？', '修復剤 ×1', () => { if (!own('lbx') || !own('fixx')) return; const k = lbRoll(), nt = ntIn('lbx'); useMat('lbx', 1); useMat('fixx', 1); lbReg(k); (nt ? giveNt : giveItem)(k, 1); saveInv(); toast('👑 ' + EX_MAT[k][0] + ' になった！' + (lbOf(k).lv >= 700 ? ' とても強い…！' : '')); drawTown(); }); }
+      return twAsk('変色した召喚券を修復剤で直しますか？', '修復剤 ×1', () => { if (!own('lbx') || !own('fixx')) return; const k = lbRoll(), nt = ntIn('lbx'); useMat('lbx', 1); useMat('fixx', 1); lbReg(k); (nt ? giveNt : giveItem)(k, 1); saveInv(); drawTown(); antFx({pre: '🩹 修復剤で直しています…', preIc: '📜', tier: lbOf(k).lv >= 700 ? 'great' : 'good', label: lbOf(k).lv >= 700 ? 'とても強い…！' : '', ic: '👑', t: EX_MAT[k][0], s: '限定ボス Lv' + lbOf(k).lv + '<br>持ち物に入りました'}); }); }
     if ((t = q('data-lbgo'))) { const k = t.dataset.lbgo, o = lbOf(k); if (!o || !own(k)) return;
       return twAsk('限定ボス（Lv' + o.lv + '）を召喚して戦いますか？<br><small>いまのチーム' + (teamNo + 1) + 'で戦います。スタミナは使いません。負けても券はなくなります</small>', EX_MAT[k][0] + ' ×1', () => lbGo(k)); }
     if ((t = q('data-dsbuy'))) { if (tcN() < DSEAL_PRICE) return;
-      return twAsk('埃をかぶったキャラシールを買いますか？', '街コイン ' + DSEAL_PRICE.toLocaleString(), () => { if (tcN() < DSEAL_PRICE) return; addTc(-DSEAL_PRICE); giveItem('dseal', 1); saveInv(); toast('🏷 埃をかぶったキャラシールを買いました。洗浄剤で埃を落とすと…'); drawTown(); }); }
+      return twAsk('埃をかぶったキャラシールを買いますか？', '街コイン ' + DSEAL_PRICE.toLocaleString(), () => { if (tcN() < DSEAL_PRICE) return; addTc(-DSEAL_PRICE); giveItem('dseal', 1); saveInv(); antBuyFx('🏷', '埃をかぶったキャラシール', '洗浄剤で埃を落とすと…'); drawTown(); }); }
     if ((t = q('data-dsclean'))) { if (!own('dseal') || !own('washx')) return;
       return twAsk('キャラシールの埃を洗浄剤で落としますか？<br><small>' + SEL_T.map(x => x[2] + ' ' + x[3] + '%').join('<br>') + '</small>', '洗浄剤 ×1', () => { if (!own('dseal') || !own('washx')) return; const nt = ntIn('dseal'); useMat('dseal', 1); useMat('washx', 1);
         const g = pickW(SEL_T.map(x => [x[0], x[3]])), [, sk, sn] = selOf(g); (nt ? giveNt : giveItem)(sk, 1); saveInv();
-        toast((g === 'LR' ? '🌈 大当たり！ ' : g === 'MR' ? '✨ ' : '🎟 ') + sn + 'が出てきた！'); msgLog('get', sn + '（キャラシール）'); drawTown(); setTimeout(() => lrPickOpen(g), 600); }); }
+        msgLog('get', sn + '（キャラシール）'); drawTown(); antFx({pre: '🧽 洗浄剤で埃を落としています…', preIc: '🏷', tier: g === 'LR' ? 'great' : g === 'MR' ? 'good' : 'normal', label: g === 'LR' ? '大当たり！' : '', ic: g === 'LR' ? '🌈' : g === 'MR' ? '✨' : '🎟', t: sn, s: 'OKを押すとキャラを選べます', then: () => lrPickOpen(g)}); }); }
     if ((t = q('data-lruse'))) { lrPickOpen('LR'); return; }
     if ((t = q('data-seluse'))) { lrPickOpen(t.dataset.seluse); return; }
     if ((t = q('data-psbuy'))) { if (tcN() < PSUM_PRICE) return;
-      return twAsk('ボロボロのペット召喚券を買いますか？', '街コイン ' + PSUM_PRICE.toLocaleString(), () => { if (tcN() < PSUM_PRICE) return; addTc(-PSUM_PRICE); giveItem('psum', 1); saveInv(); toast('🎫 ボロボロのペット召喚券を買いました。修復剤で直すと使えます'); drawTown(); }); }
+      return twAsk('ボロボロのペット召喚券を買いますか？', '街コイン ' + PSUM_PRICE.toLocaleString(), () => { if (tcN() < PSUM_PRICE) return; addTc(-PSUM_PRICE); giveItem('psum', 1); saveInv(); antBuyFx('🎫', 'ボロボロのペット召喚券', '修復剤で直すと使えます'); drawTown(); }); }
     if ((t = q('data-psfix'))) { if (!own('psum') || !own('fixx')) return;
       return twAsk('ボロボロのペット召喚券を修復剤で直しますか？', '修復剤 ×1', () => { if (!own('psum') || !own('fixx')) return; useMat('psum', 1); useMat('fixx', 1); saveInv();
         const OD = psumOdds(), tot = OD.reduce((a, o) => a + o[2], 0); let r = Math.random() * tot, o = OD[0]; for (const x of OD) { r -= x[2]; if (r < 0) { o = x; break; } }
-        if (o[0] === 'junk') toast('🗑 直してみたら、ただの紙くずだった…');
-        else if (o[0] === 'pslot') { save('pslot', String((+load('pslot', '0') || 0) + 1)); toast('🌟 大当たり！ 戦闘時ペット枠追加券！ チームのペット枠が ' + petSlots() + ' になった'); msgLog('get', '🌟 戦闘時ペット枠追加券（ペット枠 ' + petSlots() + '）'); }
+        let fx;
+        if (o[0] === 'junk') fx = {tier: 'bad', label: 'ハズレ…', ic: '🗑', t: 'ただの紙くずだった'};
+        else if (o[0] === 'pslot') { save('pslot', String((+load('pslot', '0') || 0) + 1)); msgLog('get', '🌟 戦闘時ペット枠追加券（ペット枠 ' + petSlots() + '）'); fx = {tier: 'great', label: '大当たり！', ic: '🌟', t: '戦闘時ペット枠追加券', s: 'チームのペット枠が ' + petSlots() + ' になった'}; }
         else { const p = PETS.find(x => x.k === o[0]); town.pets = town.pets || {};
-          if (town.pets[p.k]) { town.petAff = town.petAff || {}; town.petAff[p.k] = (town.petAff[p.k] || 0) + 5; toast(p.i + ' ' + p.n + 'がまた来た！ なつき度 +5'); }
-          else { town.pets[p.k] = 1; toast((p.fan ? '✨ 幻想のペット！ ' : '🐾 ') + p.i + ' ' + p.n + 'がやってきた！'); msgLog('get', '🐾 ペット：' + p.n + '（召喚券）'); }
+          if (town.pets[p.k]) { town.petAff = town.petAff || {}; town.petAff[p.k] = (town.petAff[p.k] || 0) + 5; fx = {tier: 'normal', label: 'また来た！', ic: p.i, t: p.n, s: 'なつき度 +5'}; }
+          else { town.pets[p.k] = 1; msgLog('get', '🐾 ペット：' + p.n + '（召喚券）'); fx = {tier: p.fan ? 'great' : 'good', label: p.fan ? '幻想のペット！' : '新しいペット！', ic: p.i, t: p.n + 'がやってきた！'}; }
           saveTown(); }
-        drawTown(); }); }
+        drawTown(); antFx(Object.assign({pre: '🩹 修復剤で直しています…', preIc: '🎫'}, fx)); }); }
     if ((t = q('data-ivclean'))) { if (!own('ivt') || !own('washx')) return;
       return twAsk('汚れて読めない招待券を洗浄剤で洗いますか？', '洗浄剤 ×1', () => { if (!own('ivt') || !own('washx')) return; const tot = IV_G.reduce((a, x) => a + x[1], 0); let r = Math.random() * tot, g = 0; while (g < 5 && r >= IV_G[g][1]) { r -= IV_G[g][1]; g++; }
-        const nt = ntIn('ivt'); useMat('ivt', 1); useMat('washx', 1); (nt ? giveNt : giveItem)('ivt_' + g, 1); saveInv(); toast('💌 招待券（' + IV_G[g][0] + '）が読めるようになった！' + (g >= 4 ? ' 大当たり！' : '')); drawTown(); }); }
+        const nt = ntIn('ivt'); useMat('ivt', 1); useMat('washx', 1); (nt ? giveNt : giveItem)('ivt_' + g, 1); saveInv(); drawTown(); antFx({pre: '🧽 洗浄剤で洗っています…', preIc: '✉️', tier: g >= 4 ? 'great' : g >= 2 ? 'good' : 'normal', label: g >= 4 ? '大当たり！' : '読めるようになった', ic: '💌', t: '招待券（' + IV_G[g][0] + '）', s: '持ち物に入りました'}); }); }
     if ((t = q('data-washbuy'))) { const n = +t.dataset.washbuy || 1, c = WASH_PRICE * n; if (tcN() < c) return;
-      return twAsk('洗浄剤を' + n + '個 買いますか？', '街コイン ' + c.toLocaleString(), () => { if (tcN() < c) return; addTc(-c); giveItem('washx', n); saveInv(); toast('🧽 洗浄剤 ×' + n); drawTown(); }); }
+      return twAsk('洗浄剤を' + n + '個 買いますか？', '街コイン ' + c.toLocaleString(), () => { if (tcN() < c) return; addTc(-c); giveItem('washx', n); saveInv(); antBuyFx('🧽', '洗浄剤 ×' + n, '持っている ' + own('washx') + '個'); drawTown(); }); }
     if ((t = q('data-rustuse'))) { const k = t.dataset.rustuse; if (!RUST[k] || !own(k) || !own('polishx')) return;
-      return twAsk(RUST[k][0] + 'を研磨剤で磨きますか？', '研磨剤 ×1', () => { const r = rustOpen(k); if (!r) return; toast('✨ ' + r.e.g + '「' + r.e.n + '」' + (r.p ? ' +' + r.p : '') + ' が出てきた！'); drawTown(); }); }
+      return twAsk(RUST[k][0] + 'を研磨剤で磨きますか？', '研磨剤 ×1', () => { const r = rustOpen(k); if (!r) return; drawTown(); antFx({pre: '🧴 研磨剤で磨いています…', preIc: RUST[k][2], tier: r.e.g === 'LR' ? 'great' : r.e.g === 'MR' || r.e.g === 'SR' ? 'good' : 'normal', label: r.e.g === 'LR' ? '大当たり！' : r.e.g + ' の装備', ic: EQ_ICON[r.e.s] || RUST[k][2], t: r.e.n + (r.p ? ' +' + r.p : ''), s: 'グレード ' + r.e.g + (r.p ? '・強化値 +' + r.p : '') + '<br>装備の一覧に入りました'}); }); }
     if ((t = q('data-polbuy'))) { const n = +t.dataset.polbuy || 1, c = POLISH_PRICE * n; if (tcN() < c) return;
-      return twAsk('研磨剤を' + n + '個 買いますか？', '街コイン ' + c.toLocaleString(), () => { if (tcN() < c) return; addTc(-c); giveItem('polishx', n); saveInv(); toast('🧴 研磨剤 ×' + n); drawTown(); }); }
+      return twAsk('研磨剤を' + n + '個 買いますか？', '街コイン ' + c.toLocaleString(), () => { if (tcN() < c) return; addTc(-c); giveItem('polishx', n); saveInv(); antBuyFx('🧴', '研磨剤 ×' + n, '持っている ' + own('polishx') + '個'); drawTown(); }); }
     if ((t = q('data-skbbuy'))) { const dk = 'skbbuy_' + new Date().toDateString(), nb = +load(dk, '0') || 0; if (nb >= SKB_BUY_DAY) return toast('破片を買えるのは1日' + SKB_BUY_DAY + '回までです');
       return payAsk('ゴールド ' + SKB_GOLD[1] + ' で、スキルブックの破片を ' + SKB_GOLD[0] + '個 買いますか？', async () => { if (!(await spendGold(SKB_GOLD[1], 'skbook'))) return; giveItem('skb_f', SKB_GOLD[0]); save(dk, String(nb + 1)); saveInv(); refreshCoins(); toast('📄 スキルブックの破片 ×' + SKB_GOLD[0]); drawTown(); }); }
     if ((t = q('data-hq'))) { hqDo(+t.dataset.hq); return; }
@@ -15445,6 +15459,30 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const x = {}; if (ty === '✨スキル付き') { x.cx = {}; const L = CURSE_FX.slice().sort(() => Math.random() - .5).slice(0, Math.random() < .35 ? 2 : 1); L.forEach(([k, a, b]) => { x.cx[k] = a + Math.floor(Math.random() * (b - a + 1)); }); }
     else if (ty === '⚠ステータスダウン') x.cm = -(1 + Math.floor(Math.random() * 5)) / 10;
     if (ntIn('cursex')) x.nt = 1; useMat('cursex', 1); useMat('uncurse', 1); const gg = gearAdd(e.id, x); saveInv(); return {e, ty, g: gg}; }
+  // 2026-12-11 本人「骨董品屋で商品買って、研磨とかしても音もなく、何がどうなったのかわかりづらいよ。もう少しさ、真ん中に表示したらいいんじゃないの？ただでさえ高いのに」
+  //   → 買ったとき・直したときは画面の真ん中に大きく出す。直すときは「磨いています…」で少し溜めて（音つき）から結果。当たりの大きさで音と光を変える
+  //   tier：buy（買った）／bad（ハズレ）／normal／good／great（大当たり）
+  function antFx(o){
+    let ov = $('antOv'); if (ov) ov.remove();
+    ov = document.createElement('div'); ov.id = 'antOv'; ov.className = 'antov t-' + o.tier;
+    ov.innerHTML = '<div class="antbox">' + (o.pre ? '<div class="antpre"><div class="antic shk">' + (o.preIc || o.ic) + '</div><p>' + o.pre + '</p></div>' : '') +
+      '<div class="antres"' + (o.pre ? ' hidden' : '') + '><div class="antlb">' + (o.label || '') + '</div><div class="antic pop">' + o.ic + '</div><div class="antt">' + o.t + '</div>' + (o.s ? '<div class="ants">' + o.s + '</div>' : '') +
+      '<button class="antok">OK</button></div></div>';
+    document.body.appendChild(ov);
+    const reveal = () => { const pr = ov.querySelector('.antpre'), r = ov.querySelector('.antres'); if (pr) pr.remove(); r.hidden = false; ov.classList.add('on');
+      try { const t = T();
+        if (o.tier === 'great') { sndShine(t, true); sndFanfare(t + 0.2, 0.08); }
+        else if (o.tier === 'good') { sndShine(t); bell(1568, t + 0.12, 0.5, 0.06); }
+        else if (o.tier === 'bad') { tone(392, t, 0.22, 'triangle', 0.09, 300); tone(262, t + 0.2, 0.4, 'triangle', 0.09, 196); }
+        else if (o.tier === 'buy') { if (!playSeFile('shop_coin')) bell(1568, t, 0.5, 0.06); sndReady(); }
+        else { bell(1175, t, 0.4, 0.06); bell(1568, t + 0.1, 0.5, 0.06); } } catch (_) {}
+      if (o.tier === 'great') for (let i = 0; i < 24; i++) { const c = document.createElement('i'); c.className = 'rlcf'; c.textContent = ['✨', '🎉', '⭐', '💎'][i % 4];
+        c.style.left = (Math.random() * 100) + '%'; c.style.animationDelay = (Math.random() * 0.8) + 's'; ov.appendChild(c); } };
+    if (o.pre) { try { const t = T(); for (let i = 0; i < 4; i++) noise(t + i * 0.28, 0.22, 'bandpass', 1800, 3600, 0.07, 1.2); } catch (_) {} setTimeout(reveal, 1300); }
+    else reveal();
+    ov.onclick = e => { if (!e.target.closest('.antok') && e.target !== ov) return; if (!ov.classList.contains('on')) return; ov.remove(); if (o.then) o.then(); };
+  }
+  const antBuyFx = (ic, n, s) => antFx({tier: 'buy', label: '買いました', ic, t: n, s});
   function rustOpen(k){ const sl = RUST[k][1], g = pickW(RUST_G), pz = pickW(RUST_P), p = pz === '+0' ? 0 : pz === '+10' ? 10 : 1 + Math.floor(Math.random() * 5);
     const ws = EQ_ALL.filter(e => (e.s || 'w') === sl && e.g === g), e = ws[Math.floor(Math.random() * ws.length)]; if (!e) return null;
     const nt = ntIn(k); useMat(k, 1); useMat('polishx', 1); gearAdd(e.id, Object.assign(p ? {p} : {}, nt ? {nt: 1} : {})); saveInv(); return {e, p}; }
