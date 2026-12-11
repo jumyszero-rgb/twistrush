@@ -543,11 +543,33 @@ async function editTap(cx, cy){
 // うごかす（2026-11-27 本人「移動はそのものを長押しして移動させるようにして」）：長押し→指でずらす→はなすと置く
 //   建物🪙moveB・木や飾り🪙move・管理事務所は無料。「うごかす」の道具はなくした
 let lp = null;                                                  // {s: 絵, o: 場所, x0, z0: 元の絵の位置, nx, nz}
+// 2026-12-12 本人「街マップの右の端に採石場を4個重なるように建てて、押したらペットショップなどほかのものにリンクし、移動しようとしたら何故か木とかが移動になる」
+//   → 当たり判定を「実際に画面に描かれている絵の四すみ」で計算する（絵は後ろに少し倒れていて、遠いほど下がるので、まっすぐの四角で見るとずれていた）
+//     タップ・長押しの両方で同じ判定を使う。名札（建物名の板）をさわったら、その建物
+const qv = new THREE.Vector3();
+function quadPt(mesh, x, y){ qv.set(x, y, 0).applyMatrix4(mesh.matrixWorld).applyMatrix4(camera.matrixWorldInverse); qv.y -= qv.z * qv.z * BEND.value; qv.applyMatrix4(camera.projectionMatrix); return [(qv.x * .5 + .5) * innerWidth, (-qv.y * .5 + .5) * innerHeight]; }
+function quadUV(mesh, cx, cy){ const g = mesh.geometry; if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox;
+  const A = quadPt(mesh, b.min.x, b.min.y), B = quadPt(mesh, b.max.x, b.min.y), C = quadPt(mesh, b.max.x, b.max.y), D = quadPt(mesh, b.min.x, b.max.y);
+  // 下の辺 A-B・上の辺 D-C。縦の位置 v を先に、その高さでの左右から横の位置 u を出す
+  const yb = (A[1] + B[1]) / 2, yt = (D[1] + C[1]) / 2; if (Math.abs(yb - yt) < 1) return null; const v = (yb - cy) / (yb - yt);
+  const xl = A[0] + (D[0] - A[0]) * v, xr = B[0] + (C[0] - B[0]) * v; if (Math.abs(xr - xl) < 1) return null; let u = (cx - xl) / (xr - xl);
+  if (mesh.scale.x < 0) u = 1 - u; return [u, v]; }
+// 絵の描かれているところに当たったら true、四角の中だが透明なら false、四角の外なら null
+function maskHit(s, cx, cy){ const uv = quadUV(s.mesh, cx, cy); if (!uv) return null; const [u, v] = uv; if (u < 0 || u > 1 || v < 0 || v > 1) return null;
+  const m = s.mat.map && s.mat.map.userData; if (!m || !m.mask) return v < .9 && Math.abs(u - .5) < .4;
+  const n = m.ms, px = Math.min(n - 1, Math.floor(u * n)), py = Math.min(n - 1, Math.floor((1 - v) * n));
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = px + dx, y = py + dy; if (x >= 0 && y >= 0 && x < n && y < n && m.mask[y * n + x]) return true; } return false; }
+const labHit = (s, cx, cy) => { if (!s.lab || !s.lab.visible) return false; const uv = quadUV(s.lab, cx, cy); return !!uv && uv[0] >= 0 && uv[0] <= 1 && uv[1] >= 0 && uv[1] <= 1; };
+// 指の下で一番手前に見えているもの（f：対象にする絵）
+function pickSpr(cx, cy, f){ let best = null, bz = -1e9;
+  sprites.forEach(s => { if (f(s) && labHit(s, cx, cy) && s.z + 1000 > bz) { best = s; bz = s.z + 1000; } });   // 名札は一番上に描かれている
+  if (best) return best;
+  sprites.forEach(s => { if (f(s) && maskHit(s, cx, cy) === true && s.z > bz) { best = s; bz = s.z; } });
+  return best; }
 function objAt(cx, cy){
+  { const b = pickSpr(cx, cy, s => s.o && s.kind !== 'char'); if (b) return b; }
   let best = null;
-  sprites.forEach(s => { if (!s.o || s.kind === 'char') return; const [x0, y0] = scr(s.x - s.h * .4, GY, s.z), [x1, y1] = scr(s.x + s.h * .4, GY + s.h * .9, s.z);
-    if (cx >= Math.min(x0, x1) && cx <= Math.max(x0, x1) && cy >= Math.min(y0, y1) && cy <= Math.max(y0, y1) && (!best || s.z > best.z)) best = s; });
-  if (!best) { const [x, z] = groundAt(cx, cy), o = occ.get(ck(Math.floor(x), Math.floor(z))); if (o) best = o.kind === 'deco' ? o.s : o.spr; }
+  { const [x, z] = groundAt(cx, cy), o = occ.get(ck(Math.floor(x), Math.floor(z))); if (o) best = o.kind === 'deco' ? o.s : o.spr; }
   return best && best.o ? best : null; }
 function lpStart(s){ lp = {s, o: s.o, x0: s.grp.position.x, z0: s.grp.position.z, nx: s.o.cx, nz: s.o.cz}; s.mat.opacity = .55; s.grp.position.y = GY + .4;
   try { navigator.vibrate && navigator.vibrate(25); } catch (_) {}
@@ -588,17 +610,7 @@ function focusHome(){ const h = blds.find(o => o.p.b === 'home'); cam.tx = h ? h
 // ---- 操作
 const pts = new Map(); let drag = null, pinch = null, moved = 0; const el = renderer.domElement;
 function tap(cx, cy){
-  let best = null;
-  const hit = s => { const u = s.mat.map && s.mat.map.userData; if (!u || !u.mask) return null;   // 絵の描かれているところに当たったか（まわり1マスも見る）
-    const [X0, Yb] = scr(s.x - s.h / 2, GY, s.z), [X1, Yt] = scr(s.x + s.h / 2, GY + s.h, s.z), uu = (cx - X0) / (X1 - X0), vv = (cy - Yt) / (Yb - Yt);
-    if (!(uu >= 0 && uu <= 1 && vv >= 0 && vv <= 1)) return false; const n = u.ms, px = Math.min(n - 1, Math.floor(uu * n)), py = Math.min(n - 1, Math.floor(vv * n));
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = px + dx, y = py + dy; if (x >= 0 && y >= 0 && x < n && y < n && u.mask[y * n + x]) return true; } return false; };
-  sprites.forEach(s => { if (s.plot == null) return; const hm = hit(s);
-    if (hm === true) { if (!best || !best.__hm || s.z > best.z) { best = s; best.__hm = true; } return; }
-    if (hm === false || (best && best.__hm)) return;
-    const [x0, y0] = scr(s.x - s.h * .4, GY, s.z), [x1, y1] = scr(s.x + s.h * .4, GY + s.h * .9, s.z);
-    if (cx >= Math.min(x0, x1) && cx <= Math.max(x0, x1) && cy >= Math.min(y0, y1) && cy <= Math.max(y0, y1) && (!best || s.z > best.z)) best = s; });
-  sprites.forEach(s => { delete s.__hm; });
+  let best = pickSpr(cx, cy, s => s.plot != null);
   if (!best) { const [x, z] = groundAt(cx, cy), o = occ.get(ck(Math.floor(x), Math.floor(z))); if (o && (o.kind === 'bld' || o.kind === 'ofc')) best = o.spr; }
   if (best && best.plot === 'office') return send({type: 'office'});
   if (best && typeof best.plot === 'string' && best.plot.startsWith('fix:')) return send({type: 'fix', k: best.plot.slice(4)});
