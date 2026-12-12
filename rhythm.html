@@ -31,7 +31,7 @@
   #load .box{text-align:center} .spin{width:54px;height:54px;border:6px solid rgba(255,255,255,.25);border-top-color:var(--gold);border-radius:50%;margin:16px auto;animation:sp 1s linear infinite} @keyframes sp{to{transform:rotate(360deg)}}
   #hud{position:fixed;left:0;right:0;top:0;display:none;justify-content:space-between;align-items:flex-start;padding:max(10px,env(safe-area-inset-top)) 12px 0;pointer-events:none}
   #hud.on{display:flex} #hud .sc{font-size:22px;font-weight:900;text-shadow:0 2px 0 #000} #hud .ti{font-size:13px;font-weight:800;text-shadow:0 1px 0 #000}
-  #pz{pointer-events:auto;min-width:48px;min-height:44px;border:2px solid #fff;border-radius:12px;background:rgba(0,0,0,.4);color:#fff;font:inherit;font-weight:900;font-size:16px}
+  #pz,.pzb{pointer-events:auto;min-width:48px;min-height:44px;border:2px solid #fff;border-radius:12px;background:rgba(0,0,0,.4);color:#fff;font:inherit;font-weight:900;font-size:16px}
   .res{font-size:16px;font-weight:800;line-height:1.9} .res b{font-size:18px}
   .rank{font-size:80px;font-weight:900;line-height:1;text-align:center;margin:6px 0;text-shadow:0 0 24px #ff5dd6,0 3px 0 #000}
   .rs{font-size:34px;font-weight:900;text-align:center;margin:0}
@@ -63,7 +63,7 @@
 <div id="res" class="scr"><div style="flex:1"></div><div class="box"><h2 id="rsT">結果</h2><div class="rank" id="rsR">S</div><p class="rs" id="rsS">0</p><p class="new" id="rsN"></p><div class="res" id="rsL"></div></div>
   <button class="big" id="again">もう一度</button><button class="big gray" id="back">曲をえらぶ</button><div style="flex:1"></div></div>
 
-<div id="hud"><div><div class="sc" id="hS">0</div><div class="ti" id="hT"></div></div><button id="pz">Ⅱ</button></div>
+<div id="hud"><div><div class="sc" id="hS">0</div><div class="ti" id="hT"></div></div><div style="display:flex;gap:8px"><button id="vwb" class="pzb">3D</button><button id="pz">Ⅱ</button></div></div>
 
 <script>
 // 2026-12-12 本人「いまのアップしてる曲に合わせてうえからバーが降りてきてタップするゲームってつくれるの？」「作ってみて」→ 試作
@@ -89,7 +89,7 @@ function drawMenu(){
   $('viewR').innerHTML = [['3d', '3D（手前にくる）'], ['2d', '2D（上から落ちる）']].map(([k, n]) => '<button class="opt' + (view === k ? ' on' : '') + '" data-vw="' + k + '">' + n + '</button>').join('');
   $('spV').textContent = speed; $('ofV').textContent = (offset > 0 ? '+' : '') + offset + 'ms';
 }
-$('menu').addEventListener('click', e => { const vw = e.target.closest('[data-vw]'); if (vw) { view = vw.dataset.vw; ls.set('view', view); click(); drawMenu(); return; }
+$('menu').addEventListener('click', e => { const vw = e.target.closest('[data-vw]'); if (vw) { view = vw.dataset.vw; ls.set('view', view); click(); drawMenu(); vwLabel(); return; }
   const s = e.target.closest('[data-s]'), d = e.target.closest('[data-d]'), sp = e.target.closest('[data-sp]'), of = e.target.closest('[data-of]');
   if (s) { song = +s.dataset.s; ls.set('song', song); click(); }
   if (d) { diff = +d.dataset.d; ls.set('diff', diff); click(); }
@@ -238,6 +238,10 @@ function quit(){ if (!st) return; try { st.src.onended = null; st.src.stop(); } 
 $('go').onclick = () => startGame();
 $('again').onclick = () => { st = null; startGame(); };
 $('back').onclick = () => { st = null; show('menu'); drawMenu(); };
+// プレイ中でも 3D／2D を切り替えられる
+const vwLabel = () => { $('vwb').textContent = view === '3d' ? '2Dにする' : '3Dにする'; };
+$('vwb').onclick = () => { view = view === '3d' ? '2d' : '3d'; ls.set('view', view); vwLabel(); click(); };
+vwLabel();
 $('pz').onclick = () => { if (!st) return; if (confirm('やめて曲えらびにもどりますか？')) quit(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && st && !st.done) quit(); });
 
