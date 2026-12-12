@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>TWIST RUSH リズム（試作）</title>
+<style>
+  :root{--bg:#160a2c;--card:rgba(40,18,72,.92);--gold:#ffcf4a;--txt:#fff}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+  #bgimg{position:fixed;inset:0;background:url(img/gacha/bg.webp) center/cover;filter:brightness(.35) saturate(1.2)}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));touch-action:pan-y}
+  .scr.on{display:flex}
+  h1{margin:6px 0 2px;font-size:28px;font-weight:900;letter-spacing:.04em;text-shadow:0 0 14px #ff5dd6,0 2px 0 #000}
+  .sub{font-size:14px;font-weight:700;margin:0 0 12px}
+  .box{width:min(100%,460px);background:var(--card);border:2px solid rgba(255,207,74,.6);border-radius:18px;padding:12px;margin-bottom:12px}
+  .box h2{margin:0 0 8px;font-size:17px;font-weight:900;border-bottom:2px solid #fff;padding-bottom:4px}
+  .songs{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:auto}
+  .song{display:flex;align-items:center;justify-content:space-between;gap:8px;border:2px solid transparent;border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:16px;font-weight:800;padding:10px 12px;text-align:left}
+  .song small{font-size:13px;font-weight:700;white-space:nowrap}
+  .song.on{border-color:var(--gold);background:rgba(255,207,74,.2)}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .opt{flex:1;min-height:48px;border:2px solid rgba(255,255,255,.3);border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:900;font-size:16px}
+  .opt.on{border-color:var(--gold);background:var(--gold);color:#2a1640}
+  .set{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
+  .set b{font-size:15px} .set .row{align-items:center;flex-wrap:nowrap} .set .v{min-width:70px;text-align:center;font-weight:900;font-size:16px}
+  .sm{min-width:48px;min-height:44px;border:0;border-radius:10px;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-weight:900;font-size:18px}
+  .big{width:min(100%,460px);min-height:58px;border:0;border-radius:16px;background:linear-gradient(#ffe27a,#ffb21e);color:#2a1640;font:inherit;font-weight:900;font-size:20px;box-shadow:0 4px 0 #a86a00;margin-bottom:10px}
+  .big.gray{background:#ddd;box-shadow:0 4px 0 #888}
+  .note{font-size:13px;font-weight:700;line-height:1.6}
+  #load .box{text-align:center} .spin{width:54px;height:54px;border:6px solid rgba(255,255,255,.25);border-top-color:var(--gold);border-radius:50%;margin:16px auto;animation:sp 1s linear infinite} @keyframes sp{to{transform:rotate(360deg)}}
+  #hud{position:fixed;left:0;right:0;top:0;display:none;justify-content:space-between;align-items:flex-start;padding:max(10px,env(safe-area-inset-top)) 12px 0;pointer-events:none}
+  #hud.on{display:flex} #hud .sc{font-size:22px;font-weight:900;text-shadow:0 2px 0 #000} #hud .ti{font-size:13px;font-weight:800;text-shadow:0 1px 0 #000}
+  #pz{pointer-events:auto;min-width:48px;min-height:44px;border:2px solid #fff;border-radius:12px;background:rgba(0,0,0,.4);color:#fff;font:inherit;font-weight:900;font-size:16px}
+  .res{font-size:16px;font-weight:800;line-height:1.9} .res b{font-size:18px}
+  .rank{font-size:80px;font-weight:900;line-height:1;text-align:center;margin:6px 0;text-shadow:0 0 24px #ff5dd6,0 3px 0 #000}
+  .rs{font-size:34px;font-weight:900;text-align:center;margin:0}
+  .new{color:var(--gold);font-size:16px;font-weight:900;text-align:center;margin:4px 0}
+  #cal .tapz{width:min(100%,460px);height:180px;border:3px dashed #fff;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;margin-bottom:12px}
+  #cal .tapz.f{background:rgba(255,207,74,.35)}
+</style></head><body>
+<div id="bgimg"></div>
+<canvas id="cv"></canvas>
+
+<div id="menu" class="scr on">
+  <h1>TWIST RUSH リズム</h1>
+  <p class="sub">上から降りてくるバーが、線に重なったらタップ！（試作）</p>
+  <div class="box"><h2>曲をえらぶ</h2><div class="songs" id="songs"></div></div>
+  <div class="box"><h2>むずかしさ</h2><div class="row" id="diff"></div>
+    <div class="set"><b>落ちる速さ</b><span class="row"><button class="sm" data-sp="-1">−</button><span class="v" id="spV"></span><button class="sm" data-sp="1">＋</button></span></div>
+    <div class="set"><b>タイミング調整</b><span class="row"><button class="sm" data-of="-1">−</button><span class="v" id="ofV"></span><button class="sm" data-of="1">＋</button></span></div>
+    <button class="opt" id="calBtn" style="width:100%">タップのずれを自動で測る</button>
+    <p class="note">遅れがちなら＋、早く押しがちなら−。音と画面のずれは機種ごとにちがうので、最初に一度「自動で測る」がおすすめです。</p>
+  </div>
+  <button class="big" id="go">スタート</button>
+</div>
+
+<div id="load" class="scr"><div style="flex:1"></div><div class="box"><h2 id="ldT">譜面を作っています…</h2><div class="spin"></div><p class="note" id="ldS">曲の音を聞いて、バーの位置を決めています</p></div><div style="flex:1"></div></div>
+
+<div id="cal" class="scr"><h1>タップのずれを測る</h1><p class="sub">「カッ」という音に合わせて、下の枠を8回タップ</p><div class="tapz" id="tapz">ここをタップ</div><p class="note" id="calS"></p><button class="big gray" id="calX">やめる</button></div>
+
+<div id="res" class="scr"><div style="flex:1"></div><div class="box"><h2 id="rsT">結果</h2><div class="rank" id="rsR">S</div><p class="rs" id="rsS">0</p><p class="new" id="rsN"></p><div class="res" id="rsL"></div></div>
+  <button class="big" id="again">もう一度</button><button class="big gray" id="back">曲をえらぶ</button><div style="flex:1"></div></div>
+
+<div id="hud"><div><div class="sc" id="hS">0</div><div class="ti" id="hT"></div></div><button id="pz">Ⅱ</button></div>
+
+<script>
+// 2026-12-12 本人「いまのアップしてる曲に合わせてうえからバーが降りてきてタップするゲームってつくれるの？」「作ってみて」→ 試作
+//   曲（Suno のタイトル曲）を読み込み、音の強いところを拾って、BPMの拍に合わせてバー（ノーツ）を自動で並べる。4レーン・PERFECT/GREAT/GOOD/MISS
+'use strict';
+const $ = id => document.getElementById(id);
+const SONGS = [
+  [1, 'One More Time'], [2, 'Just Five Minutes'], [3, 'Twist My Luck'], [4, 'Combo Heart'], [5, 'Rainbow Again'], [6, 'Spin It Up!'], [7, 'Next Try, Next Me'], [8, "Can't Stop Now"],
+  [9, 'High Score Night'], [10, 'So Close!'], [11, 'Lucky Spin'], [12, 'This Time for Sure'], [13, 'Rivals & Friends'], [14, "Don't Wanna Lose"], [15, 'Level Up Days'], [16, 'Login Only!']];
+const DIFF = [{k: 'easy', n: 'かんたん', grid: 1, keep: .55, dbl: 0}, {k: 'normal', n: 'ふつう', grid: 2, keep: .5, dbl: .04}, {k: 'hard', n: 'むずかしい', grid: 4, keep: .5, dbl: .1}];
+const JUD = [['PERFECT', .045, 1, '#ffe27a'], ['GREAT', .09, .7, '#7be0ff'], ['GOOD', .135, .3, '#9cff8a']];
+const LANE_C = ['#ff5d8f', '#ffb13d', '#4fd6ff', '#a77bff'];
+const ls = {get(k, d){ try { const v = localStorage.getItem('twistrush.rhy.' + k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } }, set(k, v){ try { localStorage.setItem('twistrush.rhy.' + k, JSON.stringify(v)); } catch (_) {} }};
+let song = ls.get('song', 1), diff = ls.get('diff', 1), speed = ls.get('speed', 5), offset = ls.get('offset', 0);
+
+// ---- メニュー
+function drawMenu(){
+  $('songs').innerHTML = SONGS.map(([i, n]) => { const b = ls.get('best.' + i + '.' + DIFF[diff].k, null);
+    return '<button class="song' + (i === song ? ' on' : '') + '" data-s="' + i + '"><span>' + n + '</span><small>' + (b ? 'ベスト ' + b.r + '　' + b.s.toLocaleString() : 'まだ') + '</small></button>'; }).join('');
+  $('diff').innerHTML = DIFF.map((d, i) => '<button class="opt' + (i === diff ? ' on' : '') + '" data-d="' + i + '">' + d.n + '</button>').join('');
+  $('spV').textContent = speed; $('ofV').textContent = (offset > 0 ? '+' : '') + offset + 'ms';
+}
+$('menu').addEventListener('click', e => { const s = e.target.closest('[data-s]'), d = e.target.closest('[data-d]'), sp = e.target.closest('[data-sp]'), of = e.target.closest('[data-of]');
+  if (s) { song = +s.dataset.s; ls.set('song', song); click(); }
+  if (d) { diff = +d.dataset.d; ls.set('diff', diff); click(); }
+  if (sp) { speed = Math.max(1, Math.min(10, speed + +sp.dataset.sp)); ls.set('speed', speed); click(); }
+  if (of) { offset = Math.max(-300, Math.min(300, offset + 5 * +of.dataset.of)); ls.set('offset', offset); click(); }
+  if (s || d || sp || of) drawMenu(); });
+drawMenu();
+const show = id => document.querySelectorAll('.scr').forEach(x => x.classList.toggle('on', x.id === id));
+
+// ---- 音
+let ac = null;
+const audio = () => { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; };
+function click(f = 1200, v = .08, d = .05){ try { const a = audio(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime; o.frequency.value = f; o.type = 'triangle'; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02); } catch (_) {} }
+const bufCache = {};
+async function loadSong(i){ if (bufCache[i]) return bufCache[i]; const r = await fetch('bgm/title_song' + i + '.mp3'); if (!r.ok) throw new Error('曲を読みこめませんでした'); const ab = await r.arrayBuffer();
+  const b = await new Promise((ok, ng) => { const p = audio().decodeAudioData(ab, ok, ng); if (p && p.then) p.then(ok, ng); }); bufCache[i] = b; return b; }
+
+// ---- 譜面を作る：音の強さの変化（オンセット）→ BPM と拍の位置 → 拍に合わせてバーを置く
+function makeChart(buf, d){
+  const sr = buf.sampleRate, ch = [0, 1].filter(c => c < buf.numberOfChannels).map(c => buf.getChannelData(c)), N = ch[0].length, hop = Math.round(sr * 0.01), F = Math.floor(N / hop);
+  // 低い音（ドラム）と全体の、10msごとの強さ
+  const lo = new Float32Array(F), al = new Float32Array(F); let lp = 0; const k = 1 - Math.exp(-2 * Math.PI * 180 / sr);
+  for (let f = 0; f < F; f++) { let sl = 0, sa = 0; const e = Math.min(N, (f + 1) * hop);
+    for (let n = f * hop; n < e; n++) { const x = ch.length > 1 ? (ch[0][n] + ch[1][n]) * .5 : ch[0][n]; lp += k * (x - lp); sl += lp * lp; sa += x * x; }
+    lo[f] = Math.log(1e-6 + sl / hop); al[f] = Math.log(1e-6 + sa / hop); }
+  const on = new Float32Array(F); for (let f = 1; f < F; f++) on[f] = Math.max(0, lo[f] - lo[f - 1]) * 1.4 + Math.max(0, al[f] - al[f - 1]);
+  // 平均を引いて、とがったところだけ残す
+  const W = 30, onn = new Float32Array(F); let acc = 0; for (let f = 0; f < F; f++) { acc += on[f]; if (f >= W) acc -= on[f - W]; onn[f] = Math.max(0, on[f] - acc / Math.min(f + 1, W) * 1.1); }
+  // 曲の鳴っている範囲（はじめと終わりの静かなところは使わない）
+  const mx = Math.max(...al.filter((_, i) => i % 7 === 0)); let a0 = 0, a1 = F - 1; while (a0 < F && al[a0] < mx - 5) a0++; while (a1 > 0 && al[a1] < mx - 5) a1--;
+  // BPM：60〜200の自己相関。一番強いものを、90〜180 の間に入るよう2倍・半分で直す
+  let best = 0, bl = 50; for (let l = 30; l <= 100; l++) { let s = 0; for (let f = a0; f + l < a1; f++) s += onn[f] * onn[f + l]; if (s > best) { best = s; bl = l; } }
+  let bpm = 6000 / bl; while (bpm < 90) bpm *= 2; while (bpm > 180) bpm /= 2;
+  // 細かく合わせる（±6BPM を 0.05 きざみ）＋ 拍の位置（位相）
+  let bb = bpm, bph = 0, bs = -1;
+  for (let t = bpm - 6; t <= bpm + 6; t += .05) { const per = 6000 / t; for (let ph = 0; ph < per; ph += 1) { let s = 0; for (let x = a0 + ph; x < a1; x += per) s += onn[Math.round(x)] || 0; if (s > bs) { bs = s; bb = t; bph = ph; } } }
+  const per = 6000 / bb, step = per / d.grid, notes = [];
+  // 拍のきざみごとに、その近く（±30ms）の強さを見る
+  const pts = []; for (let x = a0 + bph; x < a1 - 30; x += step) { const c = Math.round(x); let v = 0; for (let j = -3; j <= 3; j++) v = Math.max(v, onn[c + j] || 0);
+    const onBeat = Math.abs(((x - a0 - bph) / per) % 1) < .01 || Math.abs(((x - a0 - bph) / per) % 1) > .99; pts.push({t: x / 100, v: v * (onBeat ? 1.25 : 1)}); }
+  const sorted = pts.map(p => p.v).sort((a, b) => a - b), th = sorted[Math.floor(sorted.length * (1 - d.keep))] || 0;
+  let lane = 1, same = 0, last = -9; const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(song * 97 + d.grid);
+  pts.forEach(p => { if (p.v < th || p.t < 1.2) return; if (p.t - last < step / 100 * .9) return;
+    let nl = Math.floor(rnd() * 4); if (nl === lane) { same++; if (same >= 2) { nl = (nl + 1 + Math.floor(rnd() * 3)) % 4; same = 0; } } else same = 0; lane = nl;
+    notes.push({t: p.t, l: nl}); last = p.t;
+    if (d.dbl && p.v > sorted[Math.floor(sorted.length * .97)] && rnd() < d.dbl * 4) { notes.push({t: p.t, l: (nl + 2) % 4}); } });
+  return {bpm: Math.round(bb), notes};
+}
+
+// ---- プレイ
+const cv = $('cv'), g = cv.getContext('2d'); let W = 0, H = 0, DPR = 1;
+function fit(){ DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0); }
+addEventListener('resize', fit); fit();
+let st = null;   // {buf, chart, src, t0, notes, score...}
+const lead = 2.0;
+const now = () => { if (!st) return 0; const a = ac, lat = (a.outputLatency || a.baseLatency || 0); return a.currentTime - st.t0 - lat - offset / 1000; };
+async function startGame(){
+  audio(); show('load'); $('ldT').textContent = '曲を読みこんでいます…'; $('ldS').textContent = SONGS[song - 1][1];
+  try { const buf = await loadSong(song); $('ldT').textContent = '譜面を作っています…'; await new Promise(r => setTimeout(r, 30));
+    const chart = makeChart(buf, DIFF[diff]); play(buf, chart); }
+  catch (e) { alert(e.message || '読みこめませんでした'); show('menu'); }
+}
+function play(buf, chart){
+  const a = audio(), src = a.createBufferSource(), gn = a.createGain(); gn.gain.value = .9; src.buffer = buf; src.connect(gn).connect(a.destination);
+  const t0 = a.currentTime + lead; src.start(t0);
+  st = {buf, chart, src, t0, notes: chart.notes.map(n => Object.assign({}, n, {hit: 0})), idx: 0, score: 0, combo: 0, maxc: 0, cnt: [0, 0, 0, 0], fx: [], lanefx: [0, 0, 0, 0], jud: null, end: buf.duration, paused: false};
+  show(''); $('hud').classList.add('on'); $('hT').textContent = SONGS[song - 1][1] + '　' + DIFF[diff].n + '　BPM ' + chart.bpm;
+  src.onended = () => { if (st && !st.paused && st.src === src) finish(); };
+  requestAnimationFrame(loop);
+}
+function geom(){ const lw = Math.min(W * .9, 440) / 4, x0 = (W - lw * 4) / 2, hy = H * .82; return {lw, x0, hy}; }
+function hitLane(l){ if (!st || st.paused) return; const t = now(); st.lanefx[l] = 1;
+  let bi = -1, bd = 9; for (let i = st.idx; i < st.notes.length; i++) { const n = st.notes[i]; if (n.t - t > .2) break; if (n.hit || n.l !== l) continue; const dd = Math.abs(n.t - t); if (dd < bd) { bd = dd; bi = i; } }
+  if (bi < 0 || bd > JUD[2][1]) return; const n = st.notes[bi], j = JUD.findIndex(x => bd <= x[1]); n.hit = 1; st.cnt[j]++; st.combo++; st.maxc = Math.max(st.maxc, st.combo); st.score += JUD[j][2];
+  st.jud = {j, t: performance.now(), early: n.t > t}; const {lw, x0, hy} = geom(); for (let k = 0; k < 10; k++) st.fx.push({x: x0 + lw * (l + .5), y: hy, vx: (Math.random() - .5) * 6, vy: -Math.random() * 6 - 2, life: 1, c: LANE_C[l]});
+  click(j === 0 ? 1760 : 1320, .05, .04); }
+function miss(n){ n.hit = 2; st.cnt[3]++; st.combo = 0; st.jud = {j: 3, t: performance.now()}; }
+function loop(){
+  if (!st) return; const t = now(); const {lw, x0, hy} = geom(), vis = 2.2 - speed * .18;   // 速さ1＝2.0秒で落ちる・10＝0.4秒
+  g.clearRect(0, 0, W, H);
+  // レーン
+  for (let l = 0; l < 4; l++) { const x = x0 + lw * l; g.fillStyle = 'rgba(10,4,24,.55)'; g.fillRect(x, 0, lw, H); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x, 0, 1, H);
+    if (st.lanefx[l] > 0) { const gr = g.createLinearGradient(0, hy, 0, hy - H * .4); gr.addColorStop(0, LANE_C[l] + 'aa'); gr.addColorStop(1, LANE_C[l] + '00'); g.fillStyle = gr; g.globalAlpha = st.lanefx[l]; g.fillRect(x, hy - H * .4, lw, H * .4); g.globalAlpha = 1; st.lanefx[l] = Math.max(0, st.lanefx[l] - .08); } }
+  g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x0 + lw * 4, 0, 1, H);
+  // 判定の線と押すところ
+  g.fillStyle = '#fff'; g.fillRect(x0, hy - 2, lw * 4, 4); g.shadowColor = '#ff5dd6'; g.shadowBlur = 16; g.fillRect(x0, hy - 2, lw * 4, 4); g.shadowBlur = 0;
+  for (let l = 0; l < 4; l++) { g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(x0 + lw * l + 4, hy + 10, lw - 8, H - hy - 20); g.fillStyle = LANE_C[l]; g.globalAlpha = .7; g.fillRect(x0 + lw * l + lw * .3, hy + 18, lw * .4, 6); g.globalAlpha = 1; }
+  // ノーツ
+  while (st.idx < st.notes.length && st.notes[st.idx].hit) st.idx++;
+  for (let i = st.idx; i < st.notes.length; i++) { const n = st.notes[i], dt = n.t - t; if (dt > vis) break; if (n.hit) continue;
+    if (dt < -JUD[2][1]) { miss(n); continue; }
+    const y = hy - (dt / vis) * hy, x = x0 + lw * n.l + 5, w = lw - 10, h = Math.max(14, lw * .26);
+    g.fillStyle = LANE_C[n.l]; rr(x, y - h / 2, w, h, 8); g.fill(); g.fillStyle = 'rgba(255,255,255,.75)'; rr(x + 6, y - h / 2 + 3, w - 12, h * .32, 4); g.fill(); }
+  // 火花
+  st.fx = st.fx.filter(p => (p.life -= .035) > 0); st.fx.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .25; g.globalAlpha = p.life; g.fillStyle = p.c; g.fillRect(p.x - 3, p.y - 3, 6, 6); }); g.globalAlpha = 1;
+  // 判定とコンボ
+  if (st.jud) { const a = Math.max(0, 1 - (performance.now() - st.jud.t) / 500), j = st.jud.j; if (a > 0) { g.globalAlpha = a; g.textAlign = 'center'; g.font = '900 ' + Math.round(lw * .42) + 'px system-ui,sans-serif';
+      g.fillStyle = j === 3 ? '#ff6b6b' : JUD[j][3]; g.strokeStyle = '#000'; g.lineWidth = 5; const s = j === 3 ? 'MISS' : JUD[j][0], yy = hy - H * .2 - (1 - a) * 12; g.strokeText(s, W / 2, yy); g.fillText(s, W / 2, yy);
+      if (j > 0 && j < 3) { g.font = '800 15px system-ui,sans-serif'; g.fillStyle = '#fff'; g.strokeText(st.jud.early ? 'はやい' : 'おそい', W / 2, yy + 22); g.fillText(st.jud.early ? 'はやい' : 'おそい', W / 2, yy + 22); } g.globalAlpha = 1; } }
+  if (st.combo >= 3) { g.textAlign = 'center'; g.font = '900 ' + Math.round(lw * .6) + 'px system-ui,sans-serif'; g.fillStyle = 'rgba(255,255,255,.9)'; g.strokeStyle = '#000'; g.lineWidth = 6; g.strokeText(st.combo, W / 2, H * .38); g.fillText(st.combo, W / 2, H * .38);
+    g.font = '800 15px system-ui,sans-serif'; g.strokeText('COMBO', W / 2, H * .38 + 22); g.fillText('COMBO', W / 2, H * .38 + 22); }
+  if (t < 0) { g.textAlign = 'center'; g.font = '900 40px system-ui,sans-serif'; g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 6; const s = String(Math.ceil(-t)); g.strokeText(s, W / 2, H * .5); g.fillText(s, W / 2, H * .5); }
+  $('hS').textContent = scoreNow().toLocaleString();
+  if (st.idx >= st.notes.length && t > st.notes[st.notes.length - 1].t + 1.5 && !st.fin) { st.fin = 1; setTimeout(() => { if (st && !st.paused) finish(); }, Math.max(0, (st.end - t) * 1000 - 0)); }
+  if (!st.paused) requestAnimationFrame(loop);
+}
+function rr(x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+const scoreNow = () => st && st.notes.length ? Math.round(1e6 * st.score / st.notes.length) : 0;
+function finish(){ if (!st || st.done) return; st.done = 1; try { st.src.onended = null; st.src.stop(); } catch (_) {}
+  const s = scoreNow(), r = s >= 950000 ? 'S' : s >= 880000 ? 'A' : s >= 750000 ? 'B' : s >= 600000 ? 'C' : 'D', key = 'best.' + song + '.' + DIFF[diff].k, b = ls.get(key, null), nw = !b || s > b.s;
+  if (nw) ls.set(key, {s, r}); $('hud').classList.remove('on'); g.clearRect(0, 0, W, H);
+  $('rsT').textContent = SONGS[song - 1][1] + '　' + DIFF[diff].n; $('rsR').textContent = r; $('rsS').textContent = s.toLocaleString(); $('rsN').textContent = nw ? '★ ベスト更新！' : 'ベスト ' + b.s.toLocaleString();
+  const full = st.cnt[3] === 0 ? (st.cnt[1] + st.cnt[2] === 0 ? '<div style="color:#ffe27a;font-size:20px;text-align:center">ALL PERFECT!!</div>' : '<div style="color:#ffe27a;font-size:20px;text-align:center">FULL COMBO!</div>') : '';
+  $('rsL').innerHTML = full + 'PERFECT　<b>' + st.cnt[0] + '</b><br>GREAT　<b>' + st.cnt[1] + '</b><br>GOOD　<b>' + st.cnt[2] + '</b><br>MISS　<b>' + st.cnt[3] + '</b><br>最大コンボ　<b>' + st.maxc + '</b> / ' + st.notes.length;
+  show('res'); click(r === 'S' ? 1760 : 1320, .08, .3); setTimeout(() => click(2093, .08, .4), 140); }
+function quit(){ if (!st) return; try { st.src.onended = null; st.src.stop(); } catch (_) {} st = null; $('hud').classList.remove('on'); g.clearRect(0, 0, W, H); show('menu'); drawMenu(); }
+$('go').onclick = () => startGame();
+$('again').onclick = () => { st = null; startGame(); };
+$('back').onclick = () => { st = null; show('menu'); drawMenu(); };
+$('pz').onclick = () => { if (!st) return; if (confirm('やめて曲えらびにもどりますか？')) quit(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden && st && !st.done) quit(); });
+
+// ---- タップ（何本の指でも）・キーボード（D F J K）
+cv.addEventListener('pointerdown', e => { if (!st) return; e.preventDefault(); const {lw, x0} = geom(), l = Math.floor((e.clientX - x0) / lw); if (l >= 0 && l < 4) hitLane(l); });
+addEventListener('keydown', e => { const l = 'dfjk'.indexOf(e.key.toLowerCase()); if (l >= 0 && st && !e.repeat) hitLane(l); });
+
+// ---- タップのずれを測る：120BPM のカッという音に合わせて8回
+let cal = null;
+$('calBtn').onclick = () => { audio(); show('cal'); const a = ac, t0 = a.currentTime + 1, iv = .5; cal = {t0, iv, taps: []}; $('calS').textContent = '音が鳴りはじめます';
+  for (let i = 0; i < 12; i++) { const o = a.createOscillator(), gg = a.createGain(), tt = t0 + i * iv; o.frequency.value = i % 4 ? 1200 : 1800; gg.gain.setValueAtTime(.12, tt); gg.gain.exponentialRampToValueAtTime(.0001, tt + .06); o.connect(gg).connect(a.destination); o.start(tt); o.stop(tt + .08); } };
+$('tapz').addEventListener('pointerdown', e => { e.preventDefault(); if (!cal) return; const a = ac, lat = a.outputLatency || a.baseLatency || 0, t = a.currentTime - lat - cal.t0, i = Math.round(t / cal.iv); if (i < 1) return;
+  cal.taps.push(t - i * cal.iv); $('tapz').classList.add('f'); setTimeout(() => $('tapz').classList.remove('f'), 90); $('calS').textContent = cal.taps.length + ' / 8';
+  if (cal.taps.length >= 8) { const s = cal.taps.slice().sort((x, y) => x - y).slice(1, 7), m = s.reduce((x, y) => x + y, 0) / s.length; offset = Math.max(-300, Math.min(300, Math.round(m * 1000 / 5) * 5)); ls.set('offset', offset); cal = null;
+    $('calS').textContent = 'ずれ ' + (offset > 0 ? '+' : '') + offset + 'ms に合わせました'; setTimeout(() => { show('menu'); drawMenu(); }, 1200); } });
+$('calX').onclick = () => { cal = null; show('menu'); drawMenu(); };
+</script>
+</body></html>
