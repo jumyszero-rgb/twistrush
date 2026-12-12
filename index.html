@@ -7,7 +7,7 @@
 (function(){ var L = ''; try { L = localStorage.getItem('twistrush.lang') || ''; } catch (e) {}
   if (L !== 'ja' && L !== 'en') L = /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en';
   window.TR_LANG = L; if (L === 'ja') return;
-  document.documentElement.lang = 'en'; var V = 'h18';
+  document.documentElement.lang = 'en'; var V = 'h19';
   document.write('<script src="lang/en.js?v=' + V + '"><\/script><script src="lang/tr.js?v=' + V + '"><\/script>'); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8957,7 +8957,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.693';
+  const APP_VER = '0.9.694';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -13511,6 +13511,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 受け取りでエラーが出たら、不具合報告として自動で送る（1回の受け取りにつき1通・本人が画面を残せなくても原因がわかるように）
   function twErrReport(){ if (!twErrs.length) return; const body = '【自動】街の受け取りでエラー（v' + APP_VER + '）\n' + twErrs.join('\n').slice(0, 1800); twErrs = []; save('lasterr', body);
     try { api('/api/report', {method: 'POST', body: JSON.stringify({cat: 'bug', body, meta: {ver: APP_VER, ua: navigator.userAgent.slice(0, 200)}}), tok: acctToken || guestTok || ''}).catch(() => {}); } catch (_) {} }
+  // 2026-12-12 本人「街で入手したものが表示されると思うんだけど、LVアップは別で表示して欲しい。例えばマチコインのしたにLVアップしたキャラがいますみたいな表示。クリックで中央に一覧表示」
+  //   → 働いて上がったLVは受け取りの一覧から外して town.lvUps にためる。街コインの下に札を出し、押すと真ん中に一覧（見たら消える）
+  function twLvAdd(u, a, b){ town.lvUps = town.lvUps || []; const o = town.lvUps.find(x => x.u === u.u); if (o) o.b = b; else town.lvUps.push({u: u.u, a, b}); if (town.lvUps.length > 60) town.lvUps.shift(); }
+  function twLvList(){ const L = (town.lvUps || []).map(x => { const u = unitOf(x.u); if (!u) return null; let ico = ''; try { ico = charIcon(ciOf(u), 48).outerHTML; } catch (_) {}
+      return {ico, n: evoName(u), a: x.a, b: x.b}; }).filter(Boolean); town.lvUps = []; saveTown(); return L; }
   function townClaim(){
     const pd = townPending(), today = dmKey(); if (town.day !== today) { town.day = today; town.got = 0; }
     const room = Math.max(0, tDayCap(homeLv()) - town.got), s = Math.min(room, pd.silver), got = trnDone();
@@ -13520,7 +13525,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if (b === '_meat') { giveItem('r_meat_1', n); got.push(icMat('r_meat_1') + '肉 ×' + n); return; }
       if (b.startsWith('_xp:')) { const u = unitOf(b.slice(4)); if (!u) return; const cap = capOf(u), lv0 = u.lv; let lv = u.lv, exp = (u.exp || 0) + n;
         while (lv < cap && exp >= expNeed(lv)) { exp -= expNeed(lv); lv++; } if (lv >= cap) exp = Math.min(exp, expNeed(lv) - 1);
-        u.lv = lv; u.exp = exp; saveUnits(); if (lv > lv0) got.push(ic('xp') + evoName(u) + ' LV' + lv); return; }   // 2026-12-07 本人「経験値の表示は毎回出て重い」→ レベルが上がったときだけ出す
+        u.lv = lv; u.exp = exp; saveUnits(); if (lv > lv0) twLvAdd(u, lv0, lv); return; }   // 2026-12-07 本人「経験値の表示は毎回出て重い」→ レベルが上がったときだけ出す
       if (b.startsWith('_tr:')) { const u = unitOf(b.slice(4)); if (!u) return; const tx = town.p.find(p => p && p.b === 'trial'), cap = trCap(tx ? Math.max(1, lvNow(tx)) : 1);
         u.tr = (u.tr || [0, 0, 0, 0]).slice(0, 4); const ord = TR_ORD[CHAR_STAT[u.id] ? CHAR_STAT[u.id].type : 'hp'] || [0, 1, 2, 3]; let add = 0;
         for (let k = 0; k < n; k++) { const tot = u.tr.reduce((a, v) => a + v, 0), j = ord.map((_, q) => ord[(tot + q) % 4]).find(i => u.tr[i] < cap); if (j == null) break; u.tr[j]++; add++; }
@@ -13862,7 +13867,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   // 2026-11-26 本人「最初から3Dでやりたい」：わたしの街は3Dの島から始まる。土地をタップ → その土地の画面（街の画面の下半分だけ）→ もどると3Dへ
   const twHud = () => { const pd = townPending(), today = dmKey(), got = town.day === today ? town.got : 0, cap = tDayCap(homeLv());
-    const c = tClaimable(); return {coins: tcN(), silver: c.silver, mats: c.mat + c.meat + c.evo > 0 || c.train > 0, n: c.mat + c.meat + c.evo, items: c.items}; };
+    const c = tClaimable(); return {coins: tcN(), silver: c.silver, mats: c.mat + c.meat + c.evo > 0 || c.train > 0, n: c.mat + c.meat + c.evo, items: c.items, lvups: (town.lvUps || []).length}; };
   function open3DTown(pre){
     let w = $('tw3d'); if (w) { if (pre) return; w.style.display = ''; try { w.querySelector('iframe').contentWindow.postMessage({src: 'game', type: 'pause', on: 0}, location.origin); w.querySelector('iframe').contentWindow.postMessage({src: 'game', type: 'town', upd: 1, town: town3DData()}, location.origin); w.querySelector('iframe').contentWindow.postMessage({src: 'game', type: 'hud', hud: twHud()}, location.origin); if (twOpenBuild) { twOpenBuild = false; w.querySelector('iframe').contentWindow.postMessage({src: 'game', type: 'openBuild'}, location.origin); } } catch (_) {} return; }
     w = document.createElement('div'); w.id = 'tw3d'; w.innerHTML = '<iframe title="わたしの街 3D" src="town3d.html?v=' + APP_VER + '"></iframe>'; if (pre) w.style.display = 'none'; document.body.appendChild(w);
@@ -13879,6 +13884,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       else if (d.type === 'office') { hide3d(); townSel = 'office'; officeTab = 'advice'; $('town').classList.add('p3d'); drawTown(); $('town').classList.remove('hidden'); $('town').scrollTop = 0; }
       else if (d.type === 'req') post(Object.assign({type: 'res', id: d.id}, town3DReq(d)));
       else if (d.type === 'close') close();
+      else if (d.type === 'lvups') { const L = twLvList(); post({type: 'lvlist', list: L}); post({type: 'hud', hud: twHud()}); try { const t = T(); if (L.length) { sndShine(t); bell(1568, t + .12, .5, .06); } } catch (_) {} }
       else if (d.type === 'room') twRoom = d.room || null;
       else if (d.type === 'claim') { let g; try { g = townClaim(); } catch (err) { g = ['受け取りでエラーが出ました：' + (err && err.message || err)]; twErrs.push('claim: ' + (err && err.stack || err)); try { saveTown(); } catch (_) {} } const bad = twErrs.length > 0; twErrReport(); post({type: 'hud', hud: twHud()}); post({type: 'got', list: g || [], err: bad}); }
       else if (d.type === 'grid') { close(); townSel = -1; townPick = null; $('town').classList.remove('p3d'); drawTown(); $('town').classList.remove('hidden'); }
