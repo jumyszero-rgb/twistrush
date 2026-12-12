@@ -166,7 +166,7 @@ function play(buf, chart){
 function geom(){ if (view === '3d') { const lw = Math.min(W * .96, 560) / 4; return {lw, x0: (W - lw * 4) / 2, hy: H * .84}; } const lw = Math.min(W * .9, 440) / 4, x0 = (W - lw * 4) / 2, hy = H * .82; return {lw, x0, hy}; }
 // 2026-12-12 本人「ビジュアルを変えることはできる？今は落ちてくるけど、3Dにしておくから手前にくるとか」
 //   → 3D：道が奥にのびていて、バーが奥から手前にくる（遠いほど小さく）。z＝0 が判定の線、z＝1 が一番奥
-const P3K = 5.5;
+const P3K = 2.6;   // 2026-12-12 本人「3D難しいね」→ 奥行きをゆるく（5.5→2.6）。奥のバーが大きめに見え、手前で急に速くならない
 function p3(X, z){ const {lw, hy} = geom(), hz = H * .1, sc = 1 / (1 + P3K * z); return [W / 2 + X * lw * sc, hz + (hy - hz) * sc, sc]; }
 function quad3(x0, x1, z0, z1){ const a = p3(x0, z0), b = p3(x1, z0), c = p3(x1, z1), d = p3(x0, z1); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); }
 function draw3D(t, vis){
@@ -184,7 +184,7 @@ function draw3D(t, vis){
   // バー（奥から描く）
   while (st.idx < st.notes.length && st.notes[st.idx].hit) st.idx++;
   const vs = []; for (let i = st.idx; i < st.notes.length; i++) { const n = st.notes[i], dt = n.t - t; if (dt > vis * zf) break; if (n.hit) continue; if (dt < -JUD[2][1]) { miss(n); continue; } vs.push(n); }
-  for (let i = vs.length - 1; i >= 0; i--) { const n = vs[i], z = (n.t - t) / vis, dz = lw * .28 * (1 + P3K * Math.max(0, z)) / ((hy - H * .1) * P3K), x0 = n.l - 2 + .07, x1 = n.l - 1 - .07, fade = z > 1 ? Math.max(0, (zf - z) / (zf - 1)) : 1;
+  for (let i = vs.length - 1; i >= 0; i--) { const n = vs[i], z = (n.t - t) / vis, dz = lw * .34 * (1 + P3K * Math.max(0, z)) / ((hy - H * .1) * P3K), x0 = n.l - 2 + .07, x1 = n.l - 1 - .07, fade = z > 1 ? Math.max(0, (zf - z) / (zf - 1)) : 1;
     g.globalAlpha = fade; quad3(x0, x1, z - dz / 2, z + dz / 2); g.fillStyle = LANE_C[n.l]; g.fill(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.85)'; g.stroke();
     quad3(x0 + .12, x1 - .12, z, z + dz * .3); g.fillStyle = 'rgba(255,255,255,.7)'; g.fill(); g.globalAlpha = 1; }
 }
@@ -195,7 +195,7 @@ function hitLane(l){ if (!st || st.paused) return; const t = now(); st.lanefx[l]
   click(j === 0 ? 1760 : 1320, .05, .04); }
 function miss(n){ n.hit = 2; st.cnt[3]++; st.combo = 0; st.jud = {j: 3, t: performance.now()}; }
 function loop(){
-  if (!st) return; const t = now(); const {lw, x0, hy} = geom(), vis = 2.2 - speed * .18;   // 速さ1＝2.0秒で落ちる・10＝0.4秒
+  if (!st) return; const t = now(); const {lw, x0, hy} = geom(), vis = (2.2 - speed * .18) * (view === '3d' ? 1.35 : 1);   // 3Dは見えている時間を長めに   // 速さ1＝2.0秒で落ちる・10＝0.4秒
   g.clearRect(0, 0, W, H);
   if (view === '3d') draw3D(t, vis); else {
   // レーン
