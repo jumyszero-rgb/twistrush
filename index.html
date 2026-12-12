@@ -7,7 +7,7 @@
 (function(){ var L = ''; try { L = localStorage.getItem('twistrush.lang') || ''; } catch (e) {}
   if (L !== 'ja' && L !== 'en') L = /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en';
   window.TR_LANG = L; if (L === 'ja') return;
-  document.documentElement.lang = 'en'; var V = 'h19';
+  document.documentElement.lang = 'en'; var V = 'h20';
   document.write('<script src="lang/en.js?v=' + V + '"><\/script><script src="lang/tr.js?v=' + V + '"><\/script>'); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7312,7 +7312,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       FOOD.filter(f => own(f[0]) > 0).map(f => '<button class="ss-pot" data-sb="food:' + f[0] + '">' + ic('meat') + f[1] + 'を食べる（+' + f[2] + '）<small>のこり ' + own(f[0]) + '個</small></button>').join('') +
       '<div class="ss-wal"><span>🟡 ゴールド ' + gold.toLocaleString() + '</span><span>⚪ シルバー ' + coins.toLocaleString() + '</span><span>🏅 メダル ' + (md == null ? '—' : md.toLocaleString()) + '</span></div>' +
       STAM_PACKS.map((pk, k) => '<div class="ss-row"><b>⚡+' + pk.n + '</b>' +
-        '<button data-sb="gold:' + k + '"' + (gold < pk.gold && !acctToken ? ' disabled' : '') + '>🟡 ' + pk.gold + '</button>' +
+        '<button data-sb="gold:' + k + '">🟡 ' + pk.gold + '</button>' +
         '<button data-sb="silver:' + k + '"' + (coins < pk.silver || sl <= 0 ? ' disabled' : '') + '>⚪ ' + pk.silver.toLocaleString() + '</button>' +
         '<button data-sb="medal:' + k + '"' + (md == null || md < pk.medal ? ' disabled' : '') + '>🏅 ' + pk.medal + '</button></div>').join('') +
       '<p class="ss-note">シルバーで買えるのは1日' + STAM_SILVER_DAY + '回まで（今日はあと' + Math.max(0, sl) + '回）。対戦メダルは名前を登録すると使えます。たくさん買うほどお得です。</p>' +
@@ -7834,14 +7834,24 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   document.addEventListener('visibilitychange', () => { if (document.hidden && acctToken && syncDirty) syncUp(); });
   // ゴールドコインを使う（ログイン中はサーバーで減らす）
   async function spendGold(c, reason){
-    if (!acctToken) { if (gold < c) { toast('ゴールドコインが足りません'); return false; } gold -= c; save('gold', String(gold)); return true; }
+    if (!acctToken) { if (gold < c) { goldShort(c); return false; } gold -= c; save('gold', String(gold)); return true; }
     try {
       const r = await api('/api/wallet/spend', {method: 'POST', body: JSON.stringify({amount: c, reason: reason || 'gacha', ref: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10)})});
       if (r.gold) { gold = r.gold.total; goldW = r.gold; }
       refreshCoins();
-      if (r._status === 402) { toast('ゴールドコインが足りません'); return false; }
+      if (r._status === 402) { goldShort(c); return false; }
       return true;
     } catch (e) { toast('サーバーにつながりませんでした'); return false; }
+  }
+  // 2026-12-12 本人「ゴールドで購入するものをクリックした時、一番近い範囲のゴールドを購入しますか？でハイの場合はストライプに移管する」
+  //   → 足りない枚数をうめる一番小さいゴールドパックをすすめる（足りない分より大きいもののうち一番安い。どれも足りなければ一番大きいもの）。「はい」で Stripe の支払いページへ
+  function goldShort(c){
+    const need = Math.max(1, c - (gold | 0)), list = PACKS.filter(p => p.coin && !p.hide), p = list.find(x => x.coin >= need) || list[list.length - 1];
+    try { sfx('ng'); } catch (_) {}
+    if (IS_TWA || !payOn || !p) { toast('ゴールドコインが足りません（あと ' + need.toLocaleString() + '枚）'); return; }
+    const lead = '<b>ゴールドコインが足りません</b><br>あと <b>' + need.toLocaleString() + '枚</b> 必要です<br><br>いちばん近いパックを購入しますか？<br><br>';
+    if (!acctToken) { payAsk(lead + '<b>' + p.name + '</b>　' + p.price + '<br><br>購入には<b>ログイン</b>が必要です。<br>設定の「アカウント」からログインしてください。', () => { $('setBtn').click(); setTimeout(() => { const a = $('acctState'); if (a) a.scrollIntoView({block: 'center'}); }, 300); }); return; }
+    setTimeout(() => payBuy(p, lead), 60);
   }
   // ログインしたのに名前がない人に、名前を決めてもらう
   function askName(def){
@@ -8957,7 +8967,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.694';
+  const APP_VER = '0.9.695';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -10514,14 +10524,14 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       }), 50);
     });
   }
-  async function payBuy(p){
+  async function payBuy(p, lead){
     if (IS_TWA) { twaPay(); return; }
     if (!payLim || !payLim.birth) { try { const s = await api('/api/pay/status'); payLim = s.limit || null; } catch (_) {} }
     if (!payLim || !payLim.birth) { birthAsk(() => payBuy(p)); return; }
     const left = payLim.cap ? Math.max(0, payLim.cap - payLim.spent) : -1, yen = p.yen != null ? p.yen : (+String(p.price).replace(/[^\d]/g, '') || 0);
     if (left >= 0 && yen > left) { payAsk('今月の購入の上限（' + payLim.cap.toLocaleString() + '円）をこえるため、購入できません。<br><small>今月はあと ' + left.toLocaleString() + '円 まで購入できます' + (payLim.reserve ? '（月パスの更新分 ' + payLim.reserve.toLocaleString() + '円 を先に引いています）' : '') + '。来月1日にもどります。</small>'); return; }
     const minor = payLim.minor ? '<br><br><b>⚠ 18歳未満の方へ</b><br><small>購入する前に、かならず<b>保護者の方の同意</b>を得てください。<br>今月はあと ' + left.toLocaleString() + '円 まで購入できます' + (payLim.reserve ? '（月パスの更新分 ' + payLim.reserve.toLocaleString() + '円 を先に引いています）' : '') + '。</small><br><label class="pcons"><input type="checkbox" id="parentOk"> 保護者の同意を得ました</label>' : '';
-    payAsk('<b>' + p.name + '</b><br>' + p.price + '（税込）<br><small>Stripe の支払いページへ移動します</small>' + minor, async () => {
+    payAsk((lead || '') + '<b>' + p.name + '</b><br>' + p.price + '（税込）<br><small>Stripe の支払いページへ移動します</small>' + minor, async () => {
       if (payLim.minor && !($('parentOk') || {}).checked) { toast('保護者の同意を得てから購入してください'); setTimeout(() => payBuy(p), 300); return; }
       payBusy = true;
       try { const r = await api('/api/pay/checkout', {method: 'POST', body: JSON.stringify({sku: p.sku, lang: window.TR_LANG || 'ja'})});
@@ -12994,7 +13004,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       const g = gearOf(gid); if (!g) return; const w = EQ_BY[g.k], p = g.p | 0; if (p >= ENH_MAX) return;
       const c = enhCost(w, p, ek);
       if (!c.rc.every(([k, n]) => (inv[k] || 0) >= n)) { fgSay('うーん、素材が足りないみたい', 'hana', 'hana_sad', 'dwarf_angry'); return; }
-      if (enhPay === 'gd') { if (gold < c.gd) { toast('ゴールドが足りません'); return; } if (!(await spendGold(c.gd, 'enh'))) return; refreshCoins(); }
+      if (enhPay === 'gd') { if (gold < c.gd) { goldShort(c.gd); return; } if (!(await spendGold(c.gd, 'enh'))) return; refreshCoins(); }
       else if (tcN() < c.sv) { fgSay('街コインが足りないみたい…', 'hana', 'hana_sad', 'dwarf_angry'); return; } else addTc(-c.sv);
       c.rc.forEach(([k, n]) => useMat(k, n)); saveInv();
       const win = Math.random() * 100 < enhRateOf(ek, p), great = false;
@@ -14596,8 +14606,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       let ref = '';
       if (kind === 'gold') {
         const c = (voteData.cost || {})[n]; ref = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-        if (acctToken) { const r = await api('/api/wallet/spend', {method: 'POST', body: JSON.stringify({amount: c, reason: 'vote', ref})}); if (r.gold) gold = r.gold.total; refreshCoins(); if (r._status === 402) { toast('ゴールドコインが足りません'); return; } }
-        else { if (gold < c) { toast('ゴールドコインが足りません'); return; } gold -= c; save('gold', String(gold)); refreshCoins(); }
+        if (acctToken) { const r = await api('/api/wallet/spend', {method: 'POST', body: JSON.stringify({amount: c, reason: 'vote', ref})}); if (r.gold) gold = r.gold.total; refreshCoins(); if (r._status === 402) { goldShort(c); return; } }
+        else { if (gold < c) { goldShort(c); return; } gold -= c; save('gold', String(gold)); refreshCoins(); }
       }
       const r = await api('/api/vote', {method: 'POST', body: JSON.stringify({id, kind, n, ref}), tok: rankTok()});
       if (r && r.ok) { voteData = r; let bonus = '';
@@ -15275,7 +15285,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (kind === 'test') { devGrant(); return; }
     let n = 1;
     const payS = c => { if (coins < c) { toast('シルバーコインが足りません'); return false; } addCoins(-c); return true; };
-    const payG = c => { if (gold < c) { toast('ゴールドコインが足りません'); return false; } gold -= c; save('gold', String(gold)); return true; };
+    const payG = c => { if (gold < c) { goldShort(c); return false; } gold -= c; save('gold', String(gold)); return true; };
     if (kind === 'free') { if (!freeTenLeft()) return; save('freeten', String(freeTenUsed() + 1)); n = 11; }
     else if (kind === 'one') { if (!payS(G_COST.silver.one)) return; }
     else if (kind === 'ten') { if (!payS(G_COST.silver.ten)) return; n = 11; }
