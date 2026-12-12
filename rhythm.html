@@ -72,6 +72,8 @@ const $ = id => document.getElementById(id);
 const SONGS = [
   [1, 'One More Time'], [2, 'Just Five Minutes'], [3, 'Twist My Luck'], [4, 'Combo Heart'], [5, 'Rainbow Again'], [6, 'Spin It Up!'], [7, 'Next Try, Next Me'], [8, "Can't Stop Now"],
   [9, 'High Score Night'], [10, 'So Close!'], [11, 'Lucky Spin'], [12, 'This Time for Sure'], [13, 'Rivals & Friends'], [14, "Don't Wanna Lose"], [15, 'Level Up Days'], [16, 'Login Only!']];
+// 2026-12-12 Suno のステム（ボーカル）から作った「歌に合わせた譜面」がある曲。曲もステムを合わせた音源を使う（ずれないように）
+const VOX = {1: 1};
 const DIFF = [{k: 'easy', n: 'かんたん', grid: 1, keep: .55, dbl: 0}, {k: 'normal', n: 'ふつう', grid: 2, keep: .5, dbl: .04}, {k: 'hard', n: 'むずかしい', grid: 4, keep: .5, dbl: .1}];
 const JUD = [['PERFECT', .045, 1, '#ffe27a'], ['GREAT', .09, .7, '#7be0ff'], ['GOOD', .135, .3, '#9cff8a']];
 const LANE_C = ['#ff5d8f', '#ffb13d', '#4fd6ff', '#a77bff'];
@@ -81,7 +83,7 @@ let song = ls.get('song', 1), diff = ls.get('diff', 1), speed = ls.get('speed', 
 // ---- メニュー
 function drawMenu(){
   $('songs').innerHTML = SONGS.map(([i, n]) => { const b = ls.get('best.' + i + '.' + DIFF[diff].k, null);
-    return '<button class="song' + (i === song ? ' on' : '') + '" data-s="' + i + '"><span>' + n + '</span><small>' + (b ? 'ベスト ' + b.r + '　' + b.s.toLocaleString() : 'まだ') + '</small></button>'; }).join('');
+    return '<button class="song' + (i === song ? ' on' : '') + '" data-s="' + i + '"><span>' + n + (VOX[i] ? '<br><small style="color:#ffe27a">♪ 歌に合わせる</small>' : '') + '</span><small>' + (b ? 'ベスト ' + b.r + '　' + b.s.toLocaleString() : 'まだ') + '</small></button>'; }).join('');
   $('diff').innerHTML = DIFF.map((d, i) => '<button class="opt' + (i === diff ? ' on' : '') + '" data-d="' + i + '">' + d.n + '</button>').join('');
   $('spV').textContent = speed; $('ofV').textContent = (offset > 0 ? '+' : '') + offset + 'ms';
 }
@@ -99,7 +101,7 @@ let ac = null;
 const audio = () => { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; };
 function click(f = 1200, v = .08, d = .05){ try { const a = audio(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime; o.frequency.value = f; o.type = 'triangle'; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02); } catch (_) {} }
 const bufCache = {};
-async function loadSong(i){ if (bufCache[i]) return bufCache[i]; const r = await fetch('bgm/title_song' + i + '.mp3'); if (!r.ok) throw new Error('曲を読みこめませんでした'); const ab = await r.arrayBuffer();
+async function loadSong(i){ if (bufCache[i]) return bufCache[i]; const r = await fetch(VOX[i] ? 'rhythm/song' + i + '.mp3' : 'bgm/title_song' + i + '.mp3'); if (!r.ok) throw new Error('曲を読みこめませんでした'); const ab = await r.arrayBuffer();
   const b = await new Promise((ok, ng) => { const p = audio().decodeAudioData(ab, ok, ng); if (p && p.then) p.then(ok, ng); }); bufCache[i] = b; return b; }
 
 // ---- 譜面を作る：音の強さの変化（オンセット）→ BPM と拍の位置 → 拍に合わせてバーを置く
@@ -144,7 +146,10 @@ const now = () => { if (!st) return 0; const a = ac, lat = (a.outputLatency || a
 async function startGame(){
   audio(); show('load'); $('ldT').textContent = '曲を読みこんでいます…'; $('ldS').textContent = SONGS[song - 1][1];
   try { const buf = await loadSong(song); $('ldT').textContent = '譜面を作っています…'; await new Promise(r => setTimeout(r, 30));
-    const chart = makeChart(buf, DIFF[diff]); play(buf, chart); }
+    let chart = null;
+    if (VOX[song]) { try { const j = await (await fetch('rhythm/song' + song + '.json')).json(); chart = {bpm: Math.round(j.bpm), notes: j.notes[DIFF[diff].k].map(([t, l]) => ({t, l}))}; } catch (_) { chart = null; } }
+    if (!chart) chart = makeChart(buf, DIFF[diff]);
+    play(buf, chart); }
   catch (e) { alert(e.message || '読みこめませんでした'); show('menu'); }
 }
 function play(buf, chart){
