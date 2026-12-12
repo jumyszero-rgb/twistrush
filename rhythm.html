@@ -47,6 +47,7 @@
   <p class="sub">上から降りてくるバーが、線に重なったらタップ！（試作）</p>
   <div class="box"><h2>曲をえらぶ</h2><div class="songs" id="songs"></div></div>
   <div class="box"><h2>むずかしさ</h2><div class="row" id="diff"></div>
+    <div class="set"><b>見え方</b></div><div class="row" id="viewR" style="margin-bottom:6px"></div>
     <div class="set"><b>落ちる速さ</b><span class="row"><button class="sm" data-sp="-1">−</button><span class="v" id="spV"></span><button class="sm" data-sp="1">＋</button></span></div>
     <div class="set"><b>タイミング調整</b><span class="row"><button class="sm" data-of="-1">−</button><span class="v" id="ofV"></span><button class="sm" data-of="1">＋</button></span></div>
     <button class="opt" id="calBtn" style="width:100%">タップのずれを自動で測る</button>
@@ -78,16 +79,18 @@ const DIFF = [{k: 'easy', n: 'かんたん', grid: 1, keep: .55, dbl: 0}, {k: 'n
 const JUD = [['PERFECT', .045, 1, '#ffe27a'], ['GREAT', .09, .7, '#7be0ff'], ['GOOD', .135, .3, '#9cff8a']];
 const LANE_C = ['#ff5d8f', '#ffb13d', '#4fd6ff', '#a77bff'];
 const ls = {get(k, d){ try { const v = localStorage.getItem('twistrush.rhy.' + k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } }, set(k, v){ try { localStorage.setItem('twistrush.rhy.' + k, JSON.stringify(v)); } catch (_) {} }};
-let song = ls.get('song', 1), diff = ls.get('diff', 1), speed = ls.get('speed', 5), offset = ls.get('offset', 0);
+let view = ls.get('view', '3d'), song = ls.get('song', 1), diff = ls.get('diff', 1), speed = ls.get('speed', 5), offset = ls.get('offset', 0);
 
 // ---- メニュー
 function drawMenu(){
   $('songs').innerHTML = SONGS.map(([i, n]) => { const b = ls.get('best.' + i + '.' + DIFF[diff].k, null);
     return '<button class="song' + (i === song ? ' on' : '') + '" data-s="' + i + '"><span>' + n + (VOX[i] ? '<br><small style="color:#ffe27a">♪ 歌に合わせる</small>' : '') + '</span><small>' + (b ? 'ベスト ' + b.r + '　' + b.s.toLocaleString() : 'まだ') + '</small></button>'; }).join('');
   $('diff').innerHTML = DIFF.map((d, i) => '<button class="opt' + (i === diff ? ' on' : '') + '" data-d="' + i + '">' + d.n + '</button>').join('');
+  $('viewR').innerHTML = [['3d', '3D（手前にくる）'], ['2d', '2D（上から落ちる）']].map(([k, n]) => '<button class="opt' + (view === k ? ' on' : '') + '" data-vw="' + k + '">' + n + '</button>').join('');
   $('spV').textContent = speed; $('ofV').textContent = (offset > 0 ? '+' : '') + offset + 'ms';
 }
-$('menu').addEventListener('click', e => { const s = e.target.closest('[data-s]'), d = e.target.closest('[data-d]'), sp = e.target.closest('[data-sp]'), of = e.target.closest('[data-of]');
+$('menu').addEventListener('click', e => { const vw = e.target.closest('[data-vw]'); if (vw) { view = vw.dataset.vw; ls.set('view', view); click(); drawMenu(); return; }
+  const s = e.target.closest('[data-s]'), d = e.target.closest('[data-d]'), sp = e.target.closest('[data-sp]'), of = e.target.closest('[data-of]');
   if (s) { song = +s.dataset.s; ls.set('song', song); click(); }
   if (d) { diff = +d.dataset.d; ls.set('diff', diff); click(); }
   if (sp) { speed = Math.max(1, Math.min(10, speed + +sp.dataset.sp)); ls.set('speed', speed); click(); }
@@ -160,7 +163,31 @@ function play(buf, chart){
   src.onended = () => { if (st && !st.paused && st.src === src) finish(); };
   requestAnimationFrame(loop);
 }
-function geom(){ const lw = Math.min(W * .9, 440) / 4, x0 = (W - lw * 4) / 2, hy = H * .82; return {lw, x0, hy}; }
+function geom(){ if (view === '3d') { const lw = Math.min(W * .96, 560) / 4; return {lw, x0: (W - lw * 4) / 2, hy: H * .84}; } const lw = Math.min(W * .9, 440) / 4, x0 = (W - lw * 4) / 2, hy = H * .82; return {lw, x0, hy}; }
+// 2026-12-12 本人「ビジュアルを変えることはできる？今は落ちてくるけど、3Dにしておくから手前にくるとか」
+//   → 3D：道が奥にのびていて、バーが奥から手前にくる（遠いほど小さく）。z＝0 が判定の線、z＝1 が一番奥
+const P3K = 5.5;
+function p3(X, z){ const {lw, hy} = geom(), hz = H * .1, sc = 1 / (1 + P3K * z); return [W / 2 + X * lw * sc, hz + (hy - hz) * sc, sc]; }
+function quad3(x0, x1, z0, z1){ const a = p3(x0, z0), b = p3(x1, z0), c = p3(x1, z1), d = p3(x0, z1); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); }
+function draw3D(t, vis){
+  const {lw, hy} = geom(), zf = 1.15;
+  // 道
+  quad3(-2.1, 2.1, -.06, zf); const gr = g.createLinearGradient(0, p3(0, zf)[1], 0, hy); gr.addColorStop(0, 'rgba(10,4,24,.2)'); gr.addColorStop(1, 'rgba(20,8,48,.85)'); g.fillStyle = gr; g.fill();
+  for (let l = 0; l < 4; l++) { if (st.lanefx[l] > 0) { quad3(l - 2, l - 1, 0, .45); const lg = g.createLinearGradient(0, hy, 0, p3(0, .45)[1]); lg.addColorStop(0, LANE_C[l] + 'cc'); lg.addColorStop(1, LANE_C[l] + '00'); g.fillStyle = lg; g.globalAlpha = st.lanefx[l]; g.fill(); g.globalAlpha = 1; st.lanefx[l] = Math.max(0, st.lanefx[l] - .08); } }
+  // 拍の線（手前に流れてくる）
+  if (st.chart.bpm) { const per = 60 / st.chart.bpm; for (let k = Math.ceil(t / per); k * per - t < vis * zf; k++) { const z = (k * per - t) / vis; if (z < 0) continue; const a = p3(-2, z), b = p3(2, z); g.strokeStyle = 'rgba(255,255,255,' + (k % 4 ? .1 : .25) * (1 - z / zf) + ')'; g.lineWidth = 1 + (k % 4 ? 0 : 1); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } }
+  // レーンの線・道のふち
+  for (let l = 0; l <= 4; l++) { const a = p3(l - 2, -.06), b = p3(l - 2, zf); g.strokeStyle = l % 4 ? 'rgba(255,255,255,.18)' : 'rgba(255,93,214,.8)'; g.lineWidth = l % 4 ? 1 : 3; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+  // 判定の線
+  { const a = p3(-2, 0), b = p3(2, 0); g.strokeStyle = '#fff'; g.lineWidth = 5; g.shadowColor = '#ff5dd6'; g.shadowBlur = 18; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.shadowBlur = 0; }
+  for (let l = 0; l < 4; l++) { g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(W / 2 + (l - 2) * lw + 4, hy + 10, lw - 8, H - hy - 20); g.fillStyle = LANE_C[l]; g.globalAlpha = .7; g.fillRect(W / 2 + (l - 2) * lw + lw * .3, hy + 18, lw * .4, 6); g.globalAlpha = 1; }
+  // バー（奥から描く）
+  while (st.idx < st.notes.length && st.notes[st.idx].hit) st.idx++;
+  const vs = []; for (let i = st.idx; i < st.notes.length; i++) { const n = st.notes[i], dt = n.t - t; if (dt > vis * zf) break; if (n.hit) continue; if (dt < -JUD[2][1]) { miss(n); continue; } vs.push(n); }
+  for (let i = vs.length - 1; i >= 0; i--) { const n = vs[i], z = (n.t - t) / vis, dz = lw * .28 * (1 + P3K * Math.max(0, z)) / ((hy - H * .1) * P3K), x0 = n.l - 2 + .07, x1 = n.l - 1 - .07, fade = z > 1 ? Math.max(0, (zf - z) / (zf - 1)) : 1;
+    g.globalAlpha = fade; quad3(x0, x1, z - dz / 2, z + dz / 2); g.fillStyle = LANE_C[n.l]; g.fill(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.85)'; g.stroke();
+    quad3(x0 + .12, x1 - .12, z, z + dz * .3); g.fillStyle = 'rgba(255,255,255,.7)'; g.fill(); g.globalAlpha = 1; }
+}
 function hitLane(l){ if (!st || st.paused) return; const t = now(); st.lanefx[l] = 1;
   let bi = -1, bd = 9; for (let i = st.idx; i < st.notes.length; i++) { const n = st.notes[i]; if (n.t - t > .2) break; if (n.hit || n.l !== l) continue; const dd = Math.abs(n.t - t); if (dd < bd) { bd = dd; bi = i; } }
   if (bi < 0 || bd > JUD[2][1]) return; const n = st.notes[bi], j = JUD.findIndex(x => bd <= x[1]); n.hit = 1; st.cnt[j]++; st.combo++; st.maxc = Math.max(st.maxc, st.combo); st.score += JUD[j][2];
@@ -170,6 +197,7 @@ function miss(n){ n.hit = 2; st.cnt[3]++; st.combo = 0; st.jud = {j: 3, t: perfo
 function loop(){
   if (!st) return; const t = now(); const {lw, x0, hy} = geom(), vis = 2.2 - speed * .18;   // 速さ1＝2.0秒で落ちる・10＝0.4秒
   g.clearRect(0, 0, W, H);
+  if (view === '3d') draw3D(t, vis); else {
   // レーン
   for (let l = 0; l < 4; l++) { const x = x0 + lw * l; g.fillStyle = 'rgba(10,4,24,.55)'; g.fillRect(x, 0, lw, H); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x, 0, 1, H);
     if (st.lanefx[l] > 0) { const gr = g.createLinearGradient(0, hy, 0, hy - H * .4); gr.addColorStop(0, LANE_C[l] + 'aa'); gr.addColorStop(1, LANE_C[l] + '00'); g.fillStyle = gr; g.globalAlpha = st.lanefx[l]; g.fillRect(x, hy - H * .4, lw, H * .4); g.globalAlpha = 1; st.lanefx[l] = Math.max(0, st.lanefx[l] - .08); } }
@@ -183,6 +211,7 @@ function loop(){
     if (dt < -JUD[2][1]) { miss(n); continue; }
     const y = hy - (dt / vis) * hy, x = x0 + lw * n.l + 5, w = lw - 10, h = Math.max(14, lw * .26);
     g.fillStyle = LANE_C[n.l]; rr(x, y - h / 2, w, h, 8); g.fill(); g.fillStyle = 'rgba(255,255,255,.75)'; rr(x + 6, y - h / 2 + 3, w - 12, h * .32, 4); g.fill(); }
+  }
   // 火花
   st.fx = st.fx.filter(p => (p.life -= .035) > 0); st.fx.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .25; g.globalAlpha = p.life; g.fillStyle = p.c; g.fillRect(p.x - 3, p.y - 3, 6, 6); }); g.globalAlpha = 1;
   // 判定とコンボ
