@@ -7,7 +7,7 @@
 (function(){ var L = ''; try { L = localStorage.getItem('twistrush.lang') || ''; } catch (e) {}
   if (L !== 'ja' && L !== 'en') L = /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en';
   window.TR_LANG = L; if (L === 'ja') return;
-  document.documentElement.lang = 'en'; var V = 'h26';
+  document.documentElement.lang = 'en'; var V = 'h27';
   document.write('<script src="lang/en.js?v=' + V + '"><\/script><script src="lang/tr.js?v=' + V + '"><\/script>'); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -533,7 +533,7 @@ html:not(.is-staging) #stgTools{display:none;}
   .excnd{list-style:none;margin:6px 0;padding:0;font-size:12.5px;} .excnd li{padding:2px 0;} .excnd li.ok{color:#7ff0a8;} .excnd li.ng{color:#ff9db0;}
   .exrw{font-size:11px;opacity:1;margin-bottom:6px;} .exnote{font-size:12px;color:#fff;margin-top:4px;}
   .exteam{display:flex;gap:5px;margin:6px 0;} .exteam button{flex:1;font-size:11.5px;padding:5px 0;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;line-height:1.15;}
-  .exteam button.on{background:#7ee8ff;color:#152;font-weight:900;} .exteam button.busy small{display:block;font-size:10px;color:#ffb0c0;}
+  .exteam button.on{background:#7ee8ff;color:#152;font-weight:900;} .exteam button.busy small{display:block;font-size:10px;color:#ffb0c0;} .exteam.many{flex-wrap:wrap;} .exteam.many button{flex:0 0 calc(20% - 4px);}
   .exmini{display:flex;gap:4px;margin:4px 0;} .exmini .cface{position:relative;inset:auto;flex:0 0 40px;width:40px;height:40px;border-radius:8px;overflow:hidden;display:block;background:rgba(255,255,255,.1);}
   .exgo{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;} .exgo button,.exget{padding:7px 18px;border-radius:10px;border:0;background:linear-gradient(135deg,#ffd24a,#ff8a3d);color:#3a1a00;font-weight:900;font-size:14px;}
   .exgo button[disabled]{opacity:.4;} .exact{display:flex;align-items:center;justify-content:space-between;gap:8px;} .exleft{font-size:11px;text-align:right;} .exleft b{font-size:15px;}
@@ -1709,6 +1709,7 @@ html:not(.is-staging) #stgTools{display:none;}
   .lbmark{position:absolute;top:18px;right:2px;font-size:10px;font-weight:900;color:#3a2210;background:linear-gradient(90deg,#ffe066,#ffb03d);border-radius:5px;padding:0 3px;box-shadow:0 0 6px rgba(255,200,80,.9);}
   .ttabs{display:flex;gap:4px;margin-top:6px;} .ttabs button{flex:1;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;font-weight:800;font-size:11px;padding:5px 0;}
   .ttabs button.on{background:#ffd24a;color:#3a2210;border-color:#ffd24a;}
+  .ttabs.many{flex-wrap:wrap;} .ttabs.many button{flex:0 0 calc(20% - 4px);} .ttabs .tadd{flex:0 0 34px !important;background:rgba(255,210,74,.18);color:#ffd24a;font-size:16px;border-style:dashed;}
 .ttabs button small{display:block;font-size:10px;line-height:1;margin-top:1px;} .tnow{color:#ffd24a;}
   .teamsec{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:8px 10px;}
   .thint{font-size:11px;margin:6px 0 0;} .thint button{border:none;border-radius:6px;background:#ccc;font-weight:800;font-size:11px;padding:2px 8px;}
@@ -8679,7 +8680,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   // 月間ランキングのごほうび：先月の順位でアイテムがもらえる（起動したとき・登録したときに確認）
   const RW_MODE = {sixty: '60秒アタック', rank: 'エンドレス', ta: 'タイムアタック（前の記録）', sv: 'サバイバル'};
-  const TICKET_LABEL = {gticket: 'ガチャチケット', gticket_hi: 'SR以上確定チケット', aticket: 'スキップチケット', stampot: 'スタミナポット', exticket: '遠征すぐ帰る券', twtime: '建築時短券（1時間）', twslot: '建築許可証（工事枠+1）', exnow: '遠征すぐ帰還券', twnow: '工事すぐ完成券', stamfull: 'スタミナ全回復チケット', igticket: 'アイテムガチャ券'};
+  const TICKET_LABEL = {tmslot: 'チーム枠チケット', gticket: 'ガチャチケット', gticket_hi: 'SR以上確定チケット', aticket: 'スキップチケット', stampot: 'スタミナポット', exticket: '遠征すぐ帰る券', twtime: '建築時短券（1時間）', twslot: '建築許可証（工事枠+1）', exnow: '遠征すぐ帰還券', twnow: '工事すぐ完成券', stamfull: 'スタミナ全回復チケット', igticket: 'アイテムガチャ券'};
   // スタミナポットの絵（まだ画像がないので図で描く：黄色い薬びんに⚡）
   const STAMPOT_IMG = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff59a"/><stop offset="1" stop-color="#ffb21e"/></linearGradient></defs>' +
     '<rect x="25" y="6" width="14" height="9" rx="3" fill="#b8742a"/><path d="M27 15h10v8l11 14c4 6 0 21-16 21S12 43 16 37l11-14z" fill="url(#g)" stroke="#8a4b00" stroke-width="3"/>' +
@@ -8967,7 +8968,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.703';
+  const APP_VER = '0.9.704';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -9782,19 +9783,22 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const POT_G = ['N', 'R', 'D1', 'D2', 'D3'];
   const DP_ADD = {D1: 1, D2: 5, D3: 10};
   const isDiaPot = g => g in DP_ADD;
-  const XP_POT = {N: 1000, R: 5000};                 // 1個で入る経験値
+  // 2026-12-14 本人「牧場のミルクを商店で経験値アイテムに（ホットミルク・牛乳プリン・特濃ミルク）」→ 経験値ポットと同じ使い方（M1〜M3）
+  const XP_POT = {N: 1000, R: 5000, M1: 2000, M2: 6000, M3: 20000};                 // 1個で入る経験値
+  const MILK_NM = {M1: 'ホットミルク', M2: '牛乳プリン', M3: '特濃ミルク'};
+  const MILK_RC = [['M1', 5, 200, 1], ['M2', 15, 800, 3], ['M3', 40, 3000, 5]];   // [品, ミルク, 街コイン, 商店Lv]
   const isXpPot = g => g in XP_POT;
   const LB_POT_G = POT_G.filter(g => !isXpPot(g));
-  const POT_COL = {N: '#8ee66b', R: '#2fc46a', NL: '#9aa7b8', RL: '#4fa3ff', SR: '#b77bff', MR: '#ffc83d', LR: '#ff5fd0', D1: '#5fd3ff', D2: '#b77bff', D3: '#ff5fd0'};
+  const POT_COL = {M1: '#f4e6c8', M2: '#ffd98a', M3: '#fff6e8', N: '#8ee66b', R: '#2fc46a', NL: '#9aa7b8', RL: '#4fa3ff', SR: '#b77bff', MR: '#ffc83d', LR: '#ff5fd0', D1: '#5fd3ff', D2: '#b77bff', D3: '#ff5fd0'};
   const potKey = g => 'pot_' + g;
-  const potName = g => isXpPot(g) ? '経験値ポット（' + (g === 'N' ? '小' : '大') + '）' : isDiaPot(g) ? '◆ポット' + g.slice(1) : '限界突破ポット（' + g.replace(/L$/, '') + '）';
+  const potName = g => MILK_NM[g] ? MILK_NM[g] : isXpPot(g) ? '経験値ポット（' + (g === 'N' ? '小' : '大') + '）' : isDiaPot(g) ? '◆ポット' + g.slice(1) : '限界突破ポット（' + g.replace(/L$/, '') + '）';
   const lbPotG = g => isXpPot(g) ? g + 'L' : g;      // キャラのグレード → 限界突破ポットのグレード
   const potImg = g => { const c = POT_COL[g];
     return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><radialGradient id="a" cx=".4" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="' + c + '"/><stop offset="1" stop-color="#222"/></radialGradient></defs>' +
       '<circle cx="32" cy="34" r="30" fill="' + c + '" opacity=".25"/><rect x="24" y="8" width="16" height="8" rx="3" fill="#8a5a2b"/><path d="M22 16h20l-2 6c9 4 14 11 14 19 0 11-10 17-22 17S10 52 10 41c0-8 5-15 14-19z" fill="url(#a)" stroke="#fff" stroke-width="2"/>' +
       (isXpPot(g) ? '<text x="32" y="44" font-size="13" font-weight="900" text-anchor="middle" fill="#fff" stroke="#145a2a" stroke-width="2.5" paint-order="stroke" font-family="sans-serif">EXP</text>'
         : '<path d="M32 30l3 7 7 .6-5.4 4.6 1.7 7-6.3-3.8-6.3 3.8 1.7-7L22 37.6l7-.6z" fill="#fff"/>') +
-      '<text x="32" y="62" font-size="11" font-weight="900" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="2" paint-order="stroke" font-family="sans-serif">' + (g === 'N' ? 'S' : g === 'R' ? 'L' : isDiaPot(g) ? '◆+' + DP_ADD[g] : g.replace(/L$/, '')) + '</text></svg>'); };
+      '<text x="32" y="62" font-size="11" font-weight="900" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="2" paint-order="stroke" font-family="sans-serif">' + (MILK_NM[g] ? ['', 'ミルク', 'プリン', '特濃'][+g[1]] : g === 'N' ? 'S' : g === 'R' ? 'L' : isDiaPot(g) ? '◆+' + DP_ADD[g] : g.replace(/L$/, '')) + '</text></svg>'); };
   const potNeed = u => { const t = tierOf(u.id); return t >= 3 ? 3 : t === 2 ? 2 : 1; };
   const LOAD_MAX = 2;          // 持っていけるアイテムの種類
   const CONT_MAX = 3;          // ストーリーのコンティニュー（1ステージ）
@@ -11295,14 +11299,17 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const unitStats = u => { if (u.rs) return u.rs.slice(); const ci0 = ciOf(u), b1 = statsOf(ci0, 1, evoOf(u)), gg = GRADE_GROW[(CHAR_STAT[u.id] || {}).grade] || 1, dm = 1 + diaPct(u) / 100;
     const b = statsOf(ci0, u.lv, evoOf(u)).map((v, k) => Math.round((b1[k] + (v - b1[k]) * gg) * dm) + ((u.tr && u.tr[k]) | 0)); /* 試練場の＋（2026-11-26） */ try { const w = gearBonus(u), pc = eqPctOf(eqItemsOf(u), u); return b.map((v, k) => Math.round((v + w[k]) * (1 + pc[k] / 100))); } catch(_) { return b; } };
   // ---- チーム（1人目がメイン）。4つまで保存して切りかえられる ----
+  // 2026-12-14 本人「チーム数を4〜10まで追加できるように。ゴールドまたはチケット（アイテムゴールドガチャ）」
+  const TEAM_BASE = 4, TEAM_MAX = 10, TEAM_GOLD = [500, 1000, 1500, 2000, 3000, 5000], teamN = () => Math.min(TEAM_MAX, TEAM_BASE + (+load('teamplus', '0') || 0)), teamIdx = () => [...Array(teams.length).keys()];
   let teams = loadJ('teams', null), teamNo = +load('teamno', '0') || 0;
-  if (!Array.isArray(teams) || teams.length !== 4) teams = [0, 1, 2, 3].map(() => [null, null, null, null]);   // 最初は空。自分で選んで入れる
+  if (!Array.isArray(teams) || teams.length < 4) teams = [0, 1, 2, 3].map(() => [null, null, null, null]);   // 最初は空。自分で選んで入れる
+  while (teams.length < teamN()) teams.push([null, null, null, null]); if (teamNo >= teams.length) teamNo = 0;
   function fixTeam(){
     storyUnits();
     teams = teams.map(t => { const seen = new Set(); return t.slice(0, 4).map(uid => (uid && unitOf(uid) && !seen.has(uid) && seen.add(uid)) ? uid : null); });
     // 2026-11-20 本人：同じキャラは1つのチームにだけ（遠征で困るため）。前のデータで重なっていたら、遠征中のチーム→チーム1→2…の順に残す
     { let busy; try { busy = exBusyUids(); } catch(_) { busy = new Set(); } const all = new Set();
-      const order = [0, 1, 2, 3].sort((a, b) => ((teams[b] || []).some(u => u && busy.has(u)) - (teams[a] || []).some(u => u && busy.has(u))) || a - b);
+      const order = teamIdx().sort((a, b) => ((teams[b] || []).some(u => u && busy.has(u)) - (teams[a] || []).some(u => u && busy.has(u))) || a - b);
       order.forEach(i => { teams[i] = (teams[i] || []).map(uid => uid && !all.has(uid) ? (all.add(uid), uid) : null); }); }
     // 勝手に入れたり並べかえたりはしない（いなくなったキャラを外すだけ）。メインに入れられるかは putUnit で確かめる
     teams.forEach(t => { while (t.length < 4) t.push(null); });
@@ -11315,7 +11322,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const teamNeedMsg = () => { const n = curTeam().filter(Boolean).length; if (n >= 4 && curTeam()[0] && exTeamBusy(teamNo)) return 'このチームのキャラは遠征中です。別のチームを選んでください'; return !curTeam()[0] ? 'チームのメイン（①）がいません。4人そろえてください' : 'チームが ' + n + '人です。4人そろえてください'; };
   // サブが使う技（'sp'＝必殺技／'ougi'＝奥義）。メインは両方使うので [0] は使わない
   let teamSk = loadJ('teamsk', null);
-  if (!Array.isArray(teamSk) || teamSk.length !== 4) teamSk = [0, 1, 2, 3].map(() => ['both', 'sp', 'sp', 'sp']);
+  if (!Array.isArray(teamSk) || teamSk.length < 4) teamSk = [0, 1, 2, 3].map(() => ['both', 'sp', 'sp', 'sp']);
+  while (teamSk.length < teams.length) teamSk.push(['both', 'sp', 'sp', 'sp']);
   function setSubSkill(k, kind){ teamSk[teamNo][k] = kind; save('teamsk', JSON.stringify(teamSk)); }
   const teamMembers = () => { fixTeam(); return curTeam().map(unitOf).filter(Boolean); };
   // ペット枠（2026-11-28 本人「ペットは街のステータスだけでなく、ストーリーのステータスにも効くようにする。チーム枠にペットを新しく増設」）
@@ -11991,7 +11999,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
    ['mat_stone', 'きれいな石（旧）'], ['mat_pearl', '深海の真珠（旧）'], ['mat_crystal', '雷晶石（旧）'], ['mat_orb', '精霊の宝玉（旧）'], ['mat_rainbow', '虹の結晶（旧）'],
    ['mat_feather', '怪鳥の羽（旧）'], ['mat_fire', '火炎石（旧）'], ['mat_herb', '霊草（旧）'], ['mat_wood', '古木の枝（旧）'], ['mat_bone', '悪霊の骨（旧）']].forEach(([k, n]) => EX_MAT[k] = [n, '📦', '', 0]);
   // 街の素材（2026-11-28 本人「街を建てる素材は木材とか金属とか簡単な括りで良いけど5グレード」「木材や皮・魔物素材・肉はグレードに合わせて加工すると素材になる」）
-  const TRAW = {wood: ['木材', '🪵'], stone: ['石材', '🪨'], metal: ['金属', '⛓'], hide: ['皮', '🧣'], beast: ['魔物素材', '🦴'], meat: ['肉', '🍖'], rice: ['米', '🍚']};   // 米：農場（2026-12-06）
+  const TRAW = {wood: ['木材', '🪵'], stone: ['石材', '🪨'], metal: ['金属', '⛓'], hide: ['皮', '🧣'], beast: ['魔物素材', '🦴'], meat: ['肉', '🍖'], rice: ['米', '🍚'], milk: ['ミルク', '🥛'], uranium: ['ウラン鉱石', '☢️']};   // 米：農場（2026-12-06）
   Object.keys(TRAW).forEach(f => [1, 2, 3, 4, 5].forEach(g => EX_MAT['r_' + f + '_' + g] = [TRAW[f][0] + (g > 1 ? '（旧G' + g + '）' : ''), TRAW[f][1], 'r', 0]));
   // 2026-12-06 本人「街素材のグレードは必要？使う先の個数で調整すれば良い」→ 街素材はグレードなし（キーは r_○○_1 だけ使う）。
   //   前のグレードの素材は、錬成で同じだけ作れる個数に置きかえる（G2×2.33・G3×2.83・G4×3.33・G5×4.75。肉は1個＝1個）
@@ -12185,8 +12193,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const exSave = () => save('expd', JSON.stringify(exData));
   const EX_OPEN_LV = 10;
   // 課金（2026-11-14・テスト用の値段）：遠征枠+1（ゴールドで一度だけ）／遠征の即帰還（のこり1時間ごとに30ゴールド・最低30）
-  const EX_SLOT_GOLD = 1500, EX_RUSH_GOLD_H = 30;
-  const exSlotPlus = () => load('expd_slot', '0') === '1' ? 1 : 0;
+  // 2026-12-14 本人「遠征は9枠にしようか」→ ユーザーLVの4枠＋ゴールドで5枠まで（1,500・2,000・3,000・4,000・5,000）
+  const EX_SLOT_GOLDS = [1500, 2000, 3000, 4000, 5000], EX_SLOT_PMAX = EX_SLOT_GOLDS.length, EX_RUSH_GOLD_H = 30;
+  const exSlotPlus = () => Math.min(EX_SLOT_PMAX, +load('expd_slot', '0') || 0), EX_SLOT_GOLD_NOW = () => EX_SLOT_GOLDS[exSlotPlus()];
   const exSlots = () => { const L = userLv(); return !featOk('expd') ? 0 : (L < 20 ? 1 : L < 30 ? 2 : L < 40 ? 3 : 4) + exSlotPlus(); };
   const exRushCost = a => Math.max(1, Math.ceil(exLeft(a) / 3600000)) * EX_RUSH_GOLD_H;
   const exBusyUids = () => new Set([].concat(...exData.active.map(a => a.uids)));
@@ -12219,7 +12228,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     fixTeam();
     const list = exToday(), dk = today(), done = exData.done[dk] || [], b = exBusyUids();
     let h = (exLastMsg ? '<div class="exmsg">' + exLastMsg + '</div>' : '') + '<section><h3>遠征中 <small>（' + exNormN() + ' / ' + exSlots() + '枠' + (exInvN() ? '・招待 ' + exInvN() + ' / ' + IV_MAX : '') + '）</small></h3>' +
-      (!exSlotPlus() ? '<button class="exslot" data-slotbuy="1">＋ 遠征枠をずっと1つ増やす<small>ゴールド ' + EX_SLOT_GOLD.toLocaleString() + '（1回だけ）</small></button>' : '');
+      (exSlotPlus() < EX_SLOT_PMAX ? '<button class="exslot" data-slotbuy="1">＋ 遠征枠をずっと1つ増やす<small>ゴールド ' + EX_SLOT_GOLD_NOW().toLocaleString() + '（あと' + (EX_SLOT_PMAX - exSlotPlus()) + '回・LVの枠とあわせて最大9）</small></button>' : '');
     if (!exData.active.length) h += '<p class="sknote">いま遠征に出ているチームはありません。</p>';
     exData.active.forEach((a, i) => {
       const left = exLeft(a);
@@ -12240,7 +12249,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         (went ? '' : '<div class="exhrs">' + EX_HOURS.map(h => '<button data-exh="' + st.id + ':' + h + '" class="' + (h === exHOf(st) ? 'on' : '') + '">' + h + '時間</button>').join('') + '</div>') +
         (st.inv ? '<div class="exinvn">💌 招待券でだけ行ける遠征先（この強さの券 ' + own('ivt_' + st.g) + '枚。骨董品屋の「汚れて読めない招待券」を洗浄剤で洗うと、どれかの券になる）<br>経験値 +' + Math.round((st.xb - 1) * 100) + '%・アイテムが出る率と個数 ×' + st.db.toFixed(1) + '・ほかの遠征とは別に' + IV_MAX + 'チームまで（いま ' + exInvN() + '）</div>' : '') + '<div class="exrw">報酬：経験値 ひとり' + Math.round(EX_EXP[st.s] * st.boost * (st.xb || 1) * exTm(st, exHOf(st))).toLocaleString() + '・シルバー' + Math.round(((st.sv || EX_SILVER[st.s]) + ((st.bonus || []).find(x => x[0] === 'silver') || [0, 0])[1]) * st.boost * exTm(st, exHOf(st))) + '・' + EX_ITEMS[st.s].concat((st.bonus || []).filter(x => x[0] !== 'silver')).map(x => EX_ITEM_NAME(x[0]) + (x[2] < 1 ? '（ときどき）' : '')).join('・') + '<br>素材：' + (EX_MATS[st.id] || []).map(c => EX_MAT_CAT[c]).join('・') + '（ときどき・中身はランダム）・🔷強化石' + (ENH_DROP_B[st.s] ? '・✨祝福の強化石（まれ）' : '') + '</div>' +
         (went ? '<div class="exnote">今日はもう行きました</div>' :
-          '<div class="exteam">' + [0, 1, 2, 3].map(k => '<button data-ext="' + st.id + ':' + k + '" class="' + (k === t ? 'on' : '') + (exTeamBusy(k) ? ' busy' : '') + '">チーム' + (k + 1) + (exTeamBusy(k) ? '<small>遠征中</small>' : '') + '</button>').join('') + '</div>' +
+          '<div class="exteam' + (teams.length > 4 ? ' many' : '') + '">' + teamIdx().map(k => '<button data-ext="' + st.id + ':' + k + '" class="' + (k === t ? 'on' : '') + (exTeamBusy(k) ? ' busy' : '') + '">チーム' + (k + 1) + (exTeamBusy(k) ? '<small>遠征中</small>' : '') + '</button>').join('') + '</div>' +
           '<div class="exmini">' + m.map(u => '<span class="cface" data-ci="' + ciOf(u) + '"></span>').join('') + '<button class="exedit" data-exedit="' + t + '">👥 編成</button></div>' + (busy ? '' : '<button class="exrec" data-exrec="' + st.id + '">✨ この遠征のおすすめチームにする</button>') +
           (m.length < 4 ? '<div class="exnote">このチームは' + m.length + '人です。4人そろえてください</div>' : busy ? '<div class="exnote">このチームのキャラは遠征中です</div>' :
             '<div class="exgo"><span>達成率 <b style="color:' + exCol(j.rate) + ';font-size:16px">' + exPct(j.rate) + '</b>（条件 ' + j.ok + ' / ' + j.all + (j.pf < 1 ? '・戦力 ' + exPct(j.pf) : '') + '）<br><small>報酬 ×' + j.rate.toFixed(2).replace(/0$/, '') + '</small>' + exFoodChip(st) + '</span><button data-go="' + st.id + '"' + ((st.inv ? exInvN() >= IV_MAX || !own('ivt_' + st.g) : exNormN() >= exSlots()) ? ' disabled' : '') + '>' + (st.inv ? '💌 招待券で出発' : '出発') + '</button></div>')) +
@@ -12502,10 +12511,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (exLeft(a) <= 0) { toast('🎫 すぐ帰る券で帰ってきました'); exGet(i); } else { toast('🎫 4時間はやくなりました（のこり ' + exHM(exLeft(a)) + '）'); drawExpd(); }
   }
   async function exSlotBuy(){
-    if (exSlotPlus()) return;
-    payAsk('ゴールド ' + EX_SLOT_GOLD.toLocaleString() + ' で、遠征枠をずっと1つ増やしますか？', async () => {
-      if (!(await spendGold(EX_SLOT_GOLD, 'expd-slot'))) return;
-      save('expd_slot', '1'); refreshCoins(); exLastMsg = '<b>遠征枠が1つ増えました！</b>'; drawExpd();
+    if (exSlotPlus() >= EX_SLOT_PMAX) return; const c = EX_SLOT_GOLD_NOW();
+    payAsk('ゴールド ' + c.toLocaleString() + ' で、遠征枠をずっと1つ増やしますか？', async () => {
+      if (!(await spendGold(c, 'expd-slot'))) return;
+      save('expd_slot', String(exSlotPlus() + 1)); refreshCoins(); exLastMsg = '<b>遠征枠が1つ増えました！</b>'; drawExpd();
     });
   }
   setInterval(() => { drawExpdBadge(); if (!$('expd').classList.contains('hidden') && exData.active.length) drawExpd(); }, 30000);
@@ -13132,7 +13141,13 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     quarry: {n: '採石場', i: '⛏', apt: 'pow', d: '石材が取れる（Lvで取れる量が増える）', raw: 'stone'},
     iron:   {n: '製鉄所', i: '🔥', apt: 'tec', d: '金属が取れる（Lvで取れる量が増える）', raw: 'metal'},
     // 2026-11-25 本人「ハンター協会（魔物などの素材や食料、肉とか）・カジノ・ペットショップ（このゲーム専用キャラ）」
-    furnace: {n: '火力炉', i: '🔥', apt: 'tec', d: '木材を燃やして電気を作る（1Lvで電気8）。建物はLv1つにつき電気1を使う。電気が足りないと全部の建物の効率が下がる', power: 8},
+    furnace: {n: '火力炉', i: '🔥', apt: 'tec', d: '木材を燃やして電気を作る（1Lvで電気8・発電は中）。建物はLv1つにつき電気1を使う。電気が足りないと全部の建物の効率が下がる', power: 8},
+    // 2026-12-14 本人「発電系の施設は火力炉のみなので追加」：風力（小・素材なし・運営費）／ソーラー（昼20夜0・運営費）／星核炉（大・ウラン鉱石）
+    wind:   {n: '大型風力機', i: '🌬', apt: 'tec', d: '風で電気を作る（1Lvで電気4・発電は小）。素材はいらないが、運営費（1Lvにつき1時間 街コイン5）がかかる', power: 4, upkeep: 5},
+    solar:  {n: 'ソーラー発電所', i: '☀️', apt: 'tec', d: '昼（6〜18時）だけ太陽で電気を作る（1Lvで電気20・夜は0）。素材はいらないが、運営費（1Lvにつき1時間 街コイン10）がかかる', power: 20, upkeep: 10, day: true},
+    seikaku:{n: '星核炉', i: '⚛️', apt: 'tec', d: 'ウラン鉱石で大きな電気を作る（1Lvで電気20・発電は大）。1Lvにつき1日 ウラン鉱石1個を使う。ウラン鉱石は採石場で取れる', power: 20, fuel: 'uranium'},
+    // 2026-12-14 本人「牧場：肉とミルクの生産。食料にも換算。建てれるのはほかの建物の33%程度」→ 3軒まで。肉・ミルクはハンター協会の半分（Lv3で1時間に各1個ほど）
+    ranch:  {n: '牧場', i: '🐄', apt: 'pow', d: '肉とミルクが取れる（Lvで取れる量が増える）。住民の食べものにもなる（1Lvで1日12人分）。ミルクは商店で経験値アイテムに加工できる', raw: ['milk'], meat: 1, feed: 12, cap: 3},
     hunter: {one: 1, n: 'ハンター協会', i: '🏹', apt: 'pow', d: '皮・魔物素材と、肉が取れる（Lvで取れる量が増える）。依頼（収集・討伐）でスキルブックの破片がもらえる。Lvでオート・スキップの最大回数がふえる（10→15〜40回）', raw: ['hide', 'beast'], meat: 1.5},
     restaurant: {n: 'レストラン', i: '🍽', apt: 'biz', d: '肉料理を作る（ストーリーのスタミナが回復する）。もうけ（街コイン）も少し入る', silver: 25},
     casino: {n: 'カジノ', i: '🎰', apt: 'biz', d: '遊技場。シルバーをかけてスロットやハイ＆ローで遊べる（負けることもある）。1日にレベルの回数だけ無料のルーレット', one: true},
@@ -13146,12 +13161,12 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     antique:{n: '骨董品屋', i: '🏺', apt: 'biz', d: '闇市。破片は図書館の半分で復元できるが、成功率も半分（★2の本は破片10個・45%）。成功するとおまけ効果付きの本になる。最大Lv10', one: true},
     trial:  {n: '試練場', i: '⛩', apt: 'pol', d: 'キャラを試練に出す。経験値は少ないが、ステータスに＋がつくことがある（＋が大きいほど出にくい）。まれに技がふえる。試練中はチームに入れられない。Lvで枠がふえる（3〜6）。家Lv4から', train: 'trial', one: true, needHome: 4},
   };
-  const TB_ORDER = ['castle', 'furnace', 'house', 'farm', 'shop', 'tavern', 'lumber', 'quarry', 'iron', 'hunter', 'restaurant', 'casino', 'petshop', 'alchemy', 'dojo', 'trial', 'library', 'antique'];
+  const TB_ORDER = ['castle', 'furnace', 'wind', 'solar', 'seikaku', 'house', 'farm', 'ranch', 'shop', 'tavern', 'lumber', 'quarry', 'iron', 'hunter', 'restaurant', 'casino', 'petshop', 'alchemy', 'dojo', 'trial', 'library', 'antique'];
   //   道場：1人あたり 1時間に 25×Lv×(置いたキャラの向き) の経験値（Lv5でふつう1回の戦い1〜2回ぶん/時間）
   //   試練場：1人あたり 1時間に 0.05×Lv の「＋」（Lv1で20時間に1つ・Lv5で4時間に1つ）。＋は得意なステータスから順にふえる。1つのステータスは 4×Lv まで（Lv5で+20）
   const TR_XP = 25, TR_PT = 0.05, trCap = L => 4 * L;
   const TR_ORD = {hp: [0, 2, 1, 3], atk: [1, 3, 0, 2], def: [2, 0, 1, 3], spd: [3, 1, 0, 2]};   // 得意なステータスから（0体力・1攻撃・2防御・3スピード）
-  const TB_NOART = {}, bImg = k => TB_NOART[k] || k, bQ = k => k === 'furnace' ? '?v=2' : '';   // 火力炉：絵が届く前の「無いファイル」が端末やCDNに残っていることがあるので、名前を変えて読み直す   // 絵がとどくまで、ほかの建物の絵を使う（2026-12-06 火力炉の絵がとどいた）   // 採石場の絵がとどくまで製鉄所の絵（とどいたら TB_NOART から消す）
+  const TB_NOART = {wind: 'furnace', solar: 'furnace', seikaku: 'furnace', ranch: 'farm'}, bImg = k => TB_NOART[k] || k, bQ = k => k === 'furnace' ? '?v=2' : '';   // 火力炉：絵が届く前の「無いファイル」が端末やCDNに残っていることがあるので、名前を変えて読み直す   // 絵がとどくまで、ほかの建物の絵を使う（2026-12-06 火力炉の絵がとどいた）   // 採石場の絵がとどくまで製鉄所の絵（とどいたら TB_NOART から消す）
   const famsOf = b => [].concat(TB[b].mat || []);
   // 2026-11-28 本人「木材が一括り、金属も…ってなによ？実際の素材と照らし合わせて、生産できるようにするのが普通」
   //   → 建物ごとに「作る素材」をえらぶ（かしの木・鉄鉱石・獣の牙…）。えらべるのは建物のレベルで決まる段まで（Lv1〜2＝1段目、3〜4＝2段目、5＝3段目）
@@ -13226,13 +13241,13 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 2026-11-28 本人「建物のグレードがあがるのに素材のグレードが上がらないのはおかしい」：LvLにするには G(L-1) と G(L) の街の素材（木材・石材・金属）
   const TB_RAW = {home: ['wood', 'stone', 'metal'], castle: ['stone', 'metal', 'wood'], house: ['wood', 'stone'], farm: ['wood', 'stone'], shop: ['wood', 'stone'], tavern: ['wood', 'stone'],
     lumber: ['stone', 'metal'], quarry: ['wood', 'metal'], iron: ['stone', 'wood'], hunter: ['wood', 'metal'], restaurant: ['wood', 'stone'], casino: ['stone', 'metal', 'wood'], petshop: ['wood', 'stone'], alchemy: ['stone', 'metal'],
-    furnace: ['stone', 'metal'], dojo: ['wood', 'stone'], trial: ['stone', 'metal', 'wood'], library: ['wood', 'stone'], antique: ['wood', 'metal']};
+    furnace: ['stone', 'metal'], wind: ['metal', 'wood'], solar: ['metal', 'stone'], seikaku: ['stone', 'metal', 'wood'], ranch: ['wood', 'stone'], dojo: ['wood', 'stone'], trial: ['stone', 'metal', 'wood'], library: ['wood', 'stone'], antique: ['wood', 'metal']};
   // 同じ種類の生産の建物は2つまで（2026-11-29）。1つだけの建物（城・カジノなど）はそのまま
   const tIsProd = k => !!(TB[k] && (TB[k].raw || TB[k].meat)), tCount = k => town.p.filter(p => p && p.b === k).length;
   // 2026-12-06 本人「前に言ったよね？1つしか建てられないもの以外は上限をなくす」→ 生産の建物（伐採所・採石場・鉄鉱山など）の2つまでをやめる。土地があるだけ建てられる
   // 2026-12-13 本人「木材、石、金属は1章までは10個とか上限はあったほうが良い。20個も30個も建てられたら破綻する」→ 伐採所・採石場・製鉄所は種類ごとに第1章10軒まで（もう建っている分はそのまま）
-  const RAW_CAP_CH = 10, rawCap = k => TB[k] && TB[k].raw ? RAW_CAP_CH * 1 : Infinity;
-  const tDup = k => !!((TB[k].one && tCount(k) >= 1) || tCount(k) >= rawCap(k)), tDupTxt = k => TB[k].one ? '1つだけ' : '第1章は' + rawCap(k) + '軒まで';
+  const RAW_CAP_CH = 10, rawCap = k => !TB[k] ? Infinity : TB[k].cap ? TB[k].cap : TB[k].raw ? RAW_CAP_CH * 1 : Infinity;   // 牧場は3軒まで（2026-12-14）
+  const tDup = k => !!((TB[k].one && tCount(k) >= 1) || tCount(k) >= rawCap(k)), tDupTxt = k => TB[k].one ? '1つだけ' : TB[k].cap ? rawCap(k) + '軒まで' : '第1章は' + rawCap(k) + '軒まで';
   const tMatCost = (b, lv) => { const F = TB_RAW[b] || ['wood', 'stone'], k = b === 'home' ? 6 : 1,   /* 2026-12-06 本人OK：家は3倍（前は×2）。生産の建物を増やす人で家Lv5まで約3か月＝第1章クリアのころ */ r = (f, g) => 'r_' + f + '_' + g;
     if (lv <= 1) return [];   // 2026-11-28 本人「初期の時って木材とかないと思う。LV1はシルバーコインだけで良いのでは？」
     // 2026-11-29：合計 Lv2 約30／Lv3 約100／Lv4 約250／Lv5 約500（前は数個〜十数個）。前のグレード65%・そのLvのグレード35%
@@ -13400,7 +13415,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   //   → N・Rは「得意な建物」を1つ持ち、その建物が使う3つが [主, 副, 従]（ほかは低い）。得意な建物は、もとの得意ステータスに一番合う建物。SR以上はもとの得意3つ＋ほかの底上げ
   // 建物ごとに使う3つ（左ほど重い 50%・30%・20%）。2026-12-06 本人OK（火力炉は 技術・体力・腕力）
   const TB_STAT = {home: 'CID', castle: 'IKC', house: 'CKV', farm: 'VSD', shop: 'BKI', tavern: 'BCK', lumber: 'SVD', quarry: 'SDV', iron: 'TSD', hunter: 'VSA', restaurant: 'TBA',
-    casino: 'BKA', petshop: 'CAV', alchemy: 'ITA', dojo: 'SVA', library: 'ITK', antique: 'IBK', trial: 'DVI', furnace: 'TVS'};
+    casino: 'BKA', petshop: 'CAV', alchemy: 'ITA', dojo: 'SVA', library: 'ITK', antique: 'IBK', trial: 'DVI', furnace: 'TVS', wind: 'TVS', solar: 'TIS', seikaku: 'TID', ranch: 'VSC'};
   // N・Rの得意な建物：もとの得意ステータスに合う順に決める。1つの建物に集まりすぎないよう、1建物あたり（N・Rの数÷建物の数）まで
   let TS_SPEC = null;
   const tsSpecOf = id => { if (!TS_SPEC) { TS_SPEC = {}; const w = [.5, .3, .2], bs = Object.keys(TB_STAT), ids = Object.keys(CHAR_STAT).filter(i => /^(N|R)$/.test(CHAR_STAT[i].grade)), cap = Math.ceil(ids.length / bs.length), cnt = {}, pr = [];
@@ -13443,12 +13458,12 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   //   住める数＝自分の家20人＋民家。仕事＝商業・農業・生産の建物の働き口。食べもの＝自分の家20人分＋農場
   //   人口は「住める数・食べもの・仕事×1.2（少しの失業はOK）」のいちばん小さい数に向かって、1時間に差の25%ずつ近づく（ふえる／去る）
   //   建物は働く人がそろうほど生産が上がる（人手＝人口÷仕事、最大100%）
-  const JOBS = {castle: ['商業', 5], shop: ['商業', 6], tavern: ['商業', 5], casino: ['商業', 4], petshop: ['商業', 3], farm: ['農業', 8], furnace: ['生産', 4],
+  const JOBS = {castle: ['商業', 5], shop: ['商業', 6], tavern: ['商業', 5], casino: ['商業', 4], petshop: ['商業', 3], farm: ['農業', 8], ranch: ['農業', 6], furnace: ['生産', 4], wind: ['生産', 2], solar: ['生産', 2], seikaku: ['生産', 5],
     lumber: ['生産', 6], quarry: ['生産', 6], iron: ['生産', 6], hunter: ['生産', 6], alchemy: ['生産', 4]};
   const tLive = () => town.p.filter(x => x && lvNow(x) >= 1);
   function townStat(){ let home = 20, food = 20, jobs = 0; const jc = {商業: 0, 農業: 0, 生産: 0};
     tLive().forEach(x => { const L = lvNow(x), b = TB[x.b], m = crewMul(x);
-      if (b.pop) home += b.pop * L * m; if (b.food) food += b.food * L * m;
+      if (b.pop) home += b.pop * L * m; if (b.food) food += b.food * L * m; if (b.feed) food += b.feed * L * m;
       const j = JOBS[x.b]; if (j) { jobs += j[1] * L; jc[j[0]] += j[1] * L; } });
     const pb = 1 + petBonus('pop'); home = Math.round(home * pb); food = Math.round(food * pb);
     // 2026-12-06 食料庫（肉）をやめて米に：農場の米（1日25人分×Lv）＋持っている米で食べられる人数（7日分で1人）。住民は毎日 米を食べる
@@ -13466,22 +13481,26 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // ===== 生活資源と電気（2026-12-06 本人OK）=====
   //   住民：1人1日 米1・肉0.2・魔物素材0.1（魔除け）。建物：Lv1つにつき 電気1・石材0.5（修繕）・金属0.3（道具）。火力炉：電気1あたり木材0.72/日。
   //   家まわりの小さな分（建物Lv6まで・住民30人まで）は無料。足りないものの割合だけ全部の建物の効率が下がる（4割は動く）。数字は「育ちきった街で取れる量の 木材4割・石材3割・金属2割・魔物素材2割」から逆算
-  const ECO = {rice: 1, meat: .2, beast: .1, stone: .5, metal: .3, wood: .72, powerLv: 8, freeLv: 6, freePop: 30};
+  const ECO = {rice: 1, meat: .2, beast: .1, stone: .5, metal: .3, wood: .72, ur: .05, powerLv: 8, freeLv: 6, freePop: 30};   // ur：星核炉 電気1あたり1日0.05個（1Lv＝電気20で1日1個）
   let ecoCache = null;
   function townEco(){ const now = Date.now(); if (ecoCache && now - ecoCache.t < 1500) return ecoCache;
     const live = tLive(), pop = (() => { try { return Math.max(0, town.pop || 0); } catch (_) { return 0; } })();
-    const lvAll = live.filter(x => x.b !== 'furnace').reduce((a, x) => a + lvNow(x), 0), lvPay = Math.max(0, lvAll - ECO.freeLv), popPay = Math.max(0, pop - ECO.freePop);
-    const sup = live.filter(x => x.b === 'furnace').reduce((a, x) => a + ECO.powerLv * lvNow(x) * crewMul(x), 0) + ECO.freeLv;
-    const used = Math.min(sup, lvAll), fuel = Math.max(0, used - ECO.freeLv) * ECO.wood;
-    const cons = {rice: pop * ECO.rice, meat: popPay * ECO.meat, beast: popPay * ECO.beast, stone: lvPay * ECO.stone, metal: lvPay * ECO.metal, wood: fuel};
-    const prod = {}; live.forEach(x => { const r = perHour(x, true), fs = rawFams(x.b); if (r.raw) fs.forEach(f => prod[f] = (prod[f] || 0) + r.raw / fs.length * 24); if (r.meat) prod.meat = (prod.meat || 0) + r.meat * 24; if (r.rice) prod.rice = (prod.rice || 0) + r.rice * 24; });
+    const isPw = x => !!TB[x.b].power, lvAll = live.filter(x => !isPw(x)).reduce((a, x) => a + lvNow(x), 0), lvPay = Math.max(0, lvAll - ECO.freeLv), popPay = Math.max(0, pop - ECO.freePop);
+    // 2026-12-14 発電：風力・ソーラー（運営費）→ 星核炉（ウラン鉱石）→ 火力炉（木材）の順に使う。燃料は使った分だけ
+    const hr = new Date().getHours(), day = hr >= 6 && hr < 18, pw = {ws: 0, nu: 0, fu: 0}; let upk = 0;
+    live.filter(isPw).forEach(x => { const b = TB[x.b], L = lvNow(x), v = b.power * L * crewMul(x) * (b.day && !day ? 0 : 1); if (b.upkeep) upk += b.upkeep * L; pw[x.b === 'furnace' ? 'fu' : b.fuel ? 'nu' : 'ws'] += v; });
+    const sup = pw.ws + pw.nu + pw.fu + ECO.freeLv, need = Math.max(0, lvAll - ECO.freeLv);
+    const uWs = Math.min(pw.ws, need), uNu = Math.min(pw.nu, need - uWs), uFu = Math.min(pw.fu, need - uWs - uNu);
+    const used = Math.min(sup, lvAll), fuel = uFu * ECO.wood;
+    const cons = {rice: pop * ECO.rice, meat: popPay * ECO.meat, beast: popPay * ECO.beast, stone: lvPay * ECO.stone, metal: lvPay * ECO.metal, wood: fuel, uranium: uNu * ECO.ur};
+    const prod = {}; live.forEach(x => { const r = perHour(x, true), fs = rawFams(x.b); if (r.ur) prod.uranium = (prod.uranium || 0) + r.ur * 24; if (r.raw) fs.forEach(f => prod[f] = (prod[f] || 0) + r.raw / fs.length * 24); if (r.meat) prod.meat = (prod.meat || 0) + r.meat * 24; if (r.rice) prod.rice = (prod.rice || 0) + r.rice * 24; });
     const ok = f => cons[f] <= 0 ? 1 : Math.min(1, ((prod[f] || 0) + own(rawK(f))) / cons[f]);   // 1日分（取れる量＋持っている分）で足りるか
-    const rate = {wood: ok('wood'), stone: ok('stone'), metal: ok('metal'), beast: ok('beast'), meat: ok('meat'), rice: ok('rice')};
-    const power = lvAll ? Math.min(1, (ECO.freeLv + (sup - ECO.freeLv) * rate.wood) / lvAll) : 1;
+    const rate = {wood: ok('wood'), stone: ok('stone'), metal: ok('metal'), beast: ok('beast'), meat: ok('meat'), rice: ok('rice'), uranium: ok('uranium'), tc: upk > 0 ? Math.min(1, (tcN() + live.reduce((a, x) => a + perHour(x, true).silver * 24, 0)) / (upk * 24)) : 1};   // 運営費：1日の街コイン収入＋持っている分で払えるか
+    const power = lvAll ? Math.min(1, (ECO.freeLv + pw.ws * rate.tc + pw.nu * rate.uranium + pw.fu * rate.wood) / lvAll) : 1;
     const worst = Math.min(power, rate.stone, rate.metal, rate.beast, rate.meat);
     // 始まって7日間は効率を下げない（今遊んでいる人が火力炉を建てる時間。新しく始めた人も同じ）
     if (!town.ecoStart) { town.ecoStart = now; saveTown(); } const grace = Math.max(0, town.ecoStart + 7 * 864e5 - now), eff = grace ? 1 : Math.max(.4, worst);
-    ecoCache = {t: now, pop, lvAll, sup, used, cons, prod, rate, power, eff, worst, grace}; return ecoCache; }
+    ecoCache = {t: now, pop, lvAll, sup, used, cons, prod, rate, power, eff, worst, grace, pw, upk, day}; return ecoCache; }
   const ecoEff = () => { try { return townEco().eff; } catch (_) { return 1; } };
   function ecoHTML(){ const e = townEco(), pc = v => Math.round(v * 100) + '%', col = v => v >= 1 ? '#7be3a0' : v >= .7 ? '#ffd34d' : '#ff8f8f';
     const row = (f, why) => { const c = e.cons[f] || 0, pr = e.prod[f] || 0, o = own(rawK(f)), net = pr - c, d = net >= 0 ? '' : '（あと ' + (o > 0 ? Math.floor(o / -net) + '日分' : '0日') + '）';
@@ -13489,13 +13508,14 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       return '<div class="ecor"><div class="ecoh">' + icMat(rawK(f)) + '<b>' + TRAW[f][0] + '</b></div><p class="ecow">' + why + '</p><div class="econ"><span>入る <b>+' + Math.round(pr) + '</b></span><span>使う <b>−' + Math.round(c) + '</b></span>' +
         '<span>差 <b style="color:' + (net >= 0 ? '#7be3a0' : '#ff8f8f') + '">' + (net >= 0 ? '+' : '') + Math.round(net) + '</b>' + d + '</span><span>在庫 <b>' + o.toLocaleString() + '</b></span></div></div>'; };
     return '<div class="twsec eco"><h5>' + ic('chart') + ' 暮らしの資源（1日）</h5><p class="twd">住民と建物が毎日つかう分は、受け取るときに自動で引かれます。足りないものがあると、その割合だけ全部の建物の効率が下がります（4割は動く）</p>' +
-      '<div class="ecotop"><span>⚡ 電気 <b style="color:' + col(e.power) + '">' + Math.round(Math.min(e.sup, e.lvAll)) + ' / ' + e.lvAll + '</b>（火力炉 ' + Math.round(e.sup) + '）</span><span>建物の効率 <b style="color:' + col(e.eff) + '">' + pc(e.eff) + '</b></span></div>' +
-      (e.grace ? '<p class="twd ecogr">⏳ はじめの7日間は効率が下がりません（あと' + Math.ceil(e.grace / 864e5) + '日）。そのあとは ' + pc(Math.max(.4, e.worst)) + ' になります' + (e.power < 1 ? '。火力炉を建てて電気を足そう' : '') + '</p>' : '') +
+      '<div class="ecotop"><span>⚡ 電気 <b style="color:' + col(e.power) + '">' + Math.round(Math.min(e.sup, e.lvAll)) + ' / ' + e.lvAll + '</b>（' + [['風力・ソーラー', e.pw.ws], ['星核炉', e.pw.nu], ['火力炉', e.pw.fu]].filter(a => a[1] > 0).map(a => a[0] + ' ' + Math.round(a[1])).join('・') + (e.pw.ws + e.pw.nu + e.pw.fu > 0 ? '' : '発電所なし') + '）' + (e.upk ? '<br><small>運営費 1時間 街コイン' + e.upk.toLocaleString() + (e.day ? '' : '・夜はソーラーが止まる') + '</small>' : '') + '</span><span>建物の効率 <b style="color:' + col(e.eff) + '">' + pc(e.eff) + '</b></span></div>' +
+      (e.grace ? '<p class="twd ecogr">⏳ はじめの7日間は効率が下がりません（あと' + Math.ceil(e.grace / 864e5) + '日）。そのあとは ' + pc(Math.max(.4, e.worst)) + ' になります' + (e.power < 1 ? '。発電所（火力炉・風力・ソーラー・星核炉）を建てて電気を足そう' : '') + '</p>' : '') +
       '<div class="ecol">' +
-      row('rice', '住民の主食') + row('meat', '住民のおかず') + row('wood', '火力炉の燃料') + row('stone', '建物の修繕') + row('metal', '道具') + row('beast', '魔除け') + '</div></div>'; }
+      row('rice', '住民の主食') + row('meat', '住民のおかず') + row('wood', '火力炉の燃料') + (e.cons.uranium || e.prod.uranium || own(rawK('uranium')) ? row('uranium', '星核炉の燃料（採石場で取れる）') : '') + row('stone', '建物の修繕') + row('metal', '道具') + row('beast', '魔除け') + '</div></div>'; }
   // 2026-12-07 本人「運営キャラに時間で経験値」→ 置いているあいだ 1時間に 建物Lv×20（8時間まで）。向いているキャラほど多い（★5で×2）
   const CREW_XP = 20;   // 2026-12-07 本人「働いたら経験値は入るが、危険を冒して戦うわけではない（リアルな考え方）。Lv×20で。第2章から建物のLv上限も上げる」
   const crewXpMul = (u, b) => 1 + Math.min(100, aptOf(u, b)) / 100;
+  const UR_P = .05;   // 2026-12-14 採石場で、取れる石材の5%くらいウラン鉱石も取れる
   function perHour(x, base){                                 // 1時間あたり {silver, mat, meat}（base＝効率をかける前）
     const L = lvNow(x), b = TB[x.b], m = crewMul(x); if (L < 1 || (b.needCrew && !x.crew.some(unitOf))) return {silver: 0, mat: 0, meat: 0};
     let silver = 0; if (b.silver === 'tax') silver = townPop() * 0.6 * (1 + 0.25 * (L - 1)) * m * (1 + petBonus('luck')); else if (b.silver) silver = b.silver * L * m;
@@ -13507,7 +13527,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     // 2026-12-05 本人「ハンター協会が一つなので、魔物素材・肉が伸びなくなるのでこれまでの2倍に」→ ハンター協会だけ ×2
     const lf = RAW_B * (1 + .5 * (L - 1)) * (x.b === 'hunter' ? 2 : 1), rw = b.raw ? lf * m * pm * w * [].concat(b.raw).length : 0;
     const e = base ? 1 : ecoEff(), rice = b.food ? b.food * L * m * w / 24 : 0;   // 農場：1Lvで1日25人分の米
-    return {silver: silver * e, raw: rw * e, mat: rw * e, meat: b.meat ? lf * m * pm * w * e : 0, rice: rice * e, evo: b.evo ? b.evo * L * m * e : 0, evog: b.evo && L >= 5 ? b.evo * .25 * m * e : 0, xp: CREW_XP * L, tr: 0};
+    return {silver: silver * e, raw: rw * e, mat: rw * e, ur: x.b === 'quarry' ? rw * e * UR_P : 0, meat: b.meat ? lf * m * pm * w * e : 0, rice: rice * e, evo: b.evo ? b.evo * L * m * e : 0, evog: b.evo && L >= 5 ? b.evo * .25 * m * e : 0, xp: CREW_XP * L, tr: 0};
   }
   function townPending(){                                    // まだ受け取っていない分（8時間まで）
     const bk = town.bank || {silver: 0, mats: {}}; let silver = bk.silver || 0; const mats = Object.assign({}, bk.mats || {}), now = Date.now();
@@ -13515,11 +13535,13 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       const h = Math.min(TOWN_CAP_H, Math.max(0, (now - from) / 36e5)), r = perHour(x);
       silver += r.silver * h; if (r.raw) { const fs = rawFams(x.b); fs.forEach(f => { const k = rawK(f); mats[k] = (mats[k] || 0) + r.raw / fs.length * h; }); }   // グレードなし（2026-12-06）
       if (r.meat) { const k = rawK('meat'); mats[k] = (mats[k] || 0) + r.meat * h; }
+      if (r.ur) { const k = rawK('uranium'); mats[k] = (mats[k] || 0) + r.ur * h; }
       if (r.rice) { const k = rawK('rice'); mats[k] = (mats[k] || 0) + r.rice * h; } if (r.evo) mats._evo = (mats._evo || 0) + r.evo * h; if (r.evog) mats._evog = (mats._evog || 0) + r.evog * h;
       if (r.xp || r.tr) x.crew.filter(unitOf).forEach(uid => { const k = (r.xp ? '_xp:' : '_tr:') + uid; mats[k] = (mats[k] || 0) + (r.xp ? r.xp * crewXpMul(unitOf(uid), x.b) : r.tr) * h; }); });
     // 生活資源・維持の自動消費（受け取るときに、取れた分から引き、足りない分は持ち物から引く）
     { if (!town.ecoT) town.ecoT = now; const hc = Math.min(TOWN_CAP_H, Math.max(0, (now - town.ecoT) / 36e5)), ec = townEco();
-      Object.keys(ec.cons).forEach(f => { const v = ec.cons[f] / 24 * hc; if (v > 0) { const k = rawK(f); mats[k] = (mats[k] || 0) - v; } }); }
+      Object.keys(ec.cons).forEach(f => { const v = ec.cons[f] / 24 * hc; if (v > 0) { const k = rawK(f); mats[k] = (mats[k] || 0) - v; } });
+      if (ec.upk > 0) mats._upk = (mats._upk || 0) + ec.upk * hc; }   // 風力・ソーラーの運営費（街コイン）
     return {silver: Math.floor(silver), mats};
   }
   let twGot = null;
@@ -13538,7 +13560,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const room = Math.max(0, tDayCap(homeLv()) - town.got), s = Math.min(room, pd.silver), got = trnDone();
     if (s > 0) { town.tc = tcN() + s; town.got += s; got.push(ic('tc') + '街コイン ' + s.toLocaleString()); }
     const usedEco = [];
-    Object.keys(pd.mats).forEach(b => { try { const n = Math.floor(pd.mats[b]); if (n < 0 && /^r_/.test(b)) { const u = Math.min(own(b), -n); if (u) { useMat(b, u); usedEco.push(icMat(b) + EX_MAT[b][0] + ' −' + u); } pd.mats[b] = 0; return; } if (n < 1) return;
+    Object.keys(pd.mats).forEach(b => { try { const n = Math.floor(pd.mats[b]); if (b === '_upk') { const u = Math.min(tcN(), n); if (u > 0) { town.tc = tcN() - u; usedEco.push(ic('tc') + '運営費 −' + u.toLocaleString()); } return; } if (n < 0 && /^r_/.test(b)) { const u = Math.min(own(b), -n); if (u) { useMat(b, u); usedEco.push(icMat(b) + EX_MAT[b][0] + ' −' + u); } pd.mats[b] = 0; return; } if (n < 1) return;
       if (b === '_meat') { giveItem('r_meat_1', n); got.push(icMat('r_meat_1') + '肉 ×' + n); return; }
       if (b.startsWith('_xp:')) { const u = unitOf(b.slice(4)); if (!u) return; const cap = capOf(u), lv0 = u.lv; let lv = u.lv, exp = (u.exp || 0) + n;
         while (lv < cap && exp >= expNeed(lv)) { exp -= expNeed(lv); lv++; } if (lv >= cap) exp = Math.min(exp, expNeed(lv) - 1);
@@ -13780,6 +13802,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if ((x.b === 'library' || x.b === 'antique') && lvNow(x) >= 1) h += '<div class="twsec' + (x.b === 'antique' ? ' antsec' : '') + '">' + bindHTML(x.b) + '</div>';
       if (x.b === 'antique' && lvNow(x) >= 1) h += '<div class="twsec antsec">' + antShopHTML() + '</div>';
       if (x.b === 'shop' && lvNow(x) >= 1) h += '<div class="twsec">' + polishHTML() + '</div>';
+      if (x.b === 'shop' && lvNow(x) >= 1) h += '<div class="twsec">' + milkHTML() + '</div>';
       let upH = '';
       if (bld) upH += twWorkHTML(townSel);
       if (lvNow(x) < maxLvB(x.b) && !bld && !twCanStart()) upH += '<div class="twup"><b>Lv' + (x.lv + 1) + 'に上げる</b><p class="twd">※' + twBusyMsg() + '</p></div>' + twSlotHTML();
@@ -13842,7 +13865,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const JOB_IC = {'商業': 'shop', '農業': 'farm', '生産': 'hammer'};
   const twTags = b => { const k = Object.keys(TB).find(q => TB[q] === b), job = k in JOBS ? JOBS[k][0] : '';
     return [b.pop && ic('pop') + '住まい', b.food && ic('farm') + '食べもの', job && ic(JOB_IC[job] || 'crew') + job, b.silver && ic('tc') + '街コイン', b.raw && ic('box') + '素材', b.meat && ic('meat') + '肉', b.evo && ic('evo_c') + '進化素材',
-      b.train === 'xp' && ic('xp') + '経験値', b.train === 'tr' && ic('tr') + 'ステータス', b === TB.petshop && '<img class="ic" alt="" src="img/pet/koro.webp">ペット', b === TB.casino && ic('casino') + 'ルーレット', b.one ? '1つだけ' : b.raw && '第1章は' + rawCap(k) + '軒まで'].filter(Boolean); };
+      b.train === 'xp' && ic('xp') + '経験値', b.train === 'tr' && ic('tr') + 'ステータス', b === TB.petshop && '<img class="ic" alt="" src="img/pet/koro.webp">ペット', b === TB.casino && ic('casino') + 'ルーレット', b.one ? '1つだけ' : b.raw && tDupTxt(k)].filter(Boolean); };
   const twFreeSlot = () => { const i = plotOrder.find(i => !town.p[i]); if (i != null) return i; const j = town.p.findIndex((x, k) => k >= TOWN_N * TOWN_N && !x); return j >= 0 ? j : town.p.length; };
   const tCostTxt = (b, lv) => (lv <= 1 ? 'シルバー ' : '街コイン ') + tSilverCost(b, lv).toLocaleString() + tMatCost(b, lv).map(([k, n]) => '・' + EX_MAT[k][0] + '×' + n).join('');
   // 2026-11-28 本人「それぞれのボタンを押したときは、確認をだしなよ。いきなりアイテム変えちゃったでしょ？」：使う・買う・建てるボタンは、何を使うかを見せてから
@@ -14140,6 +14163,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if (restLv() < g) return; const mx = cookMax(m, tc), c = cq === 'max' ? mx : Math.min(+cq || 1, mx);
       if (c < 1) { toast('肉×' + m + 'と街コイン' + tc.toLocaleString() + 'がいります'); return; }
       return twAsk(n + 'を' + c + '個作りますか？（1個でスタミナ+' + st + '）', '肉×' + (m * c).toLocaleString() + '・街コイン ' + (tc * c).toLocaleString(), () => { if (cookMax(m, tc) < c) return; useMeat(m * c); addTc(-tc * c); giveItem(k, c); saveInv(); drawTown(); antFx({pre: '🍳 料理しています…', preIc: '🍳', tier: 'normal', label: 'できました！', ic: (EX_MAT[k] ? EX_MAT[k][1] : '🍱'), t: n + ' ×' + c, s: 'ストーリーの⚡から食べられます'}); }); }
+    if ((t = q('data-milk'))) { const [mg, mq] = t.dataset.milk.split(':'), f = MILK_RC.find(v => v[0] === mg); if (!f) return; const [g, m, tc, lv] = f;
+      if (shopLvMax() < lv) return; const mx = milkMax(m, tc), c = mq === 'max' ? mx : Math.min(+mq || 1, mx);
+      if (c < 1) { toast('ミルク×' + m + 'と街コイン' + tc.toLocaleString() + 'がいります'); return; }
+      return twAsk(MILK_NM[g] + 'を' + c + '個作りますか？（1個で経験値+' + XP_POT[g].toLocaleString() + '）', 'ミルク×' + (m * c).toLocaleString() + '・街コイン ' + (tc * c).toLocaleString(), () => { if (milkMax(m, tc) < c) return; useMat(rawK('milk'), m * c); addTc(-tc * c); giveItem(potKey(g), c); saveInv(); drawTown(); antFx({pre: '🥛 作っています…', preIc: '🥛', tier: 'normal', label: 'できました！', ic: '🥛', t: MILK_NM[g] + ' ×' + c, s: 'ボックスの「経験値ポットを使う」から使えます'}); }); }
     if ((t = q('data-petfeed'))) { const pt = PETS.find(p => p.k === t.dataset.petfeed), lv = town.pets && town.pets[pt.k]; if (!lv || lv >= petMaxNow()) return;
       const mg = petMinG(lv), mn = petMeat(lv), tc = petTc(lv), fed = petFedToday(pt.k), gc = fed ? petGold(lv) : 0, af = petAff(pt.k), nd = petNeed(lv);
       if (meatN(mg) < mn) { toast('肉が' + mn + '個いります'); return; } if (tcN() < tc) { toast('街コインが' + tc.toLocaleString() + 'いります'); return; }
@@ -14190,6 +14217,12 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     return '<h5>肉料理を作る <small>ストーリーの⚡（スタミナ回復）から食べられる・レストランのLvで作れる料理が増える</small></h5><div class="petlist">' + FOOD.map(([k, n, st, m, g, tc]) =>
       '<div class="petrow' + (RL >= g ? ' on' : ' lock') + '">' + ic('meat') + '<div><b>' + n + ' <span>スタミナ+' + st + '</span></b><small>肉×' + m + '・' + ic('tc') + tc.toLocaleString() + '　持っている ' + own(k) + '個</small></div>' +
       (RL >= g ? '<span class="cookbtns">' + [['1', '1個'], ['10', '10個'], ['max', '作れるだけ' + (cookMax(m, tc) > 0 ? '(' + cookMax(m, tc) + ')' : '')]].map(([q, l]) => '<button data-cook="' + k + ':' + q + '"' + (cookMax(m, tc) >= (q === '10' ? 10 : 1) ? '' : ' disabled') + '>' + l + '</button>').join('') + '</span>' : '<em>レストラン<br>Lv' + g + 'で</em>') + '</div>').join('') + '</div>'; }
+  // 2026-12-14 ミルク製品（商店のLvで作れるものが増える）。できたものはボックスの経験値ポットのところで使える
+  const milkN = () => own(rawK('milk')), milkMax = (m, tc) => Math.max(0, Math.min(Math.floor(milkN() / m), tc ? Math.floor(tcN() / tc) : 1e9));
+  function milkHTML(){ const SL = shopLvMax();
+    return '<h5>ミルク製品を作る <small>キャラに経験値が入る（ボックスの「経験値ポットを使う」から）・商店のLvで作れるものが増える・ミルクは牧場で取れる（持っている ' + milkN() + '個）</small></h5><div class="petlist">' + MILK_RC.map(([g, m, tc, lv]) =>
+      '<div class="petrow' + (SL >= lv ? ' on' : ' lock') + '"><img src="' + potImg(g) + '" alt="" style="width:34px;height:34px"><div><b>' + MILK_NM[g] + ' <span>経験値+' + XP_POT[g].toLocaleString() + '</span></b><small>ミルク×' + m + '・' + ic('tc') + tc.toLocaleString() + '　持っている ' + own(potKey(g)) + '個</small></div>' +
+      (SL >= lv ? '<span class="cookbtns">' + [['1', '1個'], ['10', '10個'], ['max', '作れるだけ' + (milkMax(m, tc) > 0 ? '(' + milkMax(m, tc) + ')' : '')]].map(([q, l]) => '<button data-milk="' + g + ':' + q + '"' + (milkMax(m, tc) >= (q === '10' ? 10 : 1) ? '' : ' disabled') + '>' + l + '</button>').join('') + '</span>' : '<em>商店<br>Lv' + lv + 'で</em>') + '</div>').join('') + '</div>'; }
   const cookMax = (m, tc) => Math.max(0, Math.min(Math.floor(meatN() / m), tc ? Math.floor(tcN() / tc) : 1e9));
   function petHTML(L){
     const ps = town.pets || {};
@@ -14962,9 +14995,16 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // ----- チーム画面（ストーリーのマップの下） -----
   function typeBadge(id){ const cs = CHAR_STAT[id]; if (!cs) return ''; const t = TYPE_INFO[cs.type]; return '<i class="tbadge" style="background:' + t.col + '" title="' + t.name + '">' + t.mark + '</i>'; }
   // 2026-11-20 本人：チームに色をつけて、どのチームを選んでいても表示する（チーム1＝赤・2＝青・3＝緑・4＝オレンジ）
-  const TEAM_COL = ['#e5484d', '#3b82f6', '#22a35a', '#f08c1a'];
+  const TEAM_COL = ['#e5484d', '#3b82f6', '#22a35a', '#f08c1a', '#a855f7', '#0ea5b7', '#d946a8', '#84a216', '#8b5e34', '#64748b'];   // 5〜10は 2026-12-14
   function teamMarks(uid){ let h = ''; (teams || []).forEach((t, i) => { const k = (t || []).indexOf(uid); if (k >= 0) h += '<i class="ctm" style="--tc:' + TEAM_COL[i] + '" title="チーム' + (i + 1) + 'の' + (k + 1) + '番目">' + (k + 1) + '</i>'; }); return h ? '<span class="ctms">' + h + '</span>' : ''; }
-  function teamTabs(){ return '<div class="ttabs">' + [0, 1, 2, 3].map(k => '<button style="--tc:' + TEAM_COL[k] + '" data-team="' + k + '" class="' + (k === teamNo ? 'on' : '') + '">チーム' + (k + 1) + (k === teamNo ? '<small>使用中</small>' : '') + '</button>').join('') + '</div>'; }
+  function teamTabs(){ return '<div class="ttabs' + (teams.length > 4 ? ' many' : '') + '">' + teamIdx().map(k => '<button style="--tc:' + TEAM_COL[k] + '" data-team="' + k + '" class="' + (k === teamNo ? 'on' : '') + '">' + (teams.length > 4 ? 'チ' : 'チーム') + (k + 1) + (k === teamNo ? '<small>使用中</small>' : '') + '</button>').join('') +
+    (teams.length < TEAM_MAX ? '<button class="tadd" data-teamadd="1" title="チームをふやす">＋</button>' : '') + '</div>'; }
+  // チームをふやす：チーム枠チケット（アイテムのゴールドガチャで出る）か、ゴールド
+  function teamAdd(){ if (teams.length >= TEAM_MAX) return; const c = TEAM_GOLD[teams.length - TEAM_BASE], tk = +load('tmslot', '0') || 0, nx = teams.length + 1;
+    const done = () => { save('teamplus', String(nx - TEAM_BASE)); while (teams.length < teamN()) teams.push([null, null, null, null]); while (teamSk.length < teams.length) teamSk.push(['both', 'sp', 'sp', 'sp']); save('teamsk', JSON.stringify(teamSk)); fixTeam(); refreshCoins();
+      try { drawTeam(); } catch (_) {} try { if (!$('box').classList.contains('hidden')) drawBox(); } catch (_) {} antFx({tier: 'good', label: 'チームがふえた！', ic: '👥', t: 'チーム' + nx, s: 'チームを ' + nx + 'つまで作れます（最大' + TEAM_MAX + '）'}); };
+    if (tk > 0) return askYes('チーム枠チケットを1枚使って、チームを1つふやしますか？（' + teams.length + '→' + nx + '・のこり' + tk + '枚）', () => { save('tmslot', String(tk - 1)); done(); });
+    payAsk('ゴールド ' + c.toLocaleString() + ' で、チームをずっと1つふやしますか？（' + teams.length + '→' + nx + '・最大' + TEAM_MAX + '）', async () => { if (!(await spendGold(c, 'team-slot'))) return; done(); }); }
   // チームの枠：キャラ一覧と同じ見た目。枠の下で必殺技か奥義を選ぶ（メインは両方）
   // 2026-11-20 本人：キャラの枠の表示を整理（チームの枠も一覧も同じ）。二つ名はここでは出さない
   //   1段目：左＝LV／右＝🔒　2段目：左＝★（限界突破）／右＝「突破」　3段目：右＝属性・タイプ・チーム　4段目：右＝名前
@@ -15006,6 +15046,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   $('teamBox').addEventListener('click', e => {
     const s2 = e.target.closest('[data-sk2]'); if (s2) { const [k, v] = s2.dataset.sk2.split(':'); setSubSkill(+k, v); drawTeam(); return; }
     const tk = e.target.closest('[data-sk]'); if (tk) { const k = +tk.dataset.sk; setSubSkill(k, teamSk[teamNo][k] === 'ougi' ? 'sp' : 'ougi'); drawTeam(); return; }
+    if (e.target.closest('[data-teamadd]')) { teamAdd(); return; }
     const tb = e.target.closest('[data-team]'); if (tb) { teamNo = +tb.dataset.team; fixTeam(); drawTeam(); if (!$('story').classList.contains('hidden')) { try { drawStory(); } catch(_) {} } return; }
     if (e.target.closest('.tslot')) return;              // 枠はタップ・ダブルタップ・長押しで別に処理（下の slotGestures）
     if (e.target.closest('#teamBoxBtn')) openBox('char');
@@ -15145,6 +15186,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const igName = k => EX_MAT[k] ? EX_MAT[k][0] + '（進化素材）' : itemLabel(k);
   const igBoxText = () => ['N', 'R', 'SR', 'MR', 'LR'].map(g => { const L = IG_BOX[g], t = L.reduce((a, x) => a + x[1], 0); return g + '＝' + L.map(([k, w]) => igName(k) + ' ' + Math.round(w / t * 100) + '%').join('・'); }).join('／');
   const igRateText = k => { const r = IG_RATE[k]; return ['LR', 'MR', 'SR', 'R', 'N'].map(g => g + ' ' + r[g] + '%').join('／'); };
+  const IG_TEAM_P = .01;   // 2026-12-14 本人：チーム枠チケットはアイテムのゴールドガチャだけ（1回1%）
   function itemPull(n, kind){
     const rate = IG_RATE[kind] || IG_RATE.silver;
     const out = [];
@@ -15153,7 +15195,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       for (const x of ['LR', 'MR', 'SR', 'R', 'N']) { if (r < rate[x]) { g = x; break; } r -= rate[x]; }
       const gmin = kind === 'gold' ? 3 : 2;              // 10連の確定：ゴールド＝SR以上、シルバー＝R以上
       if (n >= 11 && k === n - 1 && !out.some(o => GRADE_RANK[o.g] >= gmin) && GRADE_RANK[g] < gmin) g = gmin === 3 ? 'SR' : 'R';
-      const ik = igPick(g); giveItem(ik, 1); out.push({g, k: ik});
+      const ik = kind === 'gold' && Math.random() < IG_TEAM_P ? 'tmslot' : igPick(g); if (ik === 'tmslot') g = 'SR'; giveItem(ik, 1); out.push({g, k: ik});
     }
     saveInv(); return out;
   }
@@ -15225,7 +15267,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       let b = '';
       if (gTab === 'item') {
         b += sec('出るもの', ln(['ポット', 'スタミナポット', 'バトルの道具', '遠征すぐ帰る券', EVO_LOCK ? '' : '進化素材（ごくまれ）']));
-        b += sec('シルバー版の出る確率', rl(IG_RATE.silver)) + sec('ゴールド版（課金）の出る確率', rl(IG_RATE.gold));
+        b += sec('シルバー版の出る確率', rl(IG_RATE.silver)) + sec('ゴールド版（課金）の出る確率', rl(IG_RATE.gold) + '<li>ゴールド版だけ：1回ごとに 1% でチーム枠チケット（チームを1つふやせる・最大10）。このときはSRあつかい</li>');
         ['N', 'R', 'SR', 'MR', 'LR'].forEach(g => { const L = IG_BOX[g], t = L.reduce((a, x) => a + x[1], 0); b += sec(g + ' の中身', L.map(([k, w]) => '<li>' + igName(k) + '　' + Math.round(w / t * 100) + '%</li>').join('')); });
         b += sec('きまり', ln(['シルバー版もゴールド版も、出るものは同じ', '10連：シルバー版はR以上、ゴールド版はSR以上を1個確定', 'アイテムガチャ券：シルバー版を1回（確率も同じ）。ストーリー・ボス・遠征でたまに拾えます']));
       } else if (gTab === 'gold') {
@@ -15675,7 +15717,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       const t = curTeam(), sum = teamStats();
       let h = (boxSlot >= 0 && !boxPick ? '<div class="pickbar slotbar"><span>' + '①②③④'[boxSlot] + 'の枠に入れるキャラを、<b>下の一覧</b>から選んでください' + (boxSlot === 0 ? '<small style="display:block;font-weight:700;opacity:1">①（メイン）は必殺技と奥義の両方を使います（奥義のないN・Rは必殺技だけ）</small>' : '') + '</span><button data-unslot="1">やめる</button></div>' : '') +
         (boxPick ? '<div class="pickbar">' + (boxPick === 'feed' ? '⬆ レベルアップするキャラを選んでください' : '◆ ◆を上げるキャラを選んでください（同じキャラがいるキャラ）') + '<button data-unpick="1">やめる</button></div>' : '') +
-        '<section class="teamsec"><h3>チーム編成（4つまで保存）</h3>' + teamTabs() + '<div class="tgrid">';
+        '<section class="teamsec"><h3>チーム編成（' + teams.length + 'つまで保存・最大' + TEAM_MAX + '）</h3>' + teamTabs() + '<div class="tgrid">';
       t.forEach((uid, k) => { h += slotHTML(uid, k, boxSlot === k); });
       { const have = PETS.filter(p => petLvOf(p.k)), cur = tpList(teamNo);
         h += '</div><div class="tpet"><b>🐾 ペット' + (petSlots() > 1 ? '（' + cur.length + ' / ' + petSlots() + '枠）' : '') + '</b>' + (have.length ? have.map(p => '<button data-tpet="' + p.k + '"' + (cur.includes(p.k) ? ' class="on"' : '') + '>' + petPic(p.k, 'ic') + ' ' + p.n + '<small>Lv' + petLvOf(p.k) + '・' + PET_BT[p.k][1] + '+' + (petLvOf(p.k) * PET_TEAM_P * (p.m || 1)) + '%</small></button>').join('') : '<small>街のペットショップでお迎えすると、ここに入れられます（ストーリーで強くなる）</small>') + '</div>'; }
@@ -15698,7 +15740,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
              return '<div class="coptbar"><button data-copt="1" class="copt">' + (boxOpt ? '▲' : '▼') + ' 並べかえ・しぼりこみ<small>' + sn + fg + ft + '</small></button>' +
                '<button data-creset="1" class="creset"' + (dirty ? '' : ' disabled') + '>一括解除</button></div>'; })() +
            '<div class="copts' + (boxOpt ? ' open' : '') + '"><div class="clegend">枠の色＝グレード：' + ['N', 'R', 'SR', 'MR', 'LR'].map(g => '<i class="g-' + g + '">' + g + '</i>').join('') +
-           '　' + TEAM_COL.map((c, i) => '<i class="ctm" style="--tc:' + c + ';display:inline-block">' + (i + 1) + '</i>').join('') + '＝チーム1〜4の何番目か（色がチーム・数字が順番。1がメイン）　<i class="lbmark">突破</i>＝同じキャラがいて◆を上げられる　<i class="clock">🔒</i>＝ロック中（材料にできない）</div><div class="csort">' +
+           '　' + TEAM_COL.map((c, i) => '<i class="ctm" style="--tc:' + c + ';display:inline-block">' + (i + 1) + '</i>').join('') + '＝チーム1〜' + teams.length + 'の何番目か（色がチーム・数字が順番。1がメイン）　<i class="lbmark">突破</i>＝同じキャラがいて◆を上げられる　<i class="clock">🔒</i>＝ロック中（材料にできない）</div><div class="csort">' +
            SORTS.map(([k, n]) => '<button data-sort="' + k + '" class="' + (boxSort === k ? 'on' : '') + '">' + n + (boxSort === k ? (boxAsc ? '↑' : '↓') : '') + '</button>').join('') +
            '</div><div class="cfilt"><b>グレード</b>' + ['all'].concat(GR5).map(g => '<button data-fg="' + g + '" class="' + (boxFG === g ? 'on' : '') + '">' + (g === 'all' ? '全部' : g) + '</button>').join('') +
            '</div><div class="cfilt"><b>タイプ</b><button data-ft="all" class="' + (boxFT === 'all' ? 'on' : '') + '">全部</button>' + Object.keys(TYPE_INFO).map(k => '<button data-ft="' + k + '" class="' + (boxFT === k ? 'on' : '') + '">' + TYPE_INFO[k].mark + ' ' + TYPE_INFO[k].name + '</button>').join('') +
@@ -15939,7 +15981,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 経験値ポット：材料のキャラを使わずに経験値を入れる
   function xpPotHTML(u, atCap){
     return '<div class="dsec lbsub"><p><b>経験値ポットを使う</b>：キャラを材料にしないで経験値を入れます。</p>' +
-      ['N', 'R'].map(g => { const have = own(potKey(g));
+      ['N', 'R', 'M1', 'M2', 'M3'].filter(g => g === 'N' || g === 'R' || own(potKey(g)) > 0).map(g => { const have = own(potKey(g));
         return '<div class="xprow"><img src="' + potImg(g) + '" alt=""><span>' + potName(g) + '<small>+' + XP_POT[g].toLocaleString() + '／所持 ' + have + '</small></span>' +
           '<button data-xp="' + g + ':1"' + (have && !atCap ? '' : ' disabled') + '>1個</button><button data-xp="' + g + ':max"' + (have && !atCap ? '' : ' disabled') + '>全部使う</button></div>'; }).join('') + '</div>';
   }
@@ -16360,6 +16402,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (lpFired) { lpFired = false; return; }                // 長押しのあとの「クリック」は無視
     if (e.target.closest('[data-unpick]')) { boxPick = null; drawBox(); return; }
     if (e.target.closest('[data-unslot]')) { boxSlot = -1; drawBox(); return; }
+    if (e.target.closest('[data-teamadd]')) { teamAdd(); return; }
     const tb = e.target.closest('[data-team]'); if (tb) { teamNo = +tb.dataset.team; boxSlot = -1; fixTeam(); drawBox(); return; }
     const pgb = e.target.closest('[data-pg]');
     if (pgb && !pgb.disabled) { const [k, v] = pgb.dataset.pg.split(':'); if (k === 'box') boxPage = +v; else matPage = +v; drawBox(); const sec = $('boxBody').querySelector(k === 'box' ? '.coptbar' : '.lbmats'); if (sec) sec.scrollIntoView({block: 'start'}); return; }
