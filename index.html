@@ -7,7 +7,7 @@
 (function(){ var L = ''; try { L = localStorage.getItem('twistrush.lang') || ''; } catch (e) {}
   if (L !== 'ja' && L !== 'en') L = /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en';
   window.TR_LANG = L; if (L === 'ja') return;
-  document.documentElement.lang = 'en'; var V = 'h27';
+  document.documentElement.lang = 'en'; var V = 'h28';
   document.write('<script src="lang/en.js?v=' + V + '"><\/script><script src="lang/tr.js?v=' + V + '"><\/script>'); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8971,7 +8971,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.712';
+  const APP_VER = '0.9.713';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -14751,7 +14751,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const mkNight = () => { const h = new Date().getHours(); return h < 6; };
   const mkFace0 = () => mkNight() ? 'sleep' : 'cat';
   let mkSort = load('mk_sort', 'rnd'); if (!['rnd', 'lo', 'hi', 'gr'].includes(mkSort)) mkSort = 'rnd';
-  let mkSayT = null, mkTab = 'buy', mkCat = 'w', mkG = -1, mkShelf = null, mkMine = null, mkBusy = false, mkMsg = '';
+  let mkSayT = null, mkTab = 'buy', mkCat = 'w', mkCat2 = 'all', mkG = -1, mkShelf = null, mkMine = null, mkBusy = false, mkMsg = '';
   const MK_NOVOICE = new Set();   // 声を出さないせりふ（sell・sold は 2026-12-06 に街コインで録り直し済み）
   function mkSay(k, face, ms){
     if (!MK_NOVOICE.has(k)) playSeFile('sv_cat_' + k, 1);
@@ -14804,10 +14804,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   async function mkLoadShelf(){
     mkShelf = 'load'; drawMkt();
-    try { const r = await api('/api/market/list?cat=' + mkCat + (mkG >= 0 ? '&g=' + mkG : '')); mkShelf = r.items || []; setNyan(r);
+    try { const r = await api('/api/market/list?cat=' + (['w', 'a', 'x'].includes(mkCat) ? 'w' : 'm') + '&sub=' + mkCat + (mkG >= 0 ? '&g=' + mkG : '')); mkShelf = (r.items || []).filter(x => mkInCat(x.item, mkCat)); setNyan(r);
       // 2026-12-04 本人「自分で出したものは棚に表示されないの？」→ 自分の品も棚の先頭に「あなたの品」として出す（買えない）。まだ並ぶ前なら「もうすぐ並びます」
       if (!mkMine) try { mkMine = await api('/api/market/mine'); } catch (_) {}
-      const mine = ((mkMine && mkMine.items) || []).filter(it => (it.phase === 'on' || it.phase === 'wait') && (mkCat === 'w') === mkIsW(it.item) && (mkG < 0 || mkGr(it.item) === mkG))
+      const mine = ((mkMine && mkMine.items) || []).filter(it => (it.phase === 'on' || it.phase === 'wait') && mkInCat(it.item, mkCat) && (mkG < 0 || mkGr(it.item) === mkG))
         .map(it => ({id: it.id, item: it.item, plus: it.plus, qty: it.qty, price: it.price, mine: 1, wait: it.phase === 'wait'}));
       mkShelf = mine.concat(mkShelf.filter(x => !mine.some(m => m.id === x.id))); }
     catch (e) { mkShelf = 'err'; }
@@ -14827,6 +14827,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     return L;
   }
   const mkSortBar = () => '<div class="mkchips mksort"><span>並べかえ</span>' + MK_SORTS.map(([k, n]) => '<button data-mksort="' + k + '"' + (mkSort === k ? ' class="on"' : '') + '>' + n + '</button>').join('') + '</div>';
+  // 2026-12-14 本人「預ける時に商品の区分が分かれてないので、目的のものが探せない。棚も同じ」→ 武器・防具・アクセ・鍛冶素材・属性石・強化石・伝説の素材に分ける（買う・売る・預ける とも）
+  const MK_CATS = [['w', '⚔ 武器', /^w:W/], ['a', '🛡 防具', /^w:A/], ['x', '💍 アクセ', /^w:X/], ['m', '🧱 鍛冶素材', /^m_/], ['st', '🔶 属性石', /^st_/], ['enh', '🔷 強化石', /^enh_/], ['lg', '🌟 伝説の素材', /^lg_/]];
+  const mkCatRe = k => (MK_CATS.find(c => c[0] === k) || [0, 0, /./])[2], mkInCat = (item, k) => k === 'all' || mkCatRe(k).test(item), mkInG = item => mkG < 0 || mkGr(item) === mkG;
+  const mkCatBar = (cur, attr, withAll) => '<div class="mkchips">' + (withAll ? [['all', 'すべて']] : []).concat(MK_CATS.map(c => [c[0], c[1]])).map(([k, n]) => '<button data-' + attr + '="' + k + '"' + (cur === k ? ' class="on"' : '') + '>' + n + '</button>').join('') + '</div>';
+  const mkGBar = extra => '<div class="mkchips">' + [[-1, 'すべて']].concat(MK_GN.map((g, i) => [i, g])).map(([k, n]) => '<button data-mkg="' + k + '"' + (mkG === k ? ' class="on"' : '') + '>' + n + '</button>').join('') + (extra || '') + '</div>';
   const mkMyM = () => Object.keys(EX_MAT).filter(k => own(k) > 0 && mkPrice(k, 0, 1) > 0).sort((a, b) => EX_MAT[b][3] - EX_MAT[a][3] || a.localeCompare(b));
   function drawMkt(){
     const b = $('mktBody'); if (!b) return;
@@ -14840,8 +14845,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       h += helpFold('mkbuy', 'ほかのプレイヤーが預けた品が並んでいます。払うのは<b>街コイン</b>です（ミケに売ったり、預けた品が売れたりすると入ります。ミケの店の中だけで使えます）。誰が出したかは分かりません。棚に並ぶのはミケの気まぐれなので、ときどき見に来てください。');
       if (!acctToken) h += needLogin;
       else {
-        h += '<div class="mkchips">' + [['w', '⚔ 装備'], ['m', '📦 素材']].map(([k, n]) => '<button data-mkcat="' + k + '"' + (mkCat === k ? ' class="on"' : '') + '>' + n + '</button>').join('') + '</div>';
-        h += '<div class="mkchips">' + [[-1, 'すべて']].concat(MK_GN.map((g, i) => [i, g])).map(([k, n]) => '<button data-mkg="' + k + '"' + (mkG === k ? ' class="on"' : '') + '>' + n + '</button>').join('') + '<button data-mkre="1">↻ 棚を見なおす</button></div>';
+        h += mkCatBar(mkCat, 'mkcat', false) + mkGBar('<button data-mkre="1">↻ 棚を見なおす</button>');
         if (mkShelf === 'load' || mkShelf == null) h += '<p class="mknote">棚を見ています…</p>';
         else if (mkShelf === 'err') h += '<p class="mknote">サーバーにつながりませんでした。</p>';
         else if (!mkShelf.length) h += '<p class="mknote">いまは何も並んでいないみたい。またあとで見に来てね。</p>';
@@ -14850,8 +14854,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     } else if (mkTab === 'sell') {
       h += helpFold('mksell', 'いらない装備や素材を、ミケがその場で<b>街コイン</b>と交換します。ガチャやパックで手に入れたものも売れます（預けて売るときの半分の値段）。装備中のものは外してから売ってください。');
       if (!acctToken) h += needLogin; else {
-      const ws = mkMyW(), ms = mkMyM();
-      if (!ws.length && !ms.length) h += '<p class="mknote">売れるものがありません。</p>'; else h += mkSortBar();
+      const ws = mkMyW().filter(g => mkInCat('w:' + g.k, mkCat2) && mkInG('w:' + g.k)), ms = mkMyM().filter(k => mkInCat(k, mkCat2) && mkInG(k));
+      h += mkCatBar(mkCat2, 'mkcat2', true) + mkGBar();
+      if (!ws.length && !ms.length) h += '<p class="mknote">' + (mkCat2 === 'all' && mkG < 0 ? '売れるものがありません。' : 'この区分には、売れるものがありません。') + '</p>'; else h += mkSortBar();
       h += mkSorted(ws, g => 'w:' + g.k, g => mkPrice('w:' + g.k, g.p, 1)).map(g => { const it = 'w:' + g.k, sv = mkSellOf(it, g.p, 1); return '<div class="mkrow">' + mkIcon(it, g.p) + '<div class="mknm">' + mkName(it, g.p, 1) + '<small>' + NYAN + ' ' + sv.toLocaleString() + ' 街コイン</small></div><div class="mkbt"><button data-mksellw="' + g.g + '">売る</button></div></div>'; }).join('');
       h += mkSorted(ms, k => k, k => mkPrice(k, 0, 1)).map(k => { const n = own(k), sv = mkSellOf(k, 0, 1), all = Math.min(99, n); return '<div class="mkrow">' + mkIcon(k) + '<div class="mknm">' + mkName(k, 0, 1) + '<small>1個 ' + NYAN + ' ' + sv.toLocaleString() + '　持っている ' + n + '個</small></div><div class="mkbt"><button data-mksellm="' + k + ':1">1個</button>' + (n > 1 ? '<button class="sub" data-mksellm="' + k + ':' + all + '">' + (n > 99 ? '99個' : '全部(' + n + ')') + '</button>' : '') + '</div></div>'; }).join('');
       }
@@ -14862,8 +14867,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       else {
         const today2 = mkMine ? mkMine.today : 0, per = mkMine ? mkMine.perDay : 5;
         h += '<p class="mknote">今日預けた数：<b>' + today2 + ' / ' + per + '</b></p>';
-        const ws = mkMyW(), ms = mkMyM();
-        if (ws.length || ms.length) h += mkSortBar();
+        const ws = mkMyW().filter(g => mkInCat('w:' + g.k, mkCat2) && mkInG('w:' + g.k)), ms = mkMyM().filter(k => mkInCat(k, mkCat2) && mkInG(k));
+        h += mkCatBar(mkCat2, 'mkcat2', true) + mkGBar();
+        if (ws.length || ms.length) h += mkSortBar(); else h += '<p class="mknote">' + (mkCat2 === 'all' && mkG < 0 ? '預けられるものがありません。' : 'この区分には、預けられるものがありません。') + '</p>';
         h += mkSorted(ws, g => 'w:' + g.k, g => mkPrice('w:' + g.k, g.p, 1)).map(g => { const it = 'w:' + g.k, pr = mkPrice(it, g.p, 1); return '<div class="mkrow">' + mkIcon(it, g.p) + '<div class="mknm">' + mkName(it, g.p, 1) + '<small>値段 ' + NYAN + pr.toLocaleString() + ' → 売れたら ' + NYAN + mkGet(pr).toLocaleString() + '</small>' + (g.nt ? '<span class="mknt">取引できない（ガチャ・パック）</span>' : '') + '</div><div class="mkbt"><button data-mkputw="' + g.g + '"' + (g.nt ? ' disabled' : '') + '>預ける</button></div></div>'; }).join('');
         h += mkSorted(ms, k => k, k => mkPrice(k, 0, 1)).map(k => { const t = tradeN(k), pr = mkPrice(k, 0, 1); return '<div class="mkrow">' + mkIcon(k) + '<div class="mknm">' + mkName(k, 0, 1) + '<small>1個 ' + NYAN + pr + ' → 売れたら ' + NYAN + mkGet(pr) + '　預けられる ' + t + '個' + (ntOf(k) ? '（ほか ' + ntOf(k) + '個は取引できない）' : '') + '</small></div><div class="mkbt">' + [1, 5, 10].filter(q => q === 1 || q <= t).map(q => '<button data-mkputm="' + k + ':' + q + '"' + (t < q ? ' disabled' : '') + (q > 1 ? ' class="sub"' : '') + '>' + q + '個</button>').join('') + '</div></div>'; }).join('');
       }
@@ -14891,7 +14897,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   $('mktBody').addEventListener('click', async e => {
     const tb = e.target.closest('[data-mktab]'); if (tb) { mkTab = tb.dataset.mktab; mkMsg = ''; if (mkTab === 'buy' && acctToken && !Array.isArray(mkShelf)) mkLoadShelf(); if ((mkTab === 'mine' || mkTab === 'put') && acctToken) { await mkLoadMine(false); } drawMkt(); return; }
     const ct = e.target.closest('[data-mkcat]'); if (ct) { mkCat = ct.dataset.mkcat; mkLoadShelf(); return; }
-    const gg = e.target.closest('[data-mkg]'); if (gg) { mkG = +gg.dataset.mkg; mkLoadShelf(); return; }
+    const c2 = e.target.closest('[data-mkcat2]'); if (c2) { mkCat2 = c2.dataset.mkcat2; drawMkt(); return; }
+    const gg = e.target.closest('[data-mkg]'); if (gg) { mkG = +gg.dataset.mkg; if (mkTab === 'buy') mkLoadShelf(); else drawMkt(); return; }
     const so = e.target.closest('[data-mksort]'); if (so) { mkSort = so.dataset.mksort; save('mk_sort', mkSort); drawMkt(); return; }
     if (e.target.closest('[data-mkre]')) { mkLoadShelf(); return; }
     if (mkBusy) return;

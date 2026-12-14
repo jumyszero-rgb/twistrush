@@ -406,6 +406,9 @@ async function market(env, req, url, me) {
     const { results } = await env.DB.prepare("SELECT id, item, plus, qty, price FROM market WHERE status = 'on' AND show_at <= ? AND expires_at > ? AND created_at >= ? AND seller <> ? AND item " + (cat === 'w' ? "LIKE 'w:%'" : "NOT LIKE 'w:%'") + " ORDER BY RANDOM() LIMIT 300").bind(t, t, MK_TC_T, me.id).all();
     let rows = results || [];
     if (g != null && /^[0-4]$/.test(g)) rows = rows.filter(r => mkGrade(r.item) === +g);
+    // 2026-12-14 区分（武器・防具・アクセ・鍛冶素材・属性石・強化石・伝説の素材）で分ける。40個にしぼる前にしぼる
+    const SUB = {w: /^w:W/, a: /^w:A/, x: /^w:X/, m: /^m_/, st: /^st_/, enh: /^enh_/, lg: /^lg_/}, sub = SUB[url.searchParams.get('sub') || ''];
+    if (sub) rows = rows.filter(r => sub.test(r.item));
     return json(env, req, { items: rows.slice(0, 40), nyan: await nyanOf(env, me.id) });
   }
   if (p === '/api/market/mine' && M === 'GET') {
