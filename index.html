@@ -8971,7 +8971,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.711';
+  const APP_VER = '0.9.712';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -13144,11 +13144,12 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     quarry: {n: '採石場', i: '⛏', apt: 'pow', d: '石材が取れる（Lvで取れる量が増える）', raw: 'stone'},
     iron:   {n: '製鉄所', i: '🔥', apt: 'tec', d: '金属が取れる（Lvで取れる量が増える）', raw: 'metal'},
     // 2026-11-25 本人「ハンター協会（魔物などの素材や食料、肉とか）・カジノ・ペットショップ（このゲーム専用キャラ）」
-    furnace: {n: '火力炉', i: '🔥', apt: 'tec', d: '木材を燃やして電気を作る（1Lvで電気8・発電は中）。建物はLv1つにつき電気1を使う。電気が足りないと全部の建物の効率が下がる', power: 8},
-    // 2026-12-14 本人「発電系の施設は火力炉のみなので追加」：風力（小・素材なし・運営費）／ソーラー（昼20夜0・運営費）／星核炉（大・ウラン鉱石）
-    wind:   {n: '大型風力機', i: '🌬', apt: 'tec', d: '風で電気を作る（1Lvで電気4・発電は小）。素材はいらないが、運営費（1Lvにつき1時間 街コイン5）がかかる', power: 4, upkeep: 5},
-    solar:  {n: 'ソーラー発電所', i: '☀️', apt: 'tec', d: '昼（6〜18時）だけ太陽で電気を作る（1Lvで電気20・夜は0）。素材はいらないが、運営費（1Lvにつき1時間 街コイン10）がかかる', power: 20, upkeep: 10, day: true},
-    seikaku:{n: '星核炉', i: '⚛️', apt: 'tec', d: 'ウラン鉱石で大きな電気を作る（1Lvで電気20・発電は大）。1Lvにつき1日 ウラン鉱石1個を使う。ウラン鉱石は採石場で取れる', power: 20, fuel: 'uranium'},
+    furnace: {n: '火力炉', i: '🔥', apt: 'tec', d: '木材を燃やして電気を作る（1Lvで電気5・発電は中）。建物はLv1つにつき電気1を使う。電気が足りないと全部の建物の効率が下がる', power: 5},
+    // 2026-12-14 本人「電力系の建物が電力多すぎるかも」→ だいたい6割に：風力4→2・ソーラー20→12・火力炉8→5・星核炉20→12（ウラン鉱石は1Lvで1日1個のまま）
+  // 2026-12-14 本人「発電系の施設は火力炉のみなので追加」：風力（小・素材なし・運営費）／ソーラー（昼20夜0・運営費）／星核炉（大・ウラン鉱石）
+    wind:   {n: '大型風力機', i: '🌬', apt: 'tec', d: '風で電気を作る（1Lvで電気2・発電は小）。素材はいらないが、運営費（1Lvにつき1時間 街コイン5）がかかる', power: 2, upkeep: 5},
+    solar:  {n: 'ソーラー発電所', i: '☀️', apt: 'tec', d: '昼（6〜18時）だけ太陽で電気を作る（1Lvで電気12・夜は0）。素材はいらないが、運営費（1Lvにつき1時間 街コイン10）がかかる', power: 12, upkeep: 10, day: true},
+    seikaku:{n: '星核炉', i: '⚛️', apt: 'tec', d: 'ウラン鉱石で大きな電気を作る（1Lvで電気12・発電は大）。1Lvにつき1日 ウラン鉱石1個を使う。ウラン鉱石は採石場で取れる', power: 12, fuel: 'uranium'},
     // 2026-12-14 本人「牧場：肉とミルクの生産。食料にも換算。建てれるのはほかの建物の33%程度」→ 3軒まで。肉・ミルクはハンター協会の半分（Lv3で1時間に各1個ほど）
     ranch:  {n: '牧場', i: '🐄', apt: 'pow', d: '肉とミルクが取れる（Lvで取れる量が増える）。住民の食べものにもなる（1Lvで1日12人分）。ミルクは商店で経験値アイテムに加工できる', raw: ['milk'], meat: 1, feed: 12, cap: 3},
     hunter: {one: 1, n: 'ハンター協会', i: '🏹', apt: 'pow', d: '皮・魔物素材と、肉が取れる（Lvで取れる量が増える）。依頼（収集・討伐）でスキルブックの破片がもらえる。Lvでオート・スキップの最大回数がふえる（10→15〜40回）', raw: ['hide', 'beast'], meat: 1.5},
@@ -13487,7 +13488,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // ===== 生活資源と電気（2026-12-06 本人OK）=====
   //   住民：1人1日 米1・肉0.2・魔物素材0.1（魔除け）。建物：Lv1つにつき 電気1・石材0.5（修繕）・金属0.3（道具）。火力炉：電気1あたり木材0.72/日。
   //   家まわりの小さな分（建物Lv6まで・住民30人まで）は無料。足りないものの割合だけ全部の建物の効率が下がる（4割は動く）。数字は「育ちきった街で取れる量の 木材4割・石材3割・金属2割・魔物素材2割」から逆算
-  const ECO = {rice: 1, meat: .2, beast: .1, stone: .5, metal: .3, wood: .72, ur: .05, powerLv: 8, freeLv: 6, freePop: 30};   // ur：星核炉 電気1あたり1日0.05個（1Lv＝電気20で1日1個）
+  const ECO = {rice: 1, meat: .2, beast: .1, stone: .5, metal: .3, wood: .72, ur: 1 / 12, powerLv: 5, freeLv: 6, freePop: 30};   // ur：星核炉 電気1あたり1日1/12個（1Lv＝電気12で1日1個）。前は（1Lv＝電気20で1日1個）
   let ecoCache = null;
   function townEco(){ const now = Date.now(); if (ecoCache && now - ecoCache.t < 1500) return ecoCache;
     const live = tLive(), pop = (() => { try { return Math.max(0, town.pop || 0); } catch (_) { return 0; } })();
@@ -13521,7 +13522,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 2026-12-07 本人「運営キャラに時間で経験値」→ 置いているあいだ 1時間に 建物Lv×20（8時間まで）。向いているキャラほど多い（★5で×2）
   const CREW_XP = 20;   // 2026-12-07 本人「働いたら経験値は入るが、危険を冒して戦うわけではない（リアルな考え方）。Lv×20で。第2章から建物のLv上限も上げる」
   const crewXpMul = (u, b) => 1 + Math.min(100, aptOf(u, b)) / 100;
-  const UR_P = .10;   // 2026-12-14 採石場で、取れる石材の10%くらいウラン鉱石も取れる（本人「10%にしようか」・最初は5%）
+  const UR_P = .03;   // 2026-12-14 本人「まず生産量を下げようか（木・石・鉄が足りないので採石場を増やす→のちにウランが余る）」→ 10%→3%
   function perHour(x, base){                                 // 1時間あたり {silver, mat, meat}（base＝効率をかける前）
     const L = lvNow(x), b = TB[x.b], m = crewMul(x); if (L < 1 || (b.needCrew && !x.crew.some(unitOf))) return {silver: 0, mat: 0, meat: 0};
     let silver = 0; if (b.silver === 'tax') silver = townPop() * 0.6 * (1 + 0.25 * (L - 1)) * m * (1 + petBonus('luck')) * (1 + HOME_TAX * homeK()); else if (b.silver) silver = b.silver * L * m;
