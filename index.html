@@ -7,7 +7,7 @@
 (function(){ var L = ''; try { L = localStorage.getItem('twistrush.lang') || ''; } catch (e) {}
   if (L !== 'ja' && L !== 'en') L = /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en';
   window.TR_LANG = L; if (L === 'ja') return;
-  document.documentElement.lang = 'en'; var V = 'h29';
+  document.documentElement.lang = 'en'; var V = 'h30';
   document.write('<script src="lang/en.js?v=' + V + '"><\/script><script src="lang/tr.js?v=' + V + '"><\/script>'); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8971,7 +8971,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.714';
+  const APP_VER = '0.9.715';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -13806,6 +13806,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if (x.b === 'shop' && lvNow(x) >= 1) h += '<div class="twsec">' + shopHTML() + '</div>';
       if (x.b === 'tavern' && lvNow(x) >= 1) h += '<div class="twsec">' + rentHTML(lvNow(x)) + '</div>';
       if (x.b === 'alchemy' && lvNow(x) >= 1) h += '<div class="twsec">' + alcHTML(lvNow(x)) + '</div>';
+      if (x.b === 'alchemy' && lvNow(x) >= 1) h += '<div class="twsec">' + stFuseHTML() + '</div>';
       if ((x.b === 'library' || x.b === 'antique') && lvNow(x) >= 1) h += '<div class="twsec' + (x.b === 'antique' ? ' antsec' : '') + '">' + bindHTML(x.b) + '</div>';
       if (x.b === 'antique' && lvNow(x) >= 1) h += '<div class="twsec antsec">' + antShopHTML() + '</div>';
       if (x.b === 'shop' && lvNow(x) >= 1) h += '<div class="twsec">' + polishHTML() + '</div>';
@@ -14201,6 +14202,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if ((t = q('data-cashl'))) { casHLGo(lvNow(x), t.dataset.cashl); return; }
     if ((t = q('data-tana'))) { const i = +t.dataset.tana, o = town.shop && town.shop.it[i]; if (!o) return; return twAsk(shopLabel(o.k) + (o.n > 1 ? ' ×' + o.n : '') + ' を買いますか？', '街コイン ' + o.p.toLocaleString(), () => shopBuy(i)); }
     if ((t = q('data-tanare'))) { payAsk('ゴールド 20 で、今日の5タナを並べかえますか？', async () => { if (!(await spendGold(20, 'town-shop'))) return; shopGen(); refreshCoins(); drawTown(); antFx({tier: 'normal', label: '並べかえました', ic: '🔄', t: '今日の5タナ', s: '新しい商品が並びました'}); }); return; }
+    if ((t = q('data-stfuse'))) { const [k, qn] = t.dataset.stfuse.split(':'), m = /^st_([a-z]+)_([01])$/.exec(k); if (!m) return; const k2 = 'st_' + m[1] + '_' + (+m[2] + 1), mx = Math.floor(own(k) / ST_FUSE), c = qn === 'max' ? mx : Math.min(1, mx); if (c < 1) return;
+      return twAsk(EX_MAT[k2][0] + 'を' + c + '個作りますか？', EX_MAT[k][0] + ' ×' + (c * ST_FUSE).toLocaleString(), () => { if (Math.floor(own(k) / ST_FUSE) < c) return; useMat(k, c * ST_FUSE); giveItem(k2, c); saveInv(); msgLog('get', '⚗️ 属性石の合成：' + EX_MAT[k2][0] + ' ×' + c); drawTown();
+        antFx({pre: '⚗️ 合成しています…', preIc: '🔶', tier: +m[2] === 1 ? 'good' : 'normal', label: 'できました！', ic: '🔶', t: EX_MAT[k2][0] + ' ×' + c, s: '持っている ' + own(k2) + '個'}); }); }
     if ((t = q('data-alc'))) { const r = ALC[t.dataset.alc], L = lvNow(x); if (!r) return; return twAsk(EX_MAT[r.k][0] + 'を作りますか？', '街コイン ' + r.sv.toLocaleString() + r.cost.map(([k, n]) => '・' + (EX_MAT[k] ? EX_MAT[k][0] : k) + '×' + n).join(''), () => alcMake(t.dataset.alc, L)); }
     if ((t = q('data-twadd'))) { townPick = townPick === +t.dataset.twadd ? null : +t.dataset.twadd; drawTown(); if (townPick != null) setTimeout(() => { const e = $('townBody').querySelector('.twpickh'); e && e.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }, 30); return; }
     if ((t = q('data-twpickx'))) { townPick = null; drawTown(); return; }
@@ -14221,6 +14225,15 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       return '<div class="petrow' + (L < r.need ? ' lock' : ' on') + '"><i>' + m[1] + '</i><div><b>' + m[0] + ' ×1</b><small>' + r.cost.map(([k, n]) => EX_MAT[k][1] + EX_MAT[k][0] + '×' + n + '（' + own(k) + '）').join('・') + '・' + ic('tc') + r.sv.toLocaleString() + '</small></div>' +
         (L < r.need ? '<em>工房Lv' + r.need + 'で</em>' : '<button data-alc="' + id + '"' + (left > 0 && alcCan(r, L) ? '' : ' disabled') + '>作る<small>今日あと' + Math.max(0, left) + '回</small></button>') + '</div>'; }).join('') + '</div>';
   }
+  // 2026-12-16 本人「かけらは合成で石や宝珠に変える案を採用」：属性石を10個で1つ上の段に（かけら10→石1・石10→宝珠1）。回数の上限なし・素材だけ
+  const ST_FUSE = 10;
+  function stFuseHTML(){
+    const as = Object.keys(STONE_N).filter(a => own('st_' + a + '_0') > 0 || own('st_' + a + '_1') > 0);
+    return '<h5>属性石を合成する</h5><p class="twd">同じ属性の石を' + ST_FUSE + '個で、1つ上の段に変える（かけら→石→宝珠）。宝珠は進化、石と宝珠は装備作りに使う</p><div class="petlist">' +
+      (as.length ? as.map(a => [0, 1].map(lv => { const k = 'st_' + a + '_' + lv, k2 = 'st_' + a + '_' + (lv + 1), mx = Math.floor(own(k) / ST_FUSE);
+        return '<div class="petrow' + (mx > 0 ? ' on' : ' lock') + '"><i>🔶</i><div><b>' + EX_MAT[k2][0] + ' ×1</b><small>' + EX_MAT[k][0] + '×' + ST_FUSE + '（持っている ' + own(k) + '）</small></div>' +
+          '<span class="cookbtns">' + [['1', '1個'], ['max', '作れるだけ' + (mx > 0 ? '(' + mx + ')' : '')]].map(([q, l]) => '<button data-stfuse="' + k + ':' + q + '"' + (mx > 0 ? '' : ' disabled') + '>' + l + '</button>').join('') + '</span></div>'; }).join('')).join('')
+        : '<p class="twd">属性石（かけら・石）を持っていません</p>') + '</div>'; }
   function alcMake(id, L){
     const r = ALC[id], td = alcToday(); if (!r || (td[id] || 0) >= r.day(L) || !alcCan(r, L)) return;
     addTc(-r.sv); r.cost.forEach(([k, n]) => useMat(k, n)); giveItem(r.k, 1); saveInv(); td[id] = (td[id] || 0) + 1; saveTown();
