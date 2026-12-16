@@ -8971,7 +8971,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.719';
+  const APP_VER = '0.9.720';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -11621,7 +11621,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const pts = n * runEn[1] * corr(runEn[1], myDef()) * runAttr.inn * (1 - (eqT.cut || 0) / 100); return pts / unitPts() / (gameMode === 'story' ? FIGHT_T : 1); }
   // 与えるダメージ：敵のHPの1目もり＝敵の体力（同じステータスならブロック1個で1目もり）
   function outgoing(d){ return outgoing0(d) * potM('atk'); }
-  function outgoing0(d){ if (!statOn()) return d * atkMul(); if (storyV3() && dmg2On()) { const ed = runEn[2] * enK('def') * (on2(defPierce) ? 1 - defPierce[0] : 1); return d * dmg2A(myAtk(), ed) * attrOut() * rampMul() / Math.max(1, runEn[0]); } if (storyV3()) { const ma = myAtk() * adMul(), ed = runEn[2] * adMul() * enK('def') * (on2(defPierce) ? 1 - defPierce[0] : 1); return d * ma * ratioC(ma / Math.max(1, ed)) * attrOut() * rampMul() / Math.max(1, runEn[0]); } return d * myAtk() * corr(myAtk(), runEn[2]) * runAttr.out / Math.max(1, runEn[0]); }
+  // 2026-12-16 本人「防御貫通は、防御を80%減らすのではなく、基本ダメージ×1.8にすれば良い」→ 防御は下げず、ダメージに×(1＋貫通)（前は防御を減らしていたので、ボス戦の式で何倍にもふくらんでいた）
+  const pierceMul = () => on2(defPierce) ? 1 + defPierce[0] : 1;
+  function outgoing0(d){ if (!statOn()) return d * atkMul(); if (storyV3() && dmg2On()) { const ed = runEn[2] * enK('def'); return d * dmg2A(myAtk(), ed) * pierceMul() * attrOut() * rampMul() / Math.max(1, runEn[0]); } if (storyV3()) { const ma = myAtk() * adMul(), ed = runEn[2] * adMul() * enK('def'); return d * ma * ratioC(ma / Math.max(1, ed)) * pierceMul() * attrOut() * rampMul() / Math.max(1, runEn[0]); } return d * myAtk() * corr(myAtk(), runEn[2]) * runAttr.out / Math.max(1, runEn[0]); }
   const enUnitPts = () => statOn() ? Math.max(1, runEn[0]) : 1;
   // 2026-12-09 本人「敵のHPが100000とかで見づらい。見た目だけ0を一つとる」：ストーリーの敵のHP・ダメージの表示だけ1/10（計算はそのまま）
   const enDispPts = () => enUnitPts() / (gameMode === 'story' ? 10 : 1);
@@ -17432,14 +17434,14 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const fxText = f => UQ_TXT[f[0]] ? UQ_TXT[f[0]](f) : f[0] === 'diag' ? 'ななめに' + f[1] + '個消す' : f[0] === 'octaCol' ? '縦1列（最大' + f[1] + '個）をオクタブロックに変える' : f[0] === 'clr' ? 'ランダムで' + f[1] + '個消す' : f[0] === 'octa' ? 'ランダムで' + f[1] + '個をオクタブロックに変える'
     : f[0] === 'heart' ? 'ブロンズハート（全色10%回復）を' + f[1] + '個ためる' : f[0] === 'sheart' ? 'シルバーハート（全色30%回復）を' + f[1] + '個ためる' : f[0] === 'buf' ? f[2] + '秒間 ' + ZST[f[1]] + 'が' + f[3] + '%になる'
     : f[0] === 'shuf' ? (f[1] ? '盤面をシャッフルして、' + f[1] + '%くらいをそろう並びにする' : '盤面をシャッフルする') : f[0] === 'cut' ? 'いちばんたまっている色のカラーHPを' + f[1] + '%下げる'
-    : f[0] === 'dmg' ? (f[2] ? f[2] + '：' : '') + '相手のHPに直接 ' + f[1] + '%のダメージ'
-    : f[0] === 'focus' ? (f[2] ? f[2] + '：' : '') + '相手のいちばん残っている色のHPに、最大HPの' + f[1] + '%のダメージ'
+    : f[0] === 'dmg' ? (f[2] ? f[2] + '：' : '') + '相手の残りHPの' + f[1] + '%を直接けずる'
+    : f[0] === 'focus' ? (f[2] ? f[2] + '：' : '') + '相手のいちばん残っている色に、残りHPの' + f[1] + '%のダメージ'
     : f[0] === 'dot' ? (f[3] || '延焼') + '：' + f[2] + '秒間、1秒ごとに相手の最大HPの' + f[1] + '%のダメージ'
     : f[0] === 'shock' ? '感電：' + f[1] + '秒間、相手の攻撃と技のたまりを止める'
     : f[0] === 'edeb' ? f[2] + '秒間 相手の' + ZST[f[1]] + 'を' + f[3] + '%下げる'
     : f[0] === 'buf2' ? f[2] + '秒間 さらに' + ZST[f[1]] + ' ' + f[3] + '%（重ねがけ）'
     : f[0] === 'allup' ? f[1] + '秒間 攻撃力・防御力・スピードがすべて' + f[2] + '%'
-    : f[0] === 'pierce' ? f[2] + '秒間 相手の防御力を' + f[1] + '%無視して攻撃する'
+    : f[0] === 'pierce' ? f[2] + '秒間 防御貫通：与えるダメージ×' + (1 + f[1] / 100).toFixed(1)
     : f[0] === 'reflect' ? f[2] + '秒間 受けたダメージの' + f[1] + '%を相手に返す'
     : f[0] === 'evade' ? f[2] + '秒間 相手のふつうの攻撃の命中率を' + f[1] + '%に下げる'
     : f[0] === 'critup' ? f[3] + '秒間 クリティカル率' + f[1] + '%（クリティカルのダメージ' + f[2] + '%）'
@@ -17451,7 +17453,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     : f[0] === 'parry' ? '見切り：相手のふつうの攻撃を' + f[1] + '回よける'
     : f[0] === 'erew' ? '石化：相手の技のたまりを' + f[1] + '秒もどす'
     : f[0] === 'cols' ? '縦' + f[1] + '列を消す'
-    : f[0] === 'drain' ? '相手のHPに直接 ' + f[1] + '%のダメージ。与えたダメージの' + f[2] + '%を吸血して回復する'
+    : f[0] === 'drain' ? '相手の残りHPの' + f[1] + '%を直接けずる。与えたダメージの' + f[2] + '%を吸血して回復する'
     : f[0] === 'cross' ? 'ランダムな場所に十字の形で、合わせて' + f[1] + '個消す'
     : f[0] === 'rect' ? 'ランダムな場所の' + f[1] + '×' + f[2] + 'を消す'
     : f[0] === 'rects' ? f[1] + '×' + f[2] + 'を' + f[3] + 'か所消す'
@@ -17483,9 +17485,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (gameMode === 'story' && uqActive(uq.twin) && !directDmg.__in) { directDmg.__in = 1; try { directDmg(p); } finally { directDmg.__in = 0; } }
     if (gameMode === 'online') { onlAttack(Array(TYPES).fill(CFG.STACK_MAX * p), true); return; }
     if (!vsOn) return;
-    let dealt = 0;
-    cpus.forEach(c => { if (!c.alive) return; const was = c.stacks.slice(); c.stacks = c.stacks.map(v => Math.min(enemyHP, v + enemyHP * p)); c.stacks.forEach((v, i) => { dealt += v - was[i]; }); checkCpuOut(c); });
-    if (dealt > 0) floatDmg(enemyHP * p * enDispPts(), 'direct', '全色 ');
+    let dealt = 0; const nAl = Math.max(1, cpus.filter(c => c.alive).length);
+    cpus.forEach(c => { if (!c.alive) return; const was = c.stacks.slice(); c.stacks = c.stacks.map(v => Math.min(enemyHP, v + (enemyHP - v) * p)); c.stacks.forEach((v, i) => { dealt += v - was[i]; }); checkCpuOut(c); });   // 2026-12-16 本人「最大HPから今のHPにするだけで効きが悪くなる」→ 残りHPの p
+    if (dealt > 0) floatDmg(dealt / TYPES / nAl * enDispPts(), 'direct', '全色 ');
     playAnim('me', 'atk'); if (isZako()) zakoFx('hit'); drawVsPanel();
   }
   // ===== 限界突破で技が育つ：★が最大のときが、書いてある内容そのもの =====
@@ -17755,7 +17757,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (!vsOn) return;
     let tot = 0;
     cpus.forEach(c => { if (!c.alive) return; let i = 0; for (let j = 1; j < c.stacks.length; j++) if (c.stacks[j] < c.stacks[i]) i = j;
-      const was = c.stacks[i]; c.stacks[i] = Math.min(enemyHP, c.stacks[i] + enemyHP * p / 100); tot += c.stacks[i] - was; checkCpuOut(c); });
+      const was = c.stacks[i]; c.stacks[i] = Math.min(enemyHP, c.stacks[i] + (enemyHP - c.stacks[i]) * p / 100); tot += c.stacks[i] - was; checkCpuOut(c); });   // 残りHPの p%
     if (tot > 0) floatDmg(tot * enDispPts(), 'direct', (nm || '一点集中') + ' ');   // 2026-12-16 本人「290000が表示されるのがおかしい」：ここだけ1/10の表示になっていなかった
     playAnim('me', 'atk'); if (isZako()) zakoFx('hit'); drawVsPanel();
   }
@@ -17890,7 +17892,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const uqEnHigh = () => { const c = cpus.find(x => x.alive); if (!c) return 0; let i = 0; c.stacks.forEach((v, k) => { if (v < c.stacks[i]) i = k; }); return i; };  // 敵のいちばん元気な色
   function uqHitCol(i, p, nm){                                                // 敵の1色に、最大HPの p% のダメージ
     if (!vsOn) return 0; let tot = 0;
-    cpus.forEach(c => { if (!c.alive) return; const was = c.stacks[i]; c.stacks[i] = Math.min(enemyHP, c.stacks[i] + enemyHP * p / 100); tot += c.stacks[i] - was; checkCpuOut(c); });
+    cpus.forEach(c => { if (!c.alive) return; const was = c.stacks[i]; c.stacks[i] = Math.min(enemyHP, c.stacks[i] + (enemyHP - c.stacks[i]) * p / 100); tot += c.stacks[i] - was; checkCpuOut(c); });   // 残りHPの p%
     if (tot > 0) floatDmg(tot * enDispPts(), 'direct', (nm || '') + ' ');
     playAnim('me', 'atk'); if (isZako()) zakoFx('hit'); drawVsPanel(); return tot;
   }
