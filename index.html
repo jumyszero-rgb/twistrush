@@ -7,7 +7,7 @@
 (function(){ var L = ''; try { L = localStorage.getItem('twistrush.lang') || ''; } catch (e) {}
   if (L !== 'ja' && L !== 'en') L = /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en';
   window.TR_LANG = L; if (L === 'ja') return;
-  document.documentElement.lang = 'en'; var V = 'h30';
+  document.documentElement.lang = 'en'; var V = 'h31';
   document.write('<script src="lang/en.js?v=' + V + '"><\/script><script src="lang/tr.js?v=' + V + '"><\/script>'); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2025,7 +2025,7 @@ html:not(.is-staging) #stgTools{display:none;}
   #resSeq .rsq-rows{display:flex;flex-direction:column;gap:12px;align-items:center;margin:6px 0 10px;}
   #resSeq .rsq-row{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:900;}
   #resSeq .rsq-row img{width:24px;height:24px;}
-  #resSeq .rsq-row.rsq-ex{font-size:13px;color:#ffe27a;background:rgba(255,210,74,.12);border-radius:10px;padding:4px 10px;animation:upfade .4s ease-out 1.6s both;opacity:0;}
+  #resSeq .rsq-row.rsq-ex{font-size:13px;color:#ffe27a;background:rgba(255,210,74,.12);border-radius:10px;padding:4px 10px;animation:exiIn .4s ease-out 1.6s both;} @keyframes exiIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}   /* 2026-12-16 本人「遠征で何も出ない」：opacity:0 を外す（アニメが動かない端末でも見える。待ちの間は both で見えない）*/
   #resSeq .rsq-dial{display:inline-flex;background:#1b1230;border:2px solid #ffd24a;border-radius:10px;padding:0 6px;box-shadow:inset 0 6px 8px rgba(0,0,0,.6),inset 0 -6px 8px rgba(0,0,0,.6);}
   #resSeq .rsq-dial{align-items:center;height:42px;}
   #resSeq .rsq-dial .pl{font-size:26px;font-weight:900;color:#ffe27a;line-height:42px;height:42px;}
@@ -2052,7 +2052,7 @@ html:not(.is-staging) #stgTools{display:none;}
   #resSeq .exr-rate i{font-style:normal;font-size:22px;font-weight:900;letter-spacing:.06em;margin-top:4px;}
   @keyframes exrPop{0%{opacity:0;transform:scale(.3);}100%{opacity:1;transform:scale(1);}}
   #resSeq .rsq-row.exi{opacity:0;animation:exiIn .35s ease-out both;font-size:14px;} @keyframes exiIn{0%{opacity:0;transform:translateX(-18px) scale(.9);}100%{opacity:1;transform:none;}}
-  #resSeq.exres .rsq-rows{max-height:38vh;overflow-y:auto;}
+  #resSeq .rsq-more{font-size:12px;color:#fff;margin:-4px 0 8px;text-align:center;} #resSeq.exres .rsq-rows{max-height:44vh;overflow-y:auto;-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent);padding-bottom:18px;}
   #mapEvt{position:fixed;inset:0;z-index:8980;display:flex;align-items:center;justify-content:center;background:rgba(10,4,24,.75);animation:upfade .3s ease-out both;opacity:0;padding:16px;}
   #mapEvt .mev{position:relative;width:min(340px,100%);background:linear-gradient(#3b2566,#1f1340);border:3px solid #ffd24a;border-radius:20px;padding:16px 14px 14px;text-align:center;color:#fff;box-shadow:0 0 30px rgba(255,210,74,.5);animation:upttl .45s cubic-bezier(.2,1.6,.4,1) both;}
   #mapEvt .mev-tag{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:#ff5f9e;color:#fff;font-weight:900;font-size:12px;letter-spacing:.1em;border-radius:10px;padding:2px 12px;}
@@ -8971,7 +8971,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.715';
+  const APP_VER = '0.9.716';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   function charIcon(charIdx, h){
     const el = document.createElement('div');
@@ -12418,7 +12418,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       const dial = v => { const s2 = String(Math.max(0, v | 0)); return '<span class="rsq-dial"><span class="pl">+</span>' + s2.split('').map(() => '<span class="dg"><span>' + '0123456789'.repeat(3).split('').map(q => '<i>' + q + '</i>').join('') + '</span></span>').join('') + '</span>'; };
       const p = pane('<div class="rsq-ttl" style="font-size:30px">REWARD</div><div class="rsq-rows">' +
         '<div class="rsq-row">' + coinTag() + 'シルバー ' + dial(x.silver) + '</div><div class="rsq-row">EXP ' + dial(x.gain) + '<small style="opacity:1">（ひとり）</small></div>' +
-        x.items.map((t, k) => '<div class="rsq-row rsq-ex exi" style="animation-delay:' + (1300 + k * 260) + 'ms">' + t + '</div>').join('') + '</div>' +
+        x.items.map((t, k) => '<div class="rsq-row rsq-ex exi" style="animation-delay:' + (1300 + k * 260) + 'ms">' + t + '</div>').join('') + '</div>' + (x.items.length > 4 ? '<div class="rsq-more">持ち帰ったもの ' + x.items.length + '種類（上の欄をスクロール・メッセージにも記録）</div>' : x.items.length ? '' : '<div class="rsq-more">持ち帰ったものはありません</div>') +
         '<div class="rsq-team">' + x.team.map(() => '<div class="rsq-mem"><span class="lvb"></span><div class="ic"></div><div class="lv"></div><div class="bar"><i></i></div></div>').join('') + '</div>' +
         (x.rate > 0 && x.gain && (passTier() === 'gold' || adCan('expd')) ? '<button class="rsq-ad" data-exrad="1">' + (passTier() === 'gold' ? '👑 ゴールドパスで ごほうび2倍' : '📺 広告を見て ごほうび2倍') + '<small>シルバー・経験値・持ち帰ったものがぜんぶ2倍</small></button>' : '') +
         '<div class="resbtns rsq-btns"><button class="rbtn next" data-exrclose="1"><i>🧭</i><span>遠征にもどる</span></button></div>');
