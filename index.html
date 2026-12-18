@@ -2459,7 +2459,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
               <p><b>SKILL CHECK</b>：オートを使うには、60秒アタックを5回遊びます。直近5回の平均点が「あなたの腕前」になり、オートはそれに合わせて動きます。</p>
               <p><b>オートのレベル</b>：おまかせ（あなたの80%くらい）／しっかり（100%くらい）／ガチ（120%くらい）。</p>
               <p>キャラが仲間になる確率は、<b>自分で戦う・オート ＞ スキップ</b>（だいたい10回に1回／20回に1回）。エリア1〜4は出やすくなっています。</p>
-              <p><b>ボスの確定ボーナス</b>：初めて勝つと1体。さらに、そのエリアの「ふつうルートを全部クリア」「氷・石のルートを全部クリア」で、ボス本人がもう1体ずつ。</p><p><b>次の章へ</b>：その章の「ふつうルート＋ボス」のレインボーブロックを80%以上取って、その章の最後のボスに勝つと、次の章に進めます（レインボーブロックは自分で戦ったときだけ取れる）。</p></details>
+              <p><b>ボスの確定ボーナス</b>：初めて勝つと1体。さらに、そのエリアの「ふつうルートを全部クリア」「石・氷のルートを全部クリア」で、ボス本人がもう1体ずつ。</p><p><b>次の章へ</b>：その章の「ふつうルート＋ボス」のレインボーブロックを80%以上取って、その章の最後のボスに勝つと、次の章に進めます（レインボーブロックは自分で戦ったときだけ取れる）。</p></details>
           </section>
         </div>
         <!-- ===== 60秒・サバイバル ===== -->
@@ -3466,7 +3466,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const PER = 16, ZAKO_N = 5, BOSS_I = 15;
   // 氷・石は「裏面」（2026-11-15 本人）：敵の強さは「エリアの数をずらした」強さ。氷＝3エリア先、石＝6エリア先（エリア1の氷 ≒ エリア4のふつう）
   const VAR_SHIFT = [0, 3, 6];
-  const VAR_NAME = ['ふつう', '氷', '石'];
+  // 2026-12-19 本人「石より氷のほうが間違いなく難しい」→「氷と石入れ替えて」：ストーリーは ルート1＝石（敵+3段）・ルート2＝氷（敵+6段・高いグレードの素材）。練習・チャレンジの番号（1＝氷・2＝石）はそのまま
+  const VAR_NAME = ['ふつう', '石', '氷'];
   // 1戦の長さ（2026-11-15：「1ステージ長すぎ」）：敵の体力を×FIGHT_T、受けるダメージを÷FIGHT_T。強さのつり合いはそのままで、戦う時間だけ短くなる
   const FIGHT_T = 0.6;
   const ROUTE_UP = 1.15;                                // つよいルート：敵のHP・ステータスの倍率
@@ -3587,14 +3588,14 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       const boss = CHARS[ar.boss];
       STORY.push({
         no: g, area: a, idx: i, kind, route, step,
-        label: (a + 1) + '-' + (route === 1 ? '氷' : route === 2 ? '石' : '') + (route < 0 ? 'BOSS' : step + 1),
+        label: (a + 1) + '-' + (route === 1 ? '石' : route === 2 ? '氷' : '') + (route < 0 ? 'BOSS' : step + 1),
         name: kind === 'boss' ? boss.name : (kind === 'mid' ? '大きな暴走ブロック' : (ZAKO_CREW[a] ? ar.name + (a === 2 ? 'の魔物' : 'の住人') : '暴走ブロック')),
         char: kind === 'boss' ? ar.boss : null,       // ザコと中ボスは立ち絵なし
         bgmChar: ar.boss,                              // 曲はそのエリアのボスの曲
         zako: kind === 'boss' ? null : ar.zako,        // ザコと中ボスの顔
         diff: lv, every: boss.every, burst: boss.burst, face: ar.col,
         hp, goal: -1, count: hp, hpV: V.map(x => x[0]), lvV: V.map(x => x[1]),
-        ready: true, gim: route === 1 ? 'ice' : route === 2 ? 'stone' : null,
+        ready: true, gim: route === 1 ? 'stone' : route === 2 ? 'ice' : null,
         missions: makeMissions(route === 1 ? 1000 + gOld : route === 2 ? 2000 + gS : aS * 6 + step + 1, a, hp, kind, k),
       });
     }
@@ -5320,7 +5321,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       const fresh = r + 1;
       for (let k = 0; k < fresh; k++) grid[k][c] = null;   // 上の空きを先に空にしてから数える
       for (let k = 0; k < fresh; k++) { grid[k][c] = octaPend > 0 ? (octaPend--, GOLD) : refillType(c); fallDist[k][c] = fresh; }
-      if (gimVar === 2) for (let k = 0; k < fresh; k++)        // 石のルート：落ちてくるブロックがときどき石
+      if (gimK === 'stone') for (let k = 0; k < fresh; k++)        // 石のルート：落ちてくるブロックがときどき石
         if (isNormal(grid[k][c]) && !(uq.noobs > now()) && (stoneRng ? stoneRng[c]() : Math.random()) < STONE_P(obsArea) && obsCount(isStone) < STONE_CAP(obsArea)) grid[k][c] = STONE3;
     }
     fallStart = t0; phase = 'fall'; phaseStart = t0;
@@ -5362,7 +5363,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const STONE_CAP = a => 5 + Math.floor(a / 2);                         // 盤面の石の上限
   const obsCount = f => { let n = 0; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (f(grid[r][c])) n++; return n; };
   function iceTick(t){
-    if (gimVar !== 1 || !running) return;
+    if (gimK !== 'ice' || !running) return;
     if (gameMode === 'chal' && chCur && chCur.r.turns) {   // 今日の崩し（手数の勝負）：時間ではなく3手ごとに凍る
       if (chTurn < iceNext + 3 || phase !== 'idle' || rotAnim || confirmUntil) return;
       iceNext = chTurn;
@@ -5379,6 +5380,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     enemySay('こおれ！'); pops.push({text: 'FREEZE!', style: 'speed', r: 2.5, c: 2.5, row: 0, n: 1, t: t + 60});
     try { tone(2600, T(), 0.08, 'sine', 0.05); tone(1900, T() + 0.06, 0.12, 'sine', 0.04); } catch (_) {}
   }
+  let gimK = '';
   let enemyHP = 30, goalColor = -1, curVar = 0, gimVar = 0, obsWant = null, lastVarList = [], lastAdx = false;
   const isZako = () => !!(curStage && curStage.char == null);   // 暴走ブロック（立ち絵なし）
   // ===== お題の進み具合 =====
@@ -5472,8 +5474,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (gameMode === 'story' && stage && goalColor < 0) enemyHP = enHpH(stage);                       // 戦い v3：HPは体力×144（ボス）／×96（ザコ・中ボス）
     // 2026-11-25 本人「練習モードに石、氷も追加」：練習でも氷・石の盤面を選べる（強さは イージー＝エリア1／ノーマル＝エリア5／ハード＝エリア9 くらい）
     gimVar = gameMode === 'story' ? curVar : gameMode === 'practice' ? pracGim : gameMode === 'chal' && chCur ? (chCur.r.gim || 0) : 0;
+    gimK = !gimVar ? '' : gameMode === 'story' ? (gimVar === 1 ? 'stone' : 'ice') : (gimVar === 1 ? 'ice' : 'stone');
     obsArea = stage ? (stage.area || 0) : gameMode === 'practice' ? ({1: 0, 5: 4, 10: 8}[lv || diffLv] ?? 4) : gameMode === 'chal' ? 4 : 0; iceNext = 0;
-    obsWant = gimVar > 0 ? {k: gimVar === 1 ? 'ice' : 'stone', n: Math.min(8, 3 + Math.floor(obsArea / 2))} : null;
+    obsWant = gimVar > 0 ? {k: gimK, n: Math.min(8, 3 + Math.floor(obsArea / 2))} : null;
     cpuSpec = stage ? {every: stage.every, burst: stage.burst} : {every: 4600, burst: [3, 5]};
     cpus = [];
     for (let i = 1; i < count; i++) {
@@ -9018,7 +9021,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   const EVO_FACE = ["g01_e1", "g01_e2", "g02_e1", "g02_e2", "g03_e1", "g03_e2", "g04_e1", "g04_e2", "g05_e1", "g05_e2", "g06_e1", "g06_e2", "g07_e1", "g07_e2", "g08_e1", "g08_e2", "g09_e1", "g09_e2", "g100_e1", "g100_e2", "g101_e1", "g101_e2", "g102_e1", "g102_e2", "g103_e1", "g103_e2", "g10_e1", "g10_e2", "g11_e1", "g11_e2", "g12_e1", "g12_e2", "g13_e1", "g13_e2", "g14_e1", "g14_e2", "g15_e1", "g15_e2", "g16_e1", "g16_e2", "g17_e1", "g17_e2", "g18_e1", "g18_e2", "g19_e1", "g19_e2", "g20_e1", "g20_e2", "g21_e1", "g21_e2", "g22_e1", "g22_e2", "g23_e1", "g23_e2", "g24_e1", "g24_e2", "g25_e1", "g25_e2", "g26_e1", "g26_e2", "g27_e1", "g27_e2", "g70_e1", "g70_e2", "g71_e1", "g71_e2", "g72_e1", "g72_e2", "g76_e1", "g76_e2", "g80_e1", "g80_e2", "g81_e1", "g81_e2", "g82_e1", "g82_e2", "g83_e1", "g83_e2", "g84_e1", "g84_e2", "g85_e1", "g85_e2", "g86_e1", "g86_e2", "g87_e1", "g87_e2", "g88_e1", "g88_e2", "g89_e1", "g89_e2", "g90_e1", "g90_e2", "g91_e1", "g91_e2", "g92_e1", "g92_e2", "g93_e1", "g93_e2", "g94_e1", "g94_e2", "g95_e1", "g95_e2", "g96_e1", "g96_e2", "g97_e1", "g97_e2", "g98_e1", "g98_e2", "g99_e1", "g99_e2", "gilbert_e1", "gilbert_e2", "busy_e1", "busy_e2", "camilla_e1", "camilla_e2", "chiyo_e1", "chiyo_e2", "chronoa_e1", "chronoa_e2", "ciel_e1", "ciel_e2", "ichigo_e1", "ichigo_e2", "joker_e1", "joker_e2", "kagura_e1", "kagura_e2", "mocha_e1", "mocha_e2", "nefer_e1", "nefer_e2", "rinpan_e1", "rinpan_e2", "titan_e1", "titan_e2", "windy_e1", "windy_e2"], EVO_FACE_V = '1';   // 進化の絵の顔（img/zface_evo.webp・16列）
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.736';
+  const APP_VER = '0.9.737';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   // 2026-12-18 本人「進化したら、アイコンも進化画像にした方が良い」：自分のキャラ（u）が進化していて進化の絵があれば、進化の絵の顔（img/zface_evo.webp）
   const uOfEl = el => { const w = el.dataset.u ? el : el.closest('[data-u]'); if (!w) return null; const u = unitOf(w.dataset.u); return u && ciOf(u) === +el.dataset.ci ? u : null; };
@@ -9075,7 +9078,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const nm = st.kind === 'boss' ? fullName(CHARS[st.char]) : st.kind === 'mid' ? st.name : (zk ? zakoFull(zk) : st.name);
     const kind = st.kind === 'boss' ? 'ボス' : st.kind === 'mid' ? '中ボス' : '';
     const need = stagePow(st), mine = myStoryPow(st), c = powCls(mine, need), ta = teamAttr(st);
-    const rt = st.route === 1 ? '氷のルート' : st.route === 2 ? '石のルート' : '';
+    const rt = st.route === 1 ? '石のルート' : st.route === 2 ? '氷のルート' : '';
     const d = document.createElement('div'); d.className = 'stpop-ov';
     d.innerHTML = '<div class="stpop"><div class="sph"><b>' + st.label + '</b>　' + [kind, rt || 'ふつうルート'].filter(Boolean).join('・') + '</div><div class="spn">' + nm + '</div>' +
       '<div class="spl">属性 ' + attrBadge(stageEnemyId(st), true) + ' ' + ATTR[ta.ea].n + '　相性 <b class="' + (ta.out >= 1.05 ? 'good' : ta.out <= 0.95 ? 'bad' : '') + '">' + (ta.out >= 1.05 ? '有利' : ta.out <= 0.95 ? '不利' : 'ふつう') + '</b></div>' +
@@ -9103,7 +9106,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       const hs = hardShown(a), hs2 = routeShown(a, 2), boss = CHARS[ar.boss], r0 = rc(0), r1 = rc(1), r2 = rc(2), rbN = areaStars(a), done = [storyClr[a * PER + PER - 1] > 0, r0[0] >= r0[1], r1[0] >= r1[1], rbN >= PER * 3, r2[0] >= r2[1]];
       const it = (ok, t) => '<i class="' + (ok ? 'ok' : '') + '">' + (ok ? '✔' : '□') + t + '</i>';
       $('areaBonus').innerHTML = '👑' + (boss ? boss.name : 'ボス') + ' 確定 ' + done.filter(Boolean).length + '/5：' +
-        it(done[0], 'ボス') + it(done[1], 'ふつう' + (done[1] ? '' : r0[0] + '/' + r0[1])) + it(done[2], hs ? '氷' + (done[2] ? '' : r1[0] + '/' + r1[1]) : '？？？') + it(done[4], hs2 ? '石' + (done[4] ? '' : r2[0] + '/' + r2[1]) : '？？？') + it(done[3], 'ニジ' + (done[3] ? '' : rbN + '/' + PER * 3)); }
+        it(done[0], 'ボス') + it(done[1], 'ふつう' + (done[1] ? '' : r0[0] + '/' + r0[1])) + it(done[2], hs ? '石' + (done[2] ? '' : r1[0] + '/' + r1[1]) : '？？？') + it(done[4], hs2 ? '氷' + (done[4] ? '' : r2[0] + '/' + r2[1]) : '？？？') + it(done[3], 'ニジ' + (done[3] ? '' : rbN + '/' + PER * 3)); }
     $('areaPrev').disabled = a === 0;
     $('areaNext').disabled = a === AREAS.length - 1;
     // 道（マスとマスをつなぐ線）。クリアした区間は金色
@@ -9132,7 +9135,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if (st.route >= 1 && !shR[st.route]) return;      // 氷・石のルートは、出現するまでマスごと隠す
       const i = st.no - 1, op = stageOpen(i), got = storyStars[i], clr = storyClr[i];
       const b = document.createElement('button');
-      b.className = 'mnode' + (st.kind === 'boss' ? ' boss' : (st.kind === 'mid' ? ' mid' : '')) + (st.route === 1 ? ' hard ice' : st.route === 2 ? ' hard stone' : '') +
+      b.className = 'mnode' + (st.kind === 'boss' ? ' boss' : (st.kind === 'mid' ? ' mid' : '')) + (st.route === 1 ? ' hard stone' : st.route === 2 ? ' hard ice' : '') +
         (clr ? ' done' : '') + (op ? '' : ' lock') + (i === nowIdx && op && !clr ? ' now' : '') + (i === pickStage ? ' sel' : '');
       b.style.left = MAP_POS[k][0] + '%'; b.style.top = (MAP_POS[k][1] / 124 * 100) + '%'; b.dataset.i = i;
       const zk = st.kind === 'boss' ? null : zakoAt(st);
@@ -9178,7 +9181,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       const zk = st.kind === 'boss' ? null : zakoAt(st);
       const rule = st.kind === 'boss' ? 'ボス：' + fullName(CHARS[st.char]) : (st.kind === 'mid' ? '中ボス：' + st.name : (zk ? zakoFull(zk) : RULE_NAME[st.kind] + '：' + st.name));
       const bm = st.kind === 'boss' ? bossVarMax(a) : 0, bv = st.kind === 'boss' ? bossVarOf(a) : 0;
-      const rtx = st.route === 1 ? '<div class="rt hard">氷のルート：氷のおじゃまブロック</div>' : st.route === 2 ? '<div class="rt hard">石のルート：石のおじゃまブロック</div>' :
+      const rtx = st.route === 1 ? '<div class="rt hard">石のルート：石のおじゃまブロック</div>' : st.route === 2 ? '<div class="rt hard">氷のルート：氷のおじゃまブロック</div>' :
         st.route === 0 ? '<div class="rt">ふつうルート</div>' :
         (bm ? '<div class="bvar">' + VAR_NAME.slice(0, bm + 1).map((n, k) => '<button data-bvar="' + k + '" class="' + (k === bv ? 'on' : '') + '">' + n + '</button>').join('') + '</div>' : '');
       $('stageInfo').innerHTML = '<div class="t">' + st.label + '　' + rule + '</div>' + rtx +
@@ -11329,7 +11332,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // ボスの確定ボーナス（天井の代わり。2026-11-13）：ボスに勝ったエリアで、ふつうルート全クリア・つよいルート全クリア・レインボーブロック全部ゲットのたびにボス本人を1体ずつ
   // 初回クリアの1体と合わせて、1エリアで確定4体
   // 2026-12-06 本人「キャラ確定は除き、ノーマルのレインボーブロックを全て取得しないと次の章に進めないように」→ 確定ボーナスから「レインボーブロックを全部ゲット」を外した
-  const BB_KINDS = [['r0', 'ふつうルートを全部クリア'], ['r1', '氷のルートを全部クリア'], ['r2', '石のルートを全部クリア']];
+  const BB_KINDS = [['r0', 'ふつうルートを全部クリア'], ['r1', '石のルートを全部クリア'], ['r2', '氷のルートを全部クリア']];
   // 章：第1章＝エリア1〜14。次の章に入るには、前の章の「ふつうルート＋ボス」のレインボーブロック80%＋最後のボス（第2章ができたら効く）
   const CHAPTERS = [{n: 1, areas: AREAS.map((_, a) => a)}];
   function chRb(ch){ const c = CHAPTERS[ch]; let got = 0, all = 0; if (!c) return {got, all};
@@ -13172,7 +13175,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     return m[0] + '…' + w.map(([st, g]) => '「' + st.n + '」' + (g ? '（' + EX_GR[g].n + '以上）' : '')).join('や') + HINT_END[h % HINT_END.length];
   }
   // 2026-11-25 本人「うわさ話は折りたたみにして、出現エリアを書く」：ストーリーで出るエリア（出やすい順に3つ・ルートつき）と遠征の場所
-  const ROUTE_JP = ['ふつう', '氷', '石'];
+  const ROUTE_JP = ['ふつう', '石', '氷'];
   const areaWhereCache = {};
   function areaWhere(k){
     if (areaWhereCache[k]) return areaWhereCache[k];
