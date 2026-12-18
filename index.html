@@ -8015,7 +8015,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 国旗（国コード2文字 → 絵文字）
   const flagOf = cc => /^[A-Z]{2}$/.test(cc || '') ? '<span class="flag" title="' + cc + '">' + String.fromCodePoint(...[...cc].map(c => 0x1F1E6 + c.charCodeAt(0) - 65)) + '</span>' : '';
   const olAv = (id, nm) => { const ci = id != null ? ALLC_IDX.get(id) : null; return '<span class="olav' + (ci == null ? ' nochar' : '') + '"' + (ci != null ? ' data-ci="' + ci + '"' : '') + '>' + (ci == null ? olEsc(String(nm || '？').slice(0, 1)) : '') + '</span>'; };
-  function olFill(root){ root.querySelectorAll('.olav[data-ci]').forEach(el => { if (!el.firstChild) el.appendChild(charIcon(+el.dataset.ci, Math.round(el.clientWidth) || 46)); }); }
+  function olFill(root){ root.querySelectorAll('.olav[data-ci]').forEach(el => { if (!el.firstChild) el.appendChild(charIcon(+el.dataset.ci, Math.round(el.clientWidth) || 46, uOfEl(el))); }); }
   const onlSend = o => { if (onl && onl.cpu) { cpuRecv(o); return; } try { if (onl && onl.ws && onl.ws.readyState === 1) onl.ws.send(JSON.stringify(o)); } catch (_) {} };
   function myTeamInfo(){
     const ms = teamMembers(), ids = ms.map(u => u.id);
@@ -8974,14 +8974,20 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     el.onload = () => { if (el.dataset.u === m.url) { placeBattleMain(); el.classList.add('on'); } }; el.src = m.url;
   }
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
+  const EVO_FACE = ["g01_e1", "g01_e2", "g02_e1", "g02_e2", "g03_e1", "g03_e2", "g04_e1", "g04_e2", "g05_e1", "g05_e2", "g06_e1", "g06_e2", "g07_e1", "g07_e2", "g08_e1", "g08_e2", "g09_e1", "g09_e2", "g100_e1", "g100_e2", "g101_e1", "g101_e2", "g102_e1", "g102_e2", "g103_e1", "g103_e2", "g10_e1", "g10_e2", "g11_e1", "g11_e2", "g12_e1", "g12_e2", "g13_e1", "g13_e2", "g14_e1", "g14_e2", "g15_e1", "g15_e2", "g16_e1", "g16_e2", "g17_e1", "g17_e2", "g18_e1", "g18_e2", "g19_e1", "g19_e2", "g20_e1", "g20_e2", "g21_e1", "g21_e2", "g22_e1", "g22_e2", "g23_e1", "g23_e2", "g24_e1", "g24_e2", "g25_e1", "g25_e2", "g26_e1", "g26_e2", "g27_e1", "g27_e2", "g70_e1", "g70_e2", "g71_e1", "g71_e2", "g72_e1", "g72_e2", "g76_e1", "g76_e2", "g80_e1", "g80_e2", "g81_e1", "g81_e2", "g82_e1", "g82_e2", "g83_e1", "g83_e2", "g84_e1", "g84_e2", "g85_e1", "g85_e2", "g86_e1", "g86_e2", "g87_e1", "g87_e2", "g88_e1", "g88_e2", "g89_e1", "g89_e2", "g90_e1", "g90_e2", "g91_e1", "g91_e2", "g92_e1", "g92_e2", "g93_e1", "g93_e2", "g94_e1", "g94_e2", "g95_e1", "g95_e2", "g96_e1", "g96_e2", "g97_e1", "g97_e2", "g98_e1", "g98_e2", "g99_e1", "g99_e2", "gilbert_e1", "gilbert_e2", "busy_e1", "busy_e2", "camilla_e1", "camilla_e2", "chiyo_e1", "chiyo_e2", "chronoa_e1", "chronoa_e2", "ciel_e1", "ciel_e2", "ichigo_e1", "ichigo_e2", "joker_e1", "joker_e2", "kagura_e1", "kagura_e2", "mocha_e1", "mocha_e2", "nefer_e1", "nefer_e2", "rinpan_e1", "rinpan_e2", "titan_e1", "titan_e2", "windy_e1", "windy_e2"], EVO_FACE_V = '1';   // 進化の絵の顔（img/zface_evo.webp・16列）
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.726';
+  const APP_VER = '0.9.727';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
-  function charIcon(charIdx, h){
+  // 2026-12-18 本人「進化したら、アイコンも進化画像にした方が良い」：自分のキャラ（u）が進化していて進化の絵があれば、進化の絵の顔（img/zface_evo.webp）
+  const uOfEl = el => { const w = el.dataset.u ? el : el.closest('[data-u]'); if (!w) return null; const u = unitOf(w.dataset.u); return u && ciOf(u) === +el.dataset.ci ? u : null; };
+  function charIcon(charIdx, h, u){
     const el = document.createElement('div');
     el.className = 'cicon';
     el.style.width = h + 'px';
     el.style.height = h + 'px';
+    const ek = u && evoArt(u) && ALLC[charIdx] ? (charIdx < CHARS.length ? CHARS[charIdx].id : ALLC[charIdx].zk) + evoArt(u) : '', en = ek ? EVO_FACE.indexOf(ek) : -1;
+    if (en >= 0) { el.style.backgroundImage = 'url(img/zface_evo.webp?' + EVO_FACE_V + ')'; el.style.backgroundSize = (h * 16) + 'px ' + (h * Math.ceil(EVO_FACE.length / 16)) + 'px'; el.style.backgroundRepeat = 'no-repeat';
+      el.style.backgroundPosition = (-h * (en % 16)) + 'px ' + (-h * Math.floor(en / 16)) + 'px'; el.style.backgroundColor = '#2b2147'; return el; }
     if (charIdx >= CHARS.length && typeof ALLC !== 'undefined' && ALLC[charIdx]) {   // ザコ：顔だけを集めた1枚の絵（軽い）から切り出す
       const zk = ALLC[charIdx].zk, n = ZFACE_KEYS.indexOf(zk);
       // 小さいアイコンだけ軽い顔の絵（大きく出すとき＝ガチャ・詳細などは元の絵から切り出してきれいに）
@@ -11871,7 +11877,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       // チームのレベルアップ
       const mems = p.querySelectorAll('.rsq-mem');
       ex.list.forEach((m, k) => {
-        const el = mems[k]; el.querySelector('.ic').appendChild(charIcon(m.ci, 66));
+        const el = mems[k]; el.querySelector('.ic').appendChild(charIcon(m.ci, 66, m.u));
         const lvEl = el.querySelector('.lv'), bar = el.querySelector('.bar i'), badge = el.querySelector('.lvb');
         const frac = (lv, e) => lv >= m.cap ? 1 : Math.max(0, Math.min(1, e / expNeed(lv)));
         const setLv = lv => { lvEl.innerHTML = 'LV' + lv + (lv >= m.cap ? ' <span class="mx">MAX</span>' : ''); };
@@ -11904,7 +11910,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     teamMembers().forEach(u => {
       const cs = CHAR_STAT[u.id]; let lv = u.lv, exp = u.exp + gain;
       const cap = capOf(u), was = lv;
-      info.list.push({ci: ciOf(u), lv0: lv, e0: u.exp, cap, get lv1(){ return u.lv; }, get e1(){ return u.exp; }});
+      info.list.push({ci: ciOf(u), u, lv0: lv, e0: u.exp, cap, get lv1(){ return u.lv; }, get e1(){ return u.exp; }});
       while (lv < cap && exp >= expNeed(lv)) { exp -= expNeed(lv); lv++; }
       if (lv >= cap) exp = Math.min(exp, expNeed(lv) - 1);
       u.lv = lv; u.exp = exp;
@@ -12308,7 +12314,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         (st.inv ? '<div class="exinvn">💌 招待券でだけ行ける遠征先（この強さの券 ' + own('ivt_' + st.g) + '枚。骨董品屋の「汚れて読めない招待券」を洗浄剤で洗うと、どれかの券になる）<br>経験値 +' + Math.round((st.xb - 1) * 100) + '%・アイテムが出る率と個数 ×' + st.db.toFixed(1) + '・ほかの遠征とは別に' + IV_MAX + 'チームまで（いま ' + exInvN() + '）</div>' : '') + '<div class="exrw">報酬：経験値 ひとり' + Math.round(EX_EXP[st.s] * st.boost * (st.xb || 1) * exTm(st, exHOf(st))).toLocaleString() + '・シルバー' + Math.round(((st.sv || EX_SILVER[st.s]) + ((st.bonus || []).find(x => x[0] === 'silver') || [0, 0])[1]) * st.boost * exTm(st, exHOf(st))) + '・' + EX_ITEMS[st.s].concat((st.bonus || []).filter(x => x[0] !== 'silver')).map(x => EX_ITEM_NAME(x[0]) + (x[2] < 1 ? '（ときどき）' : '')).join('・') + '<br>素材：' + (EX_MATS[st.id] || []).map(c => EX_MAT_CAT[c]).join('・') + '（ときどき・中身はランダム）・🔷強化石' + (ENH_DROP_B[st.s] ? '・✨祝福の強化石（まれ）' : '') + '</div>' +
         (went ? '<div class="exnote">今日はもう行きました</div>' :
           '<div class="exteam' + (teams.length > 4 ? ' many' : '') + '">' + teamIdx().map(k => '<button data-ext="' + st.id + ':' + k + '" class="' + (k === t ? 'on' : '') + (exTeamBusy(k) ? ' busy' : '') + '">チーム' + (k + 1) + (exTeamBusy(k) ? '<small>遠征中</small>' : '') + '</button>').join('') + '</div>' +
-          '<div class="exmini">' + m.map(u => '<span class="cface" data-ci="' + ciOf(u) + '"></span>').join('') + '<button class="exedit" data-exedit="' + t + '">👥 編成</button></div>' + (busy ? '' : '<button class="exrec" data-exrec="' + st.id + '">✨ この遠征のおすすめチームにする</button>') +
+          '<div class="exmini">' + m.map(u => '<span class="cface" data-ci="' + ciOf(u) + '" data-u="' + u.u + '"></span>').join('') + '<button class="exedit" data-exedit="' + t + '">👥 編成</button></div>' + (busy ? '' : '<button class="exrec" data-exrec="' + st.id + '">✨ この遠征のおすすめチームにする</button>') +
           (m.length < 4 ? '<div class="exnote">このチームは' + m.length + '人です。4人そろえてください</div>' : busy ? '<div class="exnote">このチームのキャラは遠征中です</div>' :
             '<div class="exgo"><span>達成率 <b style="color:' + exCol(j.rate) + ';font-size:16px">' + exPct(j.rate) + '</b>（条件 ' + j.ok + ' / ' + j.all + (j.pf < 1 ? '・戦力 ' + exPct(j.pf) : '') + '）<br><small>報酬 ×' + j.rate.toFixed(2).replace(/0$/, '') + '</small>' + exFoodChip(st) + '</span><button data-go="' + st.id + '"' + ((st.inv ? exInvN() >= IV_MAX || !own('ivt_' + st.g) : exNormN() >= exSlots()) ? ' disabled' : '') + '>' + (st.inv ? '💌 招待券で出発' : '出発') + '</button></div>')) +
         '</div>';
@@ -12353,7 +12359,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (!rec) { toast('使えるキャラが4人いません（ほかのチームに入っているキャラと遠征中のキャラは使いません）'); return; }
     const jc = cur.length === 4 ? exJudge(st, cur) : null, jr = exJudge(st, rec);
     const same = cur.length === 4 && rec.every(u => cur.includes(u));
-    const row = (m, j, cls) => '<div class="exrrow ' + cls + '">' + [0, 1, 2, 3].map(k => m[k] ? '<div class="exrf" data-ci="' + ciOf(m[k]) + '"><small>LV' + m[k].lv + '</small></div>' : '<span class="exrnone">空き</span>').join('') + '</div>' +
+    const row = (m, j, cls) => '<div class="exrrow ' + cls + '">' + [0, 1, 2, 3].map(k => m[k] ? '<div class="exrf" data-ci="' + ciOf(m[k]) + '" data-u="' + m[k].u + '"><small>LV' + m[k].lv + '</small></div>' : '<span class="exrnone">空き</span>').join('') + '</div>' +
       (j ? '<div class="exrinfo">達成率 <b style="color:' + exCol(j.rate) + '">' + exPct(j.rate) + '</b>（条件 ' + j.ok + ' / ' + j.all + '・戦力 ' + exPct(j.pf) + '）</div>' : '<div class="exrinfo">4人そろっていません</div>');
     const d = document.createElement('div'); d.id = 'exRec'; d.className = 'exrec-ov';
     d.innerHTML = '<div class="exrbox"><h3>✨ おすすめチーム</h3><p class="exrst">' + st.n + (st.g ? '（' + EX_GR[st.g].n + '）' : '') + '・チーム' + (t + 1) + '</p>' +
@@ -12362,7 +12368,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       '<p class="exrnote">ほかのチームに入っているキャラと、遠征中のキャラは、おすすめに出ません。</p>' +
       (same ? '<p class="exrq">いまのチームが、いちばんおすすめです</p><div class="exrbtns"><button class="btn gray" data-exrno="1">もどる</button></div>'
         : '<p class="exrq">チーム' + (t + 1) + 'を入れかえますか？</p><div class="exrbtns"><button class="btn gray" data-exrno="1">いいえ</button><button class="btn" data-exryes="1">はい</button></div>') + '</div>';
-    document.body.appendChild(d); d.querySelectorAll('.exrf').forEach(el => el.insertBefore(charIcon(+el.dataset.ci, 58), el.firstChild));
+    document.body.appendChild(d); d.querySelectorAll('.exrf').forEach(el => el.insertBefore(charIcon(+el.dataset.ci, 58, uOfEl(el)), el.firstChild));
     d.addEventListener('click', e => {
       if (e.target.closest('[data-exrno]') || e.target === d) { d.remove(); return; }
       if (!e.target.closest('[data-exryes]')) return;
@@ -12516,7 +12522,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       const t0 = Math.max(longest, 1300 + x.items.length * 260) + 300;
       const mems = p.querySelectorAll('.rsq-mem');
       x.team.forEach((m, k) => {
-        const el = mems[k]; el.querySelector('.ic').appendChild(charIcon(m.ci, 66));
+        const el = mems[k]; el.querySelector('.ic').appendChild(charIcon(m.ci, 66, m.u));
         const lvEl = el.querySelector('.lv'), bar = el.querySelector('.bar i'), badge = el.querySelector('.lvb');
         const frac = (lv, e) => lv >= m.cap ? 1 : Math.max(0, Math.min(1, e / expNeed(lv)));
         const setLv = lv => { lvEl.innerHTML = 'LV' + lv + (lv >= m.cap ? ' <span class="mx">MAX</span>' : ''); };
@@ -13445,7 +13451,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   function trnHTML(x){ const L = lvNow(x), now = Date.now(), ts = x.ts || [], busy = trnUids(), ex = (() => { try { return exBusyUids(); } catch (_) { return new Set(); } })(), crew = crewSet();
     let h = '<h5>' + (x.b === 'dojo' ? '修行' : '試練') + 'の枠 ' + ts.length + ' / ' + trnSlots(x) + ' <small>修行中・試練中のキャラはチームに入れられない</small></h5><div class="trn">';
     ts.forEach((a, k) => { const u = unitOf(a.u); if (!u) return; const left = a.e - now;
-      h += '<div class="trs"><span class="tic" data-ci="' + ciOf(u) + '"></span><div><b>' + evoName(u) + '</b><small>LV' + u.lv + '　vs ' + TRN[a.t].n + '（LV' + trnLv(x, a.t) + '）' + (trnWin(u, x, a.t) ? '　勝てそう' : '　きびしい') + '</small><small>' +
+      h += '<div class="trs"><span class="tic" data-ci="' + ciOf(u) + '" data-u="' + u.u + '"></span><div><b>' + evoName(u) + '</b><small>LV' + u.lv + '　vs ' + TRN[a.t].n + '（LV' + trnLv(x, a.t) + '）' + (trnWin(u, x, a.t) ? '　勝てそう' : '　きびしい') + '</small><small>' +
         (left > 0 ? 'あと' + fmtLeft(left) : '終わった！「受け取る」で結果') + '</small></div>' + (left > 0 ? '<button class="g" data-trrush="' + k + '">' + ic('rush') + '<small>' + ic('gold') + Math.max(10, Math.ceil(left / 36e5) * TW_RUSH_GOLD_H) + '</small></button>' : '') + '</div>'; });
     if (ts.length < trnSlots(x)) {
       // 2026-12-05 本人「道場だけどSRしか選択できない」→ LVの高い順に40人までしか出していなかった（低いキャラが出ない）。
@@ -13456,7 +13462,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         const grs = ['N', 'R', 'SR', 'MR', 'LR'].filter(g => all.some(u => CHAR_STAT[u.id].grade === g)); if (trnGr !== 'all' && !grs.includes(trnGr)) trnGr = 'all';
         const GO = {LR: 0, MR: 1, SR: 2, R: 3, N: 4}, list = all.filter(u => trnGr === 'all' || CHAR_STAT[u.id].grade === trnGr).sort((a, b) => (GO[CHAR_STAT[a.id].grade] - GO[CHAR_STAT[b.id].grade]) || (ciOf(a) - ciOf(b)) || b.lv - a.lv);   // 2026-12-05 本人「キャラごとに並べて」→ レア度→キャラ（図鑑の順）→同じキャラはLVの高い順
         h += '<p class="twd">' + (x.b === 'dojo' ? '修行' : '試練') + 'に出すキャラを選んでね（チームに入っているキャラは、出すとチームから外れます）</p>' +
-          '<div class="trgr">' + ['all'].concat(grs).map(g => '<button class="' + (trnGr === g ? 'on' : '') + '" data-trgr="' + g + '">' + (g === 'all' ? '全部' : g) + '<small>' + (g === 'all' ? all.length : all.filter(u => CHAR_STAT[u.id].grade === g).length) + '</small></button>').join('') + '</div><div class="twpick">' + (list.length ? list.map(u => { const w = why(u); return '<button ' + (w ? 'disabled class="trno"' : 'data-trpick="' + u.u + '"') + '><span class="tic" data-ci="' + ciOf(u) + '"></span><b>' + evoName(u) + '</b><small>LV' + u.lv + (u.lv >= capOf(u) ? '（上限）' : '') + (teams.some(t => t.includes(u.u)) ? '・チーム' : '') + '</small>' + (w ? '<small class="trwhy">' + w + '</small>' : '') + '</button>'; }).join('') : '<p class="twd" style="grid-column:1/-1">出せるキャラがいません（遠征中・修行や試練に出ているキャラは出せない）</p>') + '</div>'; }
+          '<div class="trgr">' + ['all'].concat(grs).map(g => '<button class="' + (trnGr === g ? 'on' : '') + '" data-trgr="' + g + '">' + (g === 'all' ? '全部' : g) + '<small>' + (g === 'all' ? all.length : all.filter(u => CHAR_STAT[u.id].grade === g).length) + '</small></button>').join('') + '</div><div class="twpick">' + (list.length ? list.map(u => { const w = why(u); return '<button ' + (w ? 'disabled class="trno"' : 'data-trpick="' + u.u + '"') + '><span class="tic" data-ci="' + ciOf(u) + '" data-u="' + u.u + '"></span><b>' + evoName(u) + '</b><small>LV' + u.lv + (u.lv >= capOf(u) ? '（上限）' : '') + (teams.some(t => t.includes(u.u)) ? '・チーム' : '') + '</small>' + (w ? '<small class="trwhy">' + w + '</small>' : '') + '</button>'; }).join('') : '<p class="twd" style="grid-column:1/-1">出せるキャラがいません（遠征中・修行や試練に出ているキャラは出せない）</p>') + '</div>'; }
       else { const u = unitOf(trnPickU);
         h += '<p class="twd"><b>' + evoName(u) + '</b>（LV' + u.lv + '）の相手を選んでね　<button class="twmini" data-trpick="">やめる</button></p><p class="twd"><button class="exfood' + (trnFoodOn ? ' on' : '') + '" data-trfood="1">' + ic('meat') + '肉を持たせる：' + (trnFoodOn ? 'あり' : 'なし') + '<small>経験値・' + (x.b === 'dojo' ? '技アップ' : '＋の出やすさ') + 'が1.5倍（肉は6時間で30個〜）</small></button></p><div class="trt">' + TRN.map((T, t) => { const w = trnWin(u, x, t);
           return '<button data-trgo="' + t + '"><b>' + T.n + '</b><small>LV' + trnLv(x, t) + '・' + T.h + '時間</small><small class="' + (w ? 'ok' : 'ng') + '">' + (w ? '勝てそう' : 'きびしい（経験値30%）') + '</small><small>経験値 約' + trnXp(u, x, t).toLocaleString() + '</small>' +
@@ -13617,7 +13623,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 2026-12-12 本人「街で入手したものが表示されると思うんだけど、LVアップは別で表示して欲しい。例えばマチコインのしたにLVアップしたキャラがいますみたいな表示。クリックで中央に一覧表示」
   //   → 働いて上がったLVは受け取りの一覧から外して town.lvUps にためる。街コインの下に札を出し、押すと真ん中に一覧（見たら消える）
   function twLvAdd(u, a, b){ town.lvUps = town.lvUps || []; const o = town.lvUps.find(x => x.u === u.u); if (o) o.b = b; else town.lvUps.push({u: u.u, a, b}); if (town.lvUps.length > 60) town.lvUps.shift(); }
-  function twLvList(){ const L = (town.lvUps || []).map(x => { const u = unitOf(x.u); if (!u) return null; let ico = ''; try { ico = charIcon(ciOf(u), 48).outerHTML; } catch (_) {}
+  function twLvList(){ const L = (town.lvUps || []).map(x => { const u = unitOf(x.u); if (!u) return null; let ico = ''; try { ico = charIcon(ciOf(u), 48, u).outerHTML; } catch (_) {}
       return {ico, n: evoName(u), a: x.a, b: x.b}; }).filter(Boolean); town.lvUps = []; saveTown(); return L; }
   function townClaim(){
     const pd = townPending(), today = dmKey(); if (town.day !== today) { town.day = today; town.got = 0; }
@@ -13821,7 +13827,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   function drawTown(){
     { const h2 = $('town').querySelector('h2'); if (h2) h2.textContent = townName(); }
-    if (townSel === 'office') { $('townBody').innerHTML = twGotHTML() + officeHTML(); $('townBody').querySelectorAll('.tic').forEach(el => el.appendChild(charIcon(+el.dataset.ci, 40))); return; }
+    if (townSel === 'office') { $('townBody').innerHTML = twGotHTML() + officeHTML(); $('townBody').querySelectorAll('.tic').forEach(el => el.appendChild(charIcon(+el.dataset.ci, 40, uOfEl(el)))); return; }
     const pd = townPending(), today = dmKey(), got = town.day === today ? town.got : 0, cap = tDayCap(homeLv()), cs = crewSet();
     let h = twGotHTML() + '<div class="twhead"><div><b>' + ic('home') + ' ' + townName() + '</b><span>家 Lv' + homeLv() + '・人口 ' + townPop().toLocaleString() + '人</span><button class="tw3dbtn" data-tw="3d">' + ic('island') + ' 3Dで見る</button><button class="tw3dbtn" data-tw="office">' + ic('office') + ' 管理事務所</button></div>' +
       '<button class="twclaim" data-tw="claim">受け取る<small>' + (tClaimable().txt || 'まだありません')   // 2026-11-28 本人「受け取るアイコンが全て皮になってる」：中身ごとの絵（管理事務所と同じ）
@@ -13845,13 +13851,13 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       let pickH = '';
       if (townPick != null) {
         const cs = crewSet(), list = units.filter(u => !cs.has(u.u)).map(u => ({u, v: aptOf(u, x.b)})).sort((a, c) => c.v - a.v).slice(0, 40);
-        pickH = '<div class="twpickh"><b>置くキャラを選ぶ（向いている順）</b><button class="twmini" data-twpickx="1">やめる</button></div><div class="twpick">' + (list.length ? list.map(({u, v}) => '<button data-twput="' + u.u + '" data-lpu="' + u.u + '"><span class="tic" data-ci="' + ciOf(u) + '"></span><b>' + evoName(u) + '</b><small>LV' + u.lv + '　' + '★'.repeat(aptStars(v)) + '</small></button>').join('') : '<p class="twd">置けるキャラがいません</p>') + '</div>';
+        pickH = '<div class="twpickh"><b>置くキャラを選ぶ（向いている順）</b><button class="twmini" data-twpickx="1">やめる</button></div><div class="twpick">' + (list.length ? list.map(({u, v}) => '<button data-twput="' + u.u + '" data-lpu="' + u.u + '"><span class="tic" data-ci="' + ciOf(u) + '" data-u="' + u.u + '"></span><b>' + evoName(u) + '</b><small>LV' + u.lv + '　' + '★'.repeat(aptStars(v)) + '</small></button>').join('') : '<p class="twd">置けるキャラがいません</p>') + '</div>';
       }
       // 2026-12-04 本人「街のそれぞれと建物だけど、開いた時に雰囲気出したいから画像入れようか」→ いちばん上に建物の背景の絵（img/town/bg/建物.webp。絵がない建物は出さない）
       h += '<div class="twpanel"><div class="twbg"><img src="img/town/bg/' + x.b + '.webp" alt="" onerror="this.parentNode.remove()"></div><h4>' + ic(x.b) + ' ' + b.n + ' <span>Lv' + Math.max(1, lvNow(x)) + (bld ? '（Lv' + x.lv + 'に工事中・あと' + tLeft(x) + '）' : '') + '</span></h4><p class="twd">' + b.d + '</p>' +
         '<p class="twd">' + (x.b === 'home' ? '<b>運営キャラの効果（今 ' + Math.round(homeK() * 100) + '%）：街全体の生産 +' + Math.round(HOME_PROD * homeK() * 100) + '%・城の税金 +' + Math.round(HOME_TAX * homeK() * 100) + '%・住める人 +' + Math.round(HOME_POP * lvNow(x) * homeK()) + '人・経験値×' + HOME_XP + '</b><br>' : '') + (b.needCrew && !x.crew.some(unitOf) ? '※キャラを置くと動きます　' : '') + (b.pop ? '住める +' + Math.round(b.pop * Math.max(0, lvNow(x)) * crewMul(x)) + '人　' : '') + (b.food ? '食べもの +' + Math.round(b.food * Math.max(0, lvNow(x)) * crewMul(x)) + '人分　' : '') + (JOBS[x.b] && lvNow(x) >= 1 ? '働き口 ' + JOBS[x.b][1] * lvNow(x) + '人（' + JOBS[x.b][0] + '・人手 ' + Math.round(workRate() * 100) + '%）　' : '') + (r.silver ? ic('tc') + ' ' + Math.round(r.silver).toLocaleString() + ' / 時間　' : '') + (r.raw ? rawFams(x.b).map(f => TRAW[f][0]).join('・') + ' ' + r.raw.toFixed(1) + '個 / 時間　' : '') + (r.meat ? ic('meat') + ' ' + r.meat.toFixed(1) + '個 / 時間' : '') + (r.evo ? ic('evo_c') + ' ' + (r.evo * 24).toFixed(1) + '個 / 日' : '') + (r.evog ? '　' + ic('evo_g') + ' ' + (r.evog * 24).toFixed(1) + '個 / 日' : '') + (r.xp ? ic('xp') + ' 経験値 ' + Math.round(r.xp) + ' / 時間（1人）' : '') + (r.tr ? ic('tr') + ' 約' + Math.round(1 / r.tr) + '時間ごとに＋1（1人・1つのステータスは＋' + trCap(lvNow(x)) + 'まで）' : '') + (x.b === 'home' ? '建物はLv' + homeLv() + 'まで（建てる数は上限なし）' : '') + '</p>' +
         '@@UP@@<div class="twsec"><h5>運営するキャラ（3人まで・使うステータス：' + bStatTxt(x.b) + '）<small>' + (b.train ? '育てるほど修行・試練の経験値が増える（今 ×' + trnCrewMul(x).toFixed(2) + '）' : '育てるほど生産が上がる') + '・置いているあいだ経験値 1時間に' + CREW_XP * Math.max(1, lvNow(x)) + '〜' + CREW_XP * 2 * Math.max(1, lvNow(x)) + '（向いているほど多い）・キャラを押すと外す・長押しでキャラの画面</small></h5><div class="twcrew">' +
-        [0, 1, 2].map(k => { const u = unitOf(x.crew[k]); return u ? '<button class="twc" data-twoff="' + k + '" data-lpu="' + u.u + '"><span class="tic" data-ci="' + ciOf(u) + '"></span><b>' + evoName(u) + '</b><small>' + '★'.repeat(aptStars(aptOf(u, x.b))) + '</small></button>'
+        [0, 1, 2].map(k => { const u = unitOf(x.crew[k]); return u ? '<button class="twc" data-twoff="' + k + '" data-lpu="' + u.u + '"><span class="tic" data-ci="' + ciOf(u) + '" data-u="' + u.u + '"></span><b>' + evoName(u) + '</b><small>' + '★'.repeat(aptStars(aptOf(u, x.b))) + '</small></button>'
           : '<button class="twc add' + (townPick === k ? ' on' : '') + '" data-twadd="' + k + '">＋ 置く</button>'; }).join('') + '</div>@@PICK@@</div>' + (b.train && lvNow(x) >= 1 ? trnHTML(x) : '');
       if ((TB[x.b].raw || TB[x.b].meat || TB[x.b].food) && lvNow(x) >= 1) { const fs = rawFams(x.b).concat(TB[x.b].meat ? ['meat'] : [], TB[x.b].food ? ['rice'] : [], x.b === 'quarry' ? ['uranium'] : []);   // 採石場はウラン鉱石も（2026-12-14）
         h += '<div class="twsec"><h5>できるもの（1日） <small>Lvが上がると取れる量が増える</small></h5><div class="twmake">' +
@@ -13880,7 +13886,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     } else h += '<p class="twd tip">土地の「＋」を押すと建物を建てられます。建物を押すと、キャラを置いたりレベルを上げたりできます。素材は鍛冶屋と同じ（伐採所＝木材・製鉄所＝金属）。</p>';
     $('townBody').innerHTML = h;
     try { twTabify(); } catch (_) {}
-    $('townBody').querySelectorAll('.tic').forEach(el => el.appendChild(charIcon(+el.dataset.ci, 36)));
+    $('townBody').querySelectorAll('.tic').forEach(el => el.appendChild(charIcon(+el.dataset.ci, 36, uOfEl(el))));
   }
   // 2026-12-06 本人「建物が下に伸びて見にくい。運営キャラ・今日の販売商品・特殊商品などタブに分けたほうが良い」
   //   → 建物を開いたときの中身をタブに分ける（Lv上げ・運営キャラ・その建物の機能ごと）。こわすボタンはいつも一番下。選んだタブは建物の種類ごとに覚える
@@ -14466,7 +14472,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (rentData.err) return '<h5>' + ic('tavern') + ' キャラの貸し借り</h5><p class="twd">' + rentData.err + ' <button class="twmini" data-rent="reload">もう一度</button></p>';
     rentPrune(); const now = Date.now(), mx = rentMax(L);
     let h = '<h5>' + ic('tavern') + ' 借りているキャラ ' + rentU.length + ' / ' + mx + ' <small>24時間・成長しない・チームに入れられる</small></h5><div class="trn">' +
-      (rentU.length ? rentU.map(u => '<div class="trs"><span class="tic" data-ci="' + ciOf(u) + '"></span><div><b>' + fullName(ALLC[ciOf(u)]) + '</b><small>LV' + u.lv + (u.star ? ' ★' + u.star : '') + '・' + esc2(u.rent.name || '？') + 'さんから</small><small>あと' + fmtLeft(u.rent.until - now) + '</small></div>' +
+      (rentU.length ? rentU.map(u => '<div class="trs"><span class="tic" data-ci="' + ciOf(u) + '" data-u="' + u.u + '"></span><div><b>' + fullName(ALLC[ciOf(u)]) + '</b><small>LV' + u.lv + (u.star ? ' ★' + u.star : '') + '・' + esc2(u.rent.name || '？') + 'さんから</small><small>あと' + fmtLeft(u.rent.until - now) + '</small></div>' +
         (curTeam().includes(u.u) ? '<small>チーム' + (teamNo + 1) + 'に入っている</small>' : '<button data-rent="team:' + u.u + '">チーム' + (teamNo + 1) + 'に入れる</button>') + '</div>').join('') : '<p class="twd">まだ借りていません</p>') + '</div>';
     // 2026-11-28 本人「借りるキャラは一覧で出そうね。いちいち他の人ってみるのめんどい」：全部を一覧にして、並べかえ・しぼりこみ
     const RS = [['pow', '強い順'], ['cost', '安い順'], ['lv', 'レベル順'], ['grade', 'グレード順'], ['new', '新着順']], canUse = r => !(rentData.used || []).includes(r.rid) && rentU.length < mx && tcN() >= rentCost(r.pow) && (rentData.today || 0) < rentData.dayMax;
@@ -14485,7 +14491,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         : '<div><small>あいている枠</small></div><button data-rent="pick:' + k + '">＋ 貸す</button>') + '</div>'; }
     h += '</div>' + (unpaid ? '<button class="casgo" data-rent="claim">' + ic('box') + ' 経験値ポット小 ×' + unpaid + ' を受け取る</button>' : '');
     if (rentPickSlot >= 0) { const list = units.filter(u => CHAR_STAT[u.id]).sort((a, b) => statPow(unitStats(b)) - statPow(unitStats(a))).slice(0, 30);
-      h += '<p class="twd">貸すキャラを選んでね（いまの強さで登録されます）<button class="twmini" data-rent="pick:-1">やめる</button></p><div class="twpick">' + list.map(u => '<button data-rent="put:' + u.u + '"><span class="tic" data-ci="' + ciOf(u) + '"></span><b>' + evoName(u) + '</b><small>LV' + u.lv + '・強さ ' + statPow(unitStats(u)).toLocaleString() + '</small></button>').join('') + '</div>'; }
+      h += '<p class="twd">貸すキャラを選んでね（いまの強さで登録されます）<button class="twmini" data-rent="pick:-1">やめる</button></p><div class="twpick">' + list.map(u => '<button data-rent="put:' + u.u + '"><span class="tic" data-ci="' + ciOf(u) + '" data-u="' + u.u + '"></span><b>' + evoName(u) + '</b><small>LV' + u.lv + '・強さ ' + statPow(unitStats(u)).toLocaleString() + '</small></button>').join('') + '</div>'; }
     return h; }
   const esc2 = t => String(t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
   async function rentDo(a, v, L){
@@ -14723,7 +14729,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       return '<div class="vrow' + (op ? ' open' : '') + (rk[c.id] && rk[c.id] <= 3 ? ' top' : '') + '" data-vsel="' + c.id + '"><span class="vrk">' + (rk[c.id] || '—') + '</span><span class="tic" data-ci="' + i + '"></span><span class="vnm"><small>' + CHAR_STAT[c.id].grade + ' ' + attrBadge(c.id) + '</small>' + c.name + (mine[c.id] ? '<em>あなた ' + mine[c.id] + '票</em>' : '') + '</span><span class="vn">' + n.toLocaleString() + '<small>票</small></span>' +
         (op && tok ? '<div class="vbtns"><button data-vote1="' + c.id + '"' + (free ? '' : ' disabled') + '>無料 1票</button>' + [1, 10, 50].map(k => '<button class="g" data-voteg="' + c.id + ':' + k + '">🟡' + cost[k] + '<small>' + k + '票</small></button>').join('') + '</div>' : '') + '</div>'; }).join('') + '</div>';
     body.innerHTML = h;
-    body.querySelectorAll('.tic').forEach(el => el.appendChild(charIcon(+el.dataset.ci, 40)));
+    body.querySelectorAll('.tic').forEach(el => el.appendChild(charIcon(+el.dataset.ci, 40, uOfEl(el))));
     if (voteFocus) { const el = body.querySelector('.vrow.open'); if (el) el.scrollIntoView({block: 'nearest'}); }
   }
   async function voteSend(id, kind, n){
@@ -15114,7 +15120,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     let h = '<div class="tcol"><div class="ccell tslot ' + (u ? 'g-' + CHAR_STAT[u.id].grade : 'empty') + (k === 0 ? ' main' : '') + (sel ? ' pick' : '') + (u && u.lock ? ' locked' : '') + '" data-k="' + k + '" role="button" style="--tc:' + TEAM_COL[teamNo] + '">';
     if (u) {
       const ci = ciOf(u);
-      h += '<span class="cface" data-ci="' + ci + '"></span>' + cellOV(u, {team: '<i class="ctm" style="--tc:' + TEAM_COL[teamNo] + '">' + (k + 1) + '</i>'});
+      h += '<span class="cface" data-ci="' + ci + '" data-u="' + u.u + '"></span>' + cellOV(u, {team: '<i class="ctm" style="--tc:' + TEAM_COL[teamNo] + '">' + (k + 1) + '</i>'});
     } else h += '<span class="tplus">＋</span>';
     h += '</div><div class="tskrow">';
     if (u && k === 0) h += canMainId(u.id) ? '<span class="tsk both">必殺技＋奥義</span>' : '<span class="tsk sp1">必殺技</span>';
@@ -15122,7 +15128,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     else if (u) { const kind = teamSk[teamNo][k] === 'ougi' ? 'ougi' : 'sp'; h += '<button data-sk2="' + k + ':sp" class="' + (kind === 'sp' ? 'on sp' : '') + '">必殺技</button><button data-sk2="' + k + ':ougi" class="' + (kind === 'ougi' ? 'on ougi' : '') + '">奥義</button>'; }
     return h + '</div></div>';
   }
-  function fillFaces(root){ root.querySelectorAll('.cface').forEach(el => { if (!el.firstChild) el.appendChild(charIcon(+el.dataset.ci, Math.round(el.clientWidth) || 80)); }); }
+  function fillFaces(root){ root.querySelectorAll('.cface').forEach(el => { if (!el.firstChild) el.appendChild(charIcon(+el.dataset.ci, Math.round(el.clientWidth) || 80, uOfEl(el))); }); }
   function drawTeam(){
     const box = $('teamBox'); if (!box) return;
     fixTeam();
@@ -15132,7 +15138,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     html += '</div><div class="tsum">' + ST_NAME.map((n, k) => n + ' <b>' + sum[k] + '</b>').join('　') + '</div>';
     // 2026-11-22 本人OK：相手のステータス行は消す（体力は1マス分でチームと比べられない・ザコがボスより大きく見えて混乱する。必要戦闘力だけで足りる）
     box.innerHTML = html;
-    box.querySelectorAll('.tic').forEach(el => el.appendChild(charIcon(+el.dataset.ci, 40)));
+    box.querySelectorAll('.tic').forEach(el => el.appendChild(charIcon(+el.dataset.ci, 40, uOfEl(el))));
     fillFaces(box);
   }
   $('teamBox').addEventListener('click', e => {
@@ -15859,11 +15865,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
              '<button data-act="close" class="gray">とじる</button></div>';
       }
       body.innerHTML = h;
-      body.querySelectorAll('.tic').forEach(el => el.appendChild(charIcon(+el.dataset.ci, 40)));
+      body.querySelectorAll('.tic').forEach(el => el.appendChild(charIcon(+el.dataset.ci, 40, uOfEl(el))));
       fillFaces(body);
     } else if (boxTab === 'dex') {
       body.innerHTML = dexHTML();
-      body.querySelectorAll('.dxi').forEach(el => { const ic = charIcon(+el.dataset.ci, 46); el.prepend(ic); });
+      body.querySelectorAll('.dxi').forEach(el => { const ic = charIcon(+el.dataset.ci, 46, uOfEl(el)); el.prepend(ic); });
     } else {
       body.innerHTML = '<section><h3>アイテム（ストーリーに2つまで持っていける）</h3><div class="loadout" id="boxLoad"></div></section>' +
         '<section><h3>ポット（アイテムガチャ・秘密のショップで手に入る）</h3><div class="potlist">' +
@@ -16058,7 +16064,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if (!u.rb) h += lbExtraHTML(u);
     }
     body.innerHTML = h;
-    body.querySelectorAll('.tic').forEach(el => el.appendChild(charIcon(+el.dataset.ci, 40)));
+    body.querySelectorAll('.tic').forEach(el => el.appendChild(charIcon(+el.dataset.ci, 40, uOfEl(el))));
     const di = body.querySelector('.dimg'); if (di) {        // 2026-11-19 本人：詳細は顔アイコンではなく全身の絵
       const fu = charFullUrl(ci, u);
       if (fu) { const im = new Image(); im.className = 'dfull'; im.alt = '';
@@ -16619,7 +16625,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       '<span>LV' + u.lv + '　' + starsHTMLu(u) + '</span></div></div>' +
       '<div class="qs-st">' + ST_NAME.map((n, k) => '<span' + (k === ti.i ? ' class="hi"' : '') + '>' + n + '<b>' + stL(u, k) + '</b></span>').join('') + '</div>' +
       sk('sp') + sk('ougi') + '<p>タップでとじる</p>';
-    d.querySelector('.qs-ic').appendChild(charIcon(ci, 54));
+    d.querySelector('.qs-ic').appendChild(charIcon(ci, 54, u));
     document.body.appendChild(d);
     const r = d.getBoundingClientRect(), W = innerWidth, H = innerHeight;
     d.style.left = Math.max(8, Math.min(W - r.width - 8, x - r.width / 2)) + 'px';
@@ -16786,7 +16792,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     t.forEach((uid, k) => {
       const u = unitOf(uid); if (!u || !SKILLS[u.id]) return;
       const kinds = !SKILLS[u.id].ougi ? ['sp'] : k === 0 ? ['sp', 'ougi'] : [sk[k] === 'ougi' ? 'ougi' : 'sp'];
-      kinds.forEach(kind => skList.push({id: u.id, ci: ciOf(u), kind, main: k === 0, charge: 0, ready: false, star: skOf(u), smax: starMaxOf(u), spd: unitStats(u)[3], w: wpnOfUnit(u), ar: armOfUnit(u)}));
+      kinds.forEach(kind => skList.push({id: u.id, uu: u.u, ci: ciOf(u), kind, main: k === 0, charge: 0, ready: false, star: skOf(u), smax: starMaxOf(u), spd: unitStats(u)[3], w: wpnOfUnit(u), ar: armOfUnit(u)}));
     });
   }
   // 敵の技のたまり具合。ボスは必殺技と奥義、ザコは必殺技だけ
@@ -16952,9 +16958,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if (force || bar.__shape !== shape || bar.children.length !== skList.length) {
         bar.__shape = shape;
         bar.innerHTML = skList.map((s2, i) => '<button class="skbtn ' + s2.kind + (s2.main ? ' main' : ' sub') + '" data-i="' + i + '" title="' + skName(s2) + '">' +
-          '<span class="skic" data-ci="' + s2.ci + '"></span><i class="skk">' + (s2.kind === 'sp' ? '必' : '奥') + '</i><b class="sks"></b><em class="skqb">予約</em></button>').join('');
+          '<span class="skic" data-ci="' + s2.ci + '" data-u="' + (s2.uu || '') + '"></span><i class="skk">' + (s2.kind === 'sp' ? '必' : '奥') + '</i><b class="sks"></b><em class="skqb">予約</em></button>').join('');
         const isz = Math.round((bar.querySelector('.skic') || {}).clientWidth || 46);
-        bar.querySelectorAll('.skic').forEach(el => el.appendChild(charIcon(+el.dataset.ci, isz)));
+        bar.querySelectorAll('.skic').forEach(el => el.appendChild(charIcon(+el.dataset.ci, isz, uOfEl(el))));
       }
       skList.forEach((s2, i) => {
         const btn = bar.children[i]; if (!btn) return;
@@ -18478,7 +18484,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     el.className = 'cutin ' + s2.kind + (hi ? ' hi' : ' lo') + (s2.enemy ? ' enemy' : '');
     el.innerHTML = '<div class="cband">' + (hi ? '<span class="cface2"></span>' : '') + '<div class="cname"><small>' + (s2.enemy ? '敵の' : '') + (s2.kind === 'sp' ? '必殺技' : '奥義') + '</small>' + name.replace('！', '') +
       '<div class="cfx">' + lines.map(x => '<span>' + x + '</span>').join('') + '</div></div></div>';
-    if (hi) el.querySelector('.cface2').appendChild(charIcon(s2.ci, 96));
+    if (hi) el.querySelector('.cface2').appendChild(charIcon(s2.ci, 96, s2.uu ? unitOf(s2.uu) : null));
     const top = ($('stacks') && $('stacks').getBoundingClientRect().top) || 40;
     el.style.top = Math.max(4, top - 4) + 'px';
     el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
