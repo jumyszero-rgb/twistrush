@@ -644,7 +644,8 @@ html:not(.is-staging) #stgTools{display:none;}
   .eqslot{background:rgba(0,0,0,.06);border-radius:10px;padding:8px;font-size:13px;} .eqslot.on{background:rgba(255,210,74,.18);} .eqslot button{margin-top:6px;padding:4px 14px;border-radius:8px;border:1px solid #c9a;background:#fff;}
   .eqitem{display:block;width:100%;text-align:left;margin:4px 0;padding:7px 9px;border-radius:10px;border:1px solid rgba(0,0,0,.15);background:#fff;font-family:inherit;}
   .eqitem small{display:block;font-size:11px;opacity:1;} .eqitem em{font-style:normal;font-size:10.5px;color:#d0506a;} .eqitem.on{outline:2px solid #ffb400;}
-  .wpic{width:46px;height:46px;flex:0 0 46px;border-radius:10px;object-fit:contain;background:radial-gradient(circle,rgba(255,255,255,.14),rgba(255,255,255,.03));vertical-align:middle;margin-right:6px;}
+  .eqitem>b{color:#2b2147;}
+  .wpic{width:46px;height:46px;flex:0 0 46px;border-radius:10px;object-fit:contain;background:#fff;vertical-align:middle;margin-right:6px;}
   .wplus{color:#ffd24a;font-weight:900;}
   .wpic.pl1{filter:drop-shadow(0 0 4px #7ee8ff);} .wpic.pl2{filter:drop-shadow(0 0 6px #c58bff) drop-shadow(0 0 2px #fff);} .wpic.pl3{filter:drop-shadow(0 0 8px #ffcc3d) drop-shadow(0 0 3px #fff);}
   .wpic.pl4{animation:wpRb 2.4s linear infinite;} @keyframes wpRb{0%{filter:drop-shadow(0 0 9px #ff6ad5) drop-shadow(0 0 3px #fff);}33%{filter:drop-shadow(0 0 9px #ffd24a) drop-shadow(0 0 3px #fff);}66%{filter:drop-shadow(0 0 9px #7ee8ff) drop-shadow(0 0 3px #fff);}100%{filter:drop-shadow(0 0 9px #ff6ad5) drop-shadow(0 0 3px #fff);}}
@@ -653,6 +654,44 @@ html:not(.is-staging) #stgTools{display:none;}
   .wpic.gR{box-shadow:inset 0 0 0 2px #5aa8ff;} .wpic.gSR{box-shadow:inset 0 0 0 2px #c58bff;} .wpic.gMR{box-shadow:inset 0 0 0 2px #ffcc3d;} .wpic.gLR{box-shadow:inset 0 0 0 2px #ff6ad5;}
   .wpic.big{width:72px;height:72px;flex-basis:72px;float:left;}
   .eqitem .wpic{width:38px;height:38px;flex-basis:38px;float:left;}
+  /* 2026-12-18 装備ボックス（白い背景のアイコン） */
+  .gbtabs{display:flex;gap:6px;margin:4px 0 6px;} .gbtabs button{flex:1;padding:9px 0;border-radius:12px;background:#2b2147;color:#fff;font-weight:800;min-height:42px;border:0;}
+  .gbtabs button.on{background:#ffcf3f;color:#2b1a00;}
+  .gbbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0;} .gbbar span{font-size:12px;color:#fff;}
+  .gbbar button{padding:6px 11px;border-radius:99px;background:#372a5c;color:#fff;font-size:13px;min-height:34px;border:0;} .gbbar button.on{background:#fff;color:#2b2147;font-weight:800;}
+  .gbbar select{font:inherit;font-size:13px;padding:6px 8px;border-radius:10px;background:#372a5c;color:#fff;border:0;min-height:34px;}
+  .gbnote{font-size:12px;color:#fff;opacity:.85;margin:2px 0 8px;} .gbnone{color:#fff;font-size:14px;padding:16px;text-align:center;}
+  .gbgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;} @media(max-width:360px){.gbgrid{grid-template-columns:repeat(4,minmax(0,1fr));}}
+  .gbit{position:relative;aspect-ratio:1;border-radius:12px;background:#fff;border:3px solid #9aa0aa;padding:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;}
+  .gbit img.eq{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain;pointer-events:none;}
+  .gbit .gr{position:absolute;top:-2px;right:-2px;font-size:10px;font-weight:800;color:#fff;padding:0 5px;border-radius:0 9px 0 8px;background:#9aa0aa;}
+  .gbit .at{position:absolute;top:2px;left:2px;width:22%;pointer-events:none;} .gbit .fx{position:absolute;bottom:2px;left:2px;width:26%;border-radius:50%;background:#0008;pointer-events:none;}
+  .gbit .pl{position:absolute;top:22%;right:3px;font-size:10px;font-style:normal;font-weight:800;color:#fff;background:#e2465a;border-radius:6px;padding:0 4px;pointer-events:none;}
+  .gbit .by{position:absolute;bottom:-5px;right:-5px;border-radius:50%;border:2px solid #fff;overflow:hidden;pointer-events:none;background:#2b2147;line-height:0;}
+  .gbit.g-R{border-color:#3b8fe0;} .gbit.g-R .gr{background:#3b8fe0;} .gbit.g-SR{border-color:#e0a21c;} .gbit.g-SR .gr{background:#e0a21c;}
+  .gbit.g-MR{border-color:#e04f9c;} .gbit.g-MR .gr{background:#e04f9c;} .gbit.g-LR{border-color:#9b6bff;box-shadow:0 0 10px #9b6bff88;} .gbit.g-LR .gr{background:#9b6bff;}
+  .gbov{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-end;justify-content:center;z-index:9000;}
+  .gbsh{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:#2b2147;color:#fff;border-radius:20px 20px 0 0;padding:16px 14px 24px;}
+  .gbdt{display:grid;justify-items:center;text-align:center;gap:6px;} .gbdt h3{margin:0;font-size:18px;} .gbdt small{color:#fff;opacity:.85;}
+  .gbbig{width:min(58vw,220px);} .gbbig .gbit{width:100%;pointer-events:none;} .gbbig .gbit .at{width:14%;} .gbbig .gbit .fx{width:16%;} .gbbig .gbit .by{right:6px;bottom:6px;}
+  .gbtags{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;} .gbtags b{font-size:12px;padding:2px 8px;border-radius:99px;background:#372a5c;font-weight:500;}
+  .gblore{font-size:14px;line-height:1.7;background:#0003;border-radius:12px;padding:10px 12px;margin:10px 0 0;color:#fff;}
+  .gbst{display:grid;grid-template-columns:3em 1fr 1.6em;gap:4px 8px;align-items:center;font-size:13px;margin:10px 0;} .gbst i{height:8px;border-radius:9px;background:#ffffff22;overflow:hidden;}
+  .gbst i u{display:block;height:100%;background:#ffcf3f;} .gbst b{text-align:right;}
+  .gbfx{display:flex;gap:8px;align-items:center;background:#372a5c;border-radius:12px;padding:8px 10px;font-size:14px;} .gbfx img{width:30px;}
+  .gbwho{font-size:13px;color:#fff;opacity:.85;margin-top:10px;}
+  .gbgo,.gbclose{width:100%;margin-top:8px;padding:12px;border-radius:12px;font-weight:800;min-height:44px;border:0;} .gbgo{background:#ffcf3f;color:#2b1a00;} .gbclose{background:#372a5c;color:#fff;}
+  .gbhd{display:flex;gap:10px;align-items:center;padding:4px 0 8px;} .gbhd h3{margin:0;font-size:17px;color:#fff;}
+  .gbcur{display:flex;gap:10px;align-items:center;background:#2b2147;border-radius:14px;padding:8px;color:#fff;} .gbcur .gbit{width:64px;flex:none;pointer-events:none;} .gbcur small{display:block;font-size:12px;opacity:.85;}
+  .gbrows{display:grid;gap:7px;margin-top:8px;}
+  .gbrow{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:#2b2147;color:#fff;border-radius:14px;padding:8px;min-height:64px;border:2px solid transparent;}
+  .gbrow:active{border-color:#ffcf3f;} .gbrow.ng{opacity:.5;} .gbrow .fc{width:52px;height:52px;border-radius:12px;overflow:hidden;display:block;}
+  .gbrow .nm{font-weight:800;} .gbrow small{display:block;font-size:12px;opacity:.85;}
+  .gbrow .now{display:flex;gap:3px;} .gbrow .now img,.gbrow .now em{width:44px;height:44px;border-radius:10px;background:#fff;object-fit:contain;} .gbrow .now em{display:grid;place-items:center;font-size:11px;color:#2b2147;font-style:normal;}
+  .gbrow .bdg{display:inline-block;font-size:11px;padding:0 6px;border-radius:6px;margin-left:4px;font-weight:800;font-style:normal;color:#fff;} .gbrow .tmb{background:#e2465a;} .gbrow .atb{background:#2f9e6a;} .gbrow .onb{background:#6b5aa8;}
+  .gbflash{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:9500;} .gbflash img{width:140px;height:140px;border-radius:24px;background:#fff;box-shadow:0 0 40px #ffcf3f,0 0 90px #fff8;animation:gbPop .9s ease-out forwards;}
+  @keyframes gbPop{0%{transform:scale(.3);opacity:0;}30%{transform:scale(1.15);opacity:1;}70%{transform:scale(1);opacity:1;}100%{transform:scale(1.3);opacity:0;}}
+  @media (prefers-reduced-motion:reduce){.gbflash img{animation:none;opacity:0;}}
   .eqforge{margin-top:8px;width:100%;padding:9px;border-radius:10px;border:0;background:linear-gradient(135deg,#ffd24a,#ff8a3d);color:#3a1a00;font-weight:900;font-family:inherit;}
 
   .flock{position:relative;filter:grayscale(.75) brightness(.7);} .flock::after{content:'🔒 ' attr(data-need);position:absolute;left:50%;bottom:4px;transform:translateX(-50%);white-space:nowrap;font-size:10px;font-weight:900;color:#fff;background:rgba(0,0,0,.6);padding:1px 6px;border-radius:8px;}
@@ -2825,7 +2864,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         <button class="how-back" id="boxBack" aria-label="戻る">‹ 戻る</button>
         <h2>ボックス</h2>
       </div>
-      <div class="boxtabs boxtabs-box"><button class="on" data-t="char">持ちキャラ</button><button data-t="dex">図鑑</button><button data-t="item">アイテム</button><button data-t="vote">🗳 人気投票</button></div>
+      <div class="boxtabs boxtabs-box"><button class="on" data-t="char">持ちキャラ</button><button data-t="dex">図鑑</button><button data-t="gear">装備</button><button data-t="item">アイテム</button><button data-t="vote">🗳 人気投票</button></div>
       <div class="how-body" id="boxBody"></div>
     </div>
     <div class="overlay hidden" id="shop" role="dialog" aria-label="ショップ">
@@ -8976,7 +9015,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   const EVO_FACE = ["g01_e1", "g01_e2", "g02_e1", "g02_e2", "g03_e1", "g03_e2", "g04_e1", "g04_e2", "g05_e1", "g05_e2", "g06_e1", "g06_e2", "g07_e1", "g07_e2", "g08_e1", "g08_e2", "g09_e1", "g09_e2", "g100_e1", "g100_e2", "g101_e1", "g101_e2", "g102_e1", "g102_e2", "g103_e1", "g103_e2", "g10_e1", "g10_e2", "g11_e1", "g11_e2", "g12_e1", "g12_e2", "g13_e1", "g13_e2", "g14_e1", "g14_e2", "g15_e1", "g15_e2", "g16_e1", "g16_e2", "g17_e1", "g17_e2", "g18_e1", "g18_e2", "g19_e1", "g19_e2", "g20_e1", "g20_e2", "g21_e1", "g21_e2", "g22_e1", "g22_e2", "g23_e1", "g23_e2", "g24_e1", "g24_e2", "g25_e1", "g25_e2", "g26_e1", "g26_e2", "g27_e1", "g27_e2", "g70_e1", "g70_e2", "g71_e1", "g71_e2", "g72_e1", "g72_e2", "g76_e1", "g76_e2", "g80_e1", "g80_e2", "g81_e1", "g81_e2", "g82_e1", "g82_e2", "g83_e1", "g83_e2", "g84_e1", "g84_e2", "g85_e1", "g85_e2", "g86_e1", "g86_e2", "g87_e1", "g87_e2", "g88_e1", "g88_e2", "g89_e1", "g89_e2", "g90_e1", "g90_e2", "g91_e1", "g91_e2", "g92_e1", "g92_e2", "g93_e1", "g93_e2", "g94_e1", "g94_e2", "g95_e1", "g95_e2", "g96_e1", "g96_e2", "g97_e1", "g97_e2", "g98_e1", "g98_e2", "g99_e1", "g99_e2", "gilbert_e1", "gilbert_e2", "busy_e1", "busy_e2", "camilla_e1", "camilla_e2", "chiyo_e1", "chiyo_e2", "chronoa_e1", "chronoa_e2", "ciel_e1", "ciel_e2", "ichigo_e1", "ichigo_e2", "joker_e1", "joker_e2", "kagura_e1", "kagura_e2", "mocha_e1", "mocha_e2", "nefer_e1", "nefer_e2", "rinpan_e1", "rinpan_e2", "titan_e1", "titan_e2", "windy_e1", "windy_e2"], EVO_FACE_V = '1';   // 進化の絵の顔（img/zface_evo.webp・16列）
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.727';
+  const APP_VER = '0.9.728';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   // 2026-12-18 本人「進化したら、アイコンも進化画像にした方が良い」：自分のキャラ（u）が進化していて進化の絵があれば、進化の絵の顔（img/zface_evo.webp）
   const uOfEl = el => { const w = el.dataset.u ? el : el.closest('[data-u]'); if (!w) return null; const u = unitOf(w.dataset.u); return u && ciOf(u) === +el.dataset.ci ? u : null; };
@@ -12039,6 +12078,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const stoneName = (a, lv) => STONE_N[a] + ['のかけら', '石', 'の宝珠'][lv];
   const LEGEND = {W37: '竜殺しの証', W38: '月の雫', W39: '禁書の一頁', W40: '主神のルーン', W41: '嵐の核', W42: '海神の鱗', W43: '巨人の骨', W44: '魔王の火種',
     W45: '八岐の鱗', W46: '火神の弦', W47: '終焉の砂時計', W48: '雷神の欠片', W49: '龍王の宝玉', W50: 'はじまりの光',
+    W69: '雷帝の宝玉', W73: '炎神の火種', W78: '冥鴉の羽', W83: '海王の牙', W94: '氷巨人の心臓', W109: '風神の羽衣', W113: '山断ちの鋼',
     A19: '不死鳥の尾羽', A20: '神鉄の欠片', X19: '虹の涙', X20: '時の砂'};
   // 2026-11-18：防具・アクセを20種にしたので番号が変わった（前の番号の伝説素材は新しい番号に移す。使わなくなった2つは表示だけ）
   const LEGEND_OLD = {A30: '星屑の糸', X30: '魔王の契約書'}, LEGEND_MOVE = {A28: 'A19', A29: 'A20', X28: 'X19', X29: 'X20'};
@@ -12652,7 +12692,57 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     ['W61', "翠風の剣ゼフィロス", 'SR', '剣', 'wind', [2, 14, 4, 6], "スピード+10%"],
     ['W62', "迅雷の双剣", 'SR', '短剣', 'thunder', [0, 10, 0, 15], "必殺技のチャージ−5%・クリティカル率+3%"],
     ['W63', "無銘の名刀", 'SR', '刀', 'none', [3, 17, 5, 6], "クリティカル率+8%"],
-    ['W64', "真鋼のハルバード", 'SR', '斧', 'none', [6, 22, 3, 0], "連鎖ダメージ+8%"]
+    ['W64', "真鋼のハルバード", 'SR', '斧', 'none', [6, 22, 3, 0], "連鎖ダメージ+8%"],
+    // 2026-12-18 本人「属性+装備で適当に追加。属性が満遍なく行き渡るように」：W65〜W113（どの属性も武器15本ずつ）
+    ['W65', "さざなみの剣", 'N', '剣', 'water', [1, 4, 1, 1], ""],
+    ['W66', "そよ風の剣", 'N', '剣', 'wind', [1, 4, 1, 1], ""],
+    ['W67', "黒曜の剣", 'R', '剣', 'dark', [1, 8, 2, 3], ""],
+    ['W68', "大地剣テラブレード", 'SR', '剣', 'earth', [2, 14, 4, 5], "防御を無視して+5%ダメージ"],
+    ['W69', "雷帝剣ケラウノス", 'LR', '剣', 'thunder', [6, 31, 9, 12], "攻撃+20%・奥義のチャージ−15%"],
+    ['W70', "石の穂先の槍", 'N', '槍', 'earth', [1, 5, 1, 2], ""],
+    ['W71', "黒羽の槍", 'R', '槍', 'dark', [2, 8, 2, 4], ""],
+    ['W72', "疾風槍ゲイルランス", 'SR', '槍', 'wind', [3, 14, 4, 7], "必殺技のチャージ−5%"],
+    ['W73', "炎神槍アグニ", 'LR', '槍', 'fire', [6, 28, 9, 15], "受けるダメージ−15%・連鎖ダメージ+20%"],
+    ['W74', "流木の弓", 'N', '弓', 'water', [0, 3, 0, 4], ""],
+    ['W75', "火矢の弓", 'R', '弓', 'fire', [0, 9, 0, 9], ""],
+    ['W76', "雷鳥の弓", 'R', '弓', 'thunder', [0, 9, 0, 9], ""],
+    ['W77', "大樹の弓ユグド", 'SR', '弓', 'earth', [0, 15, 0, 16], "オクタの出る率+1%"],
+    ['W78', "冥弓ナイトレイヴン", 'MR', '弓', 'dark', [0, 22, 0, 22], "必殺技のあと5秒間、かならずクリティカル"],
+    ['W79', "赤銅のナイフ", 'N', '短剣', 'fire', [0, 3, 0, 5], ""],
+    ['W80', "ぴりぴりナイフ", 'N', '短剣', 'thunder', [0, 3, 0, 5], ""],
+    ['W81', "モグラ爪の短剣", 'R', '短剣', 'earth', [0, 6, 0, 8], ""],
+    ['W82', "聖銀のダガー", 'SR', '短剣', 'light', [0, 10, 0, 15], "クリティカル率+5%"],
+    ['W83', "海王の双牙リヴァイア", 'LR', '短剣', 'water', [0, 27, 0, 38], "同時消しダメージ+25%・必殺技のチャージ−15%"],
+    ['W84', "避雷針の杖", 'N', '杖', 'thunder', [3, 4, 1, 1], ""],
+    ['W85', "雷雲の杖", 'R', '杖', 'thunder', [6, 6, 2, 2], ""],
+    ['W86', "樫の木の杖", 'R', '杖', 'earth', [6, 6, 2, 2], ""],
+    ['W87', "焔の杖イグニス", 'SR', '杖', 'fire', [10, 11, 4, 3], "ブロックを消すと敵がやけど（3秒）"],
+    ['W88', "風詠みの杖", 'SR', '杖', 'wind', [10, 11, 4, 3], "スピード+10%"],
+    ['W89', "さびた手斧", 'N', '斧', 'dark', [1, 5, 1, 0], ""],
+    ['W90', "溶岩の斧", 'R', '斧', 'fire', [4, 12, 2, 0], ""],
+    ['W91', "白銀の斧", 'R', '斧', 'light', [4, 12, 2, 0], ""],
+    ['W92', "旋風の手斧", 'R', '斧', 'wind', [4, 12, 2, 0], ""],
+    ['W93', "轟雷の戦斧", 'SR', '斧', 'thunder', [6, 22, 3, 0], "4連鎖以上でダメージ+10%"],
+    ['W94', "氷河の大斧フリムスルス", 'MR', '斧', 'water', [9, 34, 5, 0], "カラーHPの増え方−10%"],
+    ['W95', "どろだんご鉄砲", 'N', '銃', 'earth', [0, 5, 0, 3], ""],
+    ['W96', "合図のピストル", 'N', '銃', 'light', [0, 5, 0, 3], ""],
+    ['W97', "風弾銃", 'R', '銃', 'wind', [0, 8, 0, 6], ""],
+    ['W98', "アクアキャノン", 'SR', '銃', 'water', [0, 15, 0, 10], "ブロックを消すと敵のスピード−10%（5秒）"],
+    ['W99', "宵闇のリボルバー", 'SR', '銃', 'dark', [0, 15, 0, 10], "HPが半分以下で攻撃+15%"],
+    ['W100', "かざぐるまの木づち", 'N', 'ハンマー', 'wind', [1, 6, 2, 0], ""],
+    ['W101', "鐘つきの槌", 'N', 'ハンマー', 'light', [1, 6, 2, 0], ""],
+    ['W102', "いかりのハンマー", 'R', 'ハンマー', 'water', [2, 10, 4, 0], ""],
+    ['W103', "炎槌ヴァルカン", 'SR', 'ハンマー', 'fire', [4, 17, 7, 0], "連鎖ダメージ+8%"],
+    ['W104', "呪いの鉄球", 'SR', 'ハンマー', 'dark', [4, 17, 7, 0], "同時消しダメージ+10%"],
+    ['W105', "黒革のグローブ", 'N', '拳', 'dark', [1, 3, 1, 2], ""],
+    ['W106', "祈りの手甲", 'R', '拳', 'light', [3, 8, 2, 5], ""],
+    ['W107', "聖拳ホーリーナックル", 'SR', '拳', 'light', [5, 14, 3, 9], "ハートの回復量+10%"],
+    ['W108', "渦潮のガントレット", 'SR', '拳', 'water', [5, 14, 3, 9], "受けるダメージ−5%"],
+    ['W109', "風神の籠手", 'MR', '拳', 'wind', [8, 22, 5, 14], "スピード型のとき攻撃+15%"],
+    ['W110', "火打ちの小刀", 'N', '刀', 'fire', [0, 3, 0, 5], ""],
+    ['W111', "水月の刀", 'R', '刀', 'water', [0, 7, 0, 11], ""],
+    ['W112', "雷切（らいきり）", 'SR', '刀', 'thunder', [3, 17, 5, 6], "必殺技のチャージ−5%・クリティカル率+3%"],
+    ['W113', "岩斬りの大太刀", 'MR', '刀', 'earth', [5, 26, 8, 9], "5連鎖目で、さらに1列ぶんのダメージ"]
   ].map(([id, n, g, t, a, st, fx]) => ({id, n, g, t, a, st, fx}));
   const WPN_BY = Object.fromEntries(WPN.map(w => [w.id, w]));
   WPN.forEach(w => { w.s = 'w'; });
@@ -12680,6 +12770,38 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     ['A18', '影王の装束', 'MR', '装束', 'dark', [7, 5, 7, 30]],
     ['A19', '不死鳥の衣', 'LR', 'ドレス', 'fire', [22, 6, 11, 17]],
     ['A20', '神鉄の聖鎧', 'LR', '重鎧', 'light', [19, 0, 45, 0]],
+    // 2026-12-18 追加：A21〜A51（どの属性も防具7つずつ）
+    ['A21', '赤いエプロンドレス', 'N', 'ドレス', 'fire', [3, 1, 1, 2]],
+    ['A22', '黄色いワンピース', 'N', 'ドレス', 'thunder', [3, 1, 1, 2]],
+    ['A23', '水玉のワンピース', 'N', 'ドレス', 'water', [3, 1, 1, 2]],
+    ['A24', '花びらのドレス', 'R', 'ドレス', 'wind', [7, 2, 4, 5]],
+    ['A25', '森の妖精のドレス', 'SR', 'ドレス', 'earth', [13, 3, 6, 9]],
+    ['A26', '天空の舞姫衣', 'MR', 'ドレス', 'wind', [15, 4, 8, 12]],
+    ['A27', '月夜の魔女のドレス', 'LR', 'ドレス', 'dark', [22, 6, 11, 17]],
+    ['A28', '白い旅装束', 'N', '装束', 'light', [1, 1, 1, 5]],
+    ['A29', '漁師の合羽', 'N', '装束', 'water', [1, 1, 1, 5]],
+    ['A30', '砂漠の旅装束', 'R', '装束', 'earth', [3, 2, 3, 10]],
+    ['A31', '火消しの法被', 'R', '装束', 'fire', [3, 2, 3, 10]],
+    ['A32', '雷神の羽織', 'LR', '装束', 'thunder', [9, 7, 9, 39]],
+    ['A33', '水龍の忍装束', 'LR', '装束', 'water', [9, 7, 9, 39]],
+    ['A34', '黒革の胸当て', 'N', '軽鎧', 'dark', [2, 0, 4, 3]],
+    ['A35', 'サラマンダー革の軽鎧', 'R', '軽鎧', 'fire', [4, 0, 6, 4]],
+    ['A36', '見習い聖騎士の軽鎧', 'R', '軽鎧', 'light', [4, 0, 6, 4]],
+    ['A37', '迅雷の軽鎧', 'MR', '軽鎧', 'thunder', [10, 0, 18, 13]],
+    ['A38', '人魚のうろこ鎧', 'MR', '軽鎧', 'water', [10, 0, 18, 13]],
+    ['A39', '大地母神の鎧', 'LR', '軽鎧', 'earth', [13, 0, 24, 17]],
+    ['A40', '炉番のローブ', 'N', 'ローブ', 'fire', [3, 1, 2, 1]],
+    ['A41', '影のローブ', 'R', 'ローブ', 'dark', [7, 3, 4, 2]],
+    ['A42', '薬草師のローブ', 'R', 'ローブ', 'earth', [7, 3, 4, 2]],
+    ['A43', '雷雲のローブ', 'SR', 'ローブ', 'thunder', [14, 6, 8, 3]],
+    ['A44', '大地の賢者のローブ', 'MR', 'ローブ', 'earth', [23, 10, 13, 5]],
+    ['A45', '風の大精霊のローブ', 'LR', 'ローブ', 'wind', [30, 13, 17, 6]],
+    ['A46', '古びた黒鉄の鎧', 'N', '重鎧', 'dark', [2, 0, 6, 0]],
+    ['A47', '石の鎧', 'N', '重鎧', 'earth', [2, 0, 6, 0]],
+    ['A48', '銅の鎧', 'N', '重鎧', 'thunder', [2, 0, 6, 0]],
+    ['A49', '見張り番の鎧', 'N', '重鎧', 'wind', [2, 0, 6, 0]],
+    ['A50', '雷鋼の鎧', 'R', '重鎧', 'thunder', [5, 0, 13, 0]],
+    ['A51', '深海の潜水鎧', 'R', '重鎧', 'water', [5, 0, 13, 0]],
   ].map(([id, n, g, t, a, st]) => ({id, n, g, t, a, st, fx: '', s: 'a'}));
   const ACC = [
     ['X01', '木の実の首飾り', 'N', '首飾り', 'earth', [3, 0, 0, 0]],
@@ -12702,6 +12824,13 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     ['X18', '三日月の耳飾り', 'MR', '耳飾り', 'light', [0, 0, 0, 0]],
     ['X19', '虹の結晶のティアラ', 'LR', '髪飾り', 'none', [0, 0, 0, 0]],
     ['X20', '時の砂時計', 'LR', 'お守り', 'thunder', [0, 0, 0, 0]],
+    // 2026-12-18 追加：X21〜X26（どの属性もアクセ3つずつ）
+    ['X21', '火打ち石の指輪', 'R', '指輪', 'fire', [0, 5, 0, 0]],
+    ['X22', 'どんぐりの腕輪', 'N', '腕輪', 'earth', [0, 0, 2, 0]],
+    ['X23', '雷玉のペンダント', 'SR', '首飾り', 'thunder', [0, 6, 0, 0]],
+    ['X24', '天使の羽のお守り', 'R', 'お守り', 'light', [0, 5, 0, 0]],
+    ['X25', '太陽のカチューシャ', 'SR', '髪飾り', 'light', [0, 6, 0, 0]],
+    ['X26', '魔王の涙の耳飾り', 'MR', '耳飾り', 'dark', [0, 0, 0, 0]],
   ].map(([id, n, g, t, a, st]) => ({id, n, g, t, a, st, fx: '', s: 'x'}));
   const EQ_ALL = WPN.concat(ARM, ACC), EQ_BY = Object.fromEntries(EQ_ALL.map(e => [e.id, e]));
   const EQ_KIND = {w: '武器', a: '防具', x: 'アクセ'}, EQ_ICON = {w: '⚔', a: '🛡', x: '💍'};
@@ -12725,9 +12854,17 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     W34: {cut: 5}, W35: {sync: 10}, W36: {low: 15}, W37: {dragon: 30, crit: 5}, W38: {chgSp: 10, ogHeart: 1}, W39: {chgOg: 10, ogOcta: 2}, W40: {spCrit: 5},
     W41: {typeSpd: 15}, W42: {cut: 10}, W43: {chain5: 1}, W44: {ogDmg: 25}, W45: {atkP: 20, chgOg: 15}, W46: {sync: 25, chgSp: 15}, W47: {ogFlat: 5, darkAtk: 10},
     W48: {row10: 1}, W49: {cut: 15, chainP: 20}, W50: {octaHeal: 2, crit: 10}, W61: {spdP: 10}, W62: {chgSp: 5, crit: 3}, W63: {crit: 8}, W64: {chainP: 8},
+    // 2026-12-18 追加分（今ある効果をそのまま使う）
+    W68: {dmgP: 5}, W69: {atkP: 20, chgOg: 15}, W72: {chgSp: 5}, W73: {cut: 15, chainP: 20}, W77: {octa: 1}, W78: {spCrit: 5}, W82: {crit: 5}, W83: {sync: 25, chgSp: 15}, W87: {burn: 1}, W88: {spdP: 10}, W93: {chain4: 10}, W94: {cut: 10}, W98: {hitSlow: 10}, W99: {low: 15}, W103: {chainP: 8}, W104: {sync: 10}, W107: {heart: 10}, W108: {cut: 5}, W109: {typeSpd: 15}, W112: {chgSp: 5, crit: 3}, W113: {chain5: 1}, A25: {heart: 10, regen: 2}, A26: {crit: 10, chgSp: 5, res: {bleed: 50}}, A27: {guard: 1, og: {all: 15, s: 12}}, A32: {guard: 1, og: {all: 15, s: 12}}, A33: {cut: 20, og: {def: 30, s: 15}, res: {stun: 100, poison: 100, bleed: 100}}, A37: {cut: 10, og: {def: 25, s: 10}, res: {stun: 50}}, A38: {regen: 3, og: {heal: 10}}, A39: {cut: 20, og: {def: 30, s: 15}, res: {stun: 100, poison: 100, bleed: 100}}, A43: {chgSp: 5, res: {bleed: 30}}, A44: {regen: 3, og: {heal: 10}}, A45: {guard: 1, og: {all: 15, s: 12}}, X21: {crit: 3}, X23: {chgSp: 5}, X24: {heart: 5}, X25: {cut: 7}, X26: {critDmg: 30},
     X05: {mat: 2}, X07: {heart: 5}, X09: {sync: 5}, X10: {crit: 3}, X11: {chgSp: 5}, X12: {atkP: 8}, X13: {spdP: 10}, X14: {cut: 7},
     X15: {low: 15}, X16: {allP: 5}, X17: {critDmg: 30}, X18: {chgOg: 10}, X19: {allP: 10, octa: 2}, X20: {chgSp: 20, chgOg: 20},
   };
+  // 2026-12-18 本人：装備の由来（説明文）。長押しの詳しい画面で出す
+  const EQ_LORE = {"W01":"村の子どもたちが騎士ごっこに使う木の剣。軽くて扱いやすく、はじめての冒険にはちょうどいい。","W06":"魔法学校の新入生に配られる杖。先に小さな光の石がはめこまれ、心をこめると、ほのかに光る。","W13":"街の鍛冶屋が何度も打ちなおして仕上げた鉄の剣。名前はないが、刃こぼれしにくく、たよりになる。","W17":"湖のほとりに住む魔法使いが愛用していた杖。水の精霊の声を聞き、静かに力を貸してくれる。","W23":"北の氷河で生まれた氷柱を、細く鋭くけずり出したレイピア。真夏でも決してとけない。","W24":"影から影へと渡る忍びが、敵の影を地面にぬいとめるのに使った小太刀。抜く音さえしない。","W25":"炎の山の奥で千年燃え続けた火を刃に封じた魔剣。ふるうたびに、ゆらめく炎の軌跡がのこる。","W29":"夜空の星の並びから未来を読んだ占星術師の杖。星の光を集め、仲間の傷をやさしくいやす。","W33":"百獣の王とよばれた獅子の爪を鍛えこんだ拳当て。ひと振りで岩をも砕く、燃える闘志の証。","W36":"雲を呼び、血をすすると伝えられる妖刀。持ち主が追いつめられるほど、刃が妖しく光る。","W37":"火を吐く竜を討ちとった英雄の大剣。竜の血を浴びた刃は、今も竜の気配に熱く応える。","W39":"あらゆる魔導書を読みつくした大魔導師の杖。闇の奥にひそむ古い魔法を呼び起こす。","W45":"神々の時代、天をつらぬいて大蛇を断ったと伝わる神刀。光の加護をまとい、邪悪を祓う。","W47":"世界の終わりを告げる魔杖。闇そのものを束ね、ふれた敵の力を根こそぎ奪いとる。","W49":"大地を治めた龍王の鱗で作られた籠手。地の底からわき上がる力が、持ち主の拳に宿る。","W19":"火薬の国で作られた古いマスケット銃。一発ごとに火花を散らし、遠くの敵を正確に撃ちぬく。","W27":"風の精霊シルフの加護をまとう弓。放たれた矢は疾風のごとく走り、敵のすべてを切り裂く。","W31":"雷を弾丸に変える仕組みを組みこんだ長銃。連射するほど雷鳴がとどろき、威力が増していく。","W30":"大地を割って山を生んだという巨人の戦斧。振りおろせば、どんな守りも打ちくだく。","W43":"巨人族の王が城を築くのに使った鉄槌。たたくたびに大地がふるえ、連打は地割れを呼ぶ。","W16":"裏通りの盗賊たちに受けつがれてきた短剣。闇にまぎれ、気づかれる前に急所をねらう。","W62":"雷の速さで二本の刃をふるう双剣。目にもとまらぬ連撃が、敵のすきを次々にとらえる。","W58":"風の谷の剣士が使う細身の刀。抜けば一陣の風が吹き、刃はその風にのって軽やかに走る。","A01":"やわらかい木綿で仕立てたふだん着。守りは弱いが、動きやすく、旅のはじめに向いている。","A04":"魔法学校の見習いが着るローブ。胸の紋章には、小さな光の守りの魔法がかけられている。","A06":"王国の騎士団に支給される鎧。光の紋章が刻まれ、仲間を守る盾となる者の誇りを示す。","A09":"夜の闇にとけこむ黒い装束。足音を消し、影のように素早く動くための工夫がつまっている。","A11":"溶岩の熱で鍛えた赤い鎧。どんな炎もはね返し、着る者に燃えるような闘志を与える。","A12":"海の女神が波の泡から織ったという羽衣。身にまとうと、潮の香りとともに傷がいえていく。","A14":"聖堂の祈りを千日受け続けたローブ。やわらかな光が、着る者と仲間をそっと守る。","A15":"冥府の門番が着ていたという外套。闇にまぎれ、毒の霧さえ寄せつけない。","A16":"年老いた火竜が残した鱗で作った鎧。炎も刃もとおさず、竜の誇りが着る者を守る。","A17":"天使の羽を一枚ずつ縫い合わせた羽衣。羽のように軽く、まとう者に祝福の光を与える。","A19":"灰の中から何度でもよみがえる不死鳥の羽で織った衣。炎とともに、倒れた心を立ち上がらせる。","A20":"神々の鍛冶場で、天の鉄から打ち出された聖なる鎧。どんな攻撃にも決して砕けない。","A07":"森を守るレンジャーたちの軽い鎧。風のように駆けまわれるよう、急所だけを守っている。","X02":"銅の輪に小さな模様を刻んだ指輪。おまもり代わりに、旅人がよく身につけている。","X06":"よく磨かれた銀の指輪。邪気をはらうといわれ、つけると少しだけ力がわいてくる。","X07":"深い海の底で育った真珠をつないだ首飾り。海の静けさが、心と体を落ち着かせる。","X11":"夜空の星を閉じこめたようなサファイアの指輪。青い光が、持ち主の技をとぎすます。","X12":"炎の山でとれた紅玉をはめこんだ腕輪。腕にはめると、胸の奥が熱くなる。","X16":"すべての精霊の王が認めた者だけに贈られる指輪。四つの力がめぐり、持ち主を支える。","X19":"虹の結晶をあしらったティアラ。七色の光が、身につけた者の力をすべて高める。","X20":"時の流れを閉じこめた砂時計。砂が落ちるあいだだけ、ほんの少し時をあやつれる。","X14":"大地の神に祈りをささげて作られた護符。足もとから力がわき、どんな揺れにも負けない。","W02":"銅を打って作った、見習い剣士の最初の一本。使いこむほど、あたたかい色に光る。","W03":"先が丸い、けいこ用の木の槍。兵士の訓練場で、毎日何百回も突かれてきた。","W04":"森の狩人が使う、小さくて軽い弓。風を読んで射れば、遠くの木の実も落とせる。","W05":"台所でおなじみの小さなナイフ。冒険に持ち出す子が多く、意外と頼りになる。","W07":"森の木こりが代々使ってきた斧。大地の重みをのせて、太い木も一振りで倒す。","W08":"コルクが飛び出す、おもちゃの銃。ぱちっと静電気が走るのは、ないしょの改造のせい。","W09":"石を2つ、縄でしばっただけのハンマー。原始的だけれど、たたく力はあなどれない。","W10":"革を何度もなめして作ったグローブ。火の国の拳法家の見習いが、はじめに渡される。","W11":"火打ち石を割って作った短剣。ひびの奥に、消えない火の粉がねむっている。","W12":"浜辺で拾った貝がらと真珠をつけた杖。耳をすますと、波の音が聞こえる。","W14":"王国の騎士に渡される槍。白い旗には、王家の百合の紋がえがかれている。","W15":"エルフの森で育った木から作られた長弓。葉がしげったまま、弦をはじく。","W18":"両側に刃のついた、戦士の斧。青い宝石が、振るうたびに大地の力を集める。","W20":"街の鍛冶屋が、炉の火で何年もかけて鍛えた大槌。打つたびに火花が散る。","W21":"鋼の板をかさねた拳。殴るためというより、仲間を守るために作られた。","W22":"雷の日にだけ穂先が鳴る、ふしぎな槍。空から落ちた雷を受けとめたという。","W26":"氷の洞窟の奥で見つかった槍。突いた相手の足を、こおりつかせて止める。","W28":"夜叉が使っていたという、紫の双短剣。闇にまぎれて、二度切りつける。","W32":"山の岩を砕くために作られた大槌。持ち主が振るうと、オクタの石がこぼれ落ちる。","W34":"聖騎士が受けつぐ、羽のついたランス。光の加護が、持ち主を傷から守る。","W35":"海辺の神殿にまつられていた弓。射るたびに、潮騒のような音がひびく。","W38":"月の光をあつめて作られた弓。三日月のかたちの弦が、夜でも明るく光る。","W40":"天空の主神が投げたという神槍。狙った相手を、けっして外さない。","W41":"嵐の中から生まれた双剣。振ればつむじ風が起こり、目にもとまらぬ速さになる。","W42":"海の神がもつ三叉の槍。ひと突きで、荒れた海さえしずめるといわれる。","W44":"魔導の力で炎の弾を撃ち出す大砲。撃つたびに、魔法陣が赤く浮かびあがる。","W46":"神が使ったという弓。放った矢は風になり、ひとつの空に幾筋もの光をえがく。","W48":"雷神が振るう伝説の槌。打ち下ろせば、天から雷が呼ばれる。","W50":"世界のはじまりの光を宿す銃。銃口から、星のような光の弾が飛び出す。","W51":"鳥の羽をむすんだ短剣。風に乗る軽さで、すばやく切りつけられる。","W52":"銀をうすくかぶせた剣。光にかざすときらきら光るが、なかみは鉄のまま。","W53":"手をにぎるとぱちぱち鳴る、黄色いグローブ。殴った相手は、しびれて動けない。","W54":"漁師が魚をとるのに使うモリ。海の男たちが、代々大切に受けついできた。","W55":"黒い鉄を打って作ったナイフ。闇の中では、刃がまったく見えなくなる。","W56":"こうもりがとまった、ねじれた杖。夜になると、こうもりがパタパタと羽ばたく。","W57":"聖水の入った小びんをはめこんだメイス。たたいた相手の闇を、清めて消す。","W59":"岩をも砕く、金色のナックル。大地の力をこめた一撃は、山をもゆらす。","W60":"雷の力で弾を撃つピストル。引き金を引くと、雷のマークが光る。","W61":"風の精霊が鍛えた、翠色にかがやく剣。持つ者のからだを、風のように軽くする。","W63":"名前のない刀鍛冶が打った名刀。名はなくとも、その切れ味は伝説になった。","W64":"まじりけのない鋼で作られたハルバード。斧と槍の両方の力をもつ。","A02":"旅人が雨風をしのぐための、緑のマント。風の強い日には、背中をそっと押してくれる。","A03":"やわらかい革で作った胸当て。動きやすく、はじめての冒険にぴったり。","A05":"鉄の板をつないだ、じょうぶな鎧。重いけれど、どんな攻撃もしっかり受けとめる。","A08":"水の魔術師が着る、星と月のもようのローブ。すそから、ほんのり水の気配がする。","A10":"踊り子が舞うための、金色の衣装。リボンがひらひら舞うたびに、雷のように光る。","A13":"風の精霊の加護を受けた、緑の軽鎧。まとうと、風が体をつつんで守ってくれる。","A18":"影の王がまとっていたという装束。闇とひとつになり、敵の目から姿を消す。","X01":"森でひろった木の実をつないだ首飾り。大地のめぐみが、少しずつ力をくれる。","X03":"鳥の羽でつくった耳飾り。風の音がよく聞こえるようになる。","X04":"貝がらをつないだ腕輪。海のお守りとして、漁師の子どもたちに人気がある。","X05":"四つ葉のクローバーを入れたお守り袋。持っていると、遠征でいいものが見つかる。","X08":"雷のかたちの飾りがついた腕輪。身につけると、体がぴりっと軽くなる。","X09":"牙をむすんだ、狩人の腕輪。獲物の気配を、すばやく感じとれる。","X10":"影のように黒いチョーカー。紫の宝石が、ねらった相手の急所を教える。","X13":"翠色の宝石の耳飾り。風がつつみこみ、身のこなしを速くする。","X15":"闇の宝石をはめこんだ指輪。ピンチになるほど、紫の炎が強くもえる。","X17":"竜の瞳をかたどった首飾り。にらまれた相手は、大きな一撃をさけられない。","X18":"三日月と星の耳飾り。月の光が、技の力を早くためてくれる。","W65":"浜辺の鍛冶屋が打った、ほんのり潮の香りがする剣。","W66":"振るたびに小さな風がおこる、見習い剣士の相棒。","W67":"黒曜石をけずり出した、夜の色をした剣。","W68":"山の心臓から掘り出した鉱石で鍛えた、岩をも断つ大剣。","W69":"天を裂く稲妻を刃に封じた、雷の王の剣。","W70":"河原の石を穂先にした、素朴な槍。","W71":"カラスの羽をかざった、夜の見張り番の槍。","W72":"突けば風の刃が走る、草原の騎兵の槍。","W73":"炎の神がふるったという、燃えさかる穂先の神槍。","W74":"浜に流れついた木で作った、軽い弓。","W75":"矢じりに火をともして射る、狩人の弓。","W76":"雷鳥の羽を編みこんだ、鳴りひびく弓。","W77":"千年の大樹の枝から生まれ、根を張るように狙いを外さない弓。","W78":"闇夜に放てば、カラスのように音もなく獲物を射ぬく。","W79":"赤銅で打った、火の国の子どもが持つナイフ。","W80":"刃にふれるとぴりっとする、ふしぎなナイフ。","W81":"地中を掘るモグラの爪をけずった短剣。","W82":"聖なる銀で作られ、闇をはらう光を宿すダガー。","W83":"海の王リヴァイアサンの牙からけずり出した、一対の短剣。","W84":"先っぽに雷が落ちやすい、ちょっと危ない杖。","W85":"小さな雷雲を先にとどめた魔法の杖。","W86":"森の長老が使っていた、こぶだらけの樫の杖。","W87":"杖の先の宝玉に、消えない炎が宿っている。","W88":"風の声を聞き、空の流れを読む賢者の杖。","W89":"古い墓場に落ちていた、黒くさびた手斧。","W90":"火山のふもとの村で作られた、熱をおびた斧。","W91":"王国の衛兵が持つ、白くかがやく斧。","W92":"投げればくるくる回ってもどってくる、風の斧。","W93":"ふり下ろすたびに雷鳴がとどろく、北の戦士の斧。","W94":"氷の巨人が氷河から切り出したという、冷気を放つ大斧。","W95":"どろだんごを飛ばす、子どもの遊び道具。","W96":"光の玉を打ち上げて合図を送る、小さなピストル。","W97":"ぎゅっと固めた風を撃ち出す銃。","W98":"海賊船から見つかった、水の弾を撃つ大砲銃。","W99":"夜にしか弾が出ない、といわれる黒いリボルバー。","W100":"かざぐるまがついた、軽い木づち。","W101":"教会の鐘をつくための、小さな槌。","W102":"船のいかりを作りかえた、重たいハンマー。","W103":"鍛冶の神が炉の火で打ち上げた、燃える大槌。","W104":"鎖でつながれた、うらみのこもった鉄球。","W105":"夜の路地で鍛えた、けんか屋のグローブ。","W106":"修道士が修行で身につける、白い手甲。","W107":"拳に聖なる光を宿し、仲間を守る修道士の宝。","W108":"拳をふるうと渦潮がまきおこる、海の格闘家の籠手。","W109":"風神の力を宿し、目にもとまらぬ連打を生む籠手。","W110":"刀鍛冶の弟子が初めて打った、赤みをおびた小刀。","W111":"水面の月さえ斬るといわれる、静かな刀。","W112":"雷を斬ったという伝説が残る名刀。","W113":"山をも両断したという、身の丈ほどの大太刀。","A21":"火の番をする子が着る、すすに強いエプロンドレス。","A22":"雷の日でも元気になれる、明るい黄色の服。","A23":"雨の日のおでかけ着。","A24":"春風にふわりと舞う、花びらを重ねたドレス。","A25":"森の妖精が葉と花で織ったドレス。","A26":"空を舞う踊り子のための、羽のように軽い衣装。","A27":"満月の夜にだけぬわれる、魔女の女王のドレス。","A28":"巡礼者が着る、白くてじょうぶな旅の服。","A29":"波しぶきをはじく、漁師の雨合羽。","A30":"砂あらしから身を守る、砂色の旅装束。","A31":"火事場に飛びこむ火消したちの法被。","A32":"雷神が羽織っていたという、稲妻の紋の羽織。","A33":"水龍のうろこを編みこんだ、水のように身をかわす忍びの装束。","A34":"盗賊見習いが使う、黒く染めた革の胸当て。","A35":"火トカゲの革で作った、熱に強い軽鎧。","A36":"聖騎士をめざす若者が着る、白い軽鎧。","A37":"雷のように速く動けるよう作られた、黄金の軽鎧。","A38":"人魚のうろこを重ねた、水の中でも軽い鎧。","A39":"大地の女神の加護で、あらゆる災いをはね返す鎧。","A40":"炉の火を守る見習いが着る、赤いローブ。","A41":"夜の図書館にひそむ魔術師のローブ。","A42":"薬草のにおいがしみついた、緑と茶色のローブ。","A43":"すそに小さな雷雲がただよう魔導士のローブ。","A44":"大地の賢者が代々受けついできたローブ。","A45":"風の大精霊が身にまとう、空そのものを織りこんだローブ。","A46":"古戦場に残されていた、黒い鉄の鎧。","A47":"石の板をつなぎあわせた、とても重い鎧。","A48":"雷をよく通す……と評判の銅の鎧。","A49":"風の強い砦の見張り番が着る鎧。","A50":"雷に打たれて強くなった鋼の鎧。","A51":"深い海にもぐるための、真ちゅうの潜水鎧。","X21":"火打ち石をはめこんだ、火の国のお守り指輪。","X22":"どんぐりをつないだ、森の子どもの腕輪。","X23":"雷のエネルギーを閉じこめた、黄色い玉のペンダント。","X24":"天使が落としたといわれる、白い羽のお守り。","X25":"朝日の光を集めた、金色のカチューシャ。","X26":"魔王が流したただ一粒の涙が、宝石になったもの。"};
+  // 2026-12-18 本人「キャラによって装備できるものを限定したい（モカなら剣、ビジーなら杖。防具も）。アクセは限定なし」：キャラごとの［武器の種類/防具の種類］
+  const CHAR_EQ = {"ichigo":"杖/ドレス","mocha":"剣/重鎧","rinpan":"杖/ローブ","busy":"杖/ローブ","camilla":"拳/ドレス","titan":"銃/軽鎧","windy":"杖/ドレス","chiyo":"短剣/装束","gilbert":"剣/重鎧","kagura":"槍/装束","ciel":"剣/装束","nefer":"杖/ドレス","joker":"杖/装束","chronoa":"杖/ローブ","z_a1_01":"杖/ドレス","z_a1_02":"杖/ドレス","z_a1_03":"拳/装束","z_a1_04":"槍/ドレス","z_a1_05":"斧/装束","z_a1_06":"拳/ドレス","z_a1_07":"杖/ドレス","z_a1_08":"弓/ドレス","z_a1_09":"ハンマー/ドレス","z_a1_10":"槍/軽鎧","z_a2_01":"剣/軽鎧","z_a2_02":"剣/重鎧","z_a2_03":"槍/重鎧","z_a2_04":"弓/軽鎧","z_a2_05":"杖/ドレス","z_a2_06":"ハンマー/軽鎧","z_a2_07":"槍/軽鎧","z_a2_08":"ハンマー/装束","z_a2_09":"槍/重鎧","z_a2_10":"杖/ローブ","z_a3_01":"拳/装束","z_a3_02":"杖/ローブ","z_a3_03":"杖/ローブ","z_a3_04":"拳/装束","z_a3_05":"ハンマー/重鎧","z_a3_06":"杖/ドレス","z_a3_07":"拳/装束","z_a3_08":"杖/ローブ","z_a3_09":"杖/ローブ","z_a3_10":"杖/ローブ","z_a4_01":"杖/ローブ","z_a4_02":"拳/装束","z_a4_03":"杖/軽鎧","z_a4_04":"杖/ローブ","z_a4_05":"杖/ローブ","z_a4_06":"杖/ローブ","z_a4_07":"拳/装束","z_a4_08":"杖/ドレス","z_a4_09":"拳/重鎧","z_a4_10":"杖/ローブ","z_a5_01":"短剣/ドレス","z_a5_02":"ハンマー/装束","z_a5_03":"短剣/装束","z_a5_04":"短剣/ドレス","z_a5_05":"拳/装束","z_a5_06":"銃/軽鎧","z_a5_07":"拳/ドレス","z_a5_08":"ハンマー/装束","z_a5_09":"拳/装束","z_a5_10":"杖/ドレス","z_a6_01":"銃/重鎧","z_a6_02":"ハンマー/軽鎧","z_a6_03":"銃/軽鎧","z_a6_04":"拳/重鎧","z_a6_05":"杖/ローブ","z_a6_06":"拳/軽鎧","z_a6_07":"銃/ドレス","z_a6_08":"拳/重鎧","z_a6_09":"拳/装束","z_a6_10":"銃/装束","z_a7_01":"弓/ドレス","z_a7_02":"拳/装束","z_a7_03":"弓/軽鎧","z_a7_04":"杖/ドレス","z_a7_05":"杖/ドレス","z_a7_06":"拳/装束","z_a7_07":"刀/装束","z_a7_08":"拳/装束","z_a7_09":"杖/ドレス","z_a7_10":"槍/重鎧","z_a8_01":"短剣/装束","z_a8_02":"刀/装束","z_a8_03":"刀/装束","z_a8_04":"拳/装束","z_a8_05":"杖/装束","z_a8_06":"拳/装束","z_a8_07":"短剣/装束","z_a8_08":"杖/装束","z_a8_09":"短剣/装束","z_a8_10":"短剣/装束","z_vol_01":"拳/重鎧","z_vol_02":"杖/ローブ","z_vol_03":"ハンマー/軽鎧","z_vol_04":"拳/装束","z_vol_05":"拳/装束","z_vol_06":"拳/装束","z_vol_07":"拳/重鎧","z_vol_08":"杖/装束","z_vol_09":"拳/重鎧","z_vol_10":"ハンマー/軽鎧","z_sea_01":"杖/ドレス","z_sea_02":"拳/重鎧","z_sea_03":"拳/装束","z_sea_04":"槍/装束","z_sea_05":"拳/重鎧","z_sea_06":"拳/装束","z_sea_07":"杖/装束","z_sea_08":"槍/装束","z_sea_09":"剣/装束","z_sea_10":"銃/装束","z_pyr_01":"拳/重鎧","z_pyr_02":"拳/装束","z_pyr_03":"拳/装束","z_pyr_04":"拳/装束","z_pyr_05":"拳/装束","z_pyr_06":"拳/重鎧","z_pyr_07":"拳/装束","z_pyr_08":"槍/装束","z_pyr_09":"杖/ドレス","z_pyr_10":"ハンマー/重鎧","z_park_01":"杖/ローブ","z_park_02":"拳/装束","z_park_03":"槍/装束","z_park_04":"拳/装束","z_park_05":"拳/装束","z_park_06":"拳/装束","z_park_07":"短剣/装束","z_park_08":"杖/ドレス","z_park_09":"杖/ローブ","z_park_10":"槍/重鎧","z_clk_01":"ハンマー/重鎧","z_clk_02":"杖/ローブ","z_clk_03":"杖/装束","z_clk_04":"杖/装束","z_clk_05":"銃/軽鎧","z_clk_06":"杖/ドレス","z_clk_07":"ハンマー/装束","z_clk_08":"銃/装束","z_clk_09":"剣/重鎧","z_clk_10":"杖/ローブ","z_a9_01":"槍/重鎧","z_a9_02":"剣/重鎧","z_a9_03":"剣/重鎧","z_a9_04":"拳/重鎧","z_a9_05":"杖/ドレス","z_a9_06":"拳/重鎧","z_a9_07":"拳/重鎧","z_a9_08":"槍/重鎧","z_a9_09":"杖/重鎧","z_a9_10":"杖/ドレス","x_g01":"拳/重鎧","x_g02":"ハンマー/重鎧","x_g03":"弓/軽鎧","x_g04":"杖/ドレス","x_g05":"短剣/装束","x_g06":"拳/重鎧","x_g07":"刀/装束","x_g08":"斧/軽鎧","x_g09":"槍/重鎧","x_g10":"杖/ドレス","x_g11":"杖/ドレス","x_g12":"杖/ドレス","x_g13":"杖/ローブ","x_g14":"拳/装束","x_g15":"槍/ドレス","x_g16":"杖/ドレス","x_g17":"銃/軽鎧","x_g18":"拳/重鎧","x_g19":"杖/ドレス","x_g20":"剣/装束","x_g21":"剣/重鎧","x_g22":"杖/ローブ","x_g23":"剣/軽鎧","x_g24":"杖/ローブ","x_g25":"槍/重鎧","x_g26":"拳/重鎧","x_g27":"拳/装束","x_g28":"ハンマー/ドレス","x_g29":"杖/ドレス","x_g30":"拳/ドレス","x_g31":"弓/軽鎧","x_g32":"杖/ローブ","x_g33":"槍/軽鎧","x_g34":"斧/軽鎧","x_g35":"槍/軽鎧","x_g36":"杖/ドレス","x_g37":"杖/ドレス","x_g38":"拳/装束","x_g39":"杖/ドレス","x_g40":"短剣/装束","x_g41":"拳/装束","x_g42":"杖/ドレス","x_g43":"杖/ローブ","x_g44":"ハンマー/装束","x_g45":"杖/ドレス","x_g46":"弓/装束","x_g47":"拳/ドレス","x_g48":"短剣/装束","x_g49":"杖/ローブ","x_g50":"槍/重鎧","x_g51":"拳/装束","x_g52":"剣/装束","x_g53":"短剣/装束","x_g54":"銃/軽鎧","x_g55":"杖/ドレス","x_g56":"拳/重鎧","x_g57":"短剣/ドレス","x_g58":"拳/装束","x_g59":"拳/軽鎧","x_g60":"短剣/装束","x_g61":"杖/ローブ","x_g62":"ハンマー/ドレス","x_g63":"槍/重鎧","x_g64":"剣/ドレス","x_g65":"ハンマー/重鎧","x_g66":"剣/軽鎧","x_g67":"拳/装束","x_g68":"拳/重鎧","x_g69":"ハンマー/装束","x_g70":"拳/軽鎧","x_g71":"杖/ドレス","x_g72":"杖/ローブ","x_g73":"拳/装束","x_g74":"杖/ローブ","x_g75":"杖/ドレス","x_g76":"短剣/ドレス","x_g77":"ハンマー/装束","x_g78":"杖/ドレス","x_g79":"杖/装束","x_g80":"槍/ドレス","x_g81":"ハンマー/重鎧","x_g82":"剣/軽鎧","x_g83":"剣/重鎧","x_g84":"槍/重鎧","x_g85":"刀/装束","x_g86":"拳/重鎧","x_g87":"杖/ドレス","x_g88":"拳/重鎧","x_g89":"拳/重鎧","x_g90":"杖/ローブ","x_g91":"槍/軽鎧","x_g92":"剣/装束","x_g93":"斧/軽鎧","x_g94":"杖/ドレス","x_g95":"ハンマー/装束","x_g96":"拳/軽鎧","x_g97":"剣/重鎧","x_g98":"杖/ローブ","x_g99":"杖/ドレス","x_g100":"拳/ドレス","x_g101":"短剣/装束","x_g102":"刀/装束","x_g103":"拳/軽鎧"};
+  const eqTypeOf = id => (CHAR_EQ[id] || '').split('/');
+  const canEquip = (id, e) => !e || e.s === 'x' || (e.s === 'w' ? eqTypeOf(id)[0] === e.t : eqTypeOf(id)[1] === e.t);
   const RES_N = {stun: 'スタン', poison: '毒', bleed: '出血'};
   function eqFxLines(e){
     const f = e && (e._fx || EQ_FX[e.id]); if (!f) return [];
@@ -12823,10 +12960,19 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   function giveNt(k, n){ giveItem(k, n); if (EX_MAT[k]) { invNt[k] = (invNt[k] | 0) + n; saveNt(); } }
   function useMat(k, n){ inv[k] = own(k) - n; if (invNt[k]) { invNt[k] = Math.max(0, Math.min(own(k), (invNt[k] | 0) - n)); saveNt(); } }
   const gearOf = gid => gear.find(x => x.g === gid) || null;
+  // 2026-12-18 本人：キャラごとに装備できる種類を決めた → 一度だけ、種類の合わない武器・防具を外す（装備はボックスに残る。前のデータは控えに残す）
+  let eqTypeFixN = 0;
+  if (load('eqtype1', '') !== '1') { try {
+    save('bk_eqtype1', JSON.stringify({at: Date.now(), units}));
+    if (Array.isArray(units)) units.forEach(u => { if (!u || u.rent) return;
+      ['wp', 'ar'].forEach(k => { const g = u[k] ? gearOf(u[k]) : null; if (g && EQ_BY[g.k] && !canEquip(u.id, EQ_BY[g.k])) { delete u[k]; eqTypeFixN++; } }); });
+    if (eqTypeFixN && Array.isArray(units)) save('units', JSON.stringify(units)); save('eqtype1', '1');
+  } catch (_) {} }
+  if (eqTypeFixN) setTimeout(() => toast('キャラごとに装備できる種類が決まりました。合わない装備' + eqTypeFixN + 'つを外して、ボックスに戻しました'), 3000);
   // 武器の絵（2026-11-16〜・届いたものから）。img/wpn/W○○.webp
   const WPN_PIC = new Set(WPN.map(w => w.id));   // 2026-11-16：50枚そろった／2026-11-30：W51〜W64の14枚もそろった
-  const EQ_DIR = {w: 'wpn', a: 'arm', x: 'acc'};
-  const wpnPic = (w, cls, p) => (w.s !== 'w' || WPN_PIC.has(w.id)) ? '<img class="wpic ' + (cls || '') + ' g' + w.g + enhGlow(p) + '" src="img/' + EQ_DIR[w.s || 'w'] + '/' + w.id + '.webp" alt="" loading="lazy">' : WPN_PIC.has(w.id) ? '<img class="wpic ' + (cls || '') + ' g' + w.g + enhGlow(p) + '" src="img/wpn/' + w.id + '.webp" alt="" loading="lazy">' : '<span class="wpic ' + (cls || '') + ' g' + w.g + ' none">' + ({'剣': '🗡', '槍': '🔱', '短剣': '🔪', '斧': '🪓', 'ハンマー': '🔨', '銃': '🔫', '拳': '🥊', '弓': '🏹', '杖': '🪄', '刀': '⚔'}[w.t] || '⚔') + '</span>';
+  const EQ_DIR = {w: 'wpn', a: 'arm', x: 'acc'}, EQ_PIC_V = '2';   // 2026-12-18：全部を白背景の描き直しに差しかえ（前の絵がスマホに残らないように番号をつける）
+  const wpnPic = (w, cls, p) => (w.s !== 'w' || WPN_PIC.has(w.id)) ? '<img class="wpic ' + (cls || '') + ' g' + w.g + enhGlow(p) + '" src="img/' + EQ_DIR[w.s || 'w'] + '/' + w.id + '.webp?' + EQ_PIC_V + '" alt="" loading="lazy">' : WPN_PIC.has(w.id) ? '<img class="wpic ' + (cls || '') + ' g' + w.g + enhGlow(p) + '" src="img/wpn/' + w.id + '.webp" alt="" loading="lazy">' : '<span class="wpic ' + (cls || '') + ' g' + w.g + ' none">' + ({'剣': '🗡', '槍': '🔱', '短剣': '🔪', '斧': '🪓', 'ハンマー': '🔨', '銃': '🔫', '拳': '🥊', '弓': '🏹', '杖': '🪄', '刀': '⚔'}[w.t] || '⚔') + '</span>';
   const wpnOfUnit = u => { const g = u && u.wp ? gearOf(u.wp) : null; return g ? WPN_BY[g.k] : null; };
   // ===== 武器の種類ごとの効果（2026-11-18 本人）：奥義を使ったときに発動。Nはなし・Rは軽め・SRから本番 =====
   const WFX_G = {R: 0, SR: 1, MR: 2, LR: 3};
@@ -15810,6 +15956,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const body = $('boxBody');
     if (EVO_LOCK && detTab === 'evo') detTab = 'info';
     if (boxTab === 'vote') { drawVote(); return; }
+    if (boxTab === 'gear') { drawGearBox(); return; }
     if ((boxTab === 'char' || boxTab === 'dex') && boxDetail && unitOf(boxDetail)) { drawDetail(unitOf(boxDetail)); return; }
     if (boxTab === 'char') {
       fixTeam();
@@ -15881,6 +16028,112 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       const lo = $('loadout'); body.querySelector('#boxLoad').replaceWith(lo); lo.classList.add('inbox'); drawLoadout();
     }
   }
+
+  // ===== 装備ボックス（2026-12-18 本人：キャラボックスと同じようにアイコンで並べる。装備しているキャラ・グレード・効果のアイコン。長押しで詳しい画面、タップで「誰に装備させますか？」）=====
+  let gbS = 'w', gbSort = 'g', gbType = '', gbPick = null, gbCs = 'g', gbLong = false, gbTm = 0;
+  const GB_GO = {LR: 0, MR: 1, SR: 2, R: 3, N: 4}, GB_AT = ['fire', 'water', 'wind', 'earth', 'thunder', 'light', 'dark', 'none'];
+  // 効果のアイコン（img/ui/bf/）：いちばん目立つ効果で決める
+  function gbFxIc(e){ const f = (e && (e._fx || EQ_FX[e.id])) || {};
+    if (f.crit || f.critDmg || f.spCrit) return 'crit'; if (f.cut || f.guard || (f.og && f.og.def)) return 'guard';
+    if (f.heart || f.regen || f.octaHeal || (f.og && f.og.heal)) return 'regen'; if (f.chgSp || f.chgOg) return 'skg';
+    if (f.spdP || f.typeSpd) return 'spd'; if (f.hitSlow) return 'slow'; if (f.burn) return 'burn'; if (f.octa || f.ogOcta) return 'octa';
+    if (f.dmgP) return 'pierce'; if (f.allP || (f.og && f.og.all)) return 'hp'; if (f.mat) return 'acc';
+    if (Object.keys(f).length) return 'atk'; return ''; }
+  const gbImg = e => 'img/' + EQ_DIR[e.s] + '/' + e.id + '.webp?' + EQ_PIC_V;
+  function gbCard(g){ const e = gE(g), us = gearUser(g.g), ic = gbFxIc(e);
+    return '<button class="gbit g-' + e.g + enhGlow(g.p | 0) + '" data-gb="' + g.g + '"><img class="eq" src="' + gbImg(e) + '" alt="' + e.n + '" loading="lazy"><b class="gr">' + e.g + '</b>' +
+      (e.a !== 'none' ? '<img class="at" src="img/ui/attr_' + e.a + '.webp" alt="' + ATTR[e.a].n + '">' : '') + (ic ? '<img class="fx" src="img/ui/bf/' + ic + '.webp" alt="効果">' : '') +
+      ((g.p | 0) ? '<i class="pl">+' + g.p + '</i>' : '') + (us ? '<span class="by gbf" data-ci="' + ciOf(us) + '" data-u="' + us.u + '"></span>' : '') + '</button>'; }
+  // ステータスのS〜D：同じ部位（武器・防具・アクセ）の全部の中で、いちばん低い〜高い値を5つに分ける（0は「－」）
+  const GB_RG = {}; ['w', 'a', 'x'].forEach(s => { GB_RG[s] = [0, 1, 2, 3].map(k => { const v = EQ_ALL.filter(e => e.s === s && e.st[k]).map(e => e.st[k]); return v.length ? [Math.min(...v), Math.max(...v)] : [0, 0]; }); });
+  const gbRk = (s, k, v) => { if (!v) return '－'; const [lo, hi] = GB_RG[s][k], t = hi > lo ? (v - lo) / (hi - lo) : 0.5; return 'DCBAS'[Math.min(4, Math.floor(t * 5))]; };
+  function drawGearBox(){
+    const body = $('boxBody');
+    if (gbPick && !gearOf(gbPick)) gbPick = null;
+    if (gbPick) { drawGearPick(); return; }
+    const all = gear.filter(g => EQ_BY[g.k]);
+    let L = all.filter(g => EQ_BY[g.k].s === gbS && (!gbType || EQ_BY[g.k].t === gbType));
+    const ts = [...new Set(EQ_ALL.filter(e => e.s === gbS).map(e => e.t))];
+    const E = g => EQ_BY[g.k], by = g => gearUser(g.g) ? 1 : 0;
+    const f = {g: (a, b) => GB_GO[E(a).g] - GB_GO[E(b).g] || (b.p | 0) - (a.p | 0), a: (a, b) => GB_AT.indexOf(E(a).a) - GB_AT.indexOf(E(b).a) || GB_GO[E(a).g] - GB_GO[E(b).g],
+      t: (a, b) => ts.indexOf(E(a).t) - ts.indexOf(E(b).t) || GB_GO[E(a).g] - GB_GO[E(b).g], e: (a, b) => by(b) - by(a) || GB_GO[E(a).g] - GB_GO[E(b).g]}[gbSort];
+    L.sort(f);
+    body.innerHTML = '<div class="gbtabs">' + ['w', 'a', 'x'].map(s => '<button data-gbs="' + s + '" class="' + (gbS === s ? 'on' : '') + '">' + EQ_ICON[s] + ' ' + EQ_KIND[s] + ' ' + all.filter(g => EQ_BY[g.k].s === s).length + '</button>').join('') + '</div>' +
+      '<div class="gbbar"><span>並べ替え</span>' + [['g', 'グレード'], ['a', '属性'], ['t', '種類'], ['e', '装備中']].map(([k, n]) => '<button data-gbsort="' + k + '" class="' + (gbSort === k ? 'on' : '') + '">' + n + '</button>').join('') +
+      '<select data-gbtype aria-label="種類でしぼる"><option value="">種類：すべて</option>' + ts.map(t => '<option' + (gbType === t ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></div>' +
+      '<p class="gbnote">タップで「誰に装備させますか？」、長押しで詳しく見られます。装備のボックス ' + gear.length + ' / ' + boxCap('g') + '</p>' +
+      (L.length ? '<div class="gbgrid">' + L.map(gbCard).join('') + '</div>' : '<p class="gbnone">' + (all.length ? 'この種類の装備は持っていません' : 'まだ装備を持っていません。鍛冶屋で作るか、装備ガチャで手に入れてください') + '</p>') +
+      '<button class="eqforge" data-forge="1">⚒ 鍛冶屋で装備を作る</button>';
+    body.querySelectorAll('.gbf').forEach(el => el.appendChild(charIcon(+el.dataset.ci, 28, uOfEl(el))));
+  }
+  function gearDetail(gid){
+    const g = gearOf(gid); if (!g) return; const e = gE(g), us = gearUser(g.g), st = wpnStOf(e, g.p | 0), fx = eqFxLine(e), ic = gbFxIc(e);
+    const NM = ['HP', 'ATK', 'DEF', 'SPD'], mx = GB_RG[e.s];
+    const can = units.filter(u => !u.rent && canEquip(u.id, e)).length;
+    const ov = document.createElement('div'); ov.className = 'gbov';
+    ov.innerHTML = '<div class="gbsh"><div class="gbdt"><div class="gbbig">' + gbCard(g) + '</div><h3>' + e.n + plusTxt(g.p | 0) + gTag(g) + '</h3>' +
+      '<div class="gbtags"><b>' + e.g + '</b><b>' + ATTR[e.a].n + '属性</b><b>' + e.t + '</b><b>' + EQ_KIND[e.s] + '</b></div>' +
+      '<small>' + (us ? fullName(ALLC[ciOf(us)]) + 'が装備中' : 'だれも装備していない') + '</small></div>' +
+      (EQ_LORE[e.id] ? '<p class="gblore">' + EQ_LORE[e.id] + '</p>' : '') +
+      '<div class="gbst">' + st.map((v, k) => '<span>' + NM[k] + '</span><i><u style="width:' + (mx[k][1] ? Math.min(100, Math.round(v / mx[k][1] * 100)) : 0) + '%"></u></i><b>' + gbRk(e.s, k, e.st[k]) + '</b>').join('') + '</div>' +
+      '<div class="gbfx">' + (ic ? '<img src="img/ui/bf/' + ic + '.webp" alt="">' : '') + '<span>' + (fx || '特別な効果はなし') + '</span></div>' +
+      '<p class="gbwho">' + (e.s === 'x' ? 'アクセはだれでも装備できます' : e.t + 'を使えるキャラ：持っているキャラのうち ' + can + '人') + '</p>' +
+      '<button class="gbgo" data-gbgo="' + g.g + '">誰に装備させますか？</button><button class="gbclose" data-gbclose="1">とじる</button></div>';
+    ov.addEventListener('click', ev => { if (ev.target === ov || ev.target.closest('[data-gbclose]')) { ov.remove(); return; }
+      const b = ev.target.closest('[data-gbgo]'); if (b) { ov.remove(); gbPick = b.dataset.gbgo; drawBox(); $('boxBody').scrollTop = 0; } });
+    ov.querySelectorAll('.gbf').forEach(el => el.appendChild(charIcon(+el.dataset.ci, 56, uOfEl(el))));
+    document.body.appendChild(ov);
+  }
+  function gbSlotOf(u, s){ return s === 'w' ? u.wp : s === 'a' ? u.ar : null; }
+  function drawGearPick(){
+    const body = $('boxBody'), g = gearOf(gbPick), e = gE(g), us0 = gearUser(g.g);
+    const inTeam = u => teams.some(t => t.includes(u.u));
+    let L = units.filter(u => !u.rent && canEquip(u.id, e));
+    const f = {g: (a, b) => GB_GO[gradeU(a)] - GB_GO[gradeU(b)] || b.lv - a.lv, tm: (a, b) => inTeam(b) - inTeam(a) || GB_GO[gradeU(a)] - GB_GO[gradeU(b)],
+      a: (a, b) => (attrOf(b.id) === e.a) - (attrOf(a.id) === e.a) || GB_AT.indexOf(attrOf(a.id)) - GB_AT.indexOf(attrOf(b.id))}[gbCs];
+    L.sort(f);
+    const nowOf = u => { if (e.s === 'x') return (u.ac || []).slice(0, accN(u)).filter(Boolean).map(gearOf).filter(Boolean); const x = gbSlotOf(u, e.s); const gg = x ? gearOf(x) : null; return gg ? [gg] : []; };
+    body.innerHTML = '<div class="gbhd"><button class="dback" data-gbback="1">‹ 戻る</button><h3>誰に装備させますか？</h3></div>' +
+      '<div class="gbcur">' + gbCard(g) + '<div><b>' + e.n + plusTxt(g.p | 0) + '</b><small>' + e.g + '・' + ATTR[e.a].n + '属性・' + e.t + (e.s === 'x' ? '（だれでも装備できる）' : '（' + e.t + 'を使えるキャラだけ）') + '</small></div></div>' +
+      '<div class="gbbar"><span>並べ替え</span>' + [['g', 'グレード'], ['tm', 'チーム'], ['a', '属性']].map(([k, n]) => '<button data-gbcs="' + k + '" class="' + (gbCs === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>' +
+      (L.length ? '<div class="gbrows">' + L.map(u => { const c = ALLC[ciOf(u)], now = nowOf(u), lock = e.s === 'x' && accN(u) === 0;
+        return '<button class="gbrow' + (lock ? ' ng' : '') + '" data-gbto="' + u.u + '"><span class="fc gbf" data-ci="' + ciOf(u) + '" data-u="' + u.u + '"></span><span><span class="nm">' + fullName(c) + '</span>' +
+          (inTeam(u) ? '<i class="bdg tmb">チーム</i>' : '') + (attrOf(u.id) === e.a ? '<i class="bdg atb">同じ属性</i>' : '') + (us0 && us0.u === u.u ? '<i class="bdg onb">いま装備中</i>' : '') +
+          '<small>' + gradeU(u) + '・LV' + u.lv + '・' + ATTR[attrOf(u.id)].n + '属性・' + eqTypeOf(u.id).join('／') + (lock ? '・アクセはLV10から' : '') + '</small></span>' +
+          '<span class="now">' + (now.length ? now.map(x => '<img src="' + gbImg(EQ_BY[x.k]) + '" alt="' + EQ_BY[x.k].n + '">').join('') : '<em>なし</em>') + '</span></button>'; }).join('') + '</div>'
+        : '<p class="gbnone">この装備を使えるキャラを持っていません</p>');
+    body.querySelectorAll('.gbf').forEach(el => el.appendChild(charIcon(+el.dataset.ci, el.classList.contains('fc') ? 52 : 22, uOfEl(el))));
+  }
+  function gbEquip(gid, uid){
+    const g = gearOf(gid), u = unitOf(uid); if (!g || !u) return; const e = gE(g); if (!canEquip(u.id, e)) { toast('このキャラは' + e.t + 'を装備できません'); return; }
+    const from = gearUser(gid), done = () => { saveUnits(); sndReady(); gbFlash(e); toast((from && from.u !== u.u ? fullName(ALLC[ciOf(from)]) + 'から外して、' : '') + fullName(ALLC[ciOf(u)]) + 'に「' + e.n + '」を装備しました'); gbPick = null; drawBox(); };
+    if (from && from.u === u.u) { toast('もう装備しています'); return; }
+    if (e.s === 'w') { unequip(gid); u.wp = gid; return done(); }
+    if (e.s === 'a') { unequip(gid); u.ar = gid; return done(); }
+    const n = accN(u); if (!n) { toast('アクセはLV10からつけられます'); return; }
+    const ac = (u.ac || [null, null]).slice(0, 2); while (ac.length < 2) ac.push(null);
+    let i = -1; for (let k = 0; k < n; k++) if (!ac[k]) { i = k; break; }
+    const put = k => { unequip(gid); const a2 = (u.ac || [null, null]).slice(0, 2); while (a2.length < 2) a2.push(null); a2[k] = gid; u.ac = a2; done(); };
+    if (i >= 0) return put(i);
+    const old = gearOf(ac[0]); askYes('アクセの枠がいっぱいです。1つ目の「' + (old ? EQ_BY[old.k].n : '') + '」と入れかえますか？', () => put(0));
+  }
+  // 装備したときの光（2026-12-18：結果にはかならず音と演出）
+  function gbFlash(e){ const d = document.createElement('div'); d.className = 'gbflash'; d.innerHTML = '<img src="' + gbImg(e) + '" alt="">'; document.body.appendChild(d); setTimeout(() => d.remove(), 900); }
+  $('boxBody').addEventListener('pointerdown', ev => { if (boxTab !== 'gear' || gbPick) return; const b = ev.target.closest('[data-gb]'); if (!b) return; gbLong = false; clearTimeout(gbTm);
+    gbTm = setTimeout(() => { gbLong = true; gearDetail(b.dataset.gb); }, 450); });
+  ['pointerup', 'pointerleave', 'pointercancel', 'scroll'].forEach(t => $('boxBody').addEventListener(t, () => clearTimeout(gbTm), true));
+  $('boxBody').addEventListener('contextmenu', ev => { if (boxTab === 'gear' && ev.target.closest('[data-gb]')) ev.preventDefault(); });
+  $('boxBody').addEventListener('change', ev => { const s = ev.target.closest('[data-gbtype]'); if (!s) return; gbType = s.value; drawBox(); });
+  $('boxBody').addEventListener('click', ev => {
+    if (boxTab !== 'gear') return;
+    const t = ev.target;
+    const s = t.closest('[data-gbs]'); if (s) { gbS = s.dataset.gbs; gbType = ''; drawBox(); return; }
+    const so = t.closest('[data-gbsort]'); if (so) { gbSort = so.dataset.gbsort; drawBox(); return; }
+    const cs = t.closest('[data-gbcs]'); if (cs) { gbCs = cs.dataset.gbcs; drawBox(); return; }
+    if (t.closest('[data-gbback]')) { gbPick = null; drawBox(); return; }
+    const to = t.closest('[data-gbto]'); if (to) { gbEquip(gbPick, to.dataset.gbto); return; }
+    const b = t.closest('[data-gb]'); if (b && !gbPick) { if (gbLong) { gbLong = false; return; } gbPick = b.dataset.gb; drawBox(); $('boxBody').scrollTop = 0; }
+  });
 
   // ===== キャラの詳細ページ =====
   const CHAR_BIO = {
@@ -15980,6 +16233,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const f = e.target.closest('[data-forge]'); if (f) { e.stopPropagation(); openForge(); return; }
     const q = e.target.closest('[data-eq],[data-eqa],[data-eqx]'); if (!q) return; e.stopPropagation();
     const u = unitOf(boxDetail); if (!u) return;
+    { const v = q.dataset.eq || q.dataset.eqa, gg = v && v !== 'off' ? gearOf(v) : null; if (gg && !canEquip(u.id, EQ_BY[gg.k])) { toast('このキャラは' + EQ_BY[gg.k].t + 'を装備できません'); return; } }
     if (q.dataset.eq) { if (q.dataset.eq === 'off') delete u.wp; else { unequip(q.dataset.eq); u.wp = q.dataset.eq; } }
     else if (q.dataset.eqa) { if (q.dataset.eqa === 'off') delete u.ar; else { unequip(q.dataset.eqa); u.ar = q.dataset.eqa; } }
     else {
@@ -16028,11 +16282,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       h += '<div class="dsec"><h4>武器</h4>' + slot(u.wp, 'data-eq="off"') + '</div>' +
         '<div class="dsec"><h4>防具</h4>' + slot(u.ar, 'data-eqa="off"') + (ogArm ? '<p class="dnote">このキャラは奥義がないので、「奥義のとき」の効果は発動しません</p>' : '') + '</div>' +
         '<div class="dsec"><h4>アクセ（' + acc + ' / 2枠）</h4>' + (acc ? [0, 1].slice(0, acc).map(i => slot((u.ac || [])[i], 'data-eqx="off:' + i + '"')).join('') : '<div class="eqslot">LV10で1つ目、LV30で2つ目の枠がひらきます</div>') + (acc === 1 ? '<p class="dnote">2つ目の枠はLV30でひらきます</p>' : '') + '</div>';
-      const listOf = (s2, attr, cur) => { const mine = gear.filter(g => EQ_BY[g.k] && EQ_BY[g.k].s === s2).sort((a, b) => GT[EQ_BY[b.k].g] - GT[EQ_BY[a.k].g] || (b.p | 0) - (a.p | 0));
+      const listOf = (s2, attr, cur) => { const mine = gear.filter(g => EQ_BY[g.k] && EQ_BY[g.k].s === s2 && canEquip(c.id, EQ_BY[g.k])).sort((a, b) => GT[EQ_BY[b.k].g] - GT[EQ_BY[a.k].g] || (b.p | 0) - (a.p | 0));
         return mine.length ? mine.map(g => { const ww = EQ_BY[g.k], us = gearUser(g.g), on = cur(g.g), fx = eqFxLine(gE(g));
           return '<button class="eqitem' + (on ? ' on' : '') + '" ' + attr + '="' + g.g + '">' + wpnPic(ww, '', g.p | 0) + '<b>' + ww.n + plusTxt(g.p | 0) + gTag(g) + '</b><small>' + ww.g + '・' + ww.t + '・' + ATTR[ww.a].n + (ww.a === attrOf(c.id) ? '★' : '') + '　' + wpnLineP(ww, g.p | 0) + (fx ? '<br>' + fx : '') + '</small>' + (us ? '<em>' + (us.u === u.u ? '装備中' : fullName(ALLC[ciOf(us)]) + 'が装備中') + '</em>' : '') + '</button>'; }).join('') : '<p>まだ持っていません。</p>'; };
-      h += '<div class="dsec"><h4>持っている武器</h4>' + listOf('w', 'data-eq', gid => u.wp === gid) + '</div>' +
-        '<div class="dsec"><h4>持っている防具</h4>' + listOf('a', 'data-eqa', gid => u.ar === gid) + '</div>' +
+      h += '<div class="dsec"><h4>持っている武器（' + eqTypeOf(c.id)[0] + 'だけ）</h4>' + listOf('w', 'data-eq', gid => u.wp === gid) + '</div>' +
+        '<div class="dsec"><h4>持っている防具（' + eqTypeOf(c.id)[1] + 'だけ）</h4>' + listOf('a', 'data-eqa', gid => u.ar === gid) + '</div>' +
         '<div class="dsec"><h4>持っているアクセ</h4><p class="dnote">押すと空いている枠に付けます。付けているものをもう一度押すと外れます。</p>' + listOf('x', 'data-eqx', gid => (u.ac || []).includes(gid)) +
         '<button class="eqforge" data-forge="1">⚒ 鍛冶屋で装備を作る</button></div>';
     } else if (detTab === 'feed') {
