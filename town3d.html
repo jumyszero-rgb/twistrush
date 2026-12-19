@@ -121,10 +121,10 @@ const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('o
 const BSZ = {home: [1, 2, 3, 4, 5],   // 2026-12-20 本人「自宅 1×1×1、2×2×1、3×3×1、4×4×2、5×5×2」（家は大きくならず、庭が広くなる）
   castle: [4, 5, 6, 7, 8],   // 2026-12-20 本人「城 3×3×2、4×4×2、5×5×3、6×6×3、7×7×4」
   farm: [4, 5, 6, 7, 8],   // 2026-12-20 本人「農場 4×4〜8×8」
-  house: [2, 2, 3, 3, 3], shop: [2, 2, 3, 3, 3], petshop: [2, 2, 3, 3, 3], alchemy: [2, 2, 3, 3, 3], hunter: [2, 2, 3, 3, 3],
+  house: [2, 2, 3, 3, 3], shop: [1, 2, 2, 2, 2], restaurant: [2, 2, 2, 3, 3], petshop: [2, 2, 3, 3, 3], alchemy: [2, 2, 3, 3, 3], hunter: [2, 2, 3, 3, 3],
   lumber: [4, 5, 6, 7, 8], quarry: [4, 5, 6, 7, 8], iron: [4, 5, 6, 7, 8],   // 2026-12-20 本人「4×4×1、5×5×1、6×6×2、7×7×2、8×8×2」
   tavern: [3, 3, 3, 4, 4], dojo: [3, 3, 3, 4, 4],
-  casino: [3, 4, 4, 5, 5], trial: [3, 4, 4, 5, 5]};
+  casino: [2, 2, 2, 3, 3], trial: [3, 4, 4, 5, 5]};
 const bsz = (b, lv) => (BSZ[b] || [2, 2, 2, 2, 2])[Math.max(1, Math.min(5, lv || 1)) - 1];
 // 飾り：[よこ, たて, 絵の高さ]
 const DSZ = {lamp1: [1, 1, 2.4], flower1: [1, 1, 1.5], bench1: [1, 1, 1.5], tree3: [1, 1, 2.7], bush1: [1, 1, 1.5], fence1: [2, 1, 1.8],
@@ -533,7 +533,7 @@ function drawBPal(){
   const b = $('bl'); b.classList.add('on'); b.classList.toggle('min', !!placing);
   $('blp').textContent = '建てたいものをえらんでね（島の空いているところに建てられる）';   // 2026-12-08 建てる数の上限なし
   $('blist').innerHTML = blist.list.map(it => { const s = bsz(it.k, 1), s5 = bsz(it.k, 5);
-    return '<button class="it' + (it.ok ? '' : ' ng') + '" data-b="' + it.k + '"><img alt="" src="img/town3d/' + (NOART[it.k] || it.k) + '_1.webp' + ((NOART[it.k] || it.k) === 'furnace' ? '?v=2' : (NOART[it.k] || it.k) === 'castle' ? '?v=5' : (NOART[it.k] || it.k) === 'home' ? '?v=4' : ['lumber', 'quarry', 'iron', 'farm'].includes(NOART[it.k] || it.k) ? '?v=4' : '') + '"><div><b>' + esc(it.n) + '</b><span class="sz">' + s + '×' + s + 'マス' + (s5 > s ? '（Lv5で' + s5 + '×' + s5 + '）' : '') + '</span>' +
+    return '<button class="it' + (it.ok ? '' : ' ng') + '" data-b="' + it.k + '"><img alt="" src="img/town3d/' + (NOART[it.k] || it.k) + '_1.webp' + ((NOART[it.k] || it.k) === 'furnace' ? '?v=2' : (NOART[it.k] || it.k) === 'castle' ? '?v=5' : (NOART[it.k] || it.k) === 'home' ? '?v=4' : ['lumber', 'quarry', 'iron', 'farm', 'shop', 'restaurant', 'casino'].includes(NOART[it.k] || it.k) ? '?v=4' : '') + '"><div><b>' + esc(it.n) + '</b><span class="sz">' + s + '×' + s + 'マス' + (s5 > s ? '（Lv5で' + s5 + '×' + s5 + '）' : '') + '</span>' +
       '<div class="tg">' + (it.tagsH || []).map(t => '<span>' + t + '</span>').join('') + '</div><div class="d">' + esc(it.d) + '</div><div class="c">' + esc(it.ok ? it.cost : it.why) + '</div></div></button>'; }).join('');
   if (placing) $('blm').textContent = '「' + placing.it.n + '」を建てる場所をタップ（' + placing.s + '×' + placing.s + 'マス・緑なら建てられる）'; }
 $('blist').onclick = e => { const b = e.target.closest('[data-b]'); if (!b) return; const it = blist.list.find(x => x.k === b.dataset.b); if (!it) return;
