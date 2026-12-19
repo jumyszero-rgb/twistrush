@@ -122,7 +122,8 @@ const BSZ = {home: [1, 2, 3, 4, 5],   // 2026-12-20 本人「自宅 1×1×1、2�
   castle: [3, 4, 5, 6, 7],   // 2026-12-20 本人「城 3×3×2、4×4×2、5×5×3、6×6×3、7×7×4」
   farm: [4, 5, 5, 6, 7],
   house: [2, 2, 3, 3, 3], shop: [2, 2, 3, 3, 3], petshop: [2, 2, 3, 3, 3], alchemy: [2, 2, 3, 3, 3], hunter: [2, 2, 3, 3, 3],
-  tavern: [3, 3, 3, 4, 4], lumber: [3, 3, 3, 4, 4], quarry: [3, 3, 3, 4, 4], iron: [3, 3, 3, 4, 4], dojo: [3, 3, 3, 4, 4],
+  lumber: [4, 5, 6, 7, 8], quarry: [4, 5, 6, 7, 8], iron: [4, 5, 6, 7, 8],   // 2026-12-20 本人「4×4×1、5×5×1、6×6×2、7×7×2、8×8×2」
+  tavern: [3, 3, 3, 4, 4], dojo: [3, 3, 3, 4, 4],
   casino: [3, 4, 4, 5, 5], trial: [3, 4, 4, 5, 5]};
 const bsz = (b, lv) => (BSZ[b] || [2, 2, 2, 2, 2])[Math.max(1, Math.min(5, lv || 1)) - 1];
 // 飾り：[よこ, たて, 絵の高さ]
@@ -355,7 +356,7 @@ function build(D, mapIdx){
   // 建物：場所が決まっていないもの（はじめて・島をかえた・広さが合わない）は、自分の家から近い空き地に置く
   let moved = old; const hp = D.plots.find(p => p && p.t === 'bld' && p.b === 'home');
   const put = (i, p) => { const s = bsz(p.b, p.lv);
-    if (typeof p.x === 'number' && rectFree(p.x, p.z, s, s)) return addBld(i, p);
+    if (typeof p.x === 'number' && rectFreeB(p.x, p.z, s, s)) { const pd = pushDecos(p.x, p.z, s, s); const o = addBld(i, p); if (pd.length) { dropDecos(pd); moved = true; } return o; }
     if (typeof p.x === 'number' && p.lv > 1) { const [gx, gz] = growAt(p.x, p.z, bsz(p.b, p.lv - 1), s); if (rectFreeB(gx, gz, s, s)) { const pd = pushDecos(gx, gz, s, s); p.x = gx; p.z = gz; moved = true; const o = addBld(i, p); dropDecos(pd); return o; } }   // レベルが上がって広がった
     moved = true; let sp;
     if (p.b === 'home') { sp = [Math.round(M.home[0] - s / 2), Math.round(M.home[1] - s / 2)]; if (!rectFree(sp[0], sp[1], s, s)) sp = findSpot(s, s, M.home[0], M.home[1]); }
@@ -526,7 +527,7 @@ function drawBPal(){
   const b = $('bl'); b.classList.add('on'); b.classList.toggle('min', !!placing);
   $('blp').textContent = '建てたいものをえらんでね（島の空いているところに建てられる）';   // 2026-12-08 建てる数の上限なし
   $('blist').innerHTML = blist.list.map(it => { const s = bsz(it.k, 1), s5 = bsz(it.k, 5);
-    return '<button class="it' + (it.ok ? '' : ' ng') + '" data-b="' + it.k + '"><img alt="" src="img/town3d/' + (NOART[it.k] || it.k) + '_1.webp' + ((NOART[it.k] || it.k) === 'furnace' ? '?v=2' : ['home', 'castle'].includes(NOART[it.k] || it.k) ? '?v=3' : '') + '"><div><b>' + esc(it.n) + '</b><span class="sz">' + s + '×' + s + 'マス' + (s5 > s ? '（Lv5で' + s5 + '×' + s5 + '）' : '') + '</span>' +
+    return '<button class="it' + (it.ok ? '' : ' ng') + '" data-b="' + it.k + '"><img alt="" src="img/town3d/' + (NOART[it.k] || it.k) + '_1.webp' + ((NOART[it.k] || it.k) === 'furnace' ? '?v=2' : ['home', 'castle', 'lumber', 'quarry', 'iron'].includes(NOART[it.k] || it.k) ? '?v=3' : '') + '"><div><b>' + esc(it.n) + '</b><span class="sz">' + s + '×' + s + 'マス' + (s5 > s ? '（Lv5で' + s5 + '×' + s5 + '）' : '') + '</span>' +
       '<div class="tg">' + (it.tagsH || []).map(t => '<span>' + t + '</span>').join('') + '</div><div class="d">' + esc(it.d) + '</div><div class="c">' + esc(it.ok ? it.cost : it.why) + '</div></div></button>'; }).join('');
   if (placing) $('blm').textContent = '「' + placing.it.n + '」を建てる場所をタップ（' + placing.s + '×' + placing.s + 'マス・緑なら建てられる）'; }
 $('blist').onclick = e => { const b = e.target.closest('[data-b]'); if (!b) return; const it = blist.list.find(x => x.k === b.dataset.b); if (!it) return;
