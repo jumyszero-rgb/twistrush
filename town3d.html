@@ -251,9 +251,19 @@ const roadM = lam({map: dirtT, transparent: true, depthWrite: false}), roadE = l
 let roadI = null, roadEI = null;
 function drawRoads(){
   const m4 = new THREE.Matrix4(); let n = 0;
+  const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 4), q0 = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3();
+  const R = (x, z) => roads.has(ck(x, z));
   roads.forEach(k => { if (n >= ROADMAX) return; const [ix, iz] = cxz(k);
-    m4.makeTranslation(ix + .5, GY + .025, iz + .5); roadI.setMatrixAt(n, m4);
-    m4.makeScale(1.16, 1, 1.16).setPosition(ix + .5, GY + .015, iz + .5); roadEI.setMatrixAt(n, m4); n++; });
+    // ななめだけでつながっている道（上下左右にとなりの道がない）は、ひし形にして斜めの道に見せる
+    const orth = R(ix + 1, iz) || R(ix - 1, iz) || R(ix, iz + 1) || R(ix, iz - 1), diag = R(ix + 1, iz + 1) || R(ix + 1, iz - 1) || R(ix - 1, iz + 1) || R(ix - 1, iz - 1), dm = !orth && diag;
+    m4.compose(v.set(ix + .5, GY + .025, iz + .5), dm ? q : q0, sc.set(dm ? .86 : 1, 1, dm ? .86 : 1)); roadI.setMatrixAt(n, m4);
+    m4.compose(v.set(ix + .5, GY + .015, iz + .5), dm ? q : q0, sc.set(dm ? .86 * 1.16 : 1.16, 1, dm ? .86 * 1.16 : 1.16)); roadEI.setMatrixAt(n, m4); n++; });
+  // 2026-12-20 本人「道 斜めに引けないの？」→「1（見た目を斜めにつなぐ）」：角だけでとなり合う道どうしを、角に45度の四角を置いてなめらかにつなぐ（マスの使い方はそのまま）
+  roads.forEach(k => { const [ix, iz] = cxz(k); for (const dz of [-1, 1]) { if (n >= ROADMAX) return;
+    if (!roads.has(ck(ix + 1, iz + dz)) || roads.has(ck(ix + 1, iz)) || roads.has(ck(ix, iz + dz))) continue;
+    const cx = ix + 1, cz = iz + (dz > 0 ? 1 : 0);
+    m4.compose(v.set(cx, GY + .025, cz), q, sc.set(.72, 1, .72)); roadI.setMatrixAt(n, m4);
+    m4.compose(v.set(cx, GY + .015, cz), q, sc.set(.72 * 1.16, 1, .72 * 1.16)); roadEI.setMatrixAt(n, m4); n++; } });
   roadI.count = roadEI.count = n; roadI.instanceMatrix.needsUpdate = roadEI.instanceMatrix.needsUpdate = true;
 }
 // マス目の線（置くときだけ見える）
