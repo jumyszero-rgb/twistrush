@@ -108,7 +108,8 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.5, 1500);
 // カメラの角度（2026-11-26 本人「角度を変えられる」）：上から45度／ななめ30度／横から18度
 const ANGLES = [{n: '上から', p: Math.PI / 4}, {n: 'ななめ', p: Math.PI / 6}, {n: '横から', p: Math.PI / 10}];
-let angI = (() => { try { return +localStorage.getItem('twistrush.tw3dAng') || 0; } catch (_) { return 0; } })() % 3; let PITCH = ANGLES[angI].p;
+// 2026-12-20 本人「島も45度固定で良いよ」：建物の絵（上から45度で描いた）とずれないように、角度は「上から」だけ
+let angI = 0; let PITCH = ANGLES[angI].p;
 const BEND = {value: 0.0012};
 function bend(m){ m.onBeforeCompile = sh => { sh.uniforms.uBend = BEND; sh.vertexShader = 'uniform float uBend;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  mvPosition.y -= mvPosition.z * mvPosition.z * uBend;\n  gl_Position = projectionMatrix * mvPosition;'); }; return m; }
 let reqN = 0; const waits = {};
@@ -420,8 +421,7 @@ let ti = (h => h >= 5 && h < 9 ? 0 : h < 16 ? 1 : h < 19 ? 2 : 3)(new Date().get
 function setTime(){ const T = curT = TIMES[ti]; scene.background = new THREE.Color(T.sky); scene.fog = new THREE.Fog(T.sky, 80, 200); hemi.intensity = T.hi; sun.intensity = T.si;
   sprites.forEach(s => s.mat.color.set(T.spr)); seaM.uniforms.night.value = T.night; post.material.uniforms.tint.value.set(...T.tint); $('tm').innerHTML = IC('clock') + ' ' + T.n; }
 $('tm').onclick = () => { ti = (ti + 1) % 4; setTime(); };
-const agLabel = () => $('ag').innerHTML = IC('angle') + ' ' + ANGLES[angI].n; agLabel();
-$('ag').onclick = () => { angI = (angI + 1) % ANGLES.length; agLabel(); try { localStorage.setItem('twistrush.tw3dAng', angI); } catch (_) {} };
+$('ag').style.display = 'none';
 
 // ---- カメラ（最初は自分の家に寄っている。2本指で引ける）
 const cam = {tx: 0, tz: 0, dist: 26}; const ZMIN = 12, ZMAX = 210;
