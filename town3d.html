@@ -277,16 +277,20 @@ const hemi = new THREE.HemisphereLight(0xffffff, 0x9fbf80, 1.1); scene.add(hemi)
 const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(-10, 20, 12); scene.add(sun);
 
 // ---- 建物（マスの上に立てる絵）
+// 2026-12-20 本人「画像上に1マスずれるよ」：真正面の絵は、敷地の手前のふち＝絵のいちばん下。絵の足もとをマスの手前のふちにそろえる（ななめの絵は前のまま .78）
+const FRONT = new Set(['home', 'castle', 'lumber', 'quarry', 'iron', 'farm', 'ranch', 'shop', 'restaurant', 'casino']);
+const isFront = b => FRONT.has(b) || b === 'ofc', zFoot = (b, s) => isFront(b) ? s - FZ : s * .78, bH = (b, s) => s * (isFront(b) ? FH : 1.5);   // 真正面の絵は、敷地のはばがマスのはばと同じになる大きさ
+let FZ = .8, FH = 1.52;
 function addBld(i, p){
   const s = bsz(p.b, p.lv), o = {kind: 'bld', i, p, cx: p.x, cz: p.z, w: s, d: s};
-  o.spr = billboard(p.img, p.x + s / 2, p.z + s * .78, s * 1.5, {sw: .62, kind: 'bld', plot: i}); o.spr.tag = p.tag; o.spr.busy = p.busy; o.spr.done = p.done || 0; o.spr.tot = p.tot || 0; o.spr.o = o;
+  o.spr = billboard(p.img, p.x + s / 2, p.z + zFoot(p.b, s), bH(p.b, s), {sw: .62, kind: 'bld', plot: i}); o.spr.tag = p.tag; o.spr.busy = p.busy; o.spr.done = p.done || 0; o.spr.tot = p.tot || 0; o.spr.o = o;
   claim(o); blds.push(o); return o; }
 // 管理事務所（2026-11-27）：3×3・島に1つ・なくせない。タップで管理人のところへ
 let office = null;
 // 2026-12-20 本人「ミケ、鍛冶屋、案内所は 2×2×1 固定」（前は 3×3）
 const FIX_S = 2;
 function addOffice(x, z){ const s = FIX_S, o = {kind: 'ofc', cx: x, cz: z, w: s, d: s};
-  o.spr = billboard('img/town3d/office.webp?v=4', x + s / 2, z + s * .78, s * 1.5, {sw: .62, kind: 'bld', plot: 'office'}); o.spr.tag = '管理事務所'; o.spr.o = o;
+  o.spr = billboard('img/town3d/office.webp?v=4', x + s / 2, z + zFoot('ofc', s), bH('ofc', s), {sw: .62, kind: 'bld', plot: 'office'}); o.spr.tag = '管理事務所'; o.spr.o = o;
   claim(o); office = o; return o; }
 function delOffice(){ if (!office) return; unclaim(office); unbill(office.spr); office = null; }
 // 2026-12-06 本人「ミケと鍛冶屋をマップ内に。LVなし・運営キャラなし（ミケとドワーフがいるから）。最初から建っている。初期位置は任せるが、移動できる」
@@ -294,7 +298,7 @@ function delOffice(){ if (!office) return; unclaim(office); unbill(office.spr); 
 const FIXB = {mkt: {img: 'img/town3d/mike_shop.webp?v=4', tag: 'ミケの店'}, forge: {img: 'img/town3d/smith.webp?v=4', tag: '鍛冶屋'}};
 const fixed = {};
 function addFix(k, x, z){ const s = FIX_S, o = {kind: 'ofc', fk: k, cx: x, cz: z, w: s, d: s};
-  o.spr = billboard(FIXB[k].img, x + s / 2, z + s * .78, s * 1.5, {sw: .62, kind: 'bld', plot: 'fix:' + k}); o.spr.tag = FIXB[k].tag; o.spr.o = o;
+  o.spr = billboard(FIXB[k].img, x + s / 2, z + zFoot('ofc', s), bH('ofc', s), {sw: .62, kind: 'bld', plot: 'fix:' + k}); o.spr.tag = FIXB[k].tag; o.spr.o = o;
   claim(o); fixed[k] = o; return o; }
 function delFix(k){ const o = fixed[k]; if (!o) return; unclaim(o); unbill(o.spr); delete fixed[k]; }
 function delBld(o){ unclaim(o); unbill(o.spr); blds.splice(blds.indexOf(o), 1); }
