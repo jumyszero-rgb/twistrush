@@ -182,7 +182,7 @@ THREE.DefaultLoadingManager.onStart = () => { THREE.DefaultLoadingManager.__busy
 THREE.DefaultLoadingManager.onLoad = () => { THREE.DefaultLoadingManager.__busy = false; ldCheck(); };
 setTimeout(ldHide, 8000);   // 読めない絵があっても8秒で出す
 const loader = new THREE.TextureLoader(), TEX = {};
-function tex(url, paper){ if (typeof url !== 'string') return url; const key = url + (paper ? '#p' : ''); if (TEX[key]) return TEX[key];
+function tex(url, paper){ if (typeof url !== 'string') return url; const key = url + (paper ? '#p' + paper : ''); if (TEX[key]) return TEX[key];
   if (!paper) { const t = loader.load(url); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return TEX[key] = t; }
   // 紙の切り抜き（2026-11-26 ペーパーマリオ風）：絵のまわりに白いふち＋うすい紙の影
   const c = document.createElement('canvas'); c.width = c.height = 8; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
@@ -190,8 +190,9 @@ function tex(url, paper){ if (typeof url !== 'string') return url; const key = u
     const k = document.createElement('canvas'); k.width = W; k.height = H; const kg = k.getContext('2d');
     for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; kg.drawImage(im, Math.cos(a) * p, Math.sin(a) * p); }
     kg.globalCompositeOperation = 'source-in'; kg.fillStyle = '#fffdf6'; kg.fillRect(0, 0, W, H);
-    g.globalAlpha = .25; g.drawImage(k, p * .6, p * .9); g.globalAlpha = 1; g.filter = 'brightness(0)'; g.globalAlpha = .18; g.drawImage(k, p * .6, p * .9); g.filter = 'none'; g.globalAlpha = 1;
-    g.drawImage(k, 0, 0); g.drawImage(im, 0, 0); t.dispose(); t.image = c; t.needsUpdate = true;
+    // 2026-12-20 本人「パーツの白縁いらない、影いらない。ういてみえる」：建物・飾りは絵そのまま（白いふちと紙の影は、歩くキャラだけ）
+    if (paper !== 'flat') { g.globalAlpha = .25; g.drawImage(k, p * .6, p * .9); g.globalAlpha = 1; g.filter = 'brightness(0)'; g.globalAlpha = .18; g.drawImage(k, p * .6, p * .9); g.filter = 'none'; g.globalAlpha = 1; g.drawImage(k, 0, 0); }
+    g.drawImage(im, 0, 0); t.dispose(); t.image = c; t.needsUpdate = true;
     // 絵の中で実際に描かれている一番上の位置（名前の札をその上に出すため。下からの割合）
     try { const d = kg.getImageData(0, 0, W, H).data, st = Math.max(1, W >> 6); let top = H; for (let y = 0; y < H && top === H; y += 2) for (let x = 0; x < W; x += st) if (d[(y * W + x) * 4 + 3] > 40) { top = y; break; } t.userData.topFrac = 1 - top / H;
       // 2026-11-30 本人「図書館をクリックすると商店になる」：タップの当たりを、絵が描かれているところだけにする（透明なところは後ろの建物へ）
@@ -204,11 +205,11 @@ const radial = (c0, c1) => { const c = document.createElement('canvas'); c.width
 const shadowM = bend(new THREE.MeshBasicMaterial({map: radial('rgba(0,0,0,.4)', 'rgba(0,0,0,0)'), transparent: true, depthWrite: false}));
 const GY = .6;
 function billboard(url, x, z, h, opt = {}){
-  const m = bend(new THREE.MeshBasicMaterial({map: tex(url, true), transparent: true, depthWrite: false, alphaTest: .02, side: THREE.DoubleSide}));
+  const m = bend(new THREE.MeshBasicMaterial({map: tex(url, opt.kind === 'char' ? true : 'flat'), transparent: true, depthWrite: false, alphaTest: .02, side: THREE.DoubleSide}));
   const geo = new THREE.PlaneGeometry(h, h); geo.translate(0, h / 2, 0);
   const mesh = new THREE.Mesh(geo, m); mesh.rotation.order = 'YXZ'; mesh.rotation.x = -PITCH * .35;
   const grp = new THREE.Group(); let sh = null;
-  if (opt.sw) { const sw = h * opt.sw; sh = new THREE.Mesh(new THREE.PlaneGeometry(sw, sw * .45), shadowM); sh.rotation.x = -Math.PI / 2; sh.position.y = .03; grp.add(sh); }
+  if (opt.sw && opt.kind === 'char') { const sw = h * opt.sw; sh = new THREE.Mesh(new THREE.PlaneGeometry(sw, sw * .45), shadowM); sh.rotation.x = -Math.PI / 2; sh.position.y = .03; grp.add(sh); }
   grp.add(mesh); grp.position.set(x, GY, z); if (opt.flip) mesh.scale.x = -1; world.add(grp);
   const s = Object.assign({grp, mesh, sh, mat: m, x, z, h}, opt); sprites.push(s); if (curT) m.color.set(curT.spr); return s; }
 function unbill(s){ world.remove(s.grp); s.mat.dispose(); s.mesh.geometry.dispose(); const i = sprites.indexOf(s); if (i >= 0) sprites.splice(i, 1); if (s.tagE) { s.tagE.remove(); } if (s.lab) { s.lab.material.dispose(); s.lab.geometry.dispose(); s.labT.dispose(); } }
