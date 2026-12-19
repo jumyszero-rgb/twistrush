@@ -251,19 +251,16 @@ const roadM = lam({map: dirtT, transparent: true, depthWrite: false}), roadE = l
 let roadI = null, roadEI = null;
 function drawRoads(){
   const m4 = new THREE.Matrix4(); let n = 0;
-  const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 4), q0 = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3();
-  const R = (x, z) => roads.has(ck(x, z));
-  roads.forEach(k => { if (n >= ROADMAX) return; const [ix, iz] = cxz(k);
-    // ななめだけでつながっている道（上下左右にとなりの道がない）は、ひし形にして斜めの道に見せる
-    const orth = R(ix + 1, iz) || R(ix - 1, iz) || R(ix, iz + 1) || R(ix, iz - 1), diag = R(ix + 1, iz + 1) || R(ix + 1, iz - 1) || R(ix - 1, iz + 1) || R(ix - 1, iz - 1), dm = !orth && diag;
-    m4.compose(v.set(ix + .5, GY + .025, iz + .5), dm ? q : q0, sc.set(dm ? .86 : 1, 1, dm ? .86 : 1)); roadI.setMatrixAt(n, m4);
-    m4.compose(v.set(ix + .5, GY + .015, iz + .5), dm ? q : q0, sc.set(dm ? .86 * 1.16 : 1.16, 1, dm ? .86 * 1.16 : 1.16)); roadEI.setMatrixAt(n, m4); n++; });
-  // 2026-12-20 本人「道 斜めに引けないの？」→「1（見た目を斜めにつなぐ）」：角だけでとなり合う道どうしを、角に45度の四角を置いてなめらかにつなぐ（マスの使い方はそのまま）
-  roads.forEach(k => { const [ix, iz] = cxz(k); for (const dz of [-1, 1]) { if (n >= ROADMAX) return;
-    if (!roads.has(ck(ix + 1, iz + dz)) || roads.has(ck(ix + 1, iz)) || roads.has(ck(ix, iz + dz))) continue;
-    const cx = ix + 1, cz = iz + (dz > 0 ? 1 : 0);
-    m4.compose(v.set(cx, GY + .025, cz), q, sc.set(.72, 1, .72)); roadI.setMatrixAt(n, m4);
-    m4.compose(v.set(cx, GY + .015, cz), q, sc.set(.72 * 1.16, 1, .72 * 1.16)); roadEI.setMatrixAt(n, m4); n++; } });
+  // 2026-12-20 本人「道 斜めに引けないの？」：角だけでとなり合う道（上下左右にとなりの道がないマスどうし）は、マスの中心どうしを はば1の帯でつなぐ（まっすぐな斜めの道になる）
+  const v = new THREE.Vector3(), sc = new THREE.Vector3(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), R = (x, z) => roads.has(ck(x, z));
+  const put = (x, z, a, sx, sz) => { if (n >= ROADMAX * 2) return; q.setFromAxisAngle(Y, a);
+    m4.compose(v.set(x, GY + .025, z), q, sc.set(sx, 1, sz)); roadI.setMatrixAt(n, m4);
+    m4.compose(v.set(x, GY + .015, z), q, sc.set(sx + .16, 1, sz + .16)); roadEI.setMatrixAt(n, m4); n++; };
+  const lone = (x, z) => !(R(x + 1, z) || R(x - 1, z) || R(x, z + 1) || R(x, z - 1));
+  const dl = (x, z, dx, dz) => R(x + dx, z + dz) && !R(x + dx, z) && !R(x, z + dz);
+  roads.forEach(k => { const [ix, iz] = cxz(k), hasD = dl(ix, iz, 1, 1) || dl(ix, iz, 1, -1) || dl(ix, iz, -1, 1) || dl(ix, iz, -1, -1);
+    if (lone(ix, iz) && hasD) put(ix + .5, iz + .5, Math.PI / 4, .71, .71); else put(ix + .5, iz + .5, 0, 1, 1);
+    for (const dz of [-1, 1]) if (dl(ix, iz, 1, dz)) put(ix + 1, iz + (dz > 0 ? 1 : 0), -dz * Math.PI / 4, 1.42, 1); });
   roadI.count = roadEI.count = n; roadI.instanceMatrix.needsUpdate = roadEI.instanceMatrix.needsUpdate = true;
 }
 // マス目の線（置くときだけ見える）
@@ -372,7 +369,7 @@ function build(D, mapIdx){
   beach.rotation.x = -Math.PI / 2; beach.position.y = -1.55; world.add(beach);
   oCan = document.createElement('canvas'); oCan.width = oCan.height = TS; oTex = new THREE.CanvasTexture(oCan); oTex.flipY = false; oTex.colorSpace = THREE.SRGBColorSpace; oTex.anisotropy = 4; oTex.repeat.set(1 / SPAN, -1 / SPAN); oTex.offset.set(.5, .5);
   const ov = new THREE.Mesh(new THREE.ShapeGeometry(shapeOf(0), 1), lam({map: oTex, transparent: true, depthWrite: false})); ov.rotation.x = -Math.PI / 2; ov.position.y = GY + .005; ov.renderOrder = 1; world.add(ov); drawOverlay();
-  roadI = new THREE.InstancedMesh(roadG, roadM, ROADMAX); roadEI = new THREE.InstancedMesh(roadG, roadE, ROADMAX); roadI.renderOrder = 2; roadEI.renderOrder = 1.5; roadI.frustumCulled = roadEI.frustumCulled = false; world.add(roadEI); world.add(roadI);
+  roadI = new THREE.InstancedMesh(roadG, roadM, ROADMAX * 2); roadEI = new THREE.InstancedMesh(roadG, roadE, ROADMAX * 2); roadI.renderOrder = 2; roadEI.renderOrder = 1.5; roadI.frustumCulled = roadEI.frustumCulled = false; world.add(roadEI); world.add(roadI);
   const gp = new THREE.Mesh(new THREE.ShapeGeometry(shapeOf(0), 1).rotateX(-Math.PI / 2), gridM); gp.position.y = GY + .035; gp.renderOrder = 2.5; world.add(gp); world.add(ghost);
   // 道・飾り（古い置き方＝マス目より前のものは、マスに合わせて置きなおす）
   const old = !D.grid; roads = new Set(old ? [] : (D.roads || []).filter(k => { const [x, z] = cxz(k); return cellLand(x, z); }));
