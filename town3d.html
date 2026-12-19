@@ -208,10 +208,13 @@ const TEX_FB = {'img/town3d/office.webp': 'img/town3d/house_2.webp', 'img/town3d
 const radial = (c0, c1) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); const gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, c0); gr.addColorStop(1, c1); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); };
 const shadowM = bend(new THREE.MeshBasicMaterial({map: radial('rgba(0,0,0,.4)', 'rgba(0,0,0,0)'), transparent: true, depthWrite: false}));
 const GY = .6;
+// 2026-12-20 本人「川の領域がおかしい」：真正面の絵は「上から45度」で描いてある。いまの角度で、絵の地面（敷地）が本物の地面と同じ奥行きに見えるように、絵の板を後ろへ倒す角度を決める
+//   板の上向き(長さL)は画面で L・cos(倒す角−見下ろす角)。絵の敷地は はば×sin45 の高さで描いてあり、本物の地面は はば×sin(見下ろす角) に見える → cos(θ−φ)=sinφ/sin45
+const leanOf = o => o && o.front ? PITCH + Math.acos(Math.min(1, Math.sin(PITCH) / Math.SQRT1_2)) : PITCH * .35;
 function billboard(url, x, z, h, opt = {}){
   const m = bend(new THREE.MeshBasicMaterial({map: tex(url, opt.kind === 'char' ? true : 'flat'), transparent: true, depthWrite: false, alphaTest: .02, side: THREE.DoubleSide}));
   const geo = new THREE.PlaneGeometry(h, h); geo.translate(0, h / 2, 0);
-  const mesh = new THREE.Mesh(geo, m); mesh.rotation.order = 'YXZ'; mesh.rotation.x = -PITCH * .35;
+  const mesh = new THREE.Mesh(geo, m); mesh.rotation.order = 'YXZ'; mesh.rotation.x = -leanOf(opt);
   const grp = new THREE.Group(); let sh = null;
   if (opt.sw && opt.kind === 'char') { const sw = h * opt.sw; sh = new THREE.Mesh(new THREE.PlaneGeometry(sw, sw * .45), shadowM); sh.rotation.x = -Math.PI / 2; sh.position.y = .03; grp.add(sh); }
   grp.add(mesh); grp.position.set(x, GY, z); if (opt.flip) mesh.scale.x = -1; world.add(grp);
@@ -283,14 +286,14 @@ const isFront = b => FRONT.has(b) || b === 'ofc', zFoot = (b, s) => isFront(b) ?
 let FZ = .02, FH = 1.52;
 function addBld(i, p){
   const s = bsz(p.b, p.lv), o = {kind: 'bld', i, p, cx: p.x, cz: p.z, w: s, d: s};
-  o.spr = billboard(p.img, p.x + s / 2, p.z + zFoot(p.b, s), bH(p.b, s), {sw: .62, kind: 'bld', plot: i}); o.spr.tag = p.tag; o.spr.busy = p.busy; o.spr.done = p.done || 0; o.spr.tot = p.tot || 0; o.spr.o = o;
+  o.spr = billboard(p.img, p.x + s / 2, p.z + zFoot(p.b, s), bH(p.b, s), {sw: .62, kind: 'bld', plot: i, front: isFront(p.b)}); o.spr.tag = p.tag; o.spr.busy = p.busy; o.spr.done = p.done || 0; o.spr.tot = p.tot || 0; o.spr.o = o;
   claim(o); blds.push(o); return o; }
 // 管理事務所（2026-11-27）：3×3・島に1つ・なくせない。タップで管理人のところへ
 let office = null;
 // 2026-12-20 本人「ミケ、鍛冶屋、案内所は 2×2×1 固定」（前は 3×3）
 const FIX_S = 2;
 function addOffice(x, z){ const s = FIX_S, o = {kind: 'ofc', cx: x, cz: z, w: s, d: s};
-  o.spr = billboard('img/town3d/office.webp?v=4', x + s / 2, z + zFoot('ofc', s), bH('ofc', s), {sw: .62, kind: 'bld', plot: 'office'}); o.spr.tag = '管理事務所'; o.spr.o = o;
+  o.spr = billboard('img/town3d/office.webp?v=4', x + s / 2, z + zFoot('ofc', s), bH('ofc', s), {sw: .62, kind: 'bld', plot: 'office', front: true}); o.spr.tag = '管理事務所'; o.spr.o = o;
   claim(o); office = o; return o; }
 function delOffice(){ if (!office) return; unclaim(office); unbill(office.spr); office = null; }
 // 2026-12-06 本人「ミケと鍛冶屋をマップ内に。LVなし・運営キャラなし（ミケとドワーフがいるから）。最初から建っている。初期位置は任せるが、移動できる」
@@ -298,7 +301,7 @@ function delOffice(){ if (!office) return; unclaim(office); unbill(office.spr); 
 const FIXB = {mkt: {img: 'img/town3d/mike_shop.webp?v=4', tag: 'ミケの店'}, forge: {img: 'img/town3d/smith.webp?v=4', tag: '鍛冶屋'}};
 const fixed = {};
 function addFix(k, x, z){ const s = FIX_S, o = {kind: 'ofc', fk: k, cx: x, cz: z, w: s, d: s};
-  o.spr = billboard(FIXB[k].img, x + s / 2, z + zFoot('ofc', s), bH('ofc', s), {sw: .62, kind: 'bld', plot: 'fix:' + k}); o.spr.tag = FIXB[k].tag; o.spr.o = o;
+  o.spr = billboard(FIXB[k].img, x + s / 2, z + zFoot('ofc', s), bH('ofc', s), {sw: .62, kind: 'bld', plot: 'fix:' + k, front: true}); o.spr.tag = FIXB[k].tag; o.spr.o = o;
   claim(o); fixed[k] = o; return o; }
 function delFix(k){ const o = fixed[k]; if (!o) return; unclaim(o); unbill(o.spr); delete fixed[k]; }
 function delBld(o){ unclaim(o); unbill(o.spr); blds.splice(blds.indexOf(o), 1); }
@@ -467,7 +470,7 @@ function loop(now){
   sprites.forEach((s, i) => { if (s.kind === 'deco' && /tree|bush/.test(s.d.k)) s.mesh.rotation.z = Math.sin(t * 1.3 + i) * .01; });
   seaM.uniforms.t.value = t;
   gridM.uniforms.on.value += ((edit || placing ? 1 : 0) - gridM.uniforms.on.value) * Math.min(1, dt * 8);
-  const pt = ANGLES[angI].p; if (Math.abs(PITCH - pt) > 1e-4) { PITCH += (pt - PITCH) * Math.min(1, dt * 5); sprites.forEach(s => s.mesh.rotation.x = -PITCH * .35); }
+  const pt = ANGLES[angI].p; if (Math.abs(PITCH - pt) > 1e-4) { PITCH += (pt - PITCH) * Math.min(1, dt * 5); sprites.forEach(s => s.mesh.rotation.x = -leanOf(s)); }
   camera.position.set(cam.tx, Math.sin(PITCH) * cam.dist, cam.tz + Math.cos(PITCH) * cam.dist); camera.lookAt(cam.tx, 0, cam.tz); camera.updateMatrixWorld();
   // 2026-11-28 本人「マップの地平線の位置がおかしい」：低い角度だと島のはし（まっすぐな線）が地平線に見えていた → 角度が低いほど霧を手前にして、はしを空の色にとかす
   //   → 本人「島が斜め、横から見たら宙に浮いてる」：丸く下げる量（BEND）が横からだと強すぎて、海が下に消えて島が空に浮いて見えていた
