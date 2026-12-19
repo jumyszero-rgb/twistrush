@@ -607,7 +607,7 @@ function objAt(cx, cy){
   let best = null;
   { const [x, z] = groundAt(cx, cy), o = occ.get(ck(Math.floor(x), Math.floor(z))); if (o) best = o.kind === 'deco' ? o.s : o.spr; }
   return best && best.o ? best : null; }
-function lpStart(s){ lp = {s, o: s.o, x0: s.grp.position.x, z0: s.grp.position.z, nx: s.o.cx, nz: s.o.cz}; s.mat.opacity = .55; s.grp.position.y = GY + .4;
+function lpStart(s){ lp = {s, o: s.o, x0: s.grp.position.x, z0: s.grp.position.z, nx: s.o.cx, nz: s.o.cz}; s.mat.opacity = .55;   // 2026-12-20 本人「（うごかすとき）画像上に1マスずれる」：持ち上げる(.4)のをやめる。持ち上げると絵の足もとが緑のマスより奥に見えていた
   try { navigator.vibrate && navigator.vibrate(25); } catch (_) {}
   const o = s.o, c = o.kind === 'ofc' ? 0 : o.kind === 'bld' ? PRICE.moveB : PRICE.move; toast('指をずらして、はなすと置けます' + (c ? '（街コイン ' + c + '）' : '（無料）')); showGhost(o.cx, o.cz, o.w, o.d, true); }
 function lpMove(cx, cy){ const o = lp.o, [x, z] = groundAt(cx, cy), [nx, nz] = cellFor(x, z, o.w, o.d); lp.nx = nx; lp.nz = nz;
