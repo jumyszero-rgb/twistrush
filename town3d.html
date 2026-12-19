@@ -248,20 +248,25 @@ function drawOverlay(){
 const ROADMAX = 3000;
 const roadG = new THREE.PlaneGeometry(1, 1); roadG.rotateX(-Math.PI / 2);
 const roadM = lam({map: dirtT, transparent: true, depthWrite: false}), roadE = lam({color: 0xb08a55, transparent: true, depthWrite: false});
-let roadI = null, roadEI = null;
+let roadI = null, roadEI = null, roadC = null, roadCE = null;
+const roadCG = new THREE.CircleGeometry(.5, 28); roadCG.rotateX(-Math.PI / 2);   // 斜めの道の丸いつなぎ目
 function drawRoads(){
-  const m4 = new THREE.Matrix4(); let n = 0;
+  const m4 = new THREE.Matrix4(); let n = 0, nc = 0;
   // 2026-12-20 本人「道 斜めに引けないの？」：角だけでとなり合う道（上下左右にとなりの道がないマスどうし）は、マスの中心どうしを はば1の帯でつなぐ（まっすぐな斜めの道になる）
   const v = new THREE.Vector3(), sc = new THREE.Vector3(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), R = (x, z) => roads.has(ck(x, z));
   const put = (x, z, a, sx, sz) => { if (n >= ROADMAX * 2) return; q.setFromAxisAngle(Y, a);
     m4.compose(v.set(x, GY + .025, z), q, sc.set(sx, 1, sz)); roadI.setMatrixAt(n, m4);
     m4.compose(v.set(x, GY + .015, z), q, sc.set(sx + .16, 1, sz + .16)); roadEI.setMatrixAt(n, m4); n++; };
-  const lone = (x, z) => !(R(x + 1, z) || R(x - 1, z) || R(x, z + 1) || R(x, z - 1));
   const dl = (x, z, dx, dz) => R(x + dx, z + dz) && !R(x + dx, z) && !R(x, z + dz);
   roads.forEach(k => { const [ix, iz] = cxz(k), hasD = dl(ix, iz, 1, 1) || dl(ix, iz, 1, -1) || dl(ix, iz, -1, 1) || dl(ix, iz, -1, -1);
-    if (lone(ix, iz) && hasD) put(ix + .5, iz + .5, Math.PI / 4, .71, .71); else put(ix + .5, iz + .5, 0, 1, 1);
+    // 斜めにつながるマスは、まん中を丸（丸いつなぎ目）にして、上下左右のとなりの道へは半マスずつのばす（角が外へ出ない）
+    if (hasD) { if (nc < ROADMAX) { m4.makeTranslation(ix + .5, GY + .025, iz + .5); roadC.setMatrixAt(nc, m4); m4.makeScale(1.16, 1, 1.16).setPosition(ix + .5, GY + .015, iz + .5); roadCE.setMatrixAt(nc, m4); nc++; }
+      if (R(ix + 1, iz)) put(ix + .75, iz + .5, 0, .5, 1); if (R(ix - 1, iz)) put(ix + .25, iz + .5, 0, .5, 1);
+      if (R(ix, iz + 1)) put(ix + .5, iz + .75, 0, 1, .5); if (R(ix, iz - 1)) put(ix + .5, iz + .25, 0, 1, .5); }
+    else put(ix + .5, iz + .5, 0, 1, 1);
     for (const dz of [-1, 1]) if (dl(ix, iz, 1, dz)) put(ix + 1, iz + (dz > 0 ? 1 : 0), -dz * Math.PI / 4, 1.42, 1); });
   roadI.count = roadEI.count = n; roadI.instanceMatrix.needsUpdate = roadEI.instanceMatrix.needsUpdate = true;
+  roadC.count = roadCE.count = nc; roadC.instanceMatrix.needsUpdate = roadCE.instanceMatrix.needsUpdate = true;
 }
 // マス目の線（置くときだけ見える）
 const gridM = new THREE.ShaderMaterial({transparent: true, depthWrite: false, uniforms: {on: {value: 0}, uBend: BEND},
@@ -370,6 +375,7 @@ function build(D, mapIdx){
   oCan = document.createElement('canvas'); oCan.width = oCan.height = TS; oTex = new THREE.CanvasTexture(oCan); oTex.flipY = false; oTex.colorSpace = THREE.SRGBColorSpace; oTex.anisotropy = 4; oTex.repeat.set(1 / SPAN, -1 / SPAN); oTex.offset.set(.5, .5);
   const ov = new THREE.Mesh(new THREE.ShapeGeometry(shapeOf(0), 1), lam({map: oTex, transparent: true, depthWrite: false})); ov.rotation.x = -Math.PI / 2; ov.position.y = GY + .005; ov.renderOrder = 1; world.add(ov); drawOverlay();
   roadI = new THREE.InstancedMesh(roadG, roadM, ROADMAX * 2); roadEI = new THREE.InstancedMesh(roadG, roadE, ROADMAX * 2); roadI.renderOrder = 2; roadEI.renderOrder = 1.5; roadI.frustumCulled = roadEI.frustumCulled = false; world.add(roadEI); world.add(roadI);
+  roadC = new THREE.InstancedMesh(roadCG, roadM, ROADMAX); roadCE = new THREE.InstancedMesh(roadCG, roadE, ROADMAX); roadC.renderOrder = 2; roadCE.renderOrder = 1.5; roadC.frustumCulled = roadCE.frustumCulled = false; world.add(roadCE); world.add(roadC);
   const gp = new THREE.Mesh(new THREE.ShapeGeometry(shapeOf(0), 1).rotateX(-Math.PI / 2), gridM); gp.position.y = GY + .035; gp.renderOrder = 2.5; world.add(gp); world.add(ghost);
   // 道・飾り（古い置き方＝マス目より前のものは、マスに合わせて置きなおす）
   const old = !D.grid; roads = new Set(old ? [] : (D.roads || []).filter(k => { const [x, z] = cxz(k); return cellLand(x, z); }));
