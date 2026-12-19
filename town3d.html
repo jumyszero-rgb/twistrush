@@ -141,7 +141,11 @@ const MAPS0 = [
   {n: 'ぎざぎざ島', d: '入り江の多い島。川は島のはしを流れる', base: 16, amp: [.8, 1.1, .9, .5], fr: [4, 7, 11, 3], ph: [.2, 1.4, .7, 2], rivers: [[[11, -24], [10, -10], [12, 0], [9, 12], [11, 24]]], home: [-2, 0]},
   {n: 'わかれ川の島', d: '大きな島を、2つにわかれた川が流れる', base: 17, amp: [1.2, .5, .3, 0], fr: [3, 5, 9, 2], ph: [1, 2, 0, 0], rivers: [[[-2, -24], [-1, -12], [0, -4]], [[0, -4], [-8, 4], [-13, 24]], [[0, -4], [7, 5], [13, 24]]], home: [0, 6]},
 ];
-const MAPS = MAPS0.map(m => Object.assign({}, m, {base: m.base * SC, amp: m.amp.map(a => a * SC), rivers: m.rivers.map(L => L.map(([x, z]) => [x * SC, z * SC])), home: [m.home[0] * SC, m.home[1] * SC]}));
+// 2026-12-20 本人「やっぱり島小さい」→「1（面積2倍）」：島の半径だけ ISL 倍。建物・道・飾りの場所（まん中まわり）はそのまま。川は島の端まで届くように、はしの点を外へのばす
+const ISL = 1.41;
+const extRiv = (L, rMax) => L.map((p, i) => { if (i !== 0 && i !== L.length - 1) return p; const q = L[i === 0 ? 1 : L.length - 2], d = Math.hypot(p[0], p[1]); if (d < 30) return p; const k = Math.max(1, (rMax * 1.3 - Math.hypot(q[0], q[1])) / Math.max(1, Math.hypot(p[0] - q[0], p[1] - q[1]))); return [q[0] + (p[0] - q[0]) * k, q[1] + (p[1] - q[1]) * k]; });
+const MAPS = MAPS0.map(m => { const rMax = (m.base + m.amp.reduce((a, b) => a + b, 0)) * SC * ISL;
+  return Object.assign({}, m, {base: m.base * SC * ISL, amp: m.amp.map(a => a * SC * ISL), rivers: m.rivers.map(L => extRiv(L.map(([x, z]) => [x * SC, z * SC]), rMax)), home: [m.home[0] * SC, m.home[1] * SC]}); });
 let M = MAPS[0];
 const R = a => M.base + M.amp[0] * Math.sin(M.fr[0] * a + M.ph[0]) + M.amp[1] * Math.sin(M.fr[1] * a + M.ph[1]) + M.amp[2] * Math.sin(M.fr[2] * a + M.ph[2]) + M.amp[3] * Math.sin(M.fr[3] * a + M.ph[3]);
 function shapeOf(off){ const s = new THREE.Shape(); for (let i = 0; i <= 240; i++) { const a = i / 240 * Math.PI * 2, r = R(a) + off; const x = Math.cos(a) * r, y = Math.sin(a) * r; i ? s.lineTo(x, y) : s.moveTo(x, y); } return s; }
@@ -215,7 +219,7 @@ function billboard(url, x, z, h, opt = {}){
 function unbill(s){ world.remove(s.grp); s.mat.dispose(); s.mesh.geometry.dispose(); const i = sprites.indexOf(s); if (i >= 0) sprites.splice(i, 1); if (s.tagE) { s.tagE.remove(); } if (s.lab) { s.lab.material.dispose(); s.lab.geometry.dispose(); s.labT.dispose(); } }
 
 // ---- 地面：草（くり返しの絵でくっきり）＋川（島全体の絵）＋道（土の1×1マス）＋マス目の線（置くときだけ）
-const SPAN = 100, TS = 2048, U = TS / SPAN; const P = (x, z) => [(x / SPAN + .5) * TS, (z / SPAN + .5) * TS];
+const SPAN = 140, TS = 2048, U = TS / SPAN; const P = (x, z) => [(x / SPAN + .5) * TS, (z / SPAN + .5) * TS];
 const grassT = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); sd = 5;
   g.fillStyle = '#7ccd5c'; g.fillRect(0, 0, 512, 512);
   const wrap = (fn, x, y) => { for (const dx of [-512, 0, 512]) for (const dy of [-512, 0, 512]) fn(x + dx, y + dy); };
@@ -413,7 +417,7 @@ const agLabel = () => $('ag').innerHTML = IC('angle') + ' ' + ANGLES[angI].n; ag
 $('ag').onclick = () => { angI = (angI + 1) % ANGLES.length; agLabel(); try { localStorage.setItem('twistrush.tw3dAng', angI); } catch (_) {} };
 
 // ---- カメラ（最初は自分の家に寄っている。2本指で引ける）
-const cam = {tx: 0, tz: 0, dist: 26}; const ZMIN = 12, ZMAX = 150;
+const cam = {tx: 0, tz: 0, dist: 26}; const ZMIN = 12, ZMAX = 210;
 const clock = new THREE.Clock(); const v = new THREE.Vector3();
 function scr(x, y, z){ v.set(x, y, z).applyMatrix4(camera.matrixWorldInverse); v.y -= v.z * v.z * BEND.value; v.applyMatrix4(camera.projectionMatrix); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }
 function drawLabel(s){ const c = s.labC, g = c.getContext('2d'), W = c.width, H = c.height; g.clearRect(0, 0, W, H);
@@ -626,10 +630,10 @@ let mapSel = 0;
 function openMaps(change){ mapSel = DATA ? DATA.map ?? 0 : 0; endBuild();
   $('mapsp').textContent = change ? '島をかえると、置いた木・飾り・道はなくなります（建物はそのまま、新しい島にうつります）。' : '5つの島から、好きな形をえらべます。川の場所や島の形がちがいます。あとから「🌳 かざる」でかえられます。';
   $('maprow').innerHTML = MAPS.map((m, i) => '<button data-m="' + i + '"' + (i === mapSel ? ' class="sel"' : '') + '>' + m.n + '</button>').join('');
-  $('maps').classList.add('on'); $('pal').classList.remove('on'); cam.dist = 150; cam.tx = 0; cam.tz = 14; }
+  $('maps').classList.add('on'); $('pal').classList.remove('on'); cam.dist = 210; cam.tx = 0; cam.tz = 50; }
 const fresh = D => Object.assign({}, D, {roads: null, deco: [], grid: 2, plots: D.plots.map(p => p && p.t === 'bld' ? Object.assign({}, p, {x: undefined, z: undefined}) : p)});
 $('maprow').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; mapSel = +b.dataset.m; [...$('maprow').children].forEach((c, i) => c.classList.toggle('sel', i === mapSel));
-  $('mapsp').textContent = MAPS[mapSel].d; const keep = DATA; build(fresh(keep), mapSel); DATA = keep; cam.dist = 150; cam.tx = 0; cam.tz = 14; };
+  $('mapsp').textContent = MAPS[mapSel].d; const keep = DATA; build(fresh(keep), mapSel); DATA = keep; cam.dist = 210; cam.tx = 0; cam.tz = 50; };
 $('mapok').onclick = async () => { const r = await req('pickMap', {map: mapSel}); if (!r.ok) return toast(r.msg || 'できませんでした');
   const D = fresh(DATA); D.map = mapSel; build(D, mapSel); $('maps').classList.remove('on');
   await saveLayout(); DATA.roadsSaved = [...roads]; setEdit(false); focusHome(); };
