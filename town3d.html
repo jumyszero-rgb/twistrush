@@ -279,15 +279,17 @@ function addBld(i, p){
   claim(o); blds.push(o); return o; }
 // 管理事務所（2026-11-27）：3×3・島に1つ・なくせない。タップで管理人のところへ
 let office = null;
-function addOffice(x, z){ const s = 3, o = {kind: 'ofc', cx: x, cz: z, w: s, d: s};
-  o.spr = billboard('img/town3d/office.webp', x + s / 2, z + s * .78, s * 1.5, {sw: .62, kind: 'bld', plot: 'office'}); o.spr.tag = '管理事務所'; o.spr.o = o;
+// 2026-12-20 本人「ミケ、鍛冶屋、案内所は 2×2×1 固定」（前は 3×3）
+const FIX_S = 2;
+function addOffice(x, z){ const s = FIX_S, o = {kind: 'ofc', cx: x, cz: z, w: s, d: s};
+  o.spr = billboard('img/town3d/office.webp?v=3', x + s / 2, z + s * .78, s * 1.5, {sw: .62, kind: 'bld', plot: 'office'}); o.spr.tag = '管理事務所'; o.spr.o = o;
   claim(o); office = o; return o; }
 function delOffice(){ if (!office) return; unclaim(office); unbill(office.spr); office = null; }
 // 2026-12-06 本人「ミケと鍛冶屋をマップ内に。LVなし・運営キャラなし（ミケとドワーフがいるから）。最初から建っている。初期位置は任せるが、移動できる」
 //   管理事務所と同じ：3×3・島に1つずつ・なくせない・うごかすのは無料。タップでミケの店／鍛冶屋の画面
-const FIXB = {mkt: {img: 'img/town3d/mike_shop.webp', tag: 'ミケの店'}, forge: {img: 'img/town3d/smith.webp', tag: '鍛冶屋'}};
+const FIXB = {mkt: {img: 'img/town3d/mike_shop.webp?v=3', tag: 'ミケの店'}, forge: {img: 'img/town3d/smith.webp?v=3', tag: '鍛冶屋'}};
 const fixed = {};
-function addFix(k, x, z){ const s = 3, o = {kind: 'ofc', fk: k, cx: x, cz: z, w: s, d: s};
+function addFix(k, x, z){ const s = FIX_S, o = {kind: 'ofc', fk: k, cx: x, cz: z, w: s, d: s};
   o.spr = billboard(FIXB[k].img, x + s / 2, z + s * .78, s * 1.5, {sw: .62, kind: 'bld', plot: 'fix:' + k}); o.spr.tag = FIXB[k].tag; o.spr.o = o;
   claim(o); fixed[k] = o; return o; }
 function delFix(k){ const o = fixed[k]; if (!o) return; unclaim(o); unbill(o.spr); delete fixed[k]; }
@@ -366,10 +368,10 @@ function build(D, mapIdx){
   if (hp) put(D.plots.indexOf(hp), hp);
   if (old || D.roads == null) { const h = blds[0]; if (h) roads = defaultRoad(h.cx, h.cz, h.w); moved = true; }
   D.plots.forEach((p, i) => { if (p && p.t === 'bld' && p !== hp) put(i, p); });
-  { const o = D.office; if (o && typeof o.x === 'number' && rectFree(o.x, o.z, 3, 3)) addOffice(o.x, o.z);
-    else { const h = blds[0], sp = findSpot(3, 3, h ? h.cx + h.w + 2.5 : M.home[0] + 4, h ? h.cz + h.d / 2 : M.home[1]); if (sp) { addOffice(sp[0], sp[1]); moved = true; } } }
-  Object.keys(FIXB).forEach((k, n) => { const o = (D.fix || {})[k]; if (o && typeof o.x === 'number' && rectFree(o.x, o.z, 3, 3)) { addFix(k, o.x, o.z); return; }
-    const h = blds[0], sp = findSpot(3, 3, h ? h.cx - 4 - n * 4 : M.home[0] - 4 - n * 4, h ? h.cz + h.d + 1.5 : M.home[1] + 4); if (sp) { addFix(k, sp[0], sp[1]); moved = true; } });   // はじめは家の左手前に並べる
+  { const o = D.office; if (o && typeof o.x === 'number' && rectFree(o.x, o.z, FIX_S, FIX_S)) addOffice(o.x, o.z);
+    else { const h = blds[0], sp = findSpot(FIX_S, FIX_S, h ? h.cx + h.w + 2.5 : M.home[0] + 4, h ? h.cz + h.d / 2 : M.home[1]); if (sp) { addOffice(sp[0], sp[1]); moved = true; } } }
+  Object.keys(FIXB).forEach((k, n) => { const o = (D.fix || {})[k]; if (o && typeof o.x === 'number' && rectFree(o.x, o.z, FIX_S, FIX_S)) { addFix(k, o.x, o.z); return; }
+    const h = blds[0], sp = findSpot(FIX_S, FIX_S, h ? h.cx - 4 - n * 4 : M.home[0] - 4 - n * 4, h ? h.cz + h.d + 1.5 : M.home[1] + 4); if (sp) { addFix(k, sp[0], sp[1]); moved = true; } });   // はじめは家の左手前に並べる
   drawRoads();
   // 住人
   const h0 = blds[0]; D.walkers.forEach(w => { let x, z, k = 0; const hx = h0 ? h0.cx + h0.w / 2 : M.home[0], hz = h0 ? h0.cz + h0.d + 1 : M.home[1]; do { x = hx + (rnd() - .5) * 16; z = hz + (rnd() - .5) * 16; } while (!free(x, z) && ++k < 300);
