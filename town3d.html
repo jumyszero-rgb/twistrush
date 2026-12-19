@@ -354,7 +354,8 @@ const onBridge = (x, z) => decoS.some(s => { if (s.kind !== 'bridge') return fal
   const u = dx * c - dz * sn, w = dx * sn + dz * c; return Math.abs(u) < s.L / 2 + .3 && Math.abs(w) < s.W / 2; });
 // 飾り d = {k, x, z}：x,z は左奥のマス
 function addDeco(d){ if (BRIDGE[d.k]) return makeBridge(d); const [w, dd, h] = dsz(d.k);
-  const s = billboard('img/town3d/' + d.k + '.webp', d.x + w / 2, d.z + dd * .72, h, {sw: .42, kind: 'deco', flip: d.k !== 'fence1' && ((d.x * 7 + d.z * 3) & 1) === 1});
+  // 2026-12-20 本人「飾りのパーツも下に余白あるよ」：絵の足もとをマスの手前のふちにそろえる（前は .72 で、手前に草の帯が残っていた）
+  const s = billboard('img/town3d/' + d.k + '.webp', d.x + w / 2, d.z + dd * .97, h, {sw: .42, kind: 'deco', flip: d.k !== 'fence1' && ((d.x * 7 + d.z * 3) & 1) === 1});
   Object.assign(s, {d, cx: d.x, cz: d.z, w, d2: dd}); const o = {kind: 'deco', s, cx: d.x, cz: d.z, w, d: dd}; s.o = o; claim(o); decoS.push(s); return s; }
 function delDeco(s){ if (s.kind === 'bridge') world.remove(s.grp); else { unclaim(s.o); unbill(s); } decoS.splice(decoS.indexOf(s), 1); }
 
