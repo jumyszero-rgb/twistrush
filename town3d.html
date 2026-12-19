@@ -118,7 +118,8 @@ const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('o
 
 // ---- 大きさの表（マスの数）。ここを変えれば全部に効く
 // 建物：レベル1〜5の広さ（正方形の1辺）
-const BSZ = {home: [3, 3, 4, 4, 5], castle: [5, 5, 6, 7, 8], farm: [4, 5, 5, 6, 7],
+const BSZ = {home: [1, 2, 3, 4, 5],   // 2026-12-20 本人「自宅 1×1×1、2×2×1、3×3×1、4×4×2、5×5×2」（家は大きくならず、庭が広くなる）
+  castle: [5, 5, 6, 7, 8], farm: [4, 5, 5, 6, 7],
   house: [2, 2, 3, 3, 3], shop: [2, 2, 3, 3, 3], petshop: [2, 2, 3, 3, 3], alchemy: [2, 2, 3, 3, 3], hunter: [2, 2, 3, 3, 3],
   tavern: [3, 3, 3, 4, 4], lumber: [3, 3, 3, 4, 4], quarry: [3, 3, 3, 4, 4], iron: [3, 3, 3, 4, 4], dojo: [3, 3, 3, 4, 4],
   casino: [3, 4, 4, 5, 5], trial: [3, 4, 4, 5, 5]};
@@ -157,6 +158,13 @@ const occ = new Map();                   // マス → そこにあるもの（�
 const onRoad = (x, z) => roads.has(ck(Math.floor(x), Math.floor(z)));
 const onRiver = (x, z) => riverD(x, z) < RW + .1;
 function rectFree(x, z, w, d, self){ for (let i = x; i < x + w; i++) for (let j = z; j < z + d; j++) { const k = ck(i, j), o = occ.get(k); if (!cellLand(i, j) || roads.has(k) || (o && o !== self)) return false; } return true; }
+// 2026-12-20 本人「飾りがある場合は周りを少し動かしてね」：建物が広がるとき、飾りはじゃまにならない（あとで少しずらす）
+function rectFreeB(x, z, w, d, self){ for (let i = x; i < x + w; i++) for (let j = z; j < z + d; j++) { const k = ck(i, j), o = occ.get(k); if (!cellLand(i, j) || roads.has(k) || (o && o !== self && o.kind !== 'deco')) return false; } return true; }
+function pushDecos(x, z, w, d){ const hit = decoS.filter(s => s.kind !== 'bridge' && s.o && s.o.cx < x + w && s.o.cx + s.o.w > x && s.o.cz < z + d && s.o.cz + s.o.d > z);
+  hit.forEach(s => delDeco(s)); return hit.map(s => s.d); }
+function dropDecos(list){ list.forEach(d0 => { const [w, dd] = dsz(d0.k); let best = null, bd = 1e9;
+  for (let r = 1; r < 14 && !best; r++) for (let i = d0.x - r; i <= d0.x + r; i++) for (let j = d0.z - r; j <= d0.z + r; j++) { if (Math.max(Math.abs(i - d0.x), Math.abs(j - d0.z)) !== r || !rectFree(i, j, w, dd)) continue; const q = Math.hypot(i - d0.x, j - d0.z); if (q < bd) { bd = q; best = [i, j]; } }
+  if (!best) best = findSpot(w, dd, d0.x, d0.z); if (best) addDeco({k: d0.k, x: best[0], z: best[1]}); }); }
 function claim(o){ for (let i = o.cx; i < o.cx + o.w; i++) for (let j = o.cz; j < o.cz + o.d; j++) occ.set(ck(i, j), o); }
 function unclaim(o){ occ.forEach((v, k) => { if (v === o) occ.delete(k); }); }
 
@@ -284,7 +292,7 @@ function delBld(o){ unclaim(o); unbill(o.spr); blds.splice(blds.indexOf(o), 1); 
 // 次のレベルの広さが空いているか（2026-11-26 本人「A：まわりを空けてね と出てレベルアップできない」）
 // 広がるのは左右と奥。手前（道のある側）はそのまま
 const growAt = (x, z, s0, s1) => [x - Math.floor((s1 - s0) / 2), z - (s1 - s0)];
-function roomOf(o){ if (o.p.lv >= 5) return {ok: true}; const s = bsz(o.p.b, o.p.lv + 1), [x, z] = growAt(o.cx, o.cz, o.w, s); return {ok: rectFree(x, z, s, s, o), s, x, z}; }
+function roomOf(o){ if (o.p.lv >= 5) return {ok: true}; const s = bsz(o.p.b, o.p.lv + 1), [x, z] = growAt(o.cx, o.cz, o.w, s); return {ok: rectFreeB(x, z, s, s, o), s, x, z}; }
 const roomAll = () => { const r = {}; blds.forEach(o => { r[o.i] = roomOf(o); }); return r; };
 // 空いている場所をさがす（自分の家から近い順・まわりを1マスあけて）
 function findSpot(w, d, hx, hz){
@@ -347,7 +355,7 @@ function build(D, mapIdx){
   let moved = old; const hp = D.plots.find(p => p && p.t === 'bld' && p.b === 'home');
   const put = (i, p) => { const s = bsz(p.b, p.lv);
     if (typeof p.x === 'number' && rectFree(p.x, p.z, s, s)) return addBld(i, p);
-    if (typeof p.x === 'number' && p.lv > 1) { const [gx, gz] = growAt(p.x, p.z, bsz(p.b, p.lv - 1), s); if (rectFree(gx, gz, s, s)) { p.x = gx; p.z = gz; moved = true; return addBld(i, p); } }   // レベルが上がって広がった
+    if (typeof p.x === 'number' && p.lv > 1) { const [gx, gz] = growAt(p.x, p.z, bsz(p.b, p.lv - 1), s); if (rectFreeB(gx, gz, s, s)) { const pd = pushDecos(gx, gz, s, s); p.x = gx; p.z = gz; moved = true; const o = addBld(i, p); dropDecos(pd); return o; } }   // レベルが上がって広がった
     moved = true; let sp;
     if (p.b === 'home') { sp = [Math.round(M.home[0] - s / 2), Math.round(M.home[1] - s / 2)]; if (!rectFree(sp[0], sp[1], s, s)) sp = findSpot(s, s, M.home[0], M.home[1]); }
     else { const h = blds.find(o => o.p.b === 'home'); sp = findSpot(s, s, h ? h.cx + h.w / 2 : M.home[0], h ? h.cz + h.d / 2 : M.home[1]); }
