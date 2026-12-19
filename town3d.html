@@ -279,8 +279,8 @@ const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(-10, 20,
 // ---- 建物（マスの上に立てる絵）
 // 2026-12-20 本人「画像上に1マスずれるよ」：真正面の絵は、敷地の手前のふち＝絵のいちばん下。絵の足もとをマスの手前のふちにそろえる（ななめの絵は前のまま .78）
 const FRONT = new Set(['home', 'castle', 'lumber', 'quarry', 'iron', 'farm', 'ranch', 'shop', 'restaurant', 'casino']);
-const isFront = b => FRONT.has(b) || b === 'ofc', zFoot = (b, s) => isFront(b) ? s - FZ : s * .78, bH = (b, s) => s * (isFront(b) ? FH : 1.5);   // 真正面の絵は、敷地のはばがマスのはばと同じになる大きさ
-let FZ = .8, FH = 1.52;
+const isFront = b => FRONT.has(b) || b === 'ofc', zFoot = (b, s) => isFront(b) ? s - FZ : s * .78, bH = (b, s) => s * (isFront(b) ? FH : 1.5);   // 真正面の絵は、敷地のはばがマスのはばと同じになる大きさ。足もと＝マスの手前のふち（0.9.759 本人「建物のすぐ下に道が引けない無駄スペース」）
+let FZ = .02, FH = 1.52;
 function addBld(i, p){
   const s = bsz(p.b, p.lv), o = {kind: 'bld', i, p, cx: p.x, cz: p.z, w: s, d: s};
   o.spr = billboard(p.img, p.x + s / 2, p.z + zFoot(p.b, s), bH(p.b, s), {sw: .62, kind: 'bld', plot: i}); o.spr.tag = p.tag; o.spr.busy = p.busy; o.spr.done = p.done || 0; o.spr.tot = p.tot || 0; o.spr.o = o;
