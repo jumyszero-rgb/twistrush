@@ -381,8 +381,11 @@ function build(D, mapIdx){
 }
 // 場所を決めた・置きなおしたら、ゲームに保存してもらう（お金はかからない）
 const saveLayout = () => req('layout', {pos: blds.map(o => ({i: o.i, x: o.cx, z: o.cz})), office: office ? {x: office.cx, z: office.cz} : null, fix: Object.fromEntries(Object.keys(fixed).map(k => [k, {x: fixed[k].cx, z: fixed[k].cz}])), deco: decoS.map(s => s.d), roads: [...roads]}).then(() => send({type: 'room', room: roomAll()}));
-const free = (x, z) => { if (!inIsland(x, z, .8)) return false; if (onRiver(x, z)) return onBridge(x, z); return !occ.has(ck(Math.floor(x), Math.floor(z))); };
-function pickT(w){ for (let i = 0; i < 30; i++) { const x = w.x + (rnd() - .5) * 10, z = w.z + (rnd() - .5) * 10; let ok = free(x, z); for (let k = 1; ok && k <= 14; k++) ok = free(w.x + (x - w.x) * k / 14, w.z + (z - w.z) * k / 14); if (ok) { w.tx = x; w.tz = z; return; } } w.wait = 1; }
+// 2026-12-20 本人「キャラは建物エリアに入れないようにして。おかしな被り方する」：建物（管理事務所・ミケの店・鍛冶屋も）のまわり1マスにも入らない（絵がマスより少し大きいので）
+const inBldZone = (x, z) => { const L = blds.concat(office ? [office] : [], Object.values(fixed)); for (const o of L) { const m = 1; if (x >= o.cx - m && x < o.cx + o.w + m && z >= o.cz - m && z < o.cz + o.d + m) return true; } return false; };
+const free = (x, z) => { if (!inIsland(x, z, .8)) return false; if (onRiver(x, z)) return onBridge(x, z); if (inBldZone(x, z)) return false; return !occ.has(ck(Math.floor(x), Math.floor(z))); };
+function pickT(w){ for (let i = 0; i < 30; i++) { const x = w.x + (rnd() - .5) * 10, z = w.z + (rnd() - .5) * 10; let ok = free(x, z); for (let k = 1; ok && k <= 14; k++) ok = free(w.x + (x - w.x) * k / 14, w.z + (z - w.z) * k / 14); if (ok) { w.tx = x; w.tz = z; return; } } w.wait = 1;
+  if (!free(w.x, w.z)) { for (let i = 0; i < 400; i++) { const r = 2 + i * .05, a = rnd() * 6.283, x = w.x + Math.cos(a) * r, z = w.z + Math.sin(a) * r; if (free(x, z)) { w.x = w.tx = x; w.z = w.tz = z; w.grp.position.x = x; w.grp.position.z = z; return; } } } }   // 建物を置いたところにいたら、近くの空いているところへ
 const SAY = ['いい天気！', 'お店に行こうかな', 'ふぁ〜', 'パズルしたい！', '♪', 'こんにちは！', 'いい街だね', 'がんばるぞ！', '木がふえたね'];
 
 // ---- ぼかし・時間
