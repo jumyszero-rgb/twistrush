@@ -5936,10 +5936,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       { const dpk = Math.random() < 0.003 * dropMul(st) ? 'pot_D2' : Math.random() < 0.02 * dropMul(st) ? 'pot_D1' : ''; if (dpk) { giveItem(dpk, 1); seqExtra.push('◆ ' + potName(dpk.slice(4)) + ' ×1'); coinNote += '　◆ ' + potName(dpk.slice(4)) + '×1'; } }
       { const op = stOrbP(st, curVar); if (op && Math.random() < op) { const ok = 'st_' + bossAttrOf(st) + '_2', m = EX_MAT[ok]; giveItem(ok, 1); seqExtra.push('🔶 ' + m[0] + ' ×1'); coinNote += '　🔶 ' + m[0] + '×1'; } }   // 2026-11-26：氷・石のボスで宝珠
       if (Math.random() < stEvoP(st)) { giveItem('evo_c', 1); seqExtra.push('💠 進化の結晶 ×1'); coinNote += '　💠 進化の結晶×1'; }   // 2026-11-26：ボス戦でも進化素材
-      if (Math.random() < .25 * dropMul(st)) { const n = 1 + (Math.random() < .3 ? 1 : 0) + (curVar | 0); giveItem('skb_f', n); seqExtra.push('📄 スキルブックの破片 ×' + n); coinNote += '　📄 スキルブックの破片×' + n; }   // 2026-11-29：ボス戦（氷・石は多め）
+      if (Math.random() < .25 * dropMul(st)) { const n = 1 + (Math.random() < .3 ? 1 : 0) + (curVar | 0), adv = skbAreaAdv(st.area), fk = adv ? 'skb2_f' : 'skb_f', fn = adv ? '📜 上級スキルブックの破片' : '📄 スキルブックの破片'; giveItem(fk, n); seqExtra.push(fn + ' ×' + n); coinNote += '　' + fn + '×' + n; }   // 2026-11-29：ボス戦（氷・石は多め）
       try { const sd = enhStoneDrop(st.area, curVar, dropMul(st)); if (sd) { seqExtra.push(sd); coinNote += '　' + sd; } } catch (_) {}   // 強化石（ボス戦でごくまれ）
       // 2026-12-06 本人「破片10個と同じ扱いにしようか」：★のない本は使い道がなかった → 破片10個で渡す
-      if (Math.random() < skbBookP(curVar) * dropMul(st)) { giveItem('skb_f', SKB_BOOK_F); saveInv(); seqExtra.push('📘 スキルブック！（破片 ×' + SKB_BOOK_F + '）'); coinNote += '　📘 スキルブック！（破片×' + SKB_BOOK_F + '）'; }   // 2026-12-06 本人「ごく稀にスキルブック本体を出現させて」
+      if (Math.random() < skbBookP(curVar) * dropMul(st)) { giveItem(skbAreaAdv(st.area) ? 'skb2_f' : 'skb_f', SKB_BOOK_F); saveInv(); seqExtra.push((skbAreaAdv(st.area) ? '📕 上級スキルブック！' : '📘 スキルブック！') + '（破片 ×' + SKB_BOOK_F + '）'); coinNote += '　📘 スキルブック！（破片×' + SKB_BOOK_F + '）'; }   // 2026-12-06 本人「ごく稀にスキルブック本体を出現させて」
       try { bossBonus().forEach(x => { winGets.push(x.ci); seqExtra.push('確定ボーナス：' + x.why + ' → ' + CHARS[x.ci].name); coinNote += '　確定ボーナス：' + x.why + '（' + CHARS[x.ci].name + '）'; }); } catch(_) {}
       showResStars(lastStars);
       note += coinNote;
@@ -9021,7 +9021,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   const EVO_FACE = ["g01_e1", "g01_e2", "g02_e1", "g02_e2", "g03_e1", "g03_e2", "g04_e1", "g04_e2", "g05_e1", "g05_e2", "g06_e1", "g06_e2", "g07_e1", "g07_e2", "g08_e1", "g08_e2", "g09_e1", "g09_e2", "g100_e1", "g100_e2", "g101_e1", "g101_e2", "g102_e1", "g102_e2", "g103_e1", "g103_e2", "g10_e1", "g10_e2", "g11_e1", "g11_e2", "g12_e1", "g12_e2", "g13_e1", "g13_e2", "g14_e1", "g14_e2", "g15_e1", "g15_e2", "g16_e1", "g16_e2", "g17_e1", "g17_e2", "g18_e1", "g18_e2", "g19_e1", "g19_e2", "g20_e1", "g20_e2", "g21_e1", "g21_e2", "g22_e1", "g22_e2", "g23_e1", "g23_e2", "g24_e1", "g24_e2", "g25_e1", "g25_e2", "g26_e1", "g26_e2", "g27_e1", "g27_e2", "g70_e1", "g70_e2", "g71_e1", "g71_e2", "g72_e1", "g72_e2", "g76_e1", "g76_e2", "g80_e1", "g80_e2", "g81_e1", "g81_e2", "g82_e1", "g82_e2", "g83_e1", "g83_e2", "g84_e1", "g84_e2", "g85_e1", "g85_e2", "g86_e1", "g86_e2", "g87_e1", "g87_e2", "g88_e1", "g88_e2", "g89_e1", "g89_e2", "g90_e1", "g90_e2", "g91_e1", "g91_e2", "g92_e1", "g92_e2", "g93_e1", "g93_e2", "g94_e1", "g94_e2", "g95_e1", "g95_e2", "g96_e1", "g96_e2", "g97_e1", "g97_e2", "g98_e1", "g98_e2", "g99_e1", "g99_e2", "gilbert_e1", "gilbert_e2", "busy_e1", "busy_e2", "camilla_e1", "camilla_e2", "chiyo_e1", "chiyo_e2", "chronoa_e1", "chronoa_e2", "ciel_e1", "ciel_e2", "ichigo_e1", "ichigo_e2", "joker_e1", "joker_e2", "kagura_e1", "kagura_e2", "mocha_e1", "mocha_e2", "nefer_e1", "nefer_e2", "rinpan_e1", "rinpan_e2", "titan_e1", "titan_e2", "windy_e1", "windy_e2"], EVO_FACE_V = '1';   // 進化の絵の顔（img/zface_evo.webp・16列）
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.767';
+  const APP_VER = '0.9.768';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   // 2026-12-18 本人「進化したら、アイコンも進化画像にした方が良い」：自分のキャラ（u）が進化していて進化の絵があれば、進化の絵の顔（img/zface_evo.webp）
   const uOfEl = el => { const w = el.dataset.u ? el : el.closest('[data-u]'); if (!w) return null; const u = unitOf(w.dataset.u); return u && ciOf(u) === +el.dataset.ci ? u : null; };
@@ -9523,8 +9523,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if (st.kind === 'boss') { const v = varOf(st), add = (k, n) => { giveItem(k, n); idle.res.items[k] = (idle.res.items[k] || 0) + n; };
         try { const op = stOrbP(st, v); if (op && Math.random() < op) add('st_' + bossAttrOf(st) + '_2', 1); } catch (_) {}
         try { if (Math.random() < stEvoP(st)) add('evo_c', 1); } catch (_) {}
-        if (Math.random() < .25 * dropMul(st)) add('skb_f', 1 + (Math.random() < .3 ? 1 : 0) + v);
-        if (Math.random() < skbBookP(v) * dropMul(st)) add('skb_f', SKB_BOOK_F);
+        if (Math.random() < .25 * dropMul(st)) add(skbAreaAdv(st.area) ? 'skb2_f' : 'skb_f', 1 + (Math.random() < .3 ? 1 : 0) + v);
+        if (Math.random() < skbBookP(v) * dropMul(st)) add(skbAreaAdv(st.area) ? 'skb2_f' : 'skb_f', SKB_BOOK_F);
         if (Math.random() < 0.003 * dropMul(st)) add('pot_D2', 1); else if (Math.random() < 0.02 * dropMul(st)) add('pot_D1', 1);   // 2026-12-10 ◆ポット
         try { const before = {}; Object.keys(EX_MAT).filter(k => /^enh_[nb]_/.test(k)).forEach(k => before[k] = own(k)); enhStoneDrop(st.area, v, dropMul(st)); Object.keys(before).forEach(k => { const d = own(k) - before[k]; if (d > 0) idle.res.items[k] = (idle.res.items[k] || 0) + d; }); } catch (_) {}
         saveInv(); }
@@ -12271,6 +12271,14 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 2026-12-01 本人「ギャンブル性があるので+スキルセットが出るのが骨董品屋」：骨董品屋で成功した本には、おまけ効果が1つ付く（skb★_効果）
   for (let T = 2; T <= SKB_TOP; T++) { EX_MAT[skbKey(T)] = ['★' + T + 'のスキルブック', '📘', 'k', Math.min(5, Math.ceil(T / 2))];
     SKB_BONUS.forEach(([k, n, v]) => { EX_MAT[skbKey(T) + '_' + k] = ['★' + T + 'のスキルブック（おまけ：' + n + (n.endsWith('−') ? '' : '+') + v + '%）', '📙', 'k', Math.min(5, Math.ceil(T / 2) + 1)]; }); }
+  // 2026-12-21 本人「1章クリアしたら2章に同じように出るようにして。遠征にも同じように」：上級スキルブック（進化で増えた★用）
+//   上級の破片は、第2章のボス戦（ふつうの破片と同じ出方）と、第1章クリア後の遠征（ふつうの破片と同じ数をもう1つ）で出る。本は図書館・骨董品屋で同じように作る
+  EX_MAT.skb2_f = ['上級スキルブックの破片', '📜', 'k', 3];
+  const skbKey2 = T => 'skb2_' + T;
+  for (let T = 2; T <= SKB_TOP; T++) { EX_MAT[skbKey2(T)] = ['★' + T + 'の上級スキルブック', '📕', 'k', Math.min(5, Math.ceil(T / 2) + 1)];
+    SKB_BONUS.forEach(([k, n, v]) => { EX_MAT[skbKey2(T) + '_' + k] = ['★' + T + 'の上級スキルブック（おまけ：' + n + (n.endsWith('−') ? '' : '+') + v + '%）', '📙', 'k', Math.min(5, Math.ceil(T / 2) + 2)]; }); }
+  const skbAdvOpen = () => chCleared(0) || own('skb2_f') > 0;
+  const skbAreaAdv = a => CHAPTERS.findIndex(c => c.areas.includes(a)) >= 1;   // 第2章からのエリア
   const skbCost = (kd, T) => kd === 'antique' ? T * 5 : T * 10;
   const bindLvOf = kd => { const x = town.p.find(p => p && p.b === kd); return x ? Math.max(1, lvNow(x)) : 1; };
   const bindP = (kd, T) => Math.max(.05, Math.min(.99, (kd === 'antique' ? .45 : .9) - .02 * (T - 2) + .01 * (bindLvOf(kd) - 1)));
@@ -12533,6 +12541,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       // 2026-12-10 本人：属性石の「石」を素材とは別に引く（★1で30%〜★5で50%・その遠征先の属性・1個）
       if (EX_STAGE_ATTR[a.id] && Math.random() < Math.min(0.5, 0.25 + 0.05 * a.s) * mul * tmI * dm) { const k = 'st_' + EX_STAGE_ATTR[a.id] + '_1'; gv(k, 1); got.push(EX_MAT[k][1] + EX_MAT[k][0] + ' ×1'); }
       { const n = qn(exCnt((.2 + .05 * a.s) * mul * tmI * dm)); if (n > 0) { gv('skb_f', n); got.push('📄 スキルブックの破片 ×' + n); } }   // 2026-11-29
+      if (chCleared(0)) { const n = qn(exCnt((.2 + .05 * a.s) * mul * tmI * dm)); if (n > 0) { gv('skb2_f', n); got.push('📜 上級スキルブックの破片 ×' + n); } }   // 2026-12-21 第1章クリア後
       // グレード指定の遠征：ゴッドでLR、レジェンドでMRの決まった素材（1種類ごとに 達成率×1.2回・1〜2個）
       if (EX_GQ_FAM[a.id] && a.g >= 4) { const t = a.g >= 5 ? 4 : 3; EX_GQ_FAM[a.id].forEach(f => { for (let i = exCnt(1.2 * mul * dm * exPassMul()); i > 0; i--) { const k = 'm_' + f + '_' + t, q = qn(1 + (Math.random() < .35 ? 1 : 0)); gv(k, q); got.push(EX_MAT[k][1] + EX_MAT[k][0] + ' ×' + q + (t === 4 ? '！' : '')); } }); }
       if (Math.random() < EX_LEGEND_P[a.s] * mul * tmI * dm) { const ks = Object.keys(LEGEND), k = 'lg_' + ks[Math.floor(Math.random() * ks.length)]; gv(k, 1); got.push('🌟 伝説素材「' + EX_MAT[k][0] + '」×1！'); }
@@ -14369,8 +14378,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const q = (a) => e.target.closest('[' + a + ']'), now = Date.now();
     let t;
     if ((t = q('data-twgotx'))) { twGot = null; t.remove(); return; }
-    if ((t = q('data-bind'))) { const [kd, Ts, nn] = t.dataset.bind.split(':'), T = +Ts, c = skbCost(kd, T), n = Math.min(+nn || 1, Math.floor(own('skb_f') / c)); if (n < 1) return;
-      return twAsk((kd === 'library' ? '図書館' : '骨董品屋') + 'で ★' + T + 'の本を ' + n + '回 復元しますか？（成功' + Math.round(bindP(kd, T) * 100) + '%・失敗すると破片の' + (kd === 'antique' ? '半分' : '2割') + 'がなくなる）', '📄スキルブックの破片 最大' + n * c + '個', () => bindDo(kd, T, n)); }
+    if ((t = q('data-bind'))) { const [kd, Ts, nn, av] = t.dataset.bind.split(':'), adv = av === 'a', T = +Ts, c = skbCost(kd, T), n = Math.min(+nn || 1, Math.floor(own(adv ? 'skb2_f' : 'skb_f') / c)); if (n < 1) return;
+      return twAsk((kd === 'library' ? '図書館' : '骨董品屋') + 'で ★' + T + (adv ? 'の上級の本' : 'の本') + 'を ' + n + '回 復元しますか？（成功' + Math.round(bindP(kd, T) * 100) + '%・失敗すると破片の' + (kd === 'antique' ? '半分' : '2割') + 'がなくなる）', (adv ? '📜上級スキルブックの破片' : '📄スキルブックの破片') + ' 最大' + n * c + '個', () => bindDo(kd, T, n, adv)); }
     if ((t = q('data-antbuy'))) { const k = t.dataset.antbuy; if (!RUST[k] || tcN() < ANT_PRICE) return;
       return twAsk(RUST[k][0] + 'を買いますか？', '街コイン ' + ANT_PRICE.toLocaleString(), () => { if (tcN() < ANT_PRICE) return; addTc(-ANT_PRICE); giveItem(k, 1); saveInv(); antBuyFx(RUST[k][2], RUST[k][0], '研磨剤で磨くと、N〜LRの装備になります'); drawTown(); }); }
     if ((t = q('data-ivbuy'))) { if (tcN() < IV_PRICE) return;
@@ -15862,6 +15871,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       '<p class="twd">' + ic('skb_f') + ' 破片 ' + f + '個</p><div class="bindl">';
     for (let T = 2; T <= 10; T++) { const c = skbCost(kd, T), n = Math.floor(f / c);
       h += '<div class="bindr"><span>★' + T + 'の本 <small>破片' + c + '・' + Math.round(bindP(kd, T) * 100) + '%・持っている' + (own(skbKey(T)) + SKB_BONUS.reduce((a, [k]) => a + own(skbKey(T) + '_' + k), 0)) + '</small></span><button data-bind="' + kd + ':' + T + ':1"' + (n ? '' : ' disabled') + '>1冊</button><button data-bind="' + kd + ':' + T + ':' + n + '"' + (n > 1 ? '' : ' disabled') + '>できるだけ</button></div>'; }
+    if (skbAdvOpen()) { const f2 = own('skb2_f'); h += '</div><p class="twd">' + ic('skb_f') + ' 上級スキルブックの破片 ' + f2 + '個</p><div class="bindl">';
+      for (let T = 3; T <= 12; T++) { const c = skbCost(kd, T), n = Math.floor(f2 / c);
+        h += '<div class="bindr"><span>★' + T + 'の上級の本 <small>上級の破片' + c + '・' + Math.round(bindP(kd, T) * 100) + '%・持っている' + (own(skbKey2(T)) + SKB_BONUS.reduce((a, [k]) => a + own(skbKey2(T) + '_' + k), 0)) + '</small></span><button data-bind="' + kd + ':' + T + ':1:a"' + (n ? '' : ' disabled') + '>1回</button></div>'; } }
     return h + '</div>' + (lib ? '<div class="rents"><button data-skbbuy="1">破片を買う<small>' + SKB_GOLD[0] + '個・ゴールド' + SKB_GOLD[1] + '（1日' + SKB_BUY_DAY + '回まで）</small></button></div>' : ''); }
   // ===== 骨董品の買い物（2026-12-01 本人）：基本すごく高いけど「可能性を買う」 =====
   //   ① 錆びた装備（武器・防具・アクセ）：街コイン10,000。研磨剤（商店で街コイン100）で磨くとN〜LRの装備になる。強化値もランダム
@@ -15991,11 +16003,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     return '<h5 class="prodt"><img src="' + potImg(g) + '" alt="" style="width:1.4em;vertical-align:middle"> ' + potName(g) + ' <small>' + g.replace(/L$/, '') + 'のキャラの上限開放を1段。1個 街コイン' + c.toLocaleString() + '・1日' + LBP_DAY + '個まで</small></h5><p class="twd">持っている ' + own(potKey(g)) + '個　今日あと ' + left + '個</p><div class="rents"><button data-lbpbuy="' + g + '"' + (left > 0 && tcN() >= c ? '' : ' disabled') + '>1個 買う<small>街コイン' + c.toLocaleString() + '</small></button></div>'; }).join('');
   function polishHTML(){ return polishHTML0() + '<h5 class="prodt">⚗️ 解呪の薬 <small>骨董品屋の呪われた装備品の呪いをとく。1個 街コイン' + UNCURSE_PRICE + '</small></h5><p class="twd">持っている ' + own('uncurse') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-ucbuy="' + n + '"' + (tcN() >= UNCURSE_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (UNCURSE_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>' + '<h5 class="prodt">🩹 修復剤 <small>骨董品屋の賞味期限切れのポッドを直すのに使う。1個 街コイン' + FIX_PRICE + '</small></h5><p class="twd">持っている ' + own('fixx') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-fixbuy="' + n + '"' + (tcN() >= FIX_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (FIX_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>' + '<h5 class="prodt">🧽 洗浄剤 <small>骨董品屋の汚れて読めない招待券を洗うのに使う。1個 街コイン' + WASH_PRICE + '</small></h5><p class="twd">持っている ' + own('washx') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-washbuy="' + n + '"' + (tcN() >= WASH_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (WASH_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>'; }
   function polishHTML0(){ return '<h5 class="prodt">🧴 研磨剤 <small>骨董品屋の錆びた装備を磨くのに使う。1個 街コイン' + POLISH_PRICE + '</small></h5><p class="twd">持っている ' + own('polishx') + '個</p><div class="rents">' + [1, 10].map(n => '<button data-polbuy="' + n + '"' + (tcN() >= POLISH_PRICE * n ? '' : ' disabled') + '>' + n + '個 買う<small>街コイン' + (POLISH_PRICE * n).toLocaleString() + '</small></button>').join('') + '</div>'; }
-  function bindDo(kd, T, n){ const c = skbCost(kd, T), p = bindP(kd, T), loss = kd === 'antique' ? .5 : .2; let ok = 0, ng = 0, used = 0;
-    for (let i = 0; i < n; i++) { if (own('skb_f') - used < c) break; if (Math.random() < p) { ok++; used += c; } else { ng++; used += Math.max(1, Math.round(c * loss)); } }
-    if (!ok && !ng) return; useMat('skb_f', used); const got = {}, seq = [];
+  function bindDo(kd, T, n, adv){ const c = skbCost(kd, T), p = bindP(kd, T), loss = kd === 'antique' ? .5 : .2, fk = adv ? 'skb2_f' : 'skb_f', bkey = adv ? skbKey2 : skbKey; let ok = 0, ng = 0, used = 0;
+    for (let i = 0; i < n; i++) { if (own(fk) - used < c) break; if (Math.random() < p) { ok++; used += c; } else { ng++; used += Math.max(1, Math.round(c * loss)); } }
+    if (!ok && !ng) return; useMat(fk, used); const got = {}, seq = [];
     // 何回目に成功したかは、演出で順番に見せる（成功の数・失敗の数は上で決まったまま。並び順だけまぜる）
-    for (let i = 0; i < ok; i++) { const k = kd === 'antique' ? skbKey(T) + '_' + SKB_BONUS[Math.floor(Math.random() * SKB_BONUS.length)][0] : skbKey(T); got[k] = (got[k] || 0) + 1; seq.push(k); }
+    for (let i = 0; i < ok; i++) { const k = kd === 'antique' ? bkey(T) + '_' + SKB_BONUS[Math.floor(Math.random() * SKB_BONUS.length)][0] : bkey(T); got[k] = (got[k] || 0) + 1; seq.push(k); }
     for (let i = 0; i < ng; i++) seq.push(null);
     for (let i = seq.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [seq[i], seq[j]] = [seq[j], seq[i]]; }
     Object.keys(got).forEach(k => giveItem(k, got[k])); saveInv();
@@ -16007,7 +16019,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   function bindShow(kd, T, seq, got, ok, ng, used){
     const now = () => (audio() ? actx.currentTime : 0);   // T（★の数）と名前がかぶるので
     const ant = kd === 'antique', img = k => 'img/town3d/ic/' + k + '.webp';
-    const bkImg = k => img(k && k !== skbKey(T) ? 'skb_plus' : 'skb'), bonusOf = k => { const b = k && SKB_BONUS.find(x => k.endsWith('_' + x[0])); return b ? b[1] + (b[1].endsWith('−') ? '' : '+') + b[2] + '%' : ''; };
+    const bkImg = k => img(k && k !== skbKey(T) && k !== skbKey2(T) ? 'skb_plus' : 'skb'), bonusOf = k => { const b = k && SKB_BONUS.find(x => k.endsWith('_' + x[0])); return b ? b[1] + (b[1].endsWith('−') ? '' : '+') + b[2] + '%' : ''; };
     const ov = document.createElement('div'); ov.className = 'bdov';
     let st = '';
     if (seq.length === 1) {
@@ -16312,22 +16324,24 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   let detTab = 'info';
   // ===== スキルアップグレード（詳細画面の「スキル」タブ）=====
   const skBonusTxt = f => { const L = pskLine(f || {}); return L.length ? L.join('・') : ''; };
-  function skupHTML(u){ const c = ALLC[ciOf(u)], sm = starMaxOf(u), s = skOf(u), T = s + 2, needLv = 20 * (T - 1), bk = skbKey(T), hasSk = SKILLS[c.id] || (FX_DEF[c.id] && (FX_DEF[c.id].sp || FX_DEF[c.id].ougi));
+  function skupHTML(u){ const c = ALLC[ciOf(u)], sm = starMaxOf(u), s = skOf(u), T = s + 2, needLv = 20 * (T - 1); let bk = skbKey(T); const hasSk = SKILLS[c.id] || (FX_DEF[c.id] && (FX_DEF[c.id].sp || FX_DEF[c.id].ougi));
     let h = '<div class="dsec"><p>★のスキルブックで、必殺技・奥義を強くします（ほかのキャラは使いません）。★2はキャラLV20、★3はLV40…と、20ごとに上げられます。</p>' +
       '<p>いま <b>★' + (s + 1) + '</b> / ★' + (sm + 1) + '</p>';
     if (!hasSk) return h + '<p>このキャラは技を持っていません。</p></div>';
     h += '<h4>必殺技</h4><p>' + skDescU(c.id, 'sp', u) + '</p>' + (FX_DEF[c.id] && FX_DEF[c.id].ougi ? '<h4>奥義</h4><p>' + skDescU(c.id, 'ougi', u) + '</p>' : '');
     if (u.sbx && Object.keys(u.sbx).length) h += '<p class="dnote">📙 スキルブックのおまけ：' + skBonusTxt(u.sbx) + '</p>';
     if (s >= sm) return h + '<p>★は最大です。</p></div>';
-    if (s + 1 >= skBaseMax(u) + 1 && T > skBaseMax(u) + 1) return h + '<p>ここから先（★' + T + '〜）は「上級スキルブック」が要ります。第2章で登場します。</p></div>';
+    const adv = T > skBaseMax(u) + 1;
+    if (adv && !skbAdvOpen()) return h + '<p>ここから先（★' + T + '〜）は「上級スキルブック」が要ります。第1章をクリアすると、第2章のボス戦と遠征で上級スキルブックの破片が出るようになります。</p></div>';
+    if (adv) bk = skbKey2(T);
     const lvOk = u.lv >= needLv, have = own(bk), ok = lvOk && have >= 1, haveB = SKB_BONUS.reduce((a, [k]) => a + own(bk + '_' + k), 0);
-    h += '<p>★' + T + 'にするには：' + (lvOk ? '✅' : '❌') + ' キャラLV' + needLv + '以上（いま LV' + u.lv + '）　' + (have ? '✅' : '❌') + ' ★' + T + 'のスキルブック ×1（持っている ' + have + (haveB ? '・おまけ付き ' + haveB : '') + '）</p>' +
-      '<div class="skup"><button data-skup="' + bk + '"' + (ok ? '' : ' disabled') + '>' + ic('skb') + ' ★' + T + 'のスキルブックで上げる</button>' +
+    h += '<p>★' + T + 'にするには：' + (lvOk ? '✅' : '❌') + ' キャラLV' + needLv + '以上（いま LV' + u.lv + '）　' + (have ? '✅' : '❌') + ' ★' + T + (adv ? 'の上級スキルブック' : 'のスキルブック') + ' ×1（持っている ' + have + (haveB ? '・おまけ付き ' + haveB : '') + '）</p>' +
+      '<div class="skup"><button data-skup="' + bk + '"' + (ok ? '' : ' disabled') + '>' + ic('skb') + ' ★' + T + (adv ? 'の上級スキルブック' : 'のスキルブック') + 'で上げる</button>' +
       SKB_BONUS.map(([k]) => { const kk = bk + '_' + k; return own(kk) > 0 ? '<button data-skup="' + kk + '"' + (lvOk ? '' : ' disabled') + '>' + ic('skb_plus') + ' おまけ付きで上げる<small>' + EX_MAT[kk][0].replace(/^.*（/, '（') + '・' + own(kk) + '冊</small></button>' : ''; }).join('') + '</div>';
     return h + '<p class="dnote">📄 スキルブックの破片は、ボス戦・遠征で手に入ります（ボス戦ではごくまれに📘スキルブック（破片10個ぶん）も出ます）。★' + T + 'の本は、街の図書館で破片' + skbCost('library', T) + '個、骨董品屋なら' + skbCost('antique', T) + '個で作ります（いま破片 ' + own('skb_f') + '個）。</p></div>'; }
-  function skUp(uid, key){ const u = unitOf(uid); if (!u) return; const sm = starMaxOf(u), s = skOf(u), T = s + 2, bk = skbKey(T);
+  function skUp(uid, key){ const u = unitOf(uid); if (!u) return; const sm = starMaxOf(u), s = skOf(u), T = s + 2, adv = T > skBaseMax(u) + 1, bk = adv ? skbKey2(T) : skbKey(T);
     const bo = key !== bk && key.indexOf(bk + '_') === 0 ? SKB_BONUS.find(b => key === bk + '_' + b[0]) : null;
-    if (s >= sm || T > skBaseMax(u) + 1 || u.lv < 20 * (T - 1) || (key !== bk && !bo) || own(key) < 1) return;
+    if (s >= sm || (adv && !skbAdvOpen()) || u.lv < 20 * (T - 1) || (key !== bk && !bo) || own(key) < 1) return;
     askYes('★' + (s + 1) + ' → ★' + T + ' に上げますか？<br>使うもの：' + EX_MAT[key][0] + ' ×1', () => {
       if (skOf(u) !== s || own(key) < 1) return; useMat(key, 1); u.sk = s + 1; if (bo) { u.sbx = u.sbx || {}; u.sbx[bo[0]] = (u.sbx[bo[0]] || 0) + bo[2]; }
       saveInv(); saveUnits(); drawBox();
