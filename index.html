@@ -9021,7 +9021,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   const EVO_FACE = ["g01_e1", "g01_e2", "g02_e1", "g02_e2", "g03_e1", "g03_e2", "g04_e1", "g04_e2", "g05_e1", "g05_e2", "g06_e1", "g06_e2", "g07_e1", "g07_e2", "g08_e1", "g08_e2", "g09_e1", "g09_e2", "g100_e1", "g100_e2", "g101_e1", "g101_e2", "g102_e1", "g102_e2", "g103_e1", "g103_e2", "g10_e1", "g10_e2", "g11_e1", "g11_e2", "g12_e1", "g12_e2", "g13_e1", "g13_e2", "g14_e1", "g14_e2", "g15_e1", "g15_e2", "g16_e1", "g16_e2", "g17_e1", "g17_e2", "g18_e1", "g18_e2", "g19_e1", "g19_e2", "g20_e1", "g20_e2", "g21_e1", "g21_e2", "g22_e1", "g22_e2", "g23_e1", "g23_e2", "g24_e1", "g24_e2", "g25_e1", "g25_e2", "g26_e1", "g26_e2", "g27_e1", "g27_e2", "g70_e1", "g70_e2", "g71_e1", "g71_e2", "g72_e1", "g72_e2", "g76_e1", "g76_e2", "g80_e1", "g80_e2", "g81_e1", "g81_e2", "g82_e1", "g82_e2", "g83_e1", "g83_e2", "g84_e1", "g84_e2", "g85_e1", "g85_e2", "g86_e1", "g86_e2", "g87_e1", "g87_e2", "g88_e1", "g88_e2", "g89_e1", "g89_e2", "g90_e1", "g90_e2", "g91_e1", "g91_e2", "g92_e1", "g92_e2", "g93_e1", "g93_e2", "g94_e1", "g94_e2", "g95_e1", "g95_e2", "g96_e1", "g96_e2", "g97_e1", "g97_e2", "g98_e1", "g98_e2", "g99_e1", "g99_e2", "gilbert_e1", "gilbert_e2", "busy_e1", "busy_e2", "camilla_e1", "camilla_e2", "chiyo_e1", "chiyo_e2", "chronoa_e1", "chronoa_e2", "ciel_e1", "ciel_e2", "ichigo_e1", "ichigo_e2", "joker_e1", "joker_e2", "kagura_e1", "kagura_e2", "mocha_e1", "mocha_e2", "nefer_e1", "nefer_e2", "rinpan_e1", "rinpan_e2", "titan_e1", "titan_e2", "windy_e1", "windy_e2"], EVO_FACE_V = '1';   // 進化の絵の顔（img/zface_evo.webp・16列）
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.765';
+  const APP_VER = '0.9.767';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   // 2026-12-18 本人「進化したら、アイコンも進化画像にした方が良い」：自分のキャラ（u）が進化していて進化の絵があれば、進化の絵の顔（img/zface_evo.webp）
   const uOfEl = el => { const w = el.dataset.u ? el : el.closest('[data-u]'); if (!w) return null; const u = unitOf(w.dataset.u); return u && ciOf(u) === +el.dataset.ci ? u : null; };
@@ -11714,7 +11714,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   //   本人「勝てるように無理やり倍率をかけるのは本末転倒」：受けるダメージに勝手な倍率はかけない。
   //   こちらのHPも敵と同じ「体力×EN_HP_H」。カラーHPは5色×30目もりなので、1ブロック分（同じステータス）＝150÷EN_HP_H 目もり
   //   2026-12-07 本人「HPの件は前に決めた。全部がボス級なんだよ？辞めるだろ」：「HPを3倍に」はボス戦を長くするためのもの → 体力×144 はボスだけ。ザコ・中ボスはもとの 体力×96
-  const EN_HP_ZAKO = 500;   // 2026-12-19 本人「HPを500に」：288→500   // 2026-12-08 本人「雑魚修正」：ザコ・中ボスのHPを3倍（96→288）。ボスは144のまま
+  const EN_HP_ZAKO = 600;   // 2026-12-21 本人「HPを600に」   // 2026-12-19 本人「HPを500に」：288→500   // 2026-12-08 本人「雑魚修正」：ザコ・中ボスのHPを3倍（96→288）。ボスは144のまま
   // 2026-12-19 本人「23000・24000のザコにも勝てちゃう。今のザコ設定を保存しておいて、ボスと計算同じに。ボスが弱く見えるのでHPを2倍に」
   //   ZAKO_DMG2＝1：ザコ・中ボスもボスと同じ新しい式（HP＝体力×1000、エリア1〜3は800）。0にすると前のザコ設定（古い式・HP＝体力×EN_HP_ZAKO 288）にもどる
   //   BOSS_HP2：ボスのHPはザコの2倍（1000→2000、エリア1〜3は800→1600）
@@ -11757,7 +11757,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const storyV3 = () => gameMode === 'story' && !!curStage;
   // 2026-12-19 本人「20000で27000のザコに勝てた。ザコは攻撃力が弱いかも。ボスも含めて。ザコのダメージ1.3倍・ボス1.1倍」（ストーリーだけ・限定ボスは別）
   //   2026-12-19 本人「普通ルートのザコ全ての最終ダメージに1.5倍」：ふつうのルートのザコ・中ボスは1.5倍（氷・石のルートは1.3倍のまま）
-  const EN_DMG_ZAKO = 1.3, EN_DMG_ZAKO_N = 1.5, EN_DMG_BOSS = 1.1;
+  const EN_DMG_ZAKO = 1.4, EN_DMG_ZAKO_N = 1.5,   // 2026-12-21 本人「攻撃力今1.3倍だっけ。それを1.4倍」（ふつうルートの1.5はそのまま）
+    EN_DMG_BOSS = 1.1;
   const enDmgMul = () => gameMode === 'story' && curStage && !lbRun ? (curStage.kind === 'boss' ? EN_DMG_BOSS : (curStage.route | 0) <= 0 && varOf(curStage) === 0 ? EN_DMG_ZAKO_N : EN_DMG_ZAKO) : 1;
   function incoming(n){ return incoming0(n) * (statOn() ? potIn() * enDmgMul() : 1); }
   function incoming0(n){ if (!statOn()) return n;
@@ -17094,6 +17095,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       case 'focus': p += 0.35 * f[1]; break;
       case 'dot': p += 0.5 * f[1] * f[2]; break;
       case 'shock': p += 3 * f[1]; break;
+      case 'zap': p += 0.5 * f[1] * f[2] + 1.2 * f[2]; break;
+      case 'freeze': p += 3 * f[1] + 0.35 * f[2]; break;
       case 'edeb': p += f[3] / 100 * f[2] * 1.5 / 2.8; break;
       case 'buf2': p += Math.max(0, f[3] - 100) / 100 * f[2] * 1.5 / 2.8; break;
       case 'allup': p += Math.max(0, f[2] - 100) / 100 * f[1] * 3 / 2.8; break;
@@ -17168,7 +17171,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   let enBuf = {atk: [1, 0], def: [1, 0], spd: [1, 0]}, enDeb = {atk: [1, 0], def: [1, 0]}, enRegens = [];   // 敵のバフ・デバフ・じわじわ回復
   let eshock = 0, evade = [1, 0], defPierce = [0, 0], reflect = [0, 0], critUp = [0, 1.5, 0], flip = [0, 0], guard = [0, 0], parry = 0;
   // 本人「30秒ごとに双方の攻撃力を上げて、長くてもボス戦1〜5分で終わるように」
-  const RAMP = 1.12, RAMP_MS = 30000; let fightMs = 0, rampStep = 0;
+  const RAMP = 1.12, RAMP_MS = 30000; let fightMs = 0, rampStep = 0, zRegStep = 0;
   const on2 = a => !!(a && a[a.length - 1] && now() < a[a.length - 1]);
   const rampMul = () => storyV3() && !(DMG2_NORAMP && dmg2On()) ? Math.pow(RAMP, rampStep) : 1;   // 試し：新しい式で時間の倍率をなくす
   const enK = k => (on2(enBuf[k]) ? enBuf[k][0] : 1) * (enDeb[k] && on2(enDeb[k]) ? enDeb[k][0] : 1);
@@ -17278,7 +17281,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     wdots = []; wPierce = [0, 0]; wCrit = [0, 0]; wDrain = [0, 0];
     zbuf2 = {atk: [1, 0], def: [1, 0], spd: [1, 0]}; pdeb = {atk: [1, 0], def: [1, 0], spd: [1, 0]}; pdots = []; pshock = [0, 0]; pblind = [1, 0]; pfield = [0, 0];
     enBuf = {atk: [1, 0], def: [1, 0], spd: [1, 0]}; enDeb = {atk: [1, 0], def: [1, 0]}; enRegens = [];
-    psvTeamSet(); uqReset(); eshock = 0; evade = [1, 0]; defPierce = [0, 0]; reflect = [0, 0]; critUp = [0, 1.5, 0]; flip = [0, 0]; guard = [0, 0]; parry = 0; fightMs = 0; rampStep = 0; drawVfx();
+    psvTeamSet(); uqReset(); eshock = 0; evade = [1, 0]; defPierce = [0, 0]; reflect = [0, 0]; critUp = [0, 1.5, 0]; flip = [0, 0]; guard = [0, 0]; parry = 0; fightMs = 0; rampStep = 0; zRegStep = 0; drawVfx();
     { const tu = curTeam().map(unitOf).filter(Boolean); eqT = gameMode === 'story' ? eqTeamFx(tu) : {}; if (gameMode === 'story') { const pf = petFx(); ['chgSp', 'crit'].forEach(k => { if (pf[k]) eqT[k] = (eqT[k] || 0) + pf[k]; }); }
       eqT.darkMul = eqT.darkAtk && tu.length ? 1 + eqT.darkAtk / 100 * tu.filter(u => attrOf(u.id) === 'dark').length / tu.length : 1;
     }
@@ -17320,6 +17323,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       pdots = pdots.filter(g => g.next <= g.end);
       enRegens.forEach(g => { while (g.next <= t && g.next <= g.end) { enHeal(g.per); g.next += 1000; } });
       enRegens = enRegens.filter(g => g.next <= g.end);
+      // 2026-12-21 本人「ザコに5秒で2%の回復」：ストーリーのザコ（ボス以外）は、戦っている時間5秒ごとに最大HPの2%回復
+      if (gameMode === 'story' && curStage && curStage.kind !== 'boss' && !lbRun && vsOn) { const zs = Math.floor(fightMs / 5000);
+        if (zs > zRegStep) { zRegStep = zs; const u = enemyHP * .02; let any = 0; cpus.forEach(c => { if (!c.alive) return; c.stacks = c.stacks.map(v => { if (v > 0) any = 1; return Math.max(0, v - u); }); });
+          if (any) { pops.push({text: '💚 敵 +2%', style: 'combo', r: 1.2, c: 2.5, row: 0, n: 1, t}); drawVsPanel(); } } }
       drawVfx();
     }
     if (regens.length && running && !pausedAt) {
@@ -17889,6 +17896,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     deflect: f => f[2] + '秒間、敵の攻撃を' + f[1] + '%の確率でそらし、そらした攻撃は敵に当たる',
     fire70: f => '次の仲間の技を、待たずに今すぐ発動（' + f[1] + '%の強さ）',
     early: f => '（バトル開始' + f[1] + '秒以内に使うと効果×' + f[2] + '）',
+    zap: f => '感電：' + f[2] + '秒間、1秒ごとに相手の最大HPの' + f[1] + '%のダメージ。そのたびに相手の動きが止まる',
+    freeze: f => '凍結：相手を' + f[1] + '秒間止めて、いちばん残っている色に残りHPの' + f[2] + '%のダメージ',
   };
   const fxText = f => UQ_TXT[f[0]] ? UQ_TXT[f[0]](f) : f[0] === 'diag' ? 'ななめに' + f[1] + '個消す' : f[0] === 'octaCol' ? '縦1列（最大' + f[1] + '個）をオクタブロックに変える' : f[0] === 'clr' ? 'ランダムで' + f[1] + '個消す' : f[0] === 'octa' ? 'ランダムで' + f[1] + '個をオクタブロックに変える'
     : f[0] === 'heart' ? 'ブロンズハート（全色10%回復）を' + f[1] + '個ためる' : f[0] === 'sheart' ? 'シルバーハート（全色30%回復）を' + f[1] + '個ためる' : f[0] === 'buf' ? f[2] + '秒間 ' + ZST[f[1]] + 'が' + f[3] + '%になる'
@@ -17952,7 +17961,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // ===== 限界突破で技が育つ：★が最大のときが、書いてある内容そのもの =====
   // 必殺技は★1から、奥義は★2から強くなる。★0は数値が半分くらい。2つ目の効果は途中の★で追加される
   const FX_DEF = {};
-  const UQ_SC = {"clrcol":[2],"center":[2],"obsclr":[1],"gather":[1],"tshuf":[1],"rainbow":[1],"botrow":[2],"stars":[2],"bubble":[2],"hint":[1],"protlow":[1,2],"heallow":[1],"twin":[1],"cover":[1],"absorb":[1],"onatk":[2],"regenup":[1],"critlow":[1],"nextup":[1],"nostun":[1],"bufamp":[1],"bufgrow":[2],"dropup":[1],"coinup":[1],"healdot":[1],"ring":[1],"weak":[1],"concert":[1,2],"recoil":[1],"hpatk":[1],"share":[1],"maxhp":[1],"sure":[1],"heartup":[1],"colcut":[2],"foresee":[1],"attrcut":[2],"combodmg":[1],"combodot":[1],"heat":[1],"wpnup":[1],"noobs":[1],"taunt":[1],"confuse":[1],"colseal":[1],"autoheal":[1],"shield":[1],"healdeb":[1],"jack":[2,3],"collect":[3],"bufdecay":[2],"balance":[1],"alter":[1],"smallnull":[1],"arrows":[2],"dodgespd":[1],"kicks":[2,3],"interrupt":[1],"skheal2":[1],"bolt":[1],"debhalf":[1],"healbuf":[2],"rotslow":[1],"leaderup":[1],"petal":[2],"nospddeb":[1],"deflect":[1],"fire70":[1]};   // 第2段：★で育つ数字の場所
+  const UQ_SC = {"zap":[1],"freeze":[2],"clrcol":[2],"center":[2],"obsclr":[1],"gather":[1],"tshuf":[1],"rainbow":[1],"botrow":[2],"stars":[2],"bubble":[2],"hint":[1],"protlow":[1,2],"heallow":[1],"twin":[1],"cover":[1],"absorb":[1],"onatk":[2],"regenup":[1],"critlow":[1],"nextup":[1],"nostun":[1],"bufamp":[1],"bufgrow":[2],"dropup":[1],"coinup":[1],"healdot":[1],"ring":[1],"weak":[1],"concert":[1,2],"recoil":[1],"hpatk":[1],"share":[1],"maxhp":[1],"sure":[1],"heartup":[1],"colcut":[2],"foresee":[1],"attrcut":[2],"combodmg":[1],"combodot":[1],"heat":[1],"wpnup":[1],"noobs":[1],"taunt":[1],"confuse":[1],"colseal":[1],"autoheal":[1],"shield":[1],"healdeb":[1],"jack":[2,3],"collect":[3],"bufdecay":[2],"balance":[1],"alter":[1],"smallnull":[1],"arrows":[2],"dodgespd":[1],"kicks":[2,3],"interrupt":[1],"skheal2":[1],"bolt":[1],"debhalf":[1],"healbuf":[2],"rotslow":[1],"leaderup":[1],"petal":[2],"nospddeb":[1],"deflect":[1],"fire70":[1]};   // 第2段：★で育つ数字の場所
   const UQ_MOD = new Set(['ifally', 'attrn', 'lucky', 'gamble', 'rvar', 'late', 'ramp', 'pinch', 'usestk', 'debn', 'bufn', 'echo', 'delay', 'early']);
   function skLevel(kind, star, smax){ const lv = skLevel0(kind, star, smax); return lv >= 1 ? 1 : .3 + .7 * lv; }   // 2026-11-29 スキルLv1でも前の★0より強く（最大は同じ）
   function skLevel0(kind, star, smax){
@@ -18185,6 +18194,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 出血・毒：1秒ごとに全色へ少しずつ
   function dotHit(pct, nm){
     if (!vsOn || !running) return;
+    if (nm === '感電') eshock = Math.max(eshock, now() + 600);   // 2026-12-21 感電：ビリッとするたびに少し止まる
     const u = enemyHP * pct / 100;
     cpus.forEach(c => { if (!c.alive) return; c.stacks = c.stacks.map(v => Math.min(enemyHP, v + u)); checkCpuOut(c); });
     floatDmg(u * enDispPts(), 'direct', nm + ' '); drawVsPanel();
@@ -18200,8 +18210,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (left < h) updateGauges();
   }
   // ===== 2026-11-27 新しい効果のしくみ =====
-  const DOT_IC = {'延焼': '🔥', 'やけど': '🔥', '雷撃': '⚡', '出血': '🩸', '毒': '☠', '呪い': '💀'};
-  const DOT_VFX = {'延焼': 'burn', 'やけど': 'burn', '出血': 'burn', '毒': 'poison', '呪い': 'poison', '雷撃': 'shock'};
+  const DOT_IC = {'感電': '⚡', '延焼': '🔥', 'やけど': '🔥', '雷撃': '⚡', '出血': '🩸', '毒': '☠', '呪い': '💀'};
+  const DOT_VFX = {'感電': 'shock', '延焼': 'burn', 'やけど': 'burn', '出血': 'burn', '毒': 'poison', '呪い': 'poison', '雷撃': 'shock'};
   // 盤面の上に短い文字（MISS・見切り！など）
   function floatTxt(t){ try { pops.push({text: t, style: 'combo', r: 2.2, c: 2.5, row: 0, n: 1, t: now()}); } catch (_) {} }
   // こちらが受けたダメージの一部を相手に返す（反射）。こちらの減った割合×（こちらの体力÷敵の体力）を、敵の全色に
@@ -18689,6 +18699,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       else if (f[0] === 'focus') focusHit(f[1], f[2]);
       else if (f[0] === 'dot') { wdots.push({per: f[1], end: now() + f[2] * 1000, next: now() + 1000, nm: f[3] || '延焼'}); fxExtra.push((DOT_IC[f[3]] || '🔥') + (f[3] || '延焼') + '（' + f[2] + '秒）'); }
       else if (f[0] === 'shock') { eshock = Math.max(eshock, now() + f[1] * 1000); fxExtra.push('⚡ 敵が感電（' + f[1] + '秒 止まる）'); }
+      else if (f[0] === 'zap') { wdots.push({per: f[1], end: now() + f[2] * 1000, next: now() + 1000, nm: '感電'}); fxExtra.push('⚡ 感電（' + f[2] + '秒 1秒ごとにビリッ）'); }
+      else if (f[0] === 'freeze') { eshock = Math.max(eshock, now() + f[1] * 1000); focusHit(f[2], '凍結'); fxExtra.push('❄ 凍結（' + f[1] + '秒 止まる）'); }
       else if (f[0] === 'edeb') { if (f[1] === 'spd') ebuf = [1 - f[3] / 100, now() + f[2] * 1000]; else enDeb[f[1]] = [1 - f[3] / 100, now() + f[2] * 1000]; fxExtra.push('⬇ 敵の' + ZST[f[1]] + ' −' + f[3] + '%（' + f[2] + '秒）'); }
       else if (f[0] === 'buf2') { zbuf2[f[1]] = [f[3] / 100, now() + f[2] * 1000]; fxExtra.push('⏫ さらに' + ZST[f[1]] + ' ' + f[3] + '%（' + f[2] + '秒）'); }
       else if (f[0] === 'allup') { ['atk', 'def', 'spd'].forEach(k => { zbuf[k] = [f[2] / 100, now() + f[1] * 1000]; }); fxExtra.push('⬆ ステータス全部 ' + f[2] + '%（' + f[1] + '秒）'); }
@@ -18804,7 +18816,82 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   });
   fxRef = null;
   Object.keys(SKILL4).forEach(id => { const nd = FX_DEF[id]; if (!nd) return; SKILL_DESC[id] = Object.assign({}, SKILL_DESC[id], {sp: fxDesc(nd.sp)}); if (nd.ougi && SKILLS[id].ougi) SKILL_DESC[id].ougi = fxDesc(nd.ougi); });
+  // 2026-12-21 本人「スキルワンパターン。属性に合わせた攻撃方法（炎の延焼・凍結・雷の感電・風のシャッフル・海流・闇の目くらまし・光の閃光）」
+//   全キャラの必殺技・奥義に、属性の効果を1つずつ足す（もう持っていれば足さない）。たまる時間は前の技のまま
+const ATTR_ICE = /氷|雪|凍|冬|吹雪|ペンギン|シロクマ|白熊|つらら|霜/;
+const attrSig = (a, og, ice) => ({fire: [['dot', og ? 2 : 1, og ? 6 : 5, '延焼']],
+  water: ice ? [['freeze', og ? 3 : 2, og ? 5 : 3]] : [['slide'], ['focus', og ? 5 : 3, '海流']],
+  thunder: [['zap', og ? 2 : 1, og ? 5 : 4]],
+  wind: [['tempest', og ? 25 : 15], ['focus', og ? 4 : 2, 'かまいたち']],
+  earth: [['botrow', 'def', og ? 3 : 2, og ? 8 : 6], ['edeb', 'spd', og ? 8 : 5, og ? 30 : 20]],
+  light: [['evade', og ? 55 : 70, og ? 8 : 5]],
+  dark: [['confuse', og ? 30 : 20, og ? 8 : 5]]}[a] || []);
+const attrSigHas = (L, a, ice) => L.some(f => a === 'fire' ? f[0] === 'dot' && (f[3] || '延焼') === '延焼' || f[0] === 'onatk' : a === 'thunder' ? f[0] === 'zap' || f[0] === 'shock' || f[0] === 'bolt' : a === 'water' ? (ice ? f[0] === 'freeze' : f[0] === 'slide') : a === 'wind' ? f[0] === 'tempest' || f[0] === 'shuf' : a === 'earth' ? f[0] === 'botrow' : a === 'light' ? f[0] === 'evade' : a === 'dark' ? f[0] === 'confuse' : true);
+const charText = id => { const c = ALLC[ALLC_IDX.get(id)]; if (!c) return ''; const z = c.zk && (GACHA_CREW.find(x => x.k === c.zk) || null); return (c.name || '') + (c.title || '') + (z && z.bio || ''); };
+Object.keys(FX_DEF).forEach(id => {
+  const a = attrOf(id), d = FX_DEF[id]; if (!d || !attrSig(a, 0).length) return;
+  const ice = a === 'water' && ATTR_ICE.test(charText(id)), nd = {};
+  let ch = 0;
+  ['sp', 'ougi'].forEach(k => { const L = d[k]; if (!L) return; if (attrSigHas(L, a, ice)) { nd[k] = L; return; }
+    const at = L.findIndex(f => f[0] === 'hit'), add = attrSig(a, k === 'ougi', ice).map(f => f.slice());
+    nd[k] = at >= 0 ? L.slice(0, at + 1).concat(add, L.slice(at + 1)) : add.concat(L); ch = 1; });
+  if (!ch) return;
+  if (!FX_POW0[id]) FX_POW0[id] = d;
+  FX_DEF[id] = nd; SKILL_DESC[id] = Object.assign({}, SKILL_DESC[id], {sp: fxDesc(nd.sp)}); if (nd.ougi && SKILL_DESC[id].ougi) SKILL_DESC[id].ougi = fxDesc(nd.ougi);
+  if (SKILLS[id] && SKILLS[id].sp) SKILLS[id] = Object.assign({}, SKILLS[id], {sp: s2 => runZakoFx(s2 ? fxAt(id, 'sp', s2.star, s2.smax) : nd.sp)});
+  if (nd.ougi && SKILLS[id] && SKILLS[id].ougi) SKILLS[id].ougi = s2 => runZakoFx(s2 ? fxAt(id, 'ougi', s2.star, s2.smax) : nd.ougi);
+});
+fxRef = null;
   const canMainId = id => !!(SKILLS[id] && SKILLS[id].ougi);
+  // 2026-12-21 本人「キャラのビジュアルや属性に合わせた攻撃方法」：技を使うと、武器に合った攻撃が属性の色で相手へ飛ぶ（絵なし・その場で描く）
+  let skvCv = null, skvList = [], skvRaf = 0;
+  function skVis(id, og){
+    if (liteOn && liteOn()) og = false;
+    const w = (CHAR_EQ[id] || '拳/').split('/')[0], a = attrOf(id), col = (ATTR[a] || ATTR.none).col;
+    if (!skvCv) { skvCv = document.createElement('canvas'); skvCv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60'; document.body.appendChild(skvCv); }
+    const dpr = Math.min(2, window.devicePixelRatio || 1); skvCv.width = innerWidth * dpr; skvCv.height = innerHeight * dpr;
+    const g = $('game').getBoundingClientRect(), vp = $('vsPanel'), vr = vp && !vp.classList.contains('hidden') ? vp.getBoundingClientRect() : null;
+    const S = {x: g.left + g.width / 2, y: g.bottom - g.height * .15}, T = vr && vr.height ? {x: vr.left + vr.width / 2, y: vr.top + vr.height / 2} : {x: g.left + g.width / 2, y: g.top + g.height * .12};
+    skvList.push({w, a, col, og, S, T, t0: now(), dur: og ? 1100 : 800, seed: Math.random() * 1000});
+    if (!skvRaf) skvRaf = requestAnimationFrame(skvTick);
+  }
+  function skvTick(){
+    const c = skvCv.getContext('2d'), dpr = skvCv.width / innerWidth, t = now();
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, innerWidth, innerHeight);
+    skvList = skvList.filter(e => t - e.t0 < e.dur);
+    skvList.forEach(e => skvDraw(c, e, (t - e.t0) / e.dur));
+    skvRaf = skvList.length ? requestAnimationFrame(skvTick) : 0;
+    if (!skvRaf) c.clearRect(0, 0, innerWidth, innerHeight);
+  }
+  function skvDraw(c, e, p){
+    const {S, T, col, og} = e, L = (u, v, k) => u + (v - u) * k, sz = og ? 1.4 : 1, R = n => { const x = Math.sin(e.seed + n * 12.9898) * 43758.5453; return x - Math.floor(x); };
+    const fly = Math.min(1, p / .45), hitP = Math.max(0, (p - .4) / .6), X = L(S.x, T.x, fly), Y = L(S.y, T.y, fly) - Math.sin(fly * Math.PI) * 40;
+    c.save(); c.lineCap = 'round'; c.globalCompositeOperation = 'lighter';
+    const glow = (x, y, r, a) => { if (!(r > 1) || !(a > 0)) return; a = Math.min(1, a); const gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,' + a + ')'); gr.addColorStop(.35, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.globalAlpha = a; c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.globalAlpha = 1; };
+    const fadeOut = 1 - hitP;
+    switch (e.w) {
+      case '剣': case '刀': { if (p < .5) { glow(X, Y, 14 * sz, .9); } else { const k = (p - .5) / .5; for (let i = 0; i < (og ? 3 : 2); i++) { c.strokeStyle = i ? col : '#fff'; c.lineWidth = (10 - i * 3) * sz * (1 - k); c.globalAlpha = 1 - k; c.beginPath(); c.arc(T.x, T.y + i * 8, 60 * sz, -2.6 + k * .6 + i * .3, -.4 + k * .6 + i * .3); c.stroke(); } } break; }
+      case '槍': { const k = Math.min(1, p / .3); c.strokeStyle = col; c.lineWidth = 6 * sz; c.globalAlpha = fadeOut; c.beginPath(); c.moveTo(S.x, S.y); c.lineTo(L(S.x, T.x, k), L(S.y, T.y, k)); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 2 * sz; c.stroke(); if (p > .3) glow(T.x, T.y, 50 * sz * hitP + 10, fadeOut); break; }
+      case '短剣': { if (p < .35) glow(X, Y, 10, .9); else for (let i = 0; i < (og ? 7 : 5); i++) { const k = (p - .35 - i * .07) / .25; if (k < 0 || k > 1) continue; const ox = (R(i) - .5) * 90, oy = (R(i + 9) - .5) * 60; c.strokeStyle = i % 2 ? col : '#fff'; c.lineWidth = 4 * (1 - k); c.globalAlpha = 1 - k; c.beginPath(); c.moveTo(T.x + ox - 25, T.y + oy - 18); c.lineTo(T.x + ox + 25, T.y + oy + 18); c.stroke(); } break; }
+      case '斧': case 'ハンマー': { if (p < .4) glow(X, Y, 16 * sz, .9); else { const k = (p - .4) / .6; for (let i = 0; i < 3; i++) { const kk = Math.max(0, k - i * .15); c.strokeStyle = col; c.globalAlpha = (1 - kk) * .9; c.lineWidth = 6 * sz * (1 - kk); c.beginPath(); c.ellipse(T.x, T.y + 10, 20 + kk * 110 * sz, 6 + kk * 30 * sz, 0, 0, 7); c.stroke(); } glow(T.x, T.y, 40 * sz, 1 - k); } break; }
+      case '弓': { const n = og ? 3 : 1; for (let i = 0; i < n; i++) { const k = Math.min(1, Math.max(0, (p - i * .08) / .5)); if (k >= 1) continue; const x = L(S.x, T.x + (i - (n - 1) / 2) * 30, k), y = L(S.y, T.y, k) - Math.sin(k * Math.PI) * 60, dx = T.x - S.x, dy = T.y - S.y - 60 * Math.cos(k * Math.PI) * 2, a = Math.atan2(dy, dx); c.save(); c.translate(x, y); c.rotate(a); c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(-26, 0); c.lineTo(12, 0); c.stroke(); c.fillStyle = col; c.beginPath(); c.moveTo(18, 0); c.lineTo(8, -6); c.lineTo(8, 6); c.fill(); c.restore(); } if (p > .5) glow(T.x, T.y, 46 * sz, fadeOut); break; }
+      case '銃': { for (let i = 0; i < (og ? 6 : 3); i++) { const k = (p - i * .08) / .25; if (k < 0) continue; if (k < 1) { const x = L(S.x, T.x + (R(i) - .5) * 50, k), y = L(S.y, T.y + (R(i + 3) - .5) * 30, k); c.strokeStyle = col; c.lineWidth = 4; c.beginPath(); c.moveTo(x, y); c.lineTo(x - (T.x - S.x) * .06, y - (T.y - S.y) * .06); c.stroke(); } else glow(T.x + (R(i) - .5) * 50, T.y + (R(i + 3) - .5) * 30, 22 * (2 - k), Math.max(0, 1.4 - k)); } break; }
+      case '拳': { if (p < .35) glow(X, Y, 14 * sz, .9); else for (let i = 0; i < (og ? 4 : 3); i++) { const k = (p - .35 - i * .1) / .3; if (k < 0 || k > 1) continue; const x = T.x + (R(i) - .5) * 70, y = T.y + (R(i + 5) - .5) * 40; c.fillStyle = i % 2 ? col : '#fff'; c.globalAlpha = 1 - k; c.beginPath(); for (let j = 0; j < 16; j++) { const r = (j % 2 ? 12 : 36) * sz * (.5 + k); c.lineTo(x + Math.cos(j / 16 * 6.283) * r, y + Math.sin(j / 16 * 6.283) * r); } c.fill(); } break; }
+      default: {   // 杖：属性の魔法
+        if (p < .45) { glow(X, Y, 18 * sz, 1); for (let i = 0; i < 5; i++) glow(L(S.x, X, 1 - i * .12), L(S.y, Y, 1 - i * .12), 8 - i, .4); break; }
+        const k = hitP;
+        if (e.a === 'fire') for (let i = 0; i < 14; i++) { const ang = R(i) * 6.283, r = k * (40 + R(i + 1) * 70) * sz; glow(T.x + Math.cos(ang) * r, T.y + Math.sin(ang) * r * .6 - k * 30, 16 * (1 - k) + 4, 1 - k); }
+        else if (e.a === 'water') for (let i = 0; i < 3; i++) { const kk = Math.max(0, k - i * .15); c.strokeStyle = col; c.globalAlpha = 1 - kk; c.lineWidth = 5 * (1 - kk); c.beginPath(); c.arc(T.x, T.y, 15 + kk * 90 * sz, 0, 7); c.stroke(); }
+        else if (e.a === 'thunder') { c.strokeStyle = '#fff6a0'; c.lineWidth = 5 * sz; c.globalAlpha = 1 - k; for (let b = 0; b < (og ? 3 : 2); b++) { c.beginPath(); let x = T.x + (R(b) - .5) * 60, y = T.y - 220; c.moveTo(x, y); for (let j = 0; j < 7; j++) { x += (R(b * 9 + j) - .5) * 40; y += 32; c.lineTo(x, y); } c.stroke(); } glow(T.x, T.y, 60 * sz, 1 - k); }
+        else if (e.a === 'earth') for (let i = 0; i < 6; i++) { const kk = Math.min(1, k * 1.6 - i * .08); if (kk < 0) continue; const x = T.x + (R(i) - .5) * 120, y = L(T.y - 200, T.y + (R(i + 2) - .5) * 30, kk); c.fillStyle = col; c.globalAlpha = 1 - Math.max(0, k - .7) / .3; c.beginPath(); c.moveTo(x, y - 14); c.lineTo(x + 13, y); c.lineTo(x, y + 12); c.lineTo(x - 12, y + 2); c.fill(); }
+        else if (e.a === 'wind') { c.strokeStyle = col; c.lineWidth = 4; for (let i = 0; i < 4; i++) { c.globalAlpha = 1 - k; c.beginPath(); for (let j = 0; j < 40; j++) { const a2 = j * .35 + k * 8 + i * 1.6, r = j * 2.2 * sz; c.lineTo(T.x + Math.cos(a2) * r, T.y + Math.sin(a2) * r * .5 - j * 1.5); } c.stroke(); } }
+        else if (e.a === 'light') { c.globalAlpha = 1 - k; const gr = c.createLinearGradient(T.x - 40, 0, T.x + 40, 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.5, '#fff8d0'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(T.x - 40 * sz, 0, 80 * sz, T.y + 40); glow(T.x, T.y, 90 * sz, 1 - k); }
+        else if (e.a === 'dark') { c.globalCompositeOperation = 'source-over'; for (let i = 0; i < 3; i++) { c.globalAlpha = (1 - k) * .55; c.fillStyle = i % 2 ? '#3a1466' : '#120820'; c.beginPath(); c.arc(T.x, T.y, (30 + i * 25) * sz * (.6 + k * .6), k * 6 + i, k * 6 + i + 4.4); c.lineTo(T.x, T.y); c.fill(); } }
+        else glow(T.x, T.y, 70 * sz * k + 10, 1 - k);
+      }
+    }
+    c.restore();
+  }
   function useSkill(i, fromQueue){
     const s2 = skList[i];
     if (!running || !s2) return;
@@ -18828,6 +18915,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     SKILLS[s2.id][s2.kind](s2);
     if (uq.againFor === s2) { uq.againFor = null; if (!s2.__ag) { s2.__ag = 1; s2.charge = skMs(s2); fxExtra.push('🌪 もう1回使える！'); } else s2.__ag = 0; }
     const lines = skDiff(snap); if (s2.kind === 'ougi') { wpnFire(s2, lines); armFire(s2, lines); } wpnSkFx(s2, lines);
+    try { skVis(s2.id, s2.kind === 'ougi'); } catch (_) {}   // 2026-12-21 武器と属性に合わせた攻撃の見た目
     cutIn(s2, name, lines, hi);                // 技名と、何が起きたかを一緒に、画面の上の方に出す
     // 変えたオクタやかき混ぜた盤面で並びができたら、ふつうにそろえたときと同じく確定へ
     if (phase === 'idle' && !confirmUntil && findGroups().length) { rushHit(); confirmUntil = t + CFG.CONFIRM_MS; sndReady(); }
