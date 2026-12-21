@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /town-stats.html
+Disallow: /town-sample.html
+Sitemap: https://twistrush.com/sitemap.xml
