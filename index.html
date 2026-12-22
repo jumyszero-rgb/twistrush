@@ -1770,6 +1770,8 @@ html:not(.is-staging) #stgTools{display:none;}
   .itembar{display:flex;justify-content:center;gap:10px;}
   .skillbar{display:flex;justify-content:center;gap:10px;margin-bottom:6px;}
   .skillbar.hidden{display:none;}
+  body.nb #skillBar, body.nb #enSk{display:none !important;}
+  body.nb #stacks > *:not(:first-child){display:none !important;} body.nb #stacks > :first-child{flex:1 1 100% !important;max-width:none !important;width:100% !important;}   /* チームのHPは1本 */
   .skillbar{flex-wrap:wrap;gap:6px;}
   .skbtn .skic{display:inline-block;width:26px;height:26px;vertical-align:middle;margin-right:4px;} .skbtn .skic .cicon{border-radius:6px;}
   .skbtn .skt{display:inline-block;vertical-align:middle;text-align:left;}
@@ -2617,6 +2619,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         <div class="coinchip headcoin" id="storyCoin"></div>
       </div>
       <div class="how-body">
+        <p id="nbTog" style="display:none;margin:0 0 8px;text-align:center"><button id="nbTogB" style="background:#3d1f66;color:#fff;border:1px solid #a77bff;border-radius:999px;padding:6px 14px;font-weight:800"></button></p>
         <div class="maptools"><button data-mt="team">👥<span>チーム編成</span></button><button data-mt="feed">⬆<span>レベルアップ</span></button><button data-mt="lb">◆<span>◆合成</span></button><button data-mt="item">🎒<span>アイテム</span></button><button data-mt="expd">🧭<span>遠征</span></button></div>
         <div class="areabar">
           <button class="areanav" id="areaPrev" aria-label="前のエリア">‹</button>
@@ -5054,7 +5057,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (colRng && colRng[c]) { const g = colRng[c], a = g(), b = g(); return a < CH_GOLD * ((chCur && chCur.r.gold) || 1) ? GOLD : Math.floor(b * TYPES); }
     if (rng() < goldRate()) return GOLD;
     const cnt = Array(TYPES).fill(0); let n = 0;
-    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const v = grid[r][c]; if (v >= 0 && v < TYPES) { cnt[v]++; n++; } }
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const v = kt(grid[r][c]); if (v >= 0 && v < TYPES) { cnt[v]++; n++; } }
     const avg = n / TYPES, w = cnt.map(k => Math.pow(Math.min(3, Math.max(0.3, avg / Math.max(k, 0.5))), 1.5));
     let x = rng() * w.reduce((a, b) => a + b, 0);
     for (let t = 0; t < TYPES; t++) { x -= w[t]; if (x < 0) return t; }
@@ -5063,6 +5066,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
 
   // 縦または横に一直線で3〜6個並んだ同じブロックを探す。★（ゴールド）は★同士でだけ消える
   // L字・T字のように縦と横が重なった場合は、両方の列が消える
+  function kt(v){ return v >= 8 && v <= 11 ? 4 : v; }   // 新しい戦い：アイテムブロック（8〜11）は全部同じ5色目
   function findGroups(){
     const out = [];
     const lines = [];
@@ -5074,7 +5078,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       let run = [], t = null;
       const flush = () => { if (run.length >= CFG.MIN_GROUP && t !== HEART && t !== GHEART && t != null && t < OBS) out.push({t, cells: run}); run = []; };
       for (const [r, c] of line) {
-        const v = grid[r][c];
+        const v = kt(grid[r][c]);
         if (v !== t) { flush(); t = v; }
         run.push([r, c]);
       }
@@ -5195,6 +5199,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if (newScoring() && chain > 0) { rushFrom = now(); rushUndo = null; }   // 消し終わって回せるようになった：ここから計る
       if (pst && chain > 0) pst.lastT = now();       // 次に消すまでの時間を、ここから数える
       if (chain > 0) comboShowUntil = now() + 1200;   // 結果のコンボ数を少し残して見せる
+      if (chain > 0 && nbOn()) nbResolve();
       return false;
     }
     // ===== 点数の計算 =====
@@ -5266,7 +5271,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const t0 = now();
     for (const k of clearSet) {
       const r = (k / N) | 0, c = k % N, v = grid[r][c];
-      if (v !== GOLD) dec[v]++;
+      if (v !== GOLD) dec[kt(v)]++;
+      if (v >= 8 && v <= 11 && nbOn()) nbAcc.ic[v - 8]++;
       flashes.push({r, c, v, t: t0});
       grid[r][c] = null;
     }
@@ -5292,11 +5298,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       toast('一発逆転！ 全色 −' + golds);
     }
     score += gain;
-    { const hm = DMG2_HEALRAMP && dmg2On() ? rampMul() : 1;   // 試し：消して戻す量にも時間の倍率
+    if (nbOn()) nbClear(dec, golds); else { const hm = DMG2_HEALRAMP && dmg2On() ? rampMul() : 1;   // 試し：消して戻す量にも時間の倍率
     dec.forEach((d, i) => { if (d) { d = d * hm; stacks[i] = Math.max(0, stacks[i] - d); bump(i); popMinus(i, Math.round(d * 10) / 10); } }); }
     const decA = dmg2On() ? (() => { const sm = dec.reduce((a, b) => a + b, 0) || 1; return dec.map(d => pendingGain / 10 * d / sm); })() : pendingDmgMul !== 1 ? dec.map(d => d * pendingDmgMul) : dec;   // 新しい式：点数を消した色に分ける   // 消し方（同時消し・COMBO・RUSH）でダメージが増える
-    attackFromPlayer(clearSet.size, decA);       // 消した色のぶんだけ相手のHPを削る
-    onlAttack(decA);                             // オンライン対戦：相手のカラーHPへ
+    if (!nbOn()) { attackFromPlayer(clearSet.size, decA);       // 消した色のぶんだけ相手のHPを削る
+    onlAttack(decA); }                             // オンライン対戦：相手のカラーHPへ
     lapStart = t0;                               // 消せたらタイムゲージは1周目から
     // 壊したブロック数に応じて難しくする
     const prevLap = lapSec(), prevInc = stackInc();
@@ -5320,7 +5326,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       for (let i = 0; i < surv.length; i++, r--) { grid[r][c] = surv[i][0]; fallDist[r][c] = r - surv[i][1]; }
       const fresh = r + 1;
       for (let k = 0; k < fresh; k++) grid[k][c] = null;   // 上の空きを先に空にしてから数える
-      for (let k = 0; k < fresh; k++) { grid[k][c] = octaPend > 0 ? (octaPend--, GOLD) : refillType(c); fallDist[k][c] = fresh; }
+      for (let k = 0; k < fresh; k++) { grid[k][c] = octaPend > 0 ? (octaPend--, GOLD) : nbIcon(refillType(c)); fallDist[k][c] = fresh; }
       if (gimK === 'stone') for (let k = 0; k < fresh; k++)        // 石のルート：落ちてくるブロックがときどき石
         if (isNormal(grid[k][c]) && !(uq.noobs > now()) && (stoneRng ? stoneRng[c]() : Math.random()) < STONE_P(obsArea) && obsCount(isStone) < STONE_CAP(obsArea)) grid[k][c] = STONE3;
     }
@@ -5861,7 +5867,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   function endUi(){ try { if (!demoTm) demoHide(); } catch(_) {}
     try { ['buffBar', 'heartTray', 'enSk'].forEach(id => { const el = $(id); if (el) el.style.display = 'none'; }); buffKey = ''; } catch(_) {}
     try { document.querySelectorAll('.healfx').forEach(el => el.remove()); } catch(_) {}
-    try { document.body.classList.remove('tstop', 'slowmo'); } catch(_) {}
+    try { document.body.classList.remove('tstop', 'slowmo', 'nb'); } catch(_) {}
     try { vfxClear(); } catch(_) {}   // 2026-11-27 本人「画面効果が戦闘が終わっても残る。必ず戦闘終了時にリセット」
   }
   // 相手が全員脱落したら勝ち
@@ -5886,7 +5892,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       achvCheck();
       got = storyStars[i];
       coinNote = storyWinCoins(i, curStage.area + VAR_SHIFT[curVar], firstClear, got - bits(oldMask)) + teamExp(curStage) + zakoDrop(null, firstClear) + igtWin(curStage) + uqWin() + misRewGive(i, runMask & ~oldMask);
-      const vr = varRewards(curVar, curStage.area, curStage); coinNote += vr.txt;
+      const vr = varRewards(curVar, curStage.area, curStage); coinNote += vr.txt; if (nbOn()) coinNote += nbLootGive();
       { const lm = lowMul(curStage); if (lm < 0.995 || lm > 1.005) coinNote += lm < 1 ? '　格下の相手のため、経験値・シルバー ×' + lm.toFixed(2) + '。' : '　格上の相手のため、経験値・シルバー・出る率 ×' + lm.toFixed(2) + '。'; }   // 2026-12-08 本人「格下と戦う時のルール」
       if (vr.list.length) msgLog('get', '🎁 ' + curStage.label + ' クリア：' + vr.txt.trim());
       lastVarList = vr.list; lastAdx = true;      // 結果画面の「ごほうび」で広告2倍を選べる（2026-11-18 本人：ふつうのステージでも出す）
@@ -6321,6 +6327,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         g.stroke(); }
       g.globalAlpha = 1; return;
     }
+    if (((v >= 8 && v <= 11) || (v >= 0 && v < 4)) && nbOn() && nbDraw(g, x, y, s, v, alpha)) return;
+    if (v >= 8 && v <= 11) v = 4;
     const col = v === GOLD ? GOLD_COL : (v === HEART ? HEART_COL : v === GHEART ? '#ffb21f' : CH[v].col);
     const depth = s * 0.08, h = s - depth, rad = s * 0.28;
     g.globalAlpha = alpha == null ? 1 : alpha;
@@ -9021,7 +9029,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   const EVO_FACE = ["g01_e1", "g01_e2", "g02_e1", "g02_e2", "g03_e1", "g03_e2", "g04_e1", "g04_e2", "g05_e1", "g05_e2", "g06_e1", "g06_e2", "g07_e1", "g07_e2", "g08_e1", "g08_e2", "g09_e1", "g09_e2", "g100_e1", "g100_e2", "g101_e1", "g101_e2", "g102_e1", "g102_e2", "g103_e1", "g103_e2", "g10_e1", "g10_e2", "g11_e1", "g11_e2", "g12_e1", "g12_e2", "g13_e1", "g13_e2", "g14_e1", "g14_e2", "g15_e1", "g15_e2", "g16_e1", "g16_e2", "g17_e1", "g17_e2", "g18_e1", "g18_e2", "g19_e1", "g19_e2", "g20_e1", "g20_e2", "g21_e1", "g21_e2", "g22_e1", "g22_e2", "g23_e1", "g23_e2", "g24_e1", "g24_e2", "g25_e1", "g25_e2", "g26_e1", "g26_e2", "g27_e1", "g27_e2", "g70_e1", "g70_e2", "g71_e1", "g71_e2", "g72_e1", "g72_e2", "g76_e1", "g76_e2", "g80_e1", "g80_e2", "g81_e1", "g81_e2", "g82_e1", "g82_e2", "g83_e1", "g83_e2", "g84_e1", "g84_e2", "g85_e1", "g85_e2", "g86_e1", "g86_e2", "g87_e1", "g87_e2", "g88_e1", "g88_e2", "g89_e1", "g89_e2", "g90_e1", "g90_e2", "g91_e1", "g91_e2", "g92_e1", "g92_e2", "g93_e1", "g93_e2", "g94_e1", "g94_e2", "g95_e1", "g95_e2", "g96_e1", "g96_e2", "g97_e1", "g97_e2", "g98_e1", "g98_e2", "g99_e1", "g99_e2", "gilbert_e1", "gilbert_e2", "busy_e1", "busy_e2", "camilla_e1", "camilla_e2", "chiyo_e1", "chiyo_e2", "chronoa_e1", "chronoa_e2", "ciel_e1", "ciel_e2", "ichigo_e1", "ichigo_e2", "joker_e1", "joker_e2", "kagura_e1", "kagura_e2", "mocha_e1", "mocha_e2", "nefer_e1", "nefer_e2", "rinpan_e1", "rinpan_e2", "titan_e1", "titan_e2", "windy_e1", "windy_e2"], EVO_FACE_V = '1';   // 進化の絵の顔（img/zface_evo.webp・16列）
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.777';
+  const APP_VER = '0.9.778';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   // 2026-12-18 本人「進化したら、アイコンも進化画像にした方が良い」：自分のキャラ（u）が進化していて進化の絵があれば、進化の絵の顔（img/zface_evo.webp）
   const uOfEl = el => { const w = el.dataset.u ? el : el.closest('[data-u]'); if (!w) return null; const u = unitOf(w.dataset.u); return u && ciOf(u) === +el.dataset.ci ? u : null; };
@@ -9378,6 +9386,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   $('storyBtn').addEventListener('click', () => { pickStage = nextStageIdx(); openStory(); });   // 続きのステージを選んだ状態で開く
   $('storyBack').addEventListener('click', () => { $('story').classList.add('hidden'); titleBgm(); });
+  { const nbT = () => { const on = load('nbtest', '1') === '1'; $('nbTogB').textContent = '🧪 新しい戦い（テスト）：' + (on ? 'ON' : 'OFF'); };
+    if (nbHost()) { $('nbTog').style.display = ''; nbT(); }
+    $('nbTogB').addEventListener('click', () => { save('nbtest', load('nbtest', '1') === '1' ? '0' : '1'); nbT(); sndReady(); toast(load('nbtest', '1') === '1' ? '新しい戦い（テスト）をONにしました' : '今までの戦いに戻しました'); }); }
   // 遠征に出ていない、4人そろったチーム（今のチームの次から探す）
   function freeTeam(){ for (let d = 1; d <= 4; d++) { const k = (teamNo + d) % 4, t = teams[k] || []; if (!exTeamBusy(k) && t[0] && t.filter(Boolean).length >= 4) return k; } return -1; }
   $('storyStart').addEventListener('click', () => {
@@ -17278,7 +17289,111 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const before = stacks.slice(); addStack(n2); reflectBack(before); uqTook(before); uqAfterHit();
   }
   function uqDodge(){ if (uqActive(uq.dodgespd)) { const cur = zbuf.spd[1] > now() ? zbuf.spd[0] : 1; zbuf.spd = [Math.min(3, cur + uq.dodgespd[0]), now() + 5000]; } }
+  // ===== 2026-12-22 新しい戦い（テスト）：顔ブロック・個別攻撃・チームHP1本・敵はCPU =====
+  //   本人と決めたこと：4色＝チーム4人の顔（3個 小攻撃・4個 中・5個 必殺技・6個 奥義、同時＋連鎖で数える）／5色目＝アイテムブロック（⚔攻撃UP・🛡防御UP・🌀デバフ・💰素材）
+  //   HPはチームで1本（オクタと回復の技だけで回復）／敵は裏で盤面を崩すCPU（60秒の点数で強さ。1章 3,000〜10,000）／ザコ90秒・ボス4分が目安
+  //   テスト用サイト（staging）だけ。ストーリーの「🧪 新しい戦い」でON/OFF
+  function nbHost(){ return /^(staging\.|localhost$|127\.0\.0\.1$)/.test(location.hostname); }   // function にしておく（読み込みの途中から呼ばれても動くように）
+  function nbOn(){ try { return nbHost() && load('nbtest', '1') === '1' && gameMode === 'story' && !!curStage && !lbRun && goalColor < 0; } catch (_) { return false; } }
+  const NB_IC = ['⚔', '🛡', '🌀', '💰'], NB_ICN = ['攻撃UP', '防御UP', '敵のCPUダウン', '素材'];
+  const NB_TIER = n => n >= 6 ? 2 : n >= 5 ? 1.5 : n >= 4 ? 1.2 : 1;
+  const NB_ISZ = n => n >= 6 ? 1.5 : n >= 5 ? 1.25 : n >= 4 ? 1.1 : 1;
+  const NB_EK = 0.05;          // 敵の1個あたりのダメージ（カラーHP 30＝チームのHP満タン）。1章の最後のボスと4分戦って約8割
+  var nbAcc = {n: [0, 0, 0, 0, 0], ic: [0, 0, 0, 0], ch: 0}, nbBuf = {atk: [0, 0], def: [0, 0], slow: [0, 0]}, nbLoot = 0, nbNext = 0, nbRun = -1, nbImg = [], nbCasting = 0;
+  function nbIcon(v){ return v === 4 && nbOn() ? 8 + Math.floor(Math.random() * 4) : v; }
+  const nbMem = () => { const m = teamMembers(); return m.length ? [0, 1, 2, 3].map(k => m[k % m.length]) : []; };
+  const nbB = k => nbBuf[k][1] > now() ? nbBuf[k][0] : 0;
+  function nbRate(st){   // 敵のCPU：60秒でとる点数
+    const a = st.area, bossR = 3000 + 7000 * (a + 1) / 14;
+    if (st.kind === 'boss') return bossR * (1 + 0.1 * varOf(st));
+    const L = STORY.filter(x => x.area === a && x.kind !== 'boss' && varOf(x) === varOf(st)), i = Math.max(0, L.indexOf(st)), pos = L.length > 1 ? i / (L.length - 1) : 0;
+    return bossR / 1.1 * (0.93 + 0.07 * pos) * (st.kind === 'mid' ? 1.05 : 1) * (1 + 0.1 * varOf(st));
+  }
+  function nbReset(){
+    nbRun = runStart; nbAcc = {n: [0, 0, 0, 0, 0], ic: [0, 0, 0, 0], ch: 0}; nbBuf = {atk: [0, 0], def: [0, 0], slow: [0, 0]}; nbLoot = 0; nbNext = now() + 2500;
+    nbImg = nbMem().map(u => { const im = new Image(); im.onload = () => { tileCache = {}; boardCache = null; }; im.src = '/img/zukan/c' + ciOf(u) + '.webp'; return im; });
+    tileCache = {}; boardCache = null; document.body.classList.add('nb');
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) grid[r][c] = nbIcon(grid[r][c]);
+    toast('🧪 新しい戦い（テスト）：同じ顔を3〜6個そろえると、そのキャラが攻撃します');
+  }
+  function nbDraw(g, x, y, s, v, alpha){   // 顔ブロック・アイテムブロック
+    const depth = s * 0.08, h = s - depth, rad = s * 0.28;
+    g.globalAlpha = alpha == null ? 1 : alpha;
+    if (v >= 8) {
+      g.fillStyle = '#3d1f66'; rr(g, x, y + depth, s, h, rad); g.fill();
+      const gr = g.createLinearGradient(x, y, x, y + h); gr.addColorStop(0, '#a77bff'); gr.addColorStop(1, '#6a3fc4');
+      g.fillStyle = gr; rr(g, x, y, s, h, rad); g.fill();
+      g.font = Math.round(s * 0.56) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
+      g.fillText(NB_IC[v - 8], x + s / 2, y + h / 2 + s * 0.03);
+      g.globalAlpha = 1; return true;
+    }
+    const im = nbImg[v]; if (!im || !im.complete || !im.naturalWidth) { g.globalAlpha = 1; return false; }
+    g.fillStyle = shade(CH[v].col, -0.4); rr(g, x, y + depth, s, h, rad); g.fill();
+    g.fillStyle = CH[v].col; rr(g, x, y, s, h, rad); g.fill();
+    const p = s * 0.09; g.save(); rr(g, x + p, y + p, s - p * 2, h - p * 2, rad * 0.7); g.clip(); g.drawImage(im, x + p, y + p, s - p * 2, h - p * 2); g.restore();
+    g.globalAlpha = 1; return true;
+  }
+  function nbClear(dec, golds){   // 1回消すごと：数をためる（攻撃はつながりが終わったときにまとめて）
+    for (let k = 0; k < 4; k++) nbAcc.n[k] += dec[k];
+    nbAcc.ch = Math.max(nbAcc.ch, chain);
+    if (golds) { const hv = golds + (eqT.octaHeal || 0); stacks = stacks.map(v => Math.max(0, v - hv)); updateGauges(); }
+  }
+  function nbResolve(){   // 消し終わった：キャラごとに攻撃・技・アイテム
+    const A = nbAcc; nbAcc = {n: [0, 0, 0, 0, 0], ic: [0, 0, 0, 0], ch: 0};
+    const mem = nbMem(); if (!mem.length || !curStage || !running) return;
+    nbItems(A);
+    const E = enemyStats(curStage), eAttr = attrOf(enId() || ''), T = curStage.kind === 'boss' ? 240 : 90, K = enemyHP / (T * 2 * 1.2), chM = 1 + 0.1 * Math.max(0, A.ch - 1);
+    const S = mem.map(u => unitStats(u)), avgA = Math.max(1, S.reduce((a, x) => a + x[1], 0) / S.length);
+    let total = 0; const casts = [];
+    mem.forEach((u, k) => { const n = A.n[k]; if (n < 3) return;
+      const d = n * K * (S[k][1] / avgA) * corr(S[k][1], E[2] / 4) * attrMul(attrOf(u.id), eAttr) * NB_TIER(n) * chM * (1 + nbB('atk') / 100);
+      total += d;
+      const nm = fullName(ALLC[ciOf(u)]);
+      floatTxt(nm + (n >= 6 ? ' 奥義！' : n >= 5 ? ' 必殺技！' : n >= 4 ? ' 中攻撃' : ' 小攻撃') + '（' + n + '個）');
+      if (n >= 5) casts.push([u, n >= 6 ? 'ougi' : 'sp']); });
+    if (total > 0) { try { playAnim('me', 'atk'); } catch (_) {}
+      let dealt = 0; cpus.forEach(c => { if (!c.alive) return; const was = cpuDone(c); c.stacks = c.stacks.map(v => Math.min(enemyHP, v + total)); dealt = Math.max(dealt, cpuDone(c) - was); checkCpuOut(c); });
+      floatDmg(dealt * enDispPts(), chM > 1 ? 'direct' : '', chM > 1 ? A.ch + '連鎖 ' : ''); }
+    casts.forEach(([u, kind]) => { const i = skList.findIndex(x => x.ci === ciOf(u) && x.kind === kind) >= 0 ? skList.findIndex(x => x.ci === ciOf(u) && x.kind === kind) : skList.findIndex(x => x.ci === ciOf(u));
+      if (i < 0 || !running) return; skList[i].ready = true; nbCasting = 1; try { useSkill(i, true); } finally { nbCasting = 0; } });
+  }
+  function nbItems(A){   // アイテムブロック：⚔🛡🌀💰（先に数える。勝って終わる前に素材を入れるため）
+    const m = A.ic.reduce((a, b) => a + b, 0);
+    if (m >= 3) { const bo = NB_ISZ(m) * (A.ic.filter(x => x).length === 1 ? 1.3 : 1), t = now(), lines = [];
+      const put = (k, pct, cap) => { if (pct <= 0) return; pct = Math.min(cap, Math.round(pct)); nbBuf[k] = [Math.max(nbB(k), pct), t + 6000]; };
+      if (A.ic[0]) { put('atk', 7 * A.ic[0] * bo, 60); lines.push('⚔ 攻撃 +' + nbB('atk') + '%'); }
+      if (A.ic[1]) { put('def', 10 * A.ic[1] * bo, 50); lines.push('🛡 受けるダメージ −' + nbB('def') + '%'); }
+      if (A.ic[2]) { put('slow', 10 * A.ic[2] * bo, 50); lines.push('🌀 敵のCPU −' + nbB('slow') + '%'); }
+      if (A.ic[3]) { const add = Math.min(20 - nbLoot, A.ic[3] * bo); if (add > 0) { nbLoot += add; lines.push('💰 素材 ×' + Math.floor(nbLoot) + '（この戦い）'); } }
+      if (lines.length) { lines.forEach(floatTxt); try { sndReady(); } catch (_) {} } }
+  }
+  function nbTick(dt){
+    if (!running || pausedAt || !nbOn()) return;
+    if (nbRun !== runStart) nbReset();
+    if (phase === 'idle') for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (grid[r][c] === 4) grid[r][c] = nbIcon(4);
+    { const a = stacks.reduce((x, y) => x + y, 0) / TYPES; if (stacks.some(v => Math.abs(v - a) > 1e-6)) { stacks = stacks.map(() => a); updateGauges(); } }   // チームのHPは1本
+    const t = now(); if (t < nbNext) return;
+    if ((tstop && t < tstop) || eshock > t) { nbNext = t + 300; return; }
+    const R = nbRate(curStage) * (1 - nbB('slow') / 100) * ebm(), r = Math.random(), n = r < .55 ? 3 : r < .8 ? 4 : r < .93 ? 5 : 6;
+    nbNext = t + 3.72 / Math.max(0.05, R / 6000) * 1000 * (0.7 + Math.random() * 0.6);
+    const mem = nbMem(); if (!mem.length) return;
+    const E = enemyStats(curStage), eAttr = attrOf(enId() || ''), dAvg = mem.reduce((a, u) => a + unitStats(u)[2], 0) / mem.length, am = mem.reduce((a, u) => a + attrMul(eAttr, attrOf(u.id)), 0) / mem.length;
+    const d = n * NB_EK * corr(E[1] / 4, dAvg) * am * NB_TIER(n) * (1 - nbB('def') / 100);
+    try { playAnim('en', 'atk'); } catch (_) {}
+    spawnBolt(Math.min(n, 6));
+    enemySay(n >= 6 ? '奥義！' : n >= 5 ? '必殺技！' : n + '個消し！');
+    stacks = stacks.map(v => Math.min(CFG.STACK_MAX, v + d)); updateGauges();
+    if (stacks.some(v => v >= CFG.STACK_MAX)) { finish(); return; }
+    if (n >= 5 && enId()) { const keep = EN_SK_DMG.sp, keep2 = EN_SK_DMG.ougi; EN_SK_DMG.sp = 0; EN_SK_DMG.ougi = 0;
+      try { enemyCast({kind: n >= 6 && OUGI_NAME[enId()] ? 'ougi' : 'sp'}); } finally { EN_SK_DMG.sp = keep; EN_SK_DMG.ougi = keep2; } }
+  }
+  function nbLootGive(){
+    const k = Math.floor(nbLoot); nbLoot = 0; if (k <= 0 || !curStage) return '';
+    const got = {}; for (let i = 0; i < k; i++) { const [key, q] = exRollMat(['w', 'a', 'x'][Math.floor(Math.random() * 3)], Math.min(5, 1 + Math.floor(curStage.area / 3)), attrOf(enId() || '')); got[key] = (got[key] || 0) + q; giveItem(key, q); }
+    return '　💰 アイテムブロック：' + Object.keys(got).map(x => EX_ITEM_NAME(x) + '×' + got[x]).join('・');
+  }
   function enSkTick(dt){
+    if (nbOn()) return;   // 新しい戦い：敵の攻撃はCPU（nbTick）
     if (!enSk.length || !running || pausedAt) return;
     if (tstop && now() < tstop) return;                  // 時止め中はたまらない
     if (eshock > now()) return;                          // 感電中の敵は止まる
@@ -17317,7 +17432,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   function skillTick(t){
     const dt = Math.max(0, Math.min(500, t - skLast)); skLast = t;
-    if (!pausedAt) { enSkTick(dt); uqTick(dt); }
+    if (!pausedAt) { enSkTick(dt); uqTick(dt); nbTick(dt); }
     drawHearts();
     if (!skillOn() || pausedAt) return;
     skList.forEach(s2 => {
@@ -18925,6 +19040,7 @@ fxRef = null;
   function useSkill(i, fromQueue){
     const s2 = skList[i];
     if (!running || !s2) return;
+    if (nbOn() && !nbCasting) return;   // 新しい戦い：技は5個・6個そろえたときだけ
     const lab = s2.kind === 'sp' ? '必殺技' : '奥義';
     if (!s2.ready) { toast(fullName(ALLC[s2.ci]) + 'の' + lab + 'はあと ' + Math.ceil((skMs(s2) - s2.charge) / 1000) + '秒でたまります'); return; }
     if (bombPick) { toast('カラーボムの色を選んでいる間は使えません'); return; }
