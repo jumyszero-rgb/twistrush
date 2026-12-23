@@ -1779,6 +1779,8 @@ html:not(.is-staging) #stgTools{display:none;}
   #nbEBox{position:fixed;right:6px;width:82px;height:82px;z-index:40;display:none;pointer-events:none;border-radius:10px;background:rgba(20,12,36,.72);box-shadow:0 2px 8px rgba(0,0,0,.35);padding:3px;}
   body.nb #nbEBox.on{display:block;}
   #nbEBox canvas{width:76px;height:76px;display:block;}
+  #nbEBox{height:auto !important;}
+  #nbEBox .sc{font-size:10px;line-height:1.25;font-weight:800;color:#fff;text-align:center;margin-top:2px;}
   /* 2026-12-23 本人「盤面が敵キャラと被ってる。HPのバーを短くして、最右上に配置。被らないように」：右上に置き、HPのバー2本はその分だけ短くする */
   body.nb.nbeb #stacks, body.nb.nbeb #vsPanel .vsrow{margin-right:90px !important;}
   #nbEBox .pp{position:absolute;left:50%;top:40%;transform:translate(-50%,0);white-space:nowrap;font-weight:900;font-size:12px;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #ff3d7f;animation:nbpp 1.3s ease-out forwards;}
@@ -6026,7 +6028,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     }, CFG.WIN_CRUMBLE_AT);
   }
   let runClockS = -1;
-  function runClockTick(t){ if (!running || gameMode === 'sixty' || gameMode === 'chal' || pausedAt) return; const sec = Math.max(0, Math.floor((t - runStart) / 1000)); if (sec === runClockS) return; runClockS = sec; const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, ss = sec % 60; $('runClock').textContent = '⏱ ' + (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(ss).padStart(2, '0'); }
+  function runClockTick(t){ if (!running || gameMode === 'sixty' || gameMode === 'chal' || pausedAt) return; let sec = Math.max(0, Math.floor((t - runStart) / 1000)); if (sec === runClockS) return; runClockS = sec; if (nbOn()) sec = Math.max(0, Math.ceil(NB_LIMIT / 1000) - sec); const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, ss = sec % 60; $('runClock').textContent = '⏱ ' + (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(ss).padStart(2, '0'); }
   function tick(t){
     vsTick(t); onlTick(t); runClockTick(t);
     bgmUpdate();
@@ -6906,9 +6908,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   function finish(){
     if ($('resGet')) $('resGet').classList.add('hidden');
     if (!running) return;
-    if (tryCharm()) return;                       // お守りを持っていれば、負けずに続ける
-    if (eqGuard()) return;                        // 防具「不死鳥の衣」：1回だけ負けを防ぐ
-    if (uqSave()) return;                         // 固有スキル：こらえる・復活
+    if (!nbTU && tryCharm()) return;                       // お守りを持っていれば、負けずに続ける（時間切れの判定では使わない）
+    if (!nbTU && eqGuard()) return;                        // 防具「不死鳥の衣」：1回だけ負けを防ぐ
+    if (!nbTU && uqSave()) return;                         // 固有スキル：こらえる・復活
     if (gameMode === 'online') onlSend({t: 'lose'});   // オンライン対戦：負けを知らせる
     itemsStop();
     running = false; confirmUntil = 0; refreshZone(); hideFighters(); endUi();   // 終わったら立ち絵を消す
@@ -9065,7 +9067,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   const EVO_FACE = ["g01_e1", "g01_e2", "g02_e1", "g02_e2", "g03_e1", "g03_e2", "g04_e1", "g04_e2", "g05_e1", "g05_e2", "g06_e1", "g06_e2", "g07_e1", "g07_e2", "g08_e1", "g08_e2", "g09_e1", "g09_e2", "g100_e1", "g100_e2", "g101_e1", "g101_e2", "g102_e1", "g102_e2", "g103_e1", "g103_e2", "g10_e1", "g10_e2", "g11_e1", "g11_e2", "g12_e1", "g12_e2", "g13_e1", "g13_e2", "g14_e1", "g14_e2", "g15_e1", "g15_e2", "g16_e1", "g16_e2", "g17_e1", "g17_e2", "g18_e1", "g18_e2", "g19_e1", "g19_e2", "g20_e1", "g20_e2", "g21_e1", "g21_e2", "g22_e1", "g22_e2", "g23_e1", "g23_e2", "g24_e1", "g24_e2", "g25_e1", "g25_e2", "g26_e1", "g26_e2", "g27_e1", "g27_e2", "g70_e1", "g70_e2", "g71_e1", "g71_e2", "g72_e1", "g72_e2", "g76_e1", "g76_e2", "g80_e1", "g80_e2", "g81_e1", "g81_e2", "g82_e1", "g82_e2", "g83_e1", "g83_e2", "g84_e1", "g84_e2", "g85_e1", "g85_e2", "g86_e1", "g86_e2", "g87_e1", "g87_e2", "g88_e1", "g88_e2", "g89_e1", "g89_e2", "g90_e1", "g90_e2", "g91_e1", "g91_e2", "g92_e1", "g92_e2", "g93_e1", "g93_e2", "g94_e1", "g94_e2", "g95_e1", "g95_e2", "g96_e1", "g96_e2", "g97_e1", "g97_e2", "g98_e1", "g98_e2", "g99_e1", "g99_e2", "gilbert_e1", "gilbert_e2", "busy_e1", "busy_e2", "camilla_e1", "camilla_e2", "chiyo_e1", "chiyo_e2", "chronoa_e1", "chronoa_e2", "ciel_e1", "ciel_e2", "ichigo_e1", "ichigo_e2", "joker_e1", "joker_e2", "kagura_e1", "kagura_e2", "mocha_e1", "mocha_e2", "nefer_e1", "nefer_e2", "rinpan_e1", "rinpan_e2", "titan_e1", "titan_e2", "windy_e1", "windy_e2"], EVO_FACE_V = '1';   // 進化の絵の顔（img/zface_evo.webp・16列）
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.808';
+  const APP_VER = '0.9.809';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   // 2026-12-18 本人「進化したら、アイコンも進化画像にした方が良い」：自分のキャラ（u）が進化していて進化の絵があれば、進化の絵の顔（img/zface_evo.webp）
   const uOfEl = el => { const w = el.dataset.u ? el : el.closest('[data-u]'); if (!w) return null; const u = unitOf(w.dataset.u); return u && ciOf(u) === +el.dataset.ci ? u : null; };
@@ -17350,7 +17352,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   var nbERush = 0, nbELast = 0;
   var nbAcc = {n: [0, 0, 0, 0, 0], c: [0, 0, 0, 0], w: [0, 0, 0, 0], mx: [0, 0, 0, 0], ic: [0, 0, 0, 0], ch: 0}, nbBuf = {atk: [0, 0], def: [0, 0], slow: [0, 0]}, nbLoot = 0, nbNext = 0, nbRun = -1, nbImg = [], nbCasting = 0;
   // 2026-12-22 本人「画像反映が通信前にスタートしてしまい、一時的にノーマルブロックが表示される」：顔の画像は先に読みこんでから戦いを始める
-  var nbQuietBolt = false, nbCd = {}, nbECd = 0, nbECd2 = 0, nbStartN = 0, nbImgC = {}, nbIcI = ['atk', 'def', 'debuff', 'loot'].map(k => { const im = new Image(); im.onload = () => { try { tileCache = {}; boardCache = null; } catch (_) {} }; im.src = '/img/nb/' + k + '.webp?v=3'; return im; });
+  var nbTU = false, nbQuietBolt = false, nbCd = {}, nbECd = 0, nbECd2 = 0, nbStartN = 0, nbImgC = {}, nbIcI = ['atk', 'def', 'debuff', 'loot'].map(k => { const im = new Image(); im.onload = () => { try { tileCache = {}; boardCache = null; } catch (_) {} }; im.src = '/img/nb/' + k + '.webp?v=3'; return im; });
   function nbImgOf(ci){ let im = nbImgC[ci]; if (!im) { im = new Image(); im.onload = () => { tileCache = {}; boardCache = null; }; im.src = '/img/zukan/c' + ci + '.webp'; nbImgC[ci] = im; } return im; }
   function nbPreload(cb){
     let done = false; const go = () => { if (!done) { done = true; cb(); } };
@@ -17453,6 +17455,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     // 2026-12-23 本人「最後0になってないのに終わる」：敵のHPも1本にそろえる（技の回復などで色ごとにずれると、いちばん減った色で負けになっていた）
     cpus.forEach(c => { if (!c.alive) return; const a = c.stacks.reduce((x, y) => x + y, 0) / TYPES; if (c.stacks.some(v => Math.abs(v - a) > 1e-6)) c.stacks = c.stacks.map(() => a); });
     nbEDraw();
+    // 2026-12-23 本人「15分やってもらちあかん。最長でも5分にして、その時の点数の高い方が勝ち」：新しい戦いは5分で時間切れ。点数（あなたと敵は同じ数え方）が高い方の勝ち。同点は負け
+    if (now() - runStart >= NB_LIMIT) { nbTimeUp(); return; }
     const t = now(); if (t < nbNext) return;
     if ((tstop && t < tstop) || eshock > t) { nbNext = t + 300; return; }
     // 2026-12-22 本人「10%のくじってなんだよ。リアルにゲームさせろよ」：敵は裏に自分の盤面（6×6・5種類）を持って、本当に2×2を回して消す。
@@ -17546,10 +17550,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     ebRot(g, Math.floor(Math.random() * (N - 1)), Math.floor(Math.random() * (N - 1)), 1);
     return null;
   }
-  function nbEBoxEl(){ let b = $('nbEBox'); if (!b) { b = document.createElement('div'); b.id = 'nbEBox'; b.innerHTML = '<canvas width="180" height="180"></canvas>'; document.body.appendChild(b); } return b; }
+  function nbEBoxEl(){ let b = $('nbEBox'); if (!b) { b = document.createElement('div'); b.id = 'nbEBox'; b.innerHTML = '<canvas width="180" height="180"></canvas><div class="sc"></div>'; document.body.appendChild(b); } return b; }
   function nbEDraw(){   // 敵の盤面を右上に小さく出す
     const b = nbEBoxEl(); if (!nbEB || !running || !nbOn()) { b.classList.remove('on'); document.body.classList.remove('nbeb'); return; }
     b.classList.add('on');
+    { const sc = b.querySelector('.sc'); if (sc) sc.innerHTML = 'あなた ' + Math.round(score).toLocaleString() + '<br>敵 ' + Math.round(nbESc).toLocaleString(); }   // 時間切れは点数で決まるので、両方の点数を出す
     document.body.classList.add('nbeb');
     const st = $('stacks'); if (st) b.style.top = Math.round(st.getBoundingClientRect().top) + 'px';   // チームのHPの上の端にそろえる
     const g = b.firstChild.getContext('2d'), s = 180 / N; g.clearRect(0, 0, 180, 180);
@@ -17578,6 +17583,15 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (ic[1]) { put('def', 10 * ic[1] * bo, 50); lines.push('🛡 守り+' + nbEBf('def') + '%'); }
     if (ic[2]) { put('deb', 10 * ic[2] * bo, 50); lines.push('🌀 あなた−' + nbEBf('deb') + '%'); }
     lines.forEach((x, i) => setTimeout(() => nbEPop(x.replace(/^敵 /, '')), 350 * i));
+  }
+  const NB_LIMIT = 300000;
+  function nbTimeUp(){
+    if (!running) return;
+    const me = Math.round(score), en = Math.round(nbESc), win = me > en;
+    toast('⏱ 時間切れ！ あなた ' + me.toLocaleString() + '点 ／ 敵 ' + en.toLocaleString() + '点 → ' + (win ? 'あなたの勝ち' : '敵の勝ち'));
+    pops.push({text: '時間切れ！ ' + (win ? 'あなたの勝ち' : '敵の勝ち'), style: 'speed', r: 2.5, c: 2.5, row: 0, n: 1, t: now(), big: true, long: true});
+    if (win) { cpus.forEach(c => { if (c.alive) { c.stacks = c.stacks.map(() => enemyHP); checkCpuOut(c); } }); }
+    else { nbTU = true; try { stacks = stacks.map(() => CFG.STACK_MAX); updateGauges(); finish(); } finally { nbTU = false; } }
   }
   function nbLootGive(){
     const k = Math.floor(nbLoot); nbLoot = 0; if (k <= 0 || !curStage) return '';
