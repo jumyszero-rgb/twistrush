@@ -490,7 +490,7 @@ function loop(now){
   //   → 本人「島が斜め、横から見たら宙に浮いてる」：丸く下げる量（BEND）が横からだと強すぎて、海が下に消えて島が空に浮いて見えていた
   //     角度が低いほど BEND を弱く（横から＝2割）、海を大きく・遠くまで描いて、海にも霧をかける → 水平線は海と空の境目になる
   { const k = Math.max(0, Math.min(1, (PITCH - Math.PI / 10) / (Math.PI / 4 - Math.PI / 10)));
-    BEND.value = 0.0012 * (.2 + .8 * k);
+    BEND.value = 0.0012 * (.2 + .8 * k) * Math.min(1, Math.pow(60 / Math.max(60, cam.dist), 2));   // 2026-12-24 本人「島選択で島が下にあって、文字と被る」：遠くから見るとき（島をえらぶ）は丸く下げない。下げると島が画面の下に沈み、空が出ていた
     if (scene.fog) { scene.fog.near = cam.dist * 1.1 + 30 + 60 * (1 - k); scene.fog.far = cam.dist * 2.2 + 90 + 260 * (1 - k);
       seaM.uniforms.fogC.value.copy(scene.fog.color); seaM.uniforms.fogN.value = scene.fog.near; seaM.uniforms.fogF.value = scene.fog.far; } }
   const showTag = cam.dist < 60;
@@ -648,13 +648,14 @@ const setCoins = c => { if (c == null) return; coins = c; $('cn').innerHTML = IC
 
 // ---- 島をえらぶ
 let mapSel = 0;
+const MAPV = {get d(){ return Math.max(330, 118 / (2 * Math.tan(Math.PI / 12) * Math.min(1.2, innerWidth / innerHeight))); }, get z(){ return this.d * 0.09; }};   // 縦長の画面でも、島の横はばが入る遠さにする   // 2026-12-24 本人「島選択で島が下にあって、文字と被る」：島ぜんぶが、下の説明の上に入るように遠くから見る
 function openMaps(change){ mapSel = DATA ? DATA.map ?? 0 : 0; endBuild();
   $('mapsp').textContent = change ? '島をかえると、置いた木・飾り・道はなくなります（建物はそのまま、新しい島にうつります）。' : '5つの島から、好きな形をえらべます。川の場所や島の形がちがいます。あとから「🌳 かざる」でかえられます。';
   $('maprow').innerHTML = MAPS.map((m, i) => '<button data-m="' + i + '"' + (i === mapSel ? ' class="sel"' : '') + '>' + m.n + '</button>').join('');
-  $('maps').classList.add('on'); $('pal').classList.remove('on'); cam.dist = 210; cam.tx = 0; cam.tz = 50; }
+  $('maps').classList.add('on'); $('pal').classList.remove('on'); cam.dist = MAPV.d; cam.tx = 0; cam.tz = MAPV.z; }
 const fresh = D => Object.assign({}, D, {roads: null, deco: [], grid: 2, plots: D.plots.map(p => p && p.t === 'bld' ? Object.assign({}, p, {x: undefined, z: undefined}) : p)});
 $('maprow').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; mapSel = +b.dataset.m; [...$('maprow').children].forEach((c, i) => c.classList.toggle('sel', i === mapSel));
-  $('mapsp').textContent = MAPS[mapSel].d; const keep = DATA; build(fresh(keep), mapSel); DATA = keep; cam.dist = 210; cam.tx = 0; cam.tz = 50; };
+  $('mapsp').textContent = MAPS[mapSel].d; const keep = DATA; build(fresh(keep), mapSel); DATA = keep; cam.dist = MAPV.d; cam.tx = 0; cam.tz = MAPV.z; };
 $('mapok').onclick = async () => { const r = await req('pickMap', {map: mapSel}); if (!r.ok) return toast(r.msg || 'できませんでした');
   const D = fresh(DATA); D.map = mapSel; build(D, mapSel); $('maps').classList.remove('on');
   await saveLayout(); DATA.roadsSaved = [...roads]; setEdit(false); focusHome(); };
