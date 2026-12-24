@@ -9076,7 +9076,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   const EVO_FACE = ["g01_e1", "g01_e2", "g02_e1", "g02_e2", "g03_e1", "g03_e2", "g04_e1", "g04_e2", "g05_e1", "g05_e2", "g06_e1", "g06_e2", "g07_e1", "g07_e2", "g08_e1", "g08_e2", "g09_e1", "g09_e2", "g100_e1", "g100_e2", "g101_e1", "g101_e2", "g102_e1", "g102_e2", "g103_e1", "g103_e2", "g10_e1", "g10_e2", "g11_e1", "g11_e2", "g12_e1", "g12_e2", "g13_e1", "g13_e2", "g14_e1", "g14_e2", "g15_e1", "g15_e2", "g16_e1", "g16_e2", "g17_e1", "g17_e2", "g18_e1", "g18_e2", "g19_e1", "g19_e2", "g20_e1", "g20_e2", "g21_e1", "g21_e2", "g22_e1", "g22_e2", "g23_e1", "g23_e2", "g24_e1", "g24_e2", "g25_e1", "g25_e2", "g26_e1", "g26_e2", "g27_e1", "g27_e2", "g70_e1", "g70_e2", "g71_e1", "g71_e2", "g72_e1", "g72_e2", "g76_e1", "g76_e2", "g80_e1", "g80_e2", "g81_e1", "g81_e2", "g82_e1", "g82_e2", "g83_e1", "g83_e2", "g84_e1", "g84_e2", "g85_e1", "g85_e2", "g86_e1", "g86_e2", "g87_e1", "g87_e2", "g88_e1", "g88_e2", "g89_e1", "g89_e2", "g90_e1", "g90_e2", "g91_e1", "g91_e2", "g92_e1", "g92_e2", "g93_e1", "g93_e2", "g94_e1", "g94_e2", "g95_e1", "g95_e2", "g96_e1", "g96_e2", "g97_e1", "g97_e2", "g98_e1", "g98_e2", "g99_e1", "g99_e2", "gilbert_e1", "gilbert_e2", "busy_e1", "busy_e2", "camilla_e1", "camilla_e2", "chiyo_e1", "chiyo_e2", "chronoa_e1", "chronoa_e2", "ciel_e1", "ciel_e2", "ichigo_e1", "ichigo_e2", "joker_e1", "joker_e2", "kagura_e1", "kagura_e2", "mocha_e1", "mocha_e2", "nefer_e1", "nefer_e2", "rinpan_e1", "rinpan_e2", "titan_e1", "titan_e2", "windy_e1", "windy_e2"], EVO_FACE_V = '1';   // 進化の絵の顔（img/zface_evo.webp・16列）
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.825';
+  const APP_VER = '0.9.826';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   // 2026-12-18 本人「進化したら、アイコンも進化画像にした方が良い」：自分のキャラ（u）が進化していて進化の絵があれば、進化の絵の顔（img/zface_evo.webp）
   const uOfEl = el => { const w = el.dataset.u ? el : el.closest('[data-u]'); if (!w) return null; const u = unitOf(w.dataset.u); return u && ciOf(u) === +el.dataset.ci ? u : null; };
@@ -17421,15 +17421,39 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     nbAcc.ch = Math.max(nbAcc.ch, chain);
     if (golds) { const hv = (golds + (eqT.octaHeal || 0)) / NB_KM(curStage); stacks = stacks.map(v => Math.max(0, v - hv)); updateGauges(); }
   }
+  // 2026-12-25 本人「ギルが26000のわりには弱過ぎる」「多分スキルが弱い」：新しい戦いの式に、技・パッシブ・装備・ペットの効き目が入っていなかった（戦闘力には入っている）
+  //   → 前の戦いと同じものを、あなたにも敵にも同じようにかける：攻撃・防御のアップ／ダウン、スピードの命中、クリティカル、貫通、盾・回避・見切り、装備のダメージ軽減、ポーション、チーム全体の％（常時スキル・ペット・タイプ補填）
+  function nbTF(){ const m = nbMem(); if (!m.length) return [1, 1, 1, 1]; const S = m.map(u => unitStats(u)); return [0, 1, 2, 3].map(k => { const t = S.reduce((a, x) => a + x[k], 0); return t > 0 ? runMy[k] / t : 1; }); }
+  function nbOut(){
+    if (on2(pblind) && !uqActive(uq.sure) && Math.random() > pblind[0]) return {miss: 1};
+    if (dmg2On() && Math.random() >= dmg2Hit(runMy[3] * bm('spd'), runEn[3] * ebm())) return {miss: 1};
+    const crR = (wCrit[1] && now() < wCrit[1] ? wCrit[0] : 0) + (eqT.crit || 0) / 100 + (on2(critUp) ? critUp[0] : 0) + psvCr, crit = crR > 0 && Math.random() < crR;
+    const cmC = crit ? Math.max(1.5, on2(critUp) ? critUp[1] : 0) + (eqT.critDmg || 0) / 100 : 1;
+    let pm = cmC, pAtk = 0;
+    if (psvT.length) { pm = 0; psvT.forEach(o => { let m = cmC; if (crit && o.crit && Math.random() < .5) m = Math.max(m, o.crit[1] / 100); if (psvR(o.atkup)) { m *= o.atkup[1] / 100; pAtk = 1; } pm += o.sh[1] * m; }); }
+    const m = pm * (1 + (eqT.dmgP || 0) / 100) * (ogDmgUntil && now() < ogDmgUntil ? 1.25 : 1) * (eqT.darkMul || 1) * pierceMul();
+    return {m, crit, pAtk, a: (atkUntil && now() < atkUntil ? 2 : 1) * bm('atk') * potM('atk'), d: enK('def')};
+  }
+  function nbIn(){   // 敵の攻撃が当たるか（当たらないなら0）と、こちらの守りの倍率
+    if (dmg2On() && Math.random() >= dmg2Hit(runEn[3] * ebm(), runMy[3] * bm('spd'))) return {miss: 'ミス！'};
+    if (parry > 0) { parry--; uqDodge(); return {miss: '見切り！'}; }
+    if (on2(evade) && Math.random() > evade[0]) { uqDodge(); return {miss: '回避！'}; }
+    if (uq.balloon > 0) { uq.balloon--; uqAfterHit(); return {miss: '🎈 受け止めた！'}; }
+    let f = 1, tx = '';
+    if (psvT.length) { f = 0; psvT.forEach(o => { let x = 1, ev = 0; if (psvR(o.evade)) { x = 0; ev = 1; tx = tx || '回避！'; } else if (psvR(o.guard)) { x = 0; tx = tx || '🛡 盾！'; } else if (psvR(o.defup)) { x = 1 - o.defup[1] / 100; tx = tx || '防御！'; } if (!ev && psvR(o.spdup)) { psvSp = [1 + o.sh[3] * o.spdup[1] / 100, now() + 5000]; tx = tx || 'スピードUP！'; } f += o.sh[0] * x; }); }
+    return {f: f * (1 - (eqT.cut || 0) / 100) * (on2(guard) ? 1 - guard[0] : 1) * potIn(), tx, a: ebm() * enK('atk'), d: (defUntil && now() < defUntil ? 2 : 1) * bm('def')};
+  }
   function nbResolve(){   // 消し終わった：キャラごとに攻撃・技・アイテム
     const A = nbAcc; nbAcc = {n: [0, 0, 0, 0, 0], c: [0, 0, 0, 0], w: [0, 0, 0, 0], mx: [0, 0, 0, 0], ic: [0, 0, 0, 0], ch: 0};
     const mem = nbMem(); if (!mem.length || !curStage || !running) return;
     nbItems(A);
     const E = enemyStats(curStage), eAttr = attrOf(enId() || ''), chM = 1 + 0.1 * Math.max(0, A.ch - 1);
-    const S = mem.map(u => unitStats(u)), toU = enemyHP / Math.max(1, E[0] * NB_H * NB_KM(curStage));   // 点 → 敵のHPバーの目盛り
+    const TF = nbTF(), O = nbOut(), S = mem.map(u => unitStats(u).map((v, i) => v * TF[i])), toU = enemyHP / Math.max(1, E[0] * NB_H * NB_KM(curStage));   // 点 → 敵のHPバーの目盛り
+    if (O.miss) floatTxt('MISS');
     let total = 0; const casts = [];
     mem.forEach((u, k) => { const n = A.n[k]; if (n < 3) return;
-      const d = A.w[k] * S[k][1] * nbR(S[k][1], E[2] / 4) * attrMul(attrOf(u.id), eAttr) * chM * (1 + nbB('atk') / 100) * (1 - nbEBf('def') / 100) * (1 - nbEBf('deb') / 100) * toU;
+      const ak = S[k][1] * (O.a || 1), dk = E[2] / 4 * (O.d || 1);
+      const d = O.miss ? 0 : A.w[k] * ak * nbR(ak, dk) * attrMul(attrOf(u.id), eAttr) * chM * (1 + nbB('atk') / 100) * (1 - nbEBf('def') / 100) * (1 - nbEBf('deb') / 100) * toU * O.m;
       total += d;
       // 2026-12-22 本人「ずっと必殺技と奥義を叫んでる。ありがたみが全くない。忙しい。必殺や奥義ありきではない形にしたかった」
       //   → 技が出るのは「つながった5個（必殺技）・6個以上（奥義）」だけ。さらに同じキャラは必殺技20秒・奥義40秒あける。小・中の攻撃は文字を出さない
@@ -17437,7 +17461,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if (kind) { casts.push([u, kind]); floatTxt(fullName(ALLC[ciOf(u)]) + (kind === 'ougi' ? ' 奥義！' : ' 必殺技！')); } });
     if (total > 0) { try { playAnim('me', 'atk'); } catch (_) {}
       let dealt = 0; cpus.forEach(c => { if (!c.alive) return; const was = cpuDone(c); c.stacks = c.stacks.map(v => Math.min(enemyHP, v + total)); dealt = Math.max(dealt, cpuDone(c) - was); checkCpuOut(c); });
-      floatDmg(dealt * enDispPts(), chM > 1 ? 'direct' : '', chM > 1 ? A.ch + '連鎖 ' : ''); }
+      floatDmg(dealt * enDispPts(), chM > 1 || O.crit ? 'direct' : '', (O.crit ? 'CRITICAL ' : '') + (O.pAtk ? '攻撃UP ' : '') + (chM > 1 ? A.ch + '連鎖 ' : '')); }
     // 2026-12-24 本人「SRキャラ必殺技使ってないような気がする」：ブロックが動いている間に技を出すと「予約」に回り、そのあと止められて出ていなかった
     //   → 技は自分の順番待ちに入れて、盤面が止まったら（nbTick）必ず出す
     casts.forEach(c => nbPend.push(c));
@@ -17498,8 +17522,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const mem = nbMem(); if (!mem.length) return;
     const E = enemyStats(curStage), eAttr = attrOf(enId() || ''), dAvg = mem.reduce((a, u) => a + unitStats(u)[2], 0) / mem.length, am = mem.reduce((a, u) => a + attrMul(eAttr, attrOf(u.id)), 0) / mem.length;
     const chM = 1 + 0.1 * Math.max(0, res.chain - 1);
-    const SM = mem.map(u => unitStats(u)), myHp = SM.reduce((a, x) => a + x[0], 0) * NB_H * NB_KM(curStage);
-    const d = res.w * (E[1] / 4) * nbR(E[1] / 4, dAvg) * am * chM * (1 - nbB('def') / 100) * (1 + nbEBf('atk') / 100) / Math.max(1, myHp) * CFG.STACK_MAX;
+    const TF = nbTF(), I = nbIn(), SM = mem.map(u => unitStats(u)), myHp = SM.reduce((a, x) => a + x[0], 0) * TF[0] * NB_H * NB_KM(curStage);
+    const ea = E[1] / 4 * (I.a || 1), md = dAvg * TF[2] * (I.d || 1);
+    const d = I.miss ? 0 : res.w * ea * nbR(ea, md) * am * chM * (1 - nbB('def') / 100) * (1 + nbEBf('atk') / 100) / Math.max(1, myHp) * CFG.STACK_MAX * I.f;
+    if (I.miss) { enemySay('ミス！'); if (I.miss !== 'ミス！') floatTxt(I.miss); } else if (I.tx) floatTxt(I.tx);
     const kind = res.mx >= 6 ? 'ougi' : res.mx >= 5 ? 'sp' : '';
     try { playAnim('en', 'atk'); } catch (_) {}
     nbQuietBolt = !!kind; try { spawnBolt(Math.min(res.blocks, 8)); } finally { nbQuietBolt = false; }   // 技の手は、このあと技の声が鳴るので攻撃の声は出さない
@@ -17587,7 +17613,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     nbPend = []; nbEB = null; nbBuf = {atk: [0, 0], def: [0, 0], slow: [0, 0]}; nbEBuf = {atk: [0, 0], def: [0, 0], deb: [0, 0]}; nbAcc = {n: [0, 0, 0, 0, 0], c: [0, 0, 0, 0], w: [0, 0, 0, 0], mx: [0, 0, 0, 0], ic: [0, 0, 0, 0], ch: 0};
   }
   function nbEPop(txt, big){ if (!nbEB) return; const b = nbEBoxEl(); const d = document.createElement('div'); d.className = 'pp' + (big ? ' big' : ''); d.textContent = txt; b.appendChild(d); setTimeout(() => d.remove(), 1400); }
-  function nbMyHp(){ try { return nbMem().reduce((a, u) => a + unitStats(u)[0], 0) * NB_H * NB_KM(curStage); } catch (_) { return 0; } }
+  function nbMyHp(){ try { return nbMem().reduce((a, u) => a + unitStats(u)[0], 0) * nbTF()[0] * NB_H * NB_KM(curStage); } catch (_) { return 0; } }
   function nbEnHp(){ try { return enemyStats(curStage)[0] * NB_H * NB_KM(curStage); } catch (_) { return 0; } }
   var nbEBuf = {atk: [0, 0], def: [0, 0], deb: [0, 0]};
   const nbEBf = k => nbEBuf[k][1] > now() ? nbEBuf[k][0] : 0;
