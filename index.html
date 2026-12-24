@@ -7,7 +7,7 @@
 (function(){ var L = ''; try { L = localStorage.getItem('twistrush.lang') || ''; } catch (e) {}
   if (L !== 'ja' && L !== 'en') L = /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en';
   window.TR_LANG = L; if (L === 'ja') return;
-  document.documentElement.lang = 'en'; var V = 'h34';
+  document.documentElement.lang = 'en'; var V = 'h35';
   document.write('<script src="lang/en.js?v=' + V + '"><\/script><script src="lang/tr.js?v=' + V + '"><\/script>'); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2442,23 +2442,28 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         <div class="ht-pg" data-hp="story" hidden>
           <section class="ht-card">
             <h3>⚔ 敵と戦って、仲間にしよう</h3>
-            <img class="ht-img ht-phone" src="img/howto/story.webp" alt="ストーリーの戦い" loading="lazy">
-            <p>ブロックを消すと、チームが敵に攻撃します。<b>敵のHPを0にしたら勝ち</b>。ボスに勝つと、<b>そのボスが仲間になります</b>。</p>
+            <p>盤面のブロックは、チームのキャラの顔です。同じ顔を3つ以上そろえて消すと、そのキャラが敵に攻撃します。</p>
+            <p>敵のHPを0にしたら勝ち。ボスに初めて勝つと、そのボスが仲間になります。</p>
           </section>
           <section class="ht-card">
-            <h3>❤ カラーHP＝あなたの残りHP</h3>
-            <img class="ht-img" src="img/howto/hpstory.webp" alt="" loading="lazy">
-            <p>上の5色の数字は、あなたの残りHPです。敵の攻撃で減り、<b>1色でも0になったら負け</b>。その色のブロックを消すと回復します。下の行は敵の名前と残りHPです。</p>
+            <h3>❤ HPはチームで1本</h3>
+            <p>敵の攻撃で減り、0になったら負けです。</p>
+            <p>オクタ（金のブロック）を消すと回復します。回復の技を持つキャラの技でも回復します。</p>
           </section>
           <section class="ht-card">
-            <h3>⭕ 光の輪は、敵の技のタイマー</h3>
-            <div class="ht-ring"><div class="r-out"><div class="r-in"><span>盤面</span></div></div><ul><li><b>内側</b>が1周 → 敵の<b>必殺技</b></li><li><b>外側</b>が1周 → 敵の<b>奥義</b>（ボスだけ）</li></ul></div>
-            <p>外側が回りきる前に、カラーHPを回復しておくと安心です。</p>
+            <h3>✨ 必殺技と奥義</h3>
+            <p>同じ顔が5個つながって消えると必殺技、6個以上で奥義が出ます。</p>
+            <p>L字でもT字でも、つながっていればOKです。</p>
           </section>
           <section class="ht-card">
-            <h3>✨ 技ボタンで逆転</h3>
-            <img class="ht-img" src="img/howto/skills.webp" alt="技ボタン" loading="lazy">
-            <p>下に並ぶのがチームの技です。<b>時間でたまり</b>、光ったら押して使えます。<b>必</b>＝必殺技、<b>奥</b>＝奥義。メインのキャラは両方、サブは1つ使えます。</p>
+            <h3>🎁 アイテムブロック</h3>
+            <p>⚔攻撃アップ・🛡受けるダメージダウン・🌀敵の動きをおそくする・💰素材ゲット。</p>
+            <p>同じアイテムをそろえて消すと、6秒間効きます。💰で拾った素材は、自分で戦ったときだけもらえます。</p>
+          </section>
+          <section class="ht-card">
+            <h3>👾 敵も同じ盤面で戦う</h3>
+            <p>右上の小さい盤面が敵です。敵もあなたと同じルールでブロックを消して攻撃してきます。</p>
+            <p>戦いは最長5分。5分たったら、点数の高いほうが勝ちです。</p>
           </section>
           <section class="ht-card">
             <h3>📊 攻撃・防御・スピード</h3>
@@ -2468,7 +2473,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
             <h3>🗺 マップを進もう</h3>
             <img class="ht-img ht-phone" src="img/howto/map.webp" alt="マップ" loading="lazy">
             <p>ステージの<b>必要戦闘力</b>（⚔の数字）と、上の<b>チーム戦闘力</b>をくらべてね。チームのほうが高ければ勝ちやすいよ。挑戦には<b>スタミナ</b>を使います（5分で1回復）。</p>
-            <p>ルートは<b>ふつう → 氷 → 石</b>の順にひらきます。勝ったうえでお題を達成すると★がもらえ、★を集めると次のエリアへ進めます。</p>
+            <p>ルートは<b>ふつう → 石 → 氷</b>の順にひらきます。勝ったうえでお題を達成すると★がもらえ、★を集めると次のエリアへ進めます。</p>
           </section>
           <section class="ht-card">
             <h3>🧊 氷と石のステージ</h3>
@@ -7308,6 +7313,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     lapStart += d; lastStackTick += d; runStart += d; if (confirmUntil) confirmUntil += d; if (rushFrom) rushFrom += d;
     if (warnNext) warnNext += d;
     phaseStart += d; fallStart += d;
+    try { if (nbNext) nbNext += d; if (nbET0) nbET0 += d; [nbBuf, nbEBuf].forEach(B => Object.values(B).forEach(b => { if (b[1]) b[1] += d; })); } catch (_) {}   // 2026-12-25 新しい戦い：止めていた間は、敵の動き・アイテムの効き目の時間も止める
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { pauseClock(); bgmEls.forEach(el => { try { el.pause(); } catch(_) {} }); try { window.__gameInterrupt && window.__gameInterrupt(); } catch (_) {} }
@@ -9070,7 +9076,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   const EVO_FACE = ["g01_e1", "g01_e2", "g02_e1", "g02_e2", "g03_e1", "g03_e2", "g04_e1", "g04_e2", "g05_e1", "g05_e2", "g06_e1", "g06_e2", "g07_e1", "g07_e2", "g08_e1", "g08_e2", "g09_e1", "g09_e2", "g100_e1", "g100_e2", "g101_e1", "g101_e2", "g102_e1", "g102_e2", "g103_e1", "g103_e2", "g10_e1", "g10_e2", "g11_e1", "g11_e2", "g12_e1", "g12_e2", "g13_e1", "g13_e2", "g14_e1", "g14_e2", "g15_e1", "g15_e2", "g16_e1", "g16_e2", "g17_e1", "g17_e2", "g18_e1", "g18_e2", "g19_e1", "g19_e2", "g20_e1", "g20_e2", "g21_e1", "g21_e2", "g22_e1", "g22_e2", "g23_e1", "g23_e2", "g24_e1", "g24_e2", "g25_e1", "g25_e2", "g26_e1", "g26_e2", "g27_e1", "g27_e2", "g70_e1", "g70_e2", "g71_e1", "g71_e2", "g72_e1", "g72_e2", "g76_e1", "g76_e2", "g80_e1", "g80_e2", "g81_e1", "g81_e2", "g82_e1", "g82_e2", "g83_e1", "g83_e2", "g84_e1", "g84_e2", "g85_e1", "g85_e2", "g86_e1", "g86_e2", "g87_e1", "g87_e2", "g88_e1", "g88_e2", "g89_e1", "g89_e2", "g90_e1", "g90_e2", "g91_e1", "g91_e2", "g92_e1", "g92_e2", "g93_e1", "g93_e2", "g94_e1", "g94_e2", "g95_e1", "g95_e2", "g96_e1", "g96_e2", "g97_e1", "g97_e2", "g98_e1", "g98_e2", "g99_e1", "g99_e2", "gilbert_e1", "gilbert_e2", "busy_e1", "busy_e2", "camilla_e1", "camilla_e2", "chiyo_e1", "chiyo_e2", "chronoa_e1", "chronoa_e2", "ciel_e1", "ciel_e2", "ichigo_e1", "ichigo_e2", "joker_e1", "joker_e2", "kagura_e1", "kagura_e2", "mocha_e1", "mocha_e2", "nefer_e1", "nefer_e2", "rinpan_e1", "rinpan_e2", "titan_e1", "titan_e2", "windy_e1", "windy_e2"], EVO_FACE_V = '1';   // 進化の絵の顔（img/zface_evo.webp・16列）
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.823';
+  const APP_VER = '0.9.825';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   // 2026-12-18 本人「進化したら、アイコンも進化画像にした方が良い」：自分のキャラ（u）が進化していて進化の絵があれば、進化の絵の顔（img/zface_evo.webp）
   const uOfEl = el => { const w = el.dataset.u ? el : el.closest('[data-u]'); if (!w) return null; const u = unitOf(w.dataset.u); return u && ciOf(u) === +el.dataset.ci ? u : null; };
@@ -9429,7 +9435,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   $('storyBtn').addEventListener('click', () => { pickStage = nextStageIdx(); openStory(); });   // 続きのステージを選んだ状態で開く
   $('storyBack').addEventListener('click', () => { $('story').classList.add('hidden'); titleBgm(); });
   { const nbT = () => { const on = load('nbtest', '1') === '1'; $('nbTogB').textContent = '🧪 新しい戦い（テスト）：' + (on ? 'ON' : 'OFF'); };
-    if (nbHost()) { $('nbTog').style.display = ''; nbT(); }
+    /* 2026-12-25 本番に入れたので、試すボタンは出さない */
     $('nbTogB').addEventListener('click', () => { save('nbtest', load('nbtest', '1') === '1' ? '0' : '1'); nbT(); sndReady(); toast(load('nbtest', '1') === '1' ? '新しい戦い（テスト）をONにしました' : '今までの戦いに戻しました'); }); }
   // 遠征に出ていない、4人そろったチーム（今のチームの次から探す）
   function freeTeam(){ for (let d = 1; d <= 4; d++) { const k = (teamNo + d) % 4, t = teams[k] || []; if (!exTeamBusy(k) && t[0] && t.filter(Boolean).length >= 4) return k; } return -1; }
@@ -17331,7 +17337,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   //   HPはチームで1本（オクタと回復の技だけで回復）／敵は裏で盤面を崩すCPU（60秒の点数で強さ。1章 3,000〜10,000）／ザコ90秒・ボス4分が目安
   //   テスト用サイト（staging）だけ。ストーリーの「🧪 新しい戦い」でON/OFF
   function nbHost(){ return /^(staging\.|localhost$|127\.0\.0\.1$)/.test(location.hostname); }   // function にしておく（読み込みの途中から呼ばれても動くように）
-  function nbOn(){ try { return nbHost() && load('nbtest', '1') === '1' && gameMode === 'story' && !!curStage && !lbRun && goalColor < 0; } catch (_) { return false; } }
+  function nbOn(){ try { return gameMode === 'story' && !!curStage && !lbRun && goalColor < 0; } catch (_) { return false; } }
   const NB_IC = ['⚔', '🛡', '🌀', '💰'], NB_ICN = ['攻撃UP', '防御UP', '敵のCPUダウン', '素材'];
   const NB_TIER = n => n >= 6 ? 2 : n >= 5 ? 1.5 : n >= 4 ? 1.2 : 1;
   const NB_ISZ = n => n >= 6 ? 1.5 : n >= 5 ? 1.25 : n >= 4 ? 1.1 : 1;
@@ -17354,7 +17360,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   function nbImgOf(ci){ let im = nbImgC[ci]; if (!im) { im = new Image(); im.onload = () => { tileCache = {}; boardCache = null; }; im.src = '/img/zukan/c' + ci + '.webp'; nbImgC[ci] = im; } return im; }
   function nbPreload(cb){
     let done = false; const go = () => { if (!done) { done = true; cb(); } };
-    try { if (!(nbHost() && load('nbtest', '1') === '1')) return go();
+    try {
       const L = teamMembers().map(u => nbImgOf(ciOf(u))).concat(nbIcI), wait = L.filter(im => !(im.complete && im.naturalWidth));
       if (!wait.length) return go();
       let n = wait.length; wait.forEach(im => { const f = () => { if (--n <= 0) go(); }; im.addEventListener('load', f, {once: true}); im.addEventListener('error', f, {once: true}); });
@@ -19641,29 +19647,23 @@ fxRef = null;
           await new Promise(res => show({text: '<b>ドラッグの感度</b>を選んでね。<br>指を少し動かしただけで枠が大きく動くのが「はやい」だよ。<br><small>いまは「' + NM[dsens] + '」。あとで設定でも変えられるよ</small>', target: () => $('game'),
             btns: Object.keys(NM).map(k => [(k === dsens ? '✓ ' : '') + NM[k], () => { setDsens(k); hide(); res(); }])}));
         }
-        await say('じゃあ、実際にやってみるね！<br><b>同じ色を縦か横に3つ以上</b>そろえると消えるよ。よく見ててね！', null, '見てみる');
+        await say('じゃあ、実際にやってみるね！<br>盤面のブロックは<b>チームのキャラの顔</b>。<b>同じ顔を縦か横に3つ以上</b>そろえると消えるよ。よく見ててね！', null, '見てみる');
         if (!stillOn()) return;
         resumeClock(); const s0 = score; autoOn = true;
         await waitFor(() => !stillOn() || score > s0, 12000);
         autoOn = false;
         await waitFor(() => !stillOn() || phase === 'idle', 6000); if (!stillOn()) return;
         pauseClock();
-        await say('こんなふうに消していくよ！<br>たくさん消すほど、敵に大ダメージ！');
-        await say('<b>コツ</b>：1つそろったら<b>2秒のあいだ</b>に、近くでもう1つ、2つとそろえよう！<br>まとめて消すほど<b>RUSH</b>で大ダメージ＆高得点だよ。');
-        // 2026-11-23 本人「チュートリアルが古いまま」：戦い v3（敵のふつうの攻撃・2重の光の輪・攻撃と防御・スピード・必要戦闘力）の説明を足す
-        await say('敵もときどき<b>攻撃</b>してくるよ。下の<b>カラーHP</b>がたまって、<b>1色でもいっぱい</b>になったら負け。<br><b>その色のブロックを消すと減らせる</b>よ！');
-        await say('盤面のまわりの<b>光の輪</b>は、敵の技のタイマー。<br><b>内側</b>が1周すると<b>必殺技</b>、<b>外側</b>が1周すると<b>奥義</b>（ボスだけ）が来るよ。');
-        await say('チームの<b>攻撃</b>が敵の<b>防御</b>より高いほど、ダメージがよく通るよ。<br><b>スピード</b>が敵より速いと、敵の攻撃や技がゆっくりになる！');
+        await say('こんなふうに消していくよ！<br>消した顔のキャラが、敵に攻撃する。たくさん消すほど大ダメージ！');
+        // 2026-12-25 新しい戦い（顔ブロック）を本番に入れたので、説明も新しい戦いに合わせる（技ボタン・カラーHP・光の輪はもうない）
+        await say('<b>コツ</b>：1つそろったら<b>2秒のあいだ</b>に、近くでもう1つ、2つとそろえよう！<br>まとめて消すほど大ダメージ＆高得点だよ。');
+        await say('HPは<b>チームで1本</b>。敵の攻撃で減って、0になったら負け。<br><b>オクタ（金のブロック）</b>を消すと回復するよ！');
+        await say('同じ顔が<b>5個つながって</b>消えると<b>必殺技</b>、<b>6個以上</b>で<b>奥義</b>！<br>L字でもT字でも、つながっていればOKだよ。');
+        await say('<b>アイテムブロック</b>（⚔🛡🌀💰）をそろえると、攻撃アップ・ダメージダウン・敵をおそくする・素材ゲット！');
+        await say('右上の小さい盤面が<b>敵</b>。敵も同じルールで消して攻撃してくるよ。<br>戦いは最長5分。5分たったら点数の高いほうが勝ち！');
         await say('ステージの<b>必要戦闘力</b>と、マップの上の<b>チーム戦闘力</b>をくらべてね。<br>チームのほうが高ければ勝ちやすいよ！');
         if (!stillOn()) return;
-        resumeClock();
-        const k = skList.findIndex(s2 => s2.main && s2.kind === 'sp') >= 0 ? skList.findIndex(s2 => s2.main && s2.kind === 'sp') : 0;
-        if (skList[k]) { skList[k].charge = skMs(skList[k]); skList[k].ready = true; }
-        await new Promise(res => { show({text: '今回は特別に<b>技</b>をためておいたよ！<br>光っている<b>技ボタン</b>を押して使ってみよう！', target: () => document.querySelector('.skbtn[data-i="' + k + '"]')});
-          waitFor(() => !stillOn() || !(skList[k] && skList[k].ready)).then(() => { hide(); res(); }); });
-        await waitFor(() => !stillOn(), 2200);
-        if (stillOn()) pauseClock();
-        await say('すごい！ これが<b>技</b>だよ。時間でたまるから、ここぞというときに使おう！<br>あとは操作に慣れて、どんどんチャレンジしてみてね。<br><b>60秒アタック・サバイバル・オンライン対戦</b>でもアイテムがゲットできるから、遊んでみてね！', null, 'がんばる！');
+        await say('あとは操作に慣れて、どんどんチャレンジしてみてね。<br><b>60秒アタック・サバイバル・オンライン対戦</b>でもアイテムがゲットできるから、遊んでみてね！');
         if (stillOn()) resumeClock();
         setStep('done');
       } finally { tour = false; autoOn = false; hide(); }
