@@ -9071,7 +9071,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   const EVO_FACE = ["g01_e1", "g01_e2", "g02_e1", "g02_e2", "g03_e1", "g03_e2", "g04_e1", "g04_e2", "g05_e1", "g05_e2", "g06_e1", "g06_e2", "g07_e1", "g07_e2", "g08_e1", "g08_e2", "g09_e1", "g09_e2", "g100_e1", "g100_e2", "g101_e1", "g101_e2", "g102_e1", "g102_e2", "g103_e1", "g103_e2", "g10_e1", "g10_e2", "g11_e1", "g11_e2", "g12_e1", "g12_e2", "g13_e1", "g13_e2", "g14_e1", "g14_e2", "g15_e1", "g15_e2", "g16_e1", "g16_e2", "g17_e1", "g17_e2", "g18_e1", "g18_e2", "g19_e1", "g19_e2", "g20_e1", "g20_e2", "g21_e1", "g21_e2", "g22_e1", "g22_e2", "g23_e1", "g23_e2", "g24_e1", "g24_e2", "g25_e1", "g25_e2", "g26_e1", "g26_e2", "g27_e1", "g27_e2", "g70_e1", "g70_e2", "g71_e1", "g71_e2", "g72_e1", "g72_e2", "g76_e1", "g76_e2", "g80_e1", "g80_e2", "g81_e1", "g81_e2", "g82_e1", "g82_e2", "g83_e1", "g83_e2", "g84_e1", "g84_e2", "g85_e1", "g85_e2", "g86_e1", "g86_e2", "g87_e1", "g87_e2", "g88_e1", "g88_e2", "g89_e1", "g89_e2", "g90_e1", "g90_e2", "g91_e1", "g91_e2", "g92_e1", "g92_e2", "g93_e1", "g93_e2", "g94_e1", "g94_e2", "g95_e1", "g95_e2", "g96_e1", "g96_e2", "g97_e1", "g97_e2", "g98_e1", "g98_e2", "g99_e1", "g99_e2", "gilbert_e1", "gilbert_e2", "busy_e1", "busy_e2", "camilla_e1", "camilla_e2", "chiyo_e1", "chiyo_e2", "chronoa_e1", "chronoa_e2", "ciel_e1", "ciel_e2", "ichigo_e1", "ichigo_e2", "joker_e1", "joker_e2", "kagura_e1", "kagura_e2", "mocha_e1", "mocha_e2", "nefer_e1", "nefer_e2", "rinpan_e1", "rinpan_e2", "titan_e1", "titan_e2", "windy_e1", "windy_e2"], EVO_FACE_V = '1';   // 進化の絵の顔（img/zface_evo.webp・16列）
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.819';
+  const APP_VER = '0.9.820';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   // 2026-12-18 本人「進化したら、アイコンも進化画像にした方が良い」：自分のキャラ（u）が進化していて進化の絵があれば、進化の絵の顔（img/zface_evo.webp）
   const uOfEl = el => { const w = el.dataset.u ? el : el.closest('[data-u]'); if (!w) return null; const u = unitOf(w.dataset.u); return u && ciOf(u) === +el.dataset.ci ? u : null; };
@@ -12233,7 +12233,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const rawConv = (k, n) => { const m = /^r_([a-z]+)_([2-5])$/.exec(k); if (!m || !TRAW[m[1]]) return null; return [rawK(m[1]), Math.round(n * (m[1] === 'meat' ? 1 : RAW_CONV[+m[2]]))]; };
   // 2026-11-28 本人「肉は相当数が必要だけどスタミナグッズに加工できる。焼き鳥、ステーキ、からあげ、肉の炙り焼きなど」
   //   レストランで作る（2026-12-04 ハンター協会から移動）。ストーリーの⚡（スタミナ回復）から使う。[キー, 名前, スタミナ, 肉の数, 肉のグレード以上, 街コイン]
-  const FOOD = [['f_yaki', '焼き鳥', 20, 100, 1, 200], ['f_kara', 'からあげ', 40, 180, 2, 400], ['f_steak', 'ステーキ', 80, 320, 3, 800], ['f_roast', '肉の炙り焼き', 150, 550, 4, 1500]];
+  const FOOD = [['f_yaki', '焼き鳥', 20, 33, 1, 200], ['f_kara', 'からあげ', 40, 60, 2, 400], ['f_steak', 'ステーキ', 80, 107, 3, 800], ['f_roast', '肉の炙り焼き', 150, 183, 4, 1500]];   // 2026-12-24 本人「肉の使用量がミルクと比較しても多いので3分の1」：肉 100・180・320・550 → 33・60・107・183
   FOOD.forEach(([k, n, st, m, g]) => EX_MAT[k] = [n, '🍖', 'f', g - 1]);
   const EX_MAT_CAT = {f: '料理', r: '街の素材', w: '武器素材', a: '防具素材', x: 'アクセ素材', s: '属性石', l: '伝説素材', e: '進化素材', u: '強化素材'};
   // 2026-11-23 本人「進化は今は鍵つきにして伏せておく」：タブ・投票は🔒で押せない。進化素材は遠征・アイテムガチャで出さない
@@ -12561,7 +12561,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   // 2026-11-28 本人「肉の使い道：遠征の食料」：肉を持たせると、もらえる経験値・シルバー・素材が1.25倍（肉は★と時間で決まる・低いグレードから）
   let exFoodOn = load('exfood', '0') === '1';
-  const exFoodN = st => Math.round(15 * (st.s || 1) * exHOf(st) / 8);
+  const exFoodN = st => Math.max(1, Math.round(5 * (st.s || 1) * exHOf(st) / 8));   // 2026-12-24 本人「肉の使用量がミルクと比較しても多いので3分の1」（前は15）
   const exFoodChip = st => '<button class="exfood' + (exFoodOn ? ' on' : '') + '" data-exfood="1">' + ic('meat') + '食料' + (exFoodOn ? 'あり' : 'なし') + '<small>肉×' + exFoodN(st) + '・報酬×1.25</small></button>';
   // 2026-12-19 本人「Rグレード限定なのにSRでも出発ボタンが押せる」：グレード指定の遠征は、全員そのグレードでないと出発できない
   const exGqOk = (st, m) => !st.gq || (m.length === 4 && m.every(u => (CHAR_STAT[u.id] || {}).grade === st.gq));
@@ -13574,7 +13574,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   //   ・ごはんは1日1回。2回目からはゴールド（早く進めたい人向け）。肉は 30×Lv（Lv5からG2以上・Lv8からG3以上）、街コイン 100×Lv
   const PET_ART = true, PET_LV_CH = 5, PET_TOWN_P = 1.5, PET_TEAM_P = .5, PET_FEEDS = [0, 4, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29];
   const petMaxNow = () => PET_LV_CH * 1;   // 第1章。章を開いたら章の数をかける
-  const PET_MAX = 25, petMeat = lv => 10 * lv, petAdoptMeat = 20, petMinG = lv => lv >= 8 ? 3 : lv >= 5 ? 2 : 1, petTc = lv => 100 * lv, petGold = lv => 20 * lv;
+  const PET_MAX = 25, petMeat = lv => Math.max(1, Math.round(10 * lv / 3)), petAdoptMeat = 7,   /* 2026-12-24 肉は3分の1（前は 10×Lv・お迎え20） */ petMinG = lv => lv >= 8 ? 3 : lv >= 5 ? 2 : 1, petTc = lv => 100 * lv, petGold = lv => 20 * lv;
   const petNeed = lv => PET_FEEDS[lv] || 30, petAff = k => (town.petAff && town.petAff[k]) || 0;
   const petFedToday = k => { const f = town.petFed; return !!(f && f.d === dmKey() && (f.k || []).includes(k)); };
   const petFedMark = k => { if (!town.petFed || town.petFed.d !== dmKey()) town.petFed = {d: dmKey(), k: []}; if (!town.petFed.k.includes(k)) town.petFed.k.push(k); };
@@ -13754,7 +13754,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const trnUids = () => new Set(trnSess().map(a => a.u));
   const trnWin = (u, x, t) => { try { return statPow(unitStats(u)) >= statPow(statsOf(ciOf(u), trnLv(x, t), evoOf(u))); } catch (_) { return u.lv >= trnLv(x, t); } };
   // 2026-11-28 本人「肉の使い道：修行のパワーアップ」：肉を持たせると、経験値と技アップ・＋の出やすさが1.5倍（肉は 修行の時間×5）
-  let trnFoodOn = false; const trnFoodN = t => TRN[t].h * 5;
+  let trnFoodOn = false; const trnFoodN = t => Math.max(1, Math.round(TRN[t].h * 5 / 3));   // 2026-12-24 本人「肉の使用量がミルクと比較しても多いので3分の1」
   // 2026-12-06 本人「道場も他の建物同様、就業する3キャラ枠。就業枠のキャラステータスによって経験値の入りが違う」→ 運営キャラの★で経験値が増える（3人とも★5でだいたい×2）
   const trnCrewMul = x => 1 + (x.crew || []).map(unitOf).filter(Boolean).reduce((a, u) => a + aptOf(u, x.b), 0) / 300;
   const trnXp = (u, x, t) => Math.round(TRN[t].xp * (1 + .3 * (lvNow(x) - 1)) * (x.b === 'trial' ? .25 : 1) * (trnWin(u, x, t) ? 1 : .3) * trnCrewMul(x));
@@ -13877,7 +13877,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // ===== 生活資源と電気（2026-12-06 本人OK）=====
   //   住民：1人1日 米1・肉0.2・魔物素材0.1（魔除け）。建物：Lv1つにつき 電気1・石材0.5（修繕）・金属0.3（道具）。火力炉：電気1あたり木材0.72/日。
   //   家まわりの小さな分（建物Lv6まで・住民30人まで）は無料。足りないものの割合だけ全部の建物の効率が下がる（4割は動く）。数字は「育ちきった街で取れる量の 木材4割・石材3割・金属2割・魔物素材2割」から逆算
-  const ECO = {rice: 1, meat: .2, beast: .1, stone: .5, metal: .3, wood: .72, ur: 1 / 12, powerLv: 5, freeLv: 6, freePop: 30};   // ur：星核炉 電気1あたり1日1/12個（1Lv＝電気12で1日1個）。前は（1Lv＝電気20で1日1個）
+  const ECO = {rice: 1, meat: .2 / 3, beast: .1,   /* 2026-12-24 住民のおかずの肉も3分の1 */ stone: .5, metal: .3, wood: .72, ur: 1 / 12, powerLv: 5, freeLv: 6, freePop: 30};   // ur：星核炉 電気1あたり1日1/12個（1Lv＝電気12で1日1個）。前は（1Lv＝電気20で1日1個）
   let ecoCache = null;
   function townEco(){ const now = Date.now(); if (ecoCache && now - ecoCache.t < 1500) return ecoCache;
     const live = tLive(), pop = (() => { try { return Math.max(0, town.pop || 0); } catch (_) { return 0; } })();
