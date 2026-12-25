@@ -7,7 +7,7 @@
 (function(){ var L = ''; try { L = localStorage.getItem('twistrush.lang') || ''; } catch (e) {}
   if (L !== 'ja' && L !== 'en') L = /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en';
   window.TR_LANG = L; if (L === 'ja') return;
-  document.documentElement.lang = 'en'; var V = 'h37';
+  document.documentElement.lang = 'en'; var V = 'h38';
   document.write('<script src="lang/en.js?v=' + V + '"><\/script><script src="lang/tr.js?v=' + V + '"><\/script>'); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9085,7 +9085,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   const EVO_FACE = ["g01_e1", "g01_e2", "g02_e1", "g02_e2", "g03_e1", "g03_e2", "g04_e1", "g04_e2", "g05_e1", "g05_e2", "g06_e1", "g06_e2", "g07_e1", "g07_e2", "g08_e1", "g08_e2", "g09_e1", "g09_e2", "g100_e1", "g100_e2", "g101_e1", "g101_e2", "g102_e1", "g102_e2", "g103_e1", "g103_e2", "g10_e1", "g10_e2", "g11_e1", "g11_e2", "g12_e1", "g12_e2", "g13_e1", "g13_e2", "g14_e1", "g14_e2", "g15_e1", "g15_e2", "g16_e1", "g16_e2", "g17_e1", "g17_e2", "g18_e1", "g18_e2", "g19_e1", "g19_e2", "g20_e1", "g20_e2", "g21_e1", "g21_e2", "g22_e1", "g22_e2", "g23_e1", "g23_e2", "g24_e1", "g24_e2", "g25_e1", "g25_e2", "g26_e1", "g26_e2", "g27_e1", "g27_e2", "g70_e1", "g70_e2", "g71_e1", "g71_e2", "g72_e1", "g72_e2", "g76_e1", "g76_e2", "g80_e1", "g80_e2", "g81_e1", "g81_e2", "g82_e1", "g82_e2", "g83_e1", "g83_e2", "g84_e1", "g84_e2", "g85_e1", "g85_e2", "g86_e1", "g86_e2", "g87_e1", "g87_e2", "g88_e1", "g88_e2", "g89_e1", "g89_e2", "g90_e1", "g90_e2", "g91_e1", "g91_e2", "g92_e1", "g92_e2", "g93_e1", "g93_e2", "g94_e1", "g94_e2", "g95_e1", "g95_e2", "g96_e1", "g96_e2", "g97_e1", "g97_e2", "g98_e1", "g98_e2", "g99_e1", "g99_e2", "gilbert_e1", "gilbert_e2", "busy_e1", "busy_e2", "camilla_e1", "camilla_e2", "chiyo_e1", "chiyo_e2", "chronoa_e1", "chronoa_e2", "ciel_e1", "ciel_e2", "ichigo_e1", "ichigo_e2", "joker_e1", "joker_e2", "kagura_e1", "kagura_e2", "mocha_e1", "mocha_e2", "nefer_e1", "nefer_e2", "rinpan_e1", "rinpan_e2", "titan_e1", "titan_e2", "windy_e1", "windy_e2"], EVO_FACE_V = '1';   // 進化の絵の顔（img/zface_evo.webp・16列）
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.837';
+  const APP_VER = '0.9.838';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   // 2026-12-18 本人「進化したら、アイコンも進化画像にした方が良い」：自分のキャラ（u）が進化していて進化の絵があれば、進化の絵の顔（img/zface_evo.webp）
   const uOfEl = el => { const w = el.dataset.u ? el : el.closest('[data-u]'); if (!w) return null; const u = unitOf(w.dataset.u); return u && ciOf(u) === +el.dataset.ci ? u : null; };
@@ -11352,11 +11352,42 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // ---- 持ちキャラは1体ずつ（同じキャラでも別々。レベルも1体ごと） ----
   let units = loadJ('units', null);
   function saveUnits(){ save('units', JSON.stringify(units)); try { dexSync(); } catch(_) {} }
+  // 2026-12-25 本人「チームも街も、同じキャラは1人まで。ただし◆カンストしていれば別」：同じキャラが2人以上いるなら、1人をのぞいて全員◆99（レインボー）であること
+  const diaMaxed = u => !!u && (u.rb || (u.star | 0) >= 99);
+  function dupOk(list){ const g = {}; list.filter(Boolean).forEach(u => { (g[u.id] = g[u.id] || []).push(u); }); return Object.values(g).every(a => a.length < 2 || a.filter(diaMaxed).length >= a.length - 1); }
+  const DUP_MSG = '同じキャラは1人まで（◆99のキャラがいれば、2人目も入れられます）';
+  // 2026-12-25 本人「（今持っている同じキャラは）自動吸収。持っている経験値も吸収」：LVの高い子に、ほかの同じキャラの◆+1（＋その子の◆）と経験値をまとめる。遠征中・修行中の子は、終わってから
+  function absorbDups(){
+    try { if (!Array.isArray(units) || !units.length) return 0;
+      let busy = new Set(); try { busy = new Set([...exBusyUids(), ...trnUids()]); } catch (_) {}
+      const g = {}; units.forEach(u => { (g[u.id] = g[u.id] || []).push(u); });
+      const gone = new Set(); let bk = null, n = 0;
+      Object.values(g).forEach(a => { if (a.length < 2) return;
+        a.sort((x, y) => y.lv - x.lv || (y.star | 0) - (x.star | 0));
+        for (const u of a) {
+          if (gone.has(u.u) || diaMaxed(u) || busy.has(u.u) || u.lock) continue;
+          const t = a.find(x => x !== u && !gone.has(x.u) && !x.rb && (x.star | 0) < DIA_MAX && (x.lv > u.lv || (x.lv === u.lv && a.indexOf(x) < a.indexOf(u))));
+          if (!t) continue;
+          if (!bk) bk = JSON.stringify(units);
+          let ex = u.exp | 0; for (let L = 1; L < u.lv; L++) ex += expNeed(L);
+          t.star = Math.min(DIA_MAX, (t.star | 0) + 1 + (u.star | 0));
+          const r = lvAfter(t, ex); t.lv = r.lv; t.exp = r.exp;
+          gone.add(u.u); n++; }
+      });
+      if (!n) return 0;
+      save('bk_dupabs', JSON.stringify({at: Date.now(), units: JSON.parse(bk)}));
+      units = units.filter(u => !gone.has(u.u)); saveUnits();
+      try { fixTeam(); } catch (_) {}
+      try { town.p.forEach(x => { if (x && x.crew) x.crew = x.crew.filter(uid => !gone.has(uid)); }); saveTown(); } catch (_) {}
+      try { msgLog('info', '◆ 同じキャラ' + n + '体を、LVの高い子の◆と経験値にまとめました'); } catch (_) {}
+      return n; } catch (_) { return 0; }
+  }
   // ===== ボックスの上限とあずかり所（2026-11-28 本人「ボックスそれぞれの上限はあった方が良いよね」→ キャラ200・装備200・素材1種999、あふれたら「あずかり所」）
   //   キャラは500から（上限なし・ゴールド50かシルバー1,000で+10）・装備は200から（ゴールド50で+10・最大500）。あずかり所は30日で消える。空けてから受け取る
   function newUnit(ci, lv, exp){ const u = {u: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), id: ALLC[ci].id, lv: lv || 1, exp: exp || 0};
     // 2026-12-19 本人「同じキャラが出た時、自動的に◆にするボタン」：自動◆をONにしたキャラがいれば、新しく来た同じキャラはその子の◆+1になる（◆MAX・レインボーなら止めてボックスへ）
-    if (!lv && !exp) { try { const t = Array.isArray(units) ? units.find(x => x.adia && x.id === u.id && !x.rb && diaOf(x) < DIA_MAX) : null;
+    // 2026-12-25 本人「◆は自動吸収」：ボタンなしで、いつでも同じキャラ（◆99より下・LVの高い子）の◆+1になる。全員◆99なら2体目として仲間に
+    if (!lv && !exp) { try { const t = Array.isArray(units) ? units.filter(x => x.id === u.id && !x.rb && diaOf(x) < DIA_MAX).sort((a, b) => b.lv - a.lv || diaOf(b) - diaOf(a))[0] : null;
       if (t) { t.star = Math.min(DIA_MAX, diaOf(t) + 1); adiaNote(t); return u; } } catch (_) {} }
     if (typeof units !== 'undefined' && Array.isArray(units) && units.length >= boxCap('u')) { azk.push({t: 'u', u, at: Date.now()}); saveAzk(); azkNote('キャラのボックス'); return u; }
     units.push(u); return u; }
@@ -12565,7 +12596,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     multi.forEach(c => byPow.filter(u => helps(c, u)).slice(0, 10).forEach(u => C.add(u)));
     if (cnds.some(c => c.k === 'diffAttr' || c.k === 'diffType')) byPow.slice(0, 40).forEach(u => C.add(u));
     const L = [...C].slice(0, 42), n = L.length, best = [];
-    const evalT = m => { if (!cnds.every(c => c.ok(m))) return null;
+    const evalT = m => { if (!cnds.every(c => c.ok(m)) || !dupOk(m)) return null;
       const sum = [0, 0, 0, 0]; m.forEach(u => S.get(u.u).forEach((v, k) => sum[k] += v));
       const pw = statPow(sum), lv = m.reduce((a, u) => a + u.lv, 0) / 4, pf = Math.min(1, pw / rq), lf = Math.min(1, lv / Math.max(1, rl));
       return {m, pw, lv, pf, lf, rate: Math.round(pf * pf * lf * lf * 100) / 100}; };
@@ -13681,7 +13712,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 2026-12-25 本人「同じキャラは街に1人まで。（今すでに置いている2人目からは）自動で外して」：前の置き方を残してから外す
   function townDedup(){
     try { const seen = new Set(), dup = [];
-      town.p.forEach((x, i) => { if (!x || !x.crew) return; x.crew.forEach(uid => { const u = unitOf(uid); if (!u) return; if (seen.has(u.id)) dup.push(uid); else seen.add(u.id); }); });
+      const kept = []; town.p.forEach((x, i) => { if (!x || !x.crew) return; x.crew.forEach(uid => { const u = unitOf(uid); if (!u) return; if (dupOk(kept.concat([u]))) kept.push(u); else dup.push(uid); }); });
       if (!dup.length) return 0;
       save('bk_crewdup', JSON.stringify({at: Date.now(), crew: town.p.map(x => x && x.crew ? x.crew.slice() : null)}));
       try { townClaimQuiet(); } catch (_) {}
@@ -13689,7 +13720,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       saveTown(); try { msgLog('info', '🏘 同じキャラが街に2人以上いたので、2人目から' + dup.length + '人を建物から外しました'); } catch (_) {}
       return dup.length; } catch (_) { return 0; }
   }
-  setTimeout(() => { const n = townDedup(); if (n) toast('同じキャラが街に2人以上いたので、2人目から' + n + '人を建物から外しました'); }, 0);
+  setTimeout(() => { const a = absorbDups(); if (a) toast('同じキャラ' + a + '体を、LVの高い子の◆と経験値にまとめました'); const n = townDedup(); if (n) toast('同じキャラが街に2人以上いたので、2人目から' + n + '人を建物から外しました'); }, 0);
   // 2026-12-20 本人「自宅 1×1×1、2×2×1、3×3×1、4×4×2、5×5×2」：自分の家の広さが変わる（前は 3,3,4,4,5）。
   //   いまの場所の「手前のはし・左右のまん中」はそのままにして小さくする（あいたところは、奥と左右＝これから広がる側のスペースになる）。1回だけ。前の場所は bk_hsz1 に残す
   if (!town.hsz && town.p.some(x => x && x.b === 'home' && Number.isInteger(x.x))) { try { save('bk_hsz1', JSON.stringify({at: Date.now(), p: town.p.map(x => x && x.b === 'home' ? {x: x.x, z: x.z, lv: x.lv} : null)})); } catch (_) {}
@@ -13871,7 +13902,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const crewOfU = uid => { try { const x = town.p.find(p => p && p.crew && p.crew.includes(uid)); return x ? x.b : null; } catch (_) { return null; } };   // 2026-12-07 本人「ボックスに運営キャラの印」・機種で絵が変わらないよう絵文字ではなく街の建物の絵
   const crewSet = () => { const s = new Set(); town.p.forEach(x => x && x.crew.forEach(u => s.add(u))); return s; };
   // 2026-12-25 本人「街に置くキャラは同じキャラを置けないように。満遍なく使えるようになる」：街ぜんぶで、同じキャラ（同じ種類）は1人まで
-  const crewIds = () => { const s = new Set(); town.p.forEach(x => x && x.crew.forEach(uid => { const u = unitOf(uid); if (u) s.add(u.id); })); return s; };
+  const crewUnits = () => { const a = []; town.p.forEach(x => x && x.crew.forEach(uid => { const u = unitOf(uid); if (u) a.push(u); })); return a; };
   // ===== 街運営ステータス 9種類（2026-12-06 本人「信長風に 知力・商才・技術・体力・腕力・敏捷・頑丈・魅力・話術」）=====
   //   キャラごとに得意（主・副・従）を決め、値はレア度の段で決める。ストーリーのN・Rは1つが飛び抜けた職人、ガチャキャラは広く高め。
   //   育ち：LVが「そのキャラが上げられる最大LV」に近いほど大きい（最大で5倍）。Nでも育てきればLRと同じくらい働ける
@@ -14252,7 +14283,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       const b = TB[x.b], r = perHour(x), bld = isBuilding(x), maxLv = x.b === 'home' ? TOWN_MAXLV : Math.min(maxLvB(x.b), homeLv() * maxLvB(x.b) / TOWN_MAXLV);
       let pickH = '';
       if (townPick != null) {
-        const cs = crewSet(), ci0 = crewIds(), list = units.filter(u => !cs.has(u.u) && !ci0.has(u.id)).map(u => ({u, v: aptOf(u, x.b)})).sort((a, c) => c.v - a.v).slice(0, 40);
+        const cs = crewSet(), cu0 = crewUnits(), list = units.filter(u => !cs.has(u.u) && dupOk(cu0.concat([u]))).map(u => ({u, v: aptOf(u, x.b)})).sort((a, c) => c.v - a.v).slice(0, 40);
         pickH = '<div class="twpickh"><b>置くキャラを選ぶ（向いている順）</b><button class="twmini" data-twpickx="1">やめる</button></div><div class="twpick">' + (list.length ? list.map(({u, v}) => '<button data-twput="' + u.u + '" data-lpu="' + u.u + '"><span class="tic" data-ci="' + ciOf(u) + '" data-u="' + u.u + '"></span><b>' + evoName(u) + '</b><small>LV' + u.lv + '　' + '★'.repeat(aptStars(v)) + '</small></button>').join('') : '<p class="twd">置けるキャラがいません</p>') + '</div>';
       }
       // 2026-12-04 本人「街のそれぞれと建物だけど、開いた時に雰囲気出したいから画像入れようか」→ いちばん上に建物の背景の絵（img/town/bg/建物.webp。絵がない建物は出さない）
@@ -14674,7 +14705,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if ((t = q('data-alc'))) { const r = ALC[t.dataset.alc], L = lvNow(x); if (!r) return; return twAsk(EX_MAT[r.k][0] + 'を作りますか？', '街コイン ' + r.sv.toLocaleString() + r.cost.map(([k, n]) => '・' + (EX_MAT[k] ? EX_MAT[k][0] : k) + '×' + n).join(''), () => alcMake(t.dataset.alc, L)); }
     if ((t = q('data-twadd'))) { townPick = townPick === +t.dataset.twadd ? null : +t.dataset.twadd; drawTown(); if (townPick != null) setTimeout(() => { const e = $('townBody').querySelector('.twpickh'); e && e.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }, 30); return; }
     if ((t = q('data-twpickx'))) { townPick = null; drawTown(); return; }
-    if ((t = q('data-twput'))) { { const pu = unitOf(t.dataset.twput); if (pu && crewIds().has(pu.id)) { toast('同じキャラは街に1人しか置けません'); return; } } townClaimQuiet(); x.crew = x.crew.filter(id => unitOf(id)); x.crew.push(t.dataset.twput); x.crew = x.crew.slice(0, 3); townPick = null; saveTown(); drawTown(); return; }
+    if ((t = q('data-twput'))) { { const pu = unitOf(t.dataset.twput); if (pu && !dupOk(crewUnits().concat([pu]))) { toast(DUP_MSG); return; } } townClaimQuiet(); x.crew = x.crew.filter(id => unitOf(id)); x.crew.push(t.dataset.twput); x.crew = x.crew.slice(0, 3); townPick = null; saveTown(); drawTown(); return; }
     if ((t = q('data-twoff'))) { townClaimQuiet(); x.crew.splice(+t.dataset.twoff, 1); saveTown(); drawTown(); return; }
     if ((t = q('data-twdel'))) { askChoice('「' + TB[x.b].n + '」をこわしますか？<br><small>使った街コイン・素材は戻りません</small>', 'こわす', 'やめる', () => { town.p[townSel] = null; townSel = -1; saveTown(); drawTown(); }, () => {}); return; }
   });
@@ -16213,6 +16244,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     else { const room = Math.max(0, itemMax(a.k) - own(a.k)); if (!room) return toast(azkName(a) + '：持てる数（' + itemMax(a.k).toLocaleString() + '）がいっぱいです'), false; const put = Math.min(room, a.n); inv[a.k] = own(a.k) + put; saveInv(); a.n -= put; if (a.n > 0) { saveAzk(); return true; } }
     azk.splice(i, 1); saveAzk(); return true; }
   function drawBox(){
+    { const a = absorbDups(); if (a) toast('同じキャラ' + a + '体を、LVの高い子の◆と経験値にまとめました'); }   // 2026-12-25 遠征・修行から帰ってきた子も、ここでまとめる
     // 2026-11-15：アイテムのタブを描き直すと、中に入れていた「持っていくアイテム」の枠ごと消えて、タブが押せなくなっていた → 先に元の場所へ戻す
     { const lo0 = $('loadout'); if (lo0 && $('boxBody').contains(lo0)) { lo0.classList.remove('inbox'); $('teamBox').after(lo0); } }
     $('boxBody').classList.toggle('slotmode', boxSlot >= 0 && !boxDetail && !boxPick && boxTab === 'char');
@@ -16602,7 +16634,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       const full = false;
       h += '<div class="dsec"><p>同じキャラ（' + fullName(c) + '）を材料にすると<b>◆</b>が上がります。◆1つにつき ステータス+' + DIA_PCT + '%（最大◆' + DIA_MAX + '）。材料の◆もそのまま足されます。◆' + DIA_MAX + 'どうしを合成すると<b>🌈レインボー</b>（ステータスさらに+' + RB_PCT + '%・ほかにもおまけ）。</p>' +
         '<p>いま ' + capHTMLu(u) + '</p>' +
-        (u.rb ? '' : '<button class="adiab' + (u.adia ? ' on' : '') + '" data-adia="1">◆ 同じキャラが出たら自動で◆にする：<b>' + (u.adia ? 'ON' : 'OFF') + '</b></button><p class="dnote">ONにすると、ガチャなどで同じキャラが出たとき、ボックスに入れずにこのキャラの◆+1になります。◆' + DIA_MAX + 'になったら止まります。同じキャラでONにできるのは1体だけです。</p>') +
+        (u.rb ? '' : '<p class="dnote">◆ 同じキャラが出たら、自動でこのキャラの◆+1になります（◆' + DIA_MAX + 'まで）。◆' + DIA_MAX + 'になったあとに出た同じキャラは、2体目として仲間になります。</p>') +
         (u.rb ? '<p>🌈 レインボーです。これ以上◆は上がりません。</p>' : mats.length ? '<div class="lbmats">' + mats.map(m => '<button data-mat="' + m.u + '"' + (m.lock ? ' class="lk"' : '') + '><span class="tic" data-ci="' + ci + '"></span>LV' + m.lv + (m.star ? ' ◆' + diaOf(m) : '') + (m.rb ? ' 🌈' : '') + (evoOf(m) ? '<i>進化あり</i>' : '') + (m.lock ? '<i>🔒ロック中</i>' : teams.some(t => t.includes(m.u)) ? '<i>編成中</i>' : '') + '</button>').join('') + '</div>' + pagerHTML(matPage, matsAll.length, MAT_PER, 'mat') : '<p>同じキャラがいません。ガチャで同じキャラが出たら、ここで合成できます。</p>') + '</div>';
       if (!u.rb) h += lbExtraHTML(u);
     }
@@ -16936,6 +16968,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (j < 0 && exBusyUids().has(uid)) { toast('このキャラは遠征中なので、ほかのチームに入れられません'); return false; }
     if (j < 0 && trnUids().has(uid)) { toast('このキャラは道場・試練場にいるので、チームに入れられません'); return false; }
     // ①にはどのキャラも入れられる（奥義を持たないN・Rは、①でも必殺技だけ使う）
+    if (j < 0) { const t2 = t.slice(); t2[k] = uid; if (!dupOk(t2.map(unitOf))) { toast(DUP_MSG); return false; } }
     if (j >= 0) t[j] = t[k];
     t[k] = uid;
     const out = j < 0 ? teamOut([uid]) : [];
