@@ -112,7 +112,10 @@ const camera = new THREE.PerspectiveCamera(FOV_D, innerWidth / innerHeight, 1, 5
 // カメラの角度（2026-11-26 本人「角度を変えられる」）：上から45度／ななめ30度／横から18度
 const ANGLES = [{n: '上から', p: Math.PI / 4}, {n: 'ななめ', p: Math.PI / 6}, {n: '横から', p: Math.PI / 10}];
 // 2026-12-20 本人「島も45度固定で良いよ」：建物の絵（上から45度で描いた）とずれないように、角度は「上から」だけ
-let angI = 0; let PITCH = ANGLES[angI].p;
+// 2026-12-26 本人「島全然奥行きないだろ。15度」：ふだんは15度（紙の切り絵を立てて、横から近い角度で見る）。島をえらぶときだけ上から45度
+ANGLES.push({n: '15度', p: Math.PI / 12});
+let angI = 3; let PITCH = ANGLES[angI].p;
+const pitchGoal = () => document.getElementById('maps') && document.getElementById('maps').classList.contains('on') ? Math.PI / 4 : ANGLES[angI].p;
 const BEND = {value: 0.0012};
 function bend(m){ m.onBeforeCompile = sh => { sh.uniforms.uBend = BEND; sh.vertexShader = 'uniform float uBend;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  mvPosition.y -= mvPosition.z * mvPosition.z * uBend;\n  gl_Position = projectionMatrix * mvPosition;'); }; return m; }
 let reqN = 0; const waits = {};
@@ -219,7 +222,7 @@ const shadowM = bend(new THREE.MeshBasicMaterial({map: radial('rgba(0,0,0,.4)', 
 const GY = .6;
 // 2026-12-20 本人「川の領域がおかしい」：真正面の絵は「上から45度」で描いてある。いまの角度で、絵の地面（敷地）が本物の地面と同じ奥行きに見えるように、絵の板を後ろへ倒す角度を決める
 //   板の上向き(長さL)は画面で L・cos(倒す角−見下ろす角)。絵の敷地は はば×sin45 の高さで描いてあり、本物の地面は はば×sin(見下ろす角) に見える → cos(θ−φ)=sinφ/sin45
-const leanOf = o => o && o.front ? PITCH + Math.acos(Math.min(1, Math.sin(PITCH) / Math.SQRT1_2)) : PITCH * .35;
+const leanOf = o => o && o.front && PITCH > Math.PI / 5 ? PITCH + Math.acos(Math.min(1, Math.sin(PITCH) / Math.SQRT1_2)) : PITCH * .35;   // 低い角度では、絵はほぼまっすぐ立てる（紙の切り絵）
 function billboard(url, x, z, h, opt = {}){
   const m = bend(new THREE.MeshBasicMaterial({map: tex(url, opt.kind === 'char' ? true : 'flat'), transparent: true, depthWrite: false, alphaTest: .02, side: THREE.DoubleSide}));
   const geo = new THREE.PlaneGeometry(h, h); geo.translate(0, h / 2, 0);
@@ -535,7 +538,7 @@ let lastDraw = 0, paused = false, actT = 0; ['pointerdown', 'pointermove', 'whee
 function loop(now){
   if (paused) { requestAnimationFrame(loop); return; }   // ゲーム側で街の画面がかくれている間は描かない
   // 2026-12-05 本人「消費電力多いね」：触っていない間は30回/秒、さわっている間も60回/秒まで（iPhoneは120回/秒で描いていた）
-  { const gap = LITE ? 30 : (now - actT < 1500 || Math.abs(PITCH - ANGLES[angI].p) > 1e-3) ? 15 : 32;
+  { const gap = LITE ? 30 : (now - actT < 1500 || Math.abs(PITCH - pitchGoal()) > 1e-3) ? 15 : 32;
     if (now && now - lastDraw < gap) { requestAnimationFrame(loop); return; } } lastDraw = now || 0;
   const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime;
   walkers.forEach(w => {
@@ -555,7 +558,7 @@ function loop(now){
   seaM.uniforms.t.value = t; drawPads();
   if (hts.size) sprites.forEach(s => { if (s.kind !== 'char') s.grp.position.y = GY + ghAt(s.grp.position.x, s.grp.position.z - .05); });   // 高台の上のものは、高台にのせる
   gridM.uniforms.on.value += ((edit || placing ? 1 : 0) - gridM.uniforms.on.value) * Math.min(1, dt * 8);
-  const pt = ANGLES[angI].p; if (Math.abs(PITCH - pt) > 1e-4) { PITCH += (pt - PITCH) * Math.min(1, dt * 5); sprites.forEach(s => s.mesh.rotation.x = -leanOf(s)); }
+  const pt = pitchGoal(); if (Math.abs(PITCH - pt) > 1e-4) { PITCH += (pt - PITCH) * Math.min(1, dt * 5); sprites.forEach(s => s.mesh.rotation.x = -leanOf(s)); }
   { const D = cam.dist * CAM_K; camera.position.set(cam.tx, Math.sin(PITCH) * D, cam.tz + Math.cos(PITCH) * D); } camera.lookAt(cam.tx, 0, cam.tz); camera.updateMatrixWorld();
   // 2026-11-28 本人「マップの地平線の位置がおかしい」：低い角度だと島のはし（まっすぐな線）が地平線に見えていた → 角度が低いほど霧を手前にして、はしを空の色にとかす
   //   → 本人「島が斜め、横から見たら宙に浮いてる」：丸く下げる量（BEND）が横からだと強すぎて、海が下に消えて島が空に浮いて見えていた
@@ -767,7 +770,7 @@ el.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts
   if (pinch && pts.size === 2) { moved = 99; const [a, b] = [...pts.values()]; cam.dist = Math.max(ZMIN, Math.min(ZMAX, pinch.z * pinch.d / Math.hypot(a[0] - b[0], a[1] - b[1]))); return; }
   if (!drag) return; moved = Math.max(moved, Math.hypot(e.clientX - drag.x, e.clientY - drag.y));
   if (drag.road) { paintRoad(e.clientX, e.clientY); return; }
-  const k = cam.dist / innerHeight * .55, lim = M.base + 6; cam.tx = Math.max(-lim, Math.min(lim, drag.tx - (e.clientX - drag.x) * k)); cam.tz = Math.max(-lim, Math.min(lim, drag.tz - (e.clientY - drag.y) * k * 1.4)); });
+  const k = cam.dist / innerHeight * .55, lim = M.base + 6; cam.tx = Math.max(-lim, Math.min(lim, drag.tx - (e.clientX - drag.x) * k)); cam.tz = Math.max(-lim, Math.min(lim, drag.tz - (e.clientY - drag.y) * k * 1.4 * Math.SQRT1_2 / Math.max(.2, Math.sin(PITCH)))); });   /* 2026-12-26 低い角度では、上下になぞったときの奥への動きを大きく */
 const up = e => { clearTimeout(lpT); if (lp) { pts.delete(e.pointerId); drag = null; lpEnd(); return; }
   if (pts.size === 1 && drag) { if (drag.road) paintRoad(0, 0, true); else if (moved < 8) { if ($('maps').classList.contains('on')) {} else if (placing) buildTap(e.clientX, e.clientY); else if (edit) editTap(e.clientX, e.clientY); else if (!blist) tap(e.clientX, e.clientY); } }
   pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) drag = null; };
