@@ -358,9 +358,12 @@ const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(-10, 20,
 const FRONT = new Set(['home', 'castle', 'lumber', 'quarry', 'iron', 'farm', 'ranch', 'shop', 'restaurant', 'casino']);
 const isFront = b => FRONT.has(b) || b === 'ofc', zFoot = (b, s) => isFront(b) ? s - FZ : s * .78, bH = (b, s) => s * (isFront(b) ? FH : 1.5);   // 真正面の絵は、敷地のはばがマスのはばと同じになる大きさ。足もと＝マスの手前のふち（0.9.759 本人「建物のすぐ下に道が引けない無駄スペース」）
 let FZ = .02, FH = 1.52;
+// 2026-12-26 紙の切り絵の新しい絵（敷地なし・建物だけ）：建物のはば（マス）。建物は敷地のまん中に立て、足もと＝建物の手前のかべ
+const PAPER = {home: [1, 1, 2, 2, 3]};
+const zFootP = (p, s) => PAPER[p.b] ? s / 2 + PAPER[p.b][Math.max(1, Math.min(5, p.lv || 1)) - 1] / 2 : zFoot(p.b, s);
 function addBld(i, p){
   const s = bsz(p.b, p.lv), o = {kind: 'bld', i, p, cx: p.x, cz: p.z, w: s, d: s};
-  o.spr = billboard(p.img, p.x + s / 2, p.z + zFoot(p.b, s), bH(p.b, s), {sw: .62, kind: 'bld', plot: i, front: isFront(p.b)}); o.spr.tag = p.tag; o.spr.busy = p.busy; o.spr.done = p.done || 0; o.spr.tot = p.tot || 0; o.spr.o = o;
+  o.spr = billboard(p.img, p.x + s / 2, p.z + zFootP(p, s), bH(p.b, s), {sw: .62, kind: 'bld', plot: i, front: isFront(p.b)}); o.spr.tag = p.tag; o.spr.busy = p.busy; o.spr.done = p.done || 0; o.spr.tot = p.tot || 0; o.spr.o = o;
   claim(o); blds.push(o); return o; }
 // 管理事務所（2026-11-27）：3×3・島に1つ・なくせない。タップで管理人のところへ
 let office = null;
@@ -796,7 +799,7 @@ send({type: 'ready'});
 setTimeout(() => { $('hint').style.opacity = 0; }, 7000);
 setTimeout(() => { if (DATA) return;                       // 単体で開いたとき：見本
   PRICE = {road: 20, move: 50, moveB: 500, bridge1: 1000, bridge2: 2500, tree1: 600, tree2: 600, tree3: 200, tree4: 400, bush1: 200, flower1: 300, rock1: 150, fence1: 100, bench1: 400, lamp1: 500, fountain1: 2000};
-  const D = {map: null, grid: 2, plots: Array.from({length: 25}, (_, i) => i === 12 ? {t: 'bld', b: 'home', lv: 1, img: 'img/town3d/home_1.webp', tag: '自分の家 Lv1'} : i === 7 ? {t: 'bld', b: 'farm', lv: 2, img: 'img/town3d/farm_2.webp', tag: '農場 Lv2'} : {t: 'empty'}),
+  const D = {map: null, grid: 2, plots: Array.from({length: 25}, (_, i) => i === 12 ? {t: 'bld', b: 'home', lv: 1, img: 'img/town3d/home_1.webp?v=5', tag: '自分の家 Lv1'} : i === 7 ? {t: 'bld', b: 'farm', lv: 2, img: 'img/town3d/farm_2.webp', tag: '農場 Lv2'} : {t: 'empty'}),
     walkers: ['g20', 'g42', 'g51'].map(k => ({img: 'img/walk/' + k + '.webp'})), deco: [], roads: null};
   start(D); }, 1200);
 </script>
