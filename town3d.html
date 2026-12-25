@@ -5,7 +5,7 @@
 (function(){ var L = ''; try { L = localStorage.getItem('twistrush.lang') || ''; } catch (e) {}
   if (L !== 'ja' && L !== 'en') L = /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en';
   window.TR_LANG = L; if (L === 'ja') return;
-  document.documentElement.lang = 'en'; var V = 'h31';
+  document.documentElement.lang = 'en'; var V = 'h32';
   document.write('<script src="lang/en.js?v=' + V + '"><\/script><script src="lang/tr.js?v=' + V + '"><\/script>'); })();
 </script>
 
@@ -66,6 +66,12 @@
   .maps .row{display:flex;gap:6px;overflow-x:auto} .maps .row button{flex:0 0 auto;border:2px solid transparent;border-radius:12px;padding:8px 10px;font:inherit;font-size:12.5px;font-weight:900;color:#fff;background:rgba(255,255,255,.12);cursor:pointer}
   .maps .row button.sel{border-color:#ffd34d;background:rgba(255,211,77,.25)}
   .maps .ok{display:block;width:100%;margin-top:10px;border:0;border-radius:12px;padding:11px;font:inherit;font-weight:900;font-size:15px;color:#3a2a00;background:linear-gradient(#ffe27a,#ffbf1f);box-shadow:0 3px 0 #c98a00;cursor:pointer}
+/* 2026-12-26 本人「設置モード：右側に、家マーク（建物）、道路マーク、工事マーク、装飾パーツマーク」 */
+.cat{position:fixed;z-index:6;right:10px;top:50%;transform:translateY(-62%);display:none;flex-direction:column;gap:8px}
+.editing .cat{display:flex} .editing #cl,.editing #cli,.editing #lvb{display:none!important} #bd{display:none!important}
+.cat button{pointer-events:auto;width:58px;border:2px solid rgba(255,255,255,.7);border-radius:14px;background:rgba(20,12,40,.78);color:#fff;font:inherit;font-weight:800;font-size:10.5px;padding:5px 2px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.cat button svg{width:30px;height:30px} .cat button.sel{border-color:#ffd34d;background:rgba(120,80,0,.85)} .cat .ang{font-size:11.5px;padding:7px 2px;background:rgba(255,255,255,.92);color:#3a2a00}
+.pal .row button svg{width:40px;height:40px} .pal .row button img.rt{width:40px;height:40px;border-radius:8px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
 .sw{display:block;width:34px;height:34px;margin:0 auto 2px;border-radius:8px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)} .sw.road{background:#a7794a} .sw.hup{background:linear-gradient(#8fc85c 0 40%,#a8794a 40%)} .sw.hdn{background:linear-gradient(#6e4a2a 0 30%,#4fb3dd 30%)} .sw.hfl{background:#8fc85c} .sw.br1{background:repeating-linear-gradient(90deg,#b07a42 0 6px,#8a5a2b 6px 8px)} .sw.br2{background:repeating-linear-gradient(90deg,#b9b4ab 0 8px,#8f8a82 8px 10px)} .sw.er{background:#fff;position:relative} .sw.er::before,.sw.er::after{content:'';position:absolute;left:6px;right:6px;top:15px;height:4px;border-radius:2px;background:#e2445c;transform:rotate(45deg)} .sw.er::after{transform:rotate(-45deg)}
   /* 2026-11-28 本人「街に入ると2秒くらいブルーバックになってから街が表示される」：絵がそろうまで読みこみ画面を出す */
   .ld{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 40%,#3b2566,#1f1236);transition:opacity .35s}
@@ -74,9 +80,10 @@
   .ecoused{color:#ffcf9a;display:block;margin-top:4px;font-size:.9em}
 </style></head><body><div class="ld" id="ld"><img alt="" src="img/menu/town.webp"><b>街を読みこみ中…</b></div>
 <div class="bar"><button class="w" id="back">‹ もどる</button><b id="tnm">わたしの街</b><button id="ag" class="w"></button><button id="tm"></button></div>
-<div class="side"><button id="cl" class="claim">受け取る<small id="clv">0</small></button><div class="cli" id="cli"></div><button id="bd" class="w">建てる</button><button id="ed" class="w">かざる</button><span class="coins" id="cn">0</span><button id="lvb" class="lvb" style="display:none"></button></div>
+<div class="side"><button id="cl" class="claim">受け取る<small id="clv">0</small></button><div class="cli" id="cli"></div><button id="bd" class="w">建てる</button><button id="ed" class="w">設置</button><span class="coins" id="cn">0</span><button id="lvb" class="lvb" style="display:none"></button></div>
 <div id="lvov" class="lvov"><div class="lvbox"><h3>⬆ LVアップしたキャラ</h3><div id="lvl" class="lvl"></div><button id="lvok" class="lvok">OK</button></div></div>
-<div class="hint" id="hint">2本指で広げると全体が見える／建物をタップで育てる／長押しでうごかせる／「建てる」で建物、「かざる」で木や道を置ける</div>
+<div class="hint" id="hint">2本指で広げると全体が見える／建物をタップで育てる／長押しでうごかせる／「設置」で建物・道・飾りを置ける</div>
+<div class="cat" id="cat"><button class="ang" id="angb">真上</button><button data-c="bld"></button><button data-c="road"></button><button data-c="work"></button><button data-c="deco"></button></div>
 <div class="pal" id="pal"><p id="palp">置きたいものをえらんで、島をタップ</p><div class="row" id="palrow"></div></div>
 <div class="bl" id="bl"><p id="blp"></p><div class="list" id="blist"></div><div class="mini"><span id="blm"></span><button id="blre"><img class="ic" alt="" src="img/town3d/ic/list.webp"> えらびなおす</button></div></div>
 <div class="ask" id="ask"><button id="askok">ここに建てる</button><button class="w" id="askno">やめる</button></div>
@@ -115,7 +122,9 @@ const ANGLES = [{n: '上から', p: Math.PI / 4}, {n: 'ななめ', p: Math.PI / 
 // 2026-12-26 本人「島全然奥行きないだろ。15度」：ふだんは15度（紙の切り絵を立てて、横から近い角度で見る）。島をえらぶときだけ上から45度
 ANGLES.push({n: '15度', p: Math.PI / 12});
 let angI = 3; let PITCH = ANGLES[angI].p;
-const pitchGoal = () => document.getElementById('maps') && document.getElementById('maps').classList.contains('on') ? Math.PI / 4 : ANGLES[angI].p;
+// 2026-12-26 本人「設置モードは真上と今の位置から見えるように。初期値は真上から。上下スワイプで角度0〜90度」
+const P_TOP = Math.PI / 2 - .0005, P_MIN = 3 * Math.PI / 180; let editP = P_TOP;
+const pitchGoal = () => document.getElementById('maps') && document.getElementById('maps').classList.contains('on') ? Math.PI / 4 : (typeof edit !== 'undefined' && (edit || blist)) ? editP : ANGLES[angI].p;
 const BEND = {value: 0.0012};
 function bend(m){ m.onBeforeCompile = sh => { sh.uniforms.uBend = BEND; sh.vertexShader = 'uniform float uBend;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  mvPosition.y -= mvPosition.z * mvPosition.z * uBend;\n  gl_Position = projectionMatrix * mvPosition;'); }; return m; }
 let reqN = 0; const waits = {};
@@ -224,18 +233,23 @@ const TEX_FB = {'img/town3d/office.webp': 'img/town3d/house_2.webp', 'img/town3d
 const radial = (c0, c1) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); const gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, c0); gr.addColorStop(1, c1); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); };
 const shadowM = bend(new THREE.MeshBasicMaterial({map: radial('rgba(0,0,0,.4)', 'rgba(0,0,0,0)'), transparent: true, depthWrite: false}));
 const GY = .6;
+const SHADOW = !LITE, shd = (o, c, r) => { if (!SHADOW || !o) return; o.castShadow = !!c; o.receiveShadow = !!r; };
 // 2026-12-20 本人「川の領域がおかしい」：真正面の絵は「上から45度」で描いてある。いまの角度で、絵の地面（敷地）が本物の地面と同じ奥行きに見えるように、絵の板を後ろへ倒す角度を決める
 //   板の上向き(長さL)は画面で L・cos(倒す角−見下ろす角)。絵の敷地は はば×sin45 の高さで描いてあり、本物の地面は はば×sin(見下ろす角) に見える → cos(θ−φ)=sinφ/sin45
-const leanOf = o => o && o.front && PITCH > Math.PI / 5 ? PITCH + Math.acos(Math.min(1, Math.sin(PITCH) / Math.SQRT1_2)) : PITCH * .35;   // 低い角度では、絵はほぼまっすぐ立てる（紙の切り絵）
+//   2026-12-26 角度を0〜90度で自由に変えられるので、角度がかわっても絵の傾きがとばないように、なめらかにつなぐ（真上からは、絵をほぼこちらに向ける）
+const lowL = P => Math.max(P * .35, P - .17), frontL = P => P + Math.acos(Math.min(1, Math.sin(P) / Math.SQRT1_2));
+const leanOf = o => { const P = PITCH; if (!(o && o.front)) return lowL(P); if (P >= Math.PI / 4) return frontL(P); if (P <= Math.PI / 12) return lowL(P);
+  let w = (P - Math.PI / 12) / (Math.PI / 4 - Math.PI / 12); w = w * w * (3 - 2 * w); return lowL(P) * (1 - w) + frontL(P) * w; };   // 低い角度では、絵はほぼまっすぐ立てる（紙の切り絵）
 function billboard(url, x, z, h, opt = {}){
   const m = bend(new THREE.MeshBasicMaterial({map: tex(url, opt.kind === 'char' ? true : 'flat'), transparent: true, depthWrite: false, alphaTest: .02, side: THREE.DoubleSide}));
   const geo = new THREE.PlaneGeometry(h, h); geo.translate(0, h / 2, 0);
   const mesh = new THREE.Mesh(geo, m); mesh.rotation.order = 'YXZ'; mesh.rotation.x = -leanOf(opt);
+  if (SHADOW && opt.kind !== 'char') { mesh.castShadow = true; mesh.customDepthMaterial = new THREE.MeshDepthMaterial({depthPacking: THREE.RGBADepthPacking, map: m.map, alphaTest: .5, side: THREE.DoubleSide}); }   // 建物・飾りの絵の形の影（キャラは足もとの丸い影のまま）
   const grp = new THREE.Group(); let sh = null;
   if (opt.sw && opt.kind === 'char') { const sw = h * opt.sw; sh = new THREE.Mesh(new THREE.PlaneGeometry(sw, sw * .45), shadowM); sh.rotation.x = -Math.PI / 2; sh.position.y = .03; grp.add(sh); }
   grp.add(mesh); grp.position.set(x, GY, z); if (opt.kind === 'bld') mesh.position.y = PH; if (opt.flip) mesh.scale.x = -1; world.add(grp);   // 建物は敷地の台の上に立てる
   const s = Object.assign({grp, mesh, sh, mat: m, x, z, h}, opt); sprites.push(s); if (curT) m.color.set(curT.spr); return s; }
-function unbill(s){ world.remove(s.grp); s.mat.dispose(); s.mesh.geometry.dispose(); const i = sprites.indexOf(s); if (i >= 0) sprites.splice(i, 1); if (s.tagE) { s.tagE.remove(); } if (s.lab) { s.lab.material.dispose(); s.lab.geometry.dispose(); s.labT.dispose(); } }
+function unbill(s){ world.remove(s.grp); s.mat.dispose(); if (s.mesh.customDepthMaterial) s.mesh.customDepthMaterial.dispose(); s.mesh.geometry.dispose(); const i = sprites.indexOf(s); if (i >= 0) sprites.splice(i, 1); if (s.tagE) { s.tagE.remove(); } if (s.lab) { s.lab.material.dispose(); s.lab.geometry.dispose(); s.labT.dispose(); } }
 
 // ---- 地面：草（くり返しの絵でくっきり）＋川（島全体の絵）＋道（土の1×1マス）＋マス目の線（置くときだけ）
 const SPAN = 140, TS = 2048, U = TS / SPAN; const P = (x, z) => [(x / SPAN + .5) * TS, (z / SPAN + .5) * TS];
@@ -270,13 +284,23 @@ const cobT = (() => { const c = document.createElement('canvas'); c.width = c.he
     st(px); if (px + 32 > 128) st(px - 128); }
   for (let i = 0; i < 300; i++) { g.fillStyle = rnd() < .5 ? 'rgba(120,95,60,.12)' : 'rgba(255,250,235,.15)'; g.fillRect(rnd() * 128, rnd() * 128, 1.5, 1.5); }   // 紙のざらつき
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; })();
+// 2026-12-26 本人「道路マーク（土道、レンガ道、石畳）」：道は3種類。rty に マス→種類（1 レンガ・2 石だたみ。ないマスは土の道）
+const mkT = (seed, fn) => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); sd = seed; fn(g); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+const soilT = mkT(41, g => { g.fillStyle = '#c99d66'; g.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 700; i++) { g.fillStyle = ['rgba(140,100,55,.35)', 'rgba(235,205,150,.4)', 'rgba(120,85,45,.25)'][i % 3]; g.fillRect(rnd() * 128, rnd() * 128, 1.5 + rnd() * 2.5, 1.5 + rnd() * 2); }
+  for (let i = 0; i < 9; i++) { const x = 8 + rnd() * 112, y = 8 + rnd() * 112; g.fillStyle = 'rgba(170,160,145,.95)'; g.beginPath(); g.ellipse(x, y, 3 + rnd() * 3, 2 + rnd() * 2, rnd() * 3, 0, 7); g.fill(); } });
+const brickT = mkT(43, g => { g.fillStyle = '#e8d6b8'; g.fillRect(0, 0, 128, 128);
+  for (let y = 0; y < 8; y++) for (let x = -1; x < 4; x++) { const px = x * 32 + (y % 2) * 16, py = y * 16; g.fillStyle = ['#b5523a', '#c2644a', '#a6472f', '#cc7352'][Math.floor(rnd() * 4)];
+    g.beginPath(); g.roundRect(px + 1.5, py + 1.5, 29, 13, 3); g.fill(); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(px + 4, py + 3, 18, 3); } });
+const RTYPES = [{k: 'road', n: '土の道', t: soilT}, {k: 'road1', n: 'レンガの道', t: brickT}, {k: 'road2', n: '石だたみ', t: cobT}];
+const RT_OF = {road: 0, road1: 1, road2: 2};
 const roadG = new THREE.BoxGeometry(1, RH, 1);
-const roadTop = lam({map: cobT}), roadSide = lam({color: 0xf3e6c8}), roadBot = lam({color: 0x8a6d47});
-const roadM = [roadSide, roadSide, roadTop, roadBot, roadSide, roadSide];
+const roadSide = lam({color: 0xf3e6c8}), roadBot = lam({color: 0x8a6d47});
+const roadMs = RTYPES.map(r => { const top = lam({map: r.t}); return [roadSide, roadSide, top, roadBot, roadSide, roadSide]; });
 const shG = new THREE.PlaneGeometry(1, 1); shG.rotateX(-Math.PI / 2);
 const roadE = lam({color: 0x2a3a18, transparent: true, opacity: .22, depthWrite: false});   // 手前に落ちる影
-let roadI = null, roadEI = null, roadC = null, roadCE = null;
-const roadCG = new THREE.CylinderGeometry(.5, .5, RH, 28), roadCM = [roadSide, roadTop, roadBot];   // 斜めの道の丸いつなぎ目
+let RI = [], roadEI = null, RC = [], roadCE = null, rty = new Map();
+const roadCG = new THREE.CylinderGeometry(.5, .5, RH, 28), roadCMs = roadMs.map(m => [roadSide, m[2], roadBot]);   // 斜めの道の丸いつなぎ目
 const shCG = new THREE.CircleGeometry(.5, 28); shCG.rotateX(-Math.PI / 2);
 const PH = .1, padG = new THREE.BoxGeometry(1, PH, 1);
 const padT = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); sd = 17;
@@ -296,16 +320,21 @@ const hillTopT = (() => { const c = document.createElement('canvas'); c.width = 
   g.fillStyle = '#8fc85c'; g.fillRect(0, 0, 128, 128);
   for (let i = 0; i < 500; i++) { g.fillStyle = ['rgba(60,120,35,.35)', 'rgba(190,230,130,.4)', 'rgba(110,165,55,.3)'][i % 3]; g.fillRect(rnd() * 128, rnd() * 128, 1.5 + rnd() * 2, 3 + rnd() * 3); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; })();
-const hillG = new THREE.BoxGeometry(1, 1, 1), cliffM = lam({map: cliffT}), hillM = [cliffM, cliffM, lam({map: hillTopT}), lam({color: 0x6b4a2a}), cliffM, cliffM];
+// 2026-12-26 本人「高さが変われば土地の色が変わるようにしないと高さが見えない」：高台の上の面は、段ごとに色をかえる（1段 明るい黄緑・2段 黄色っぽい・3段 黄土色）。上の面は別の板（hillTI）で、色をマスごとに
+const hillG = new THREE.BoxGeometry(1, 1, 1), cliffM = lam({map: cliffT}), hillM = [cliffM, cliffM, lam({visible: false}), lam({color: 0x6b4a2a}), cliffM, cliffM];
+const hillTopM = lam({map: hillTopT}), HCOL = {1: [1.12, 1.12, .9], 2: [1.32, 1.16, .62], 3: [1.38, .98, .55]};
+let hillTI = null;
 const pitM = lam({color: 0x6e4a2a}), poolM = lam({color: 0x4fb3dd}), wallM = lam({color: 0x4a3018, transparent: true, opacity: .55, depthWrite: false});
 let hillI = null, pitI = null, poolI = null, wallI = null;
+const hcol = new THREE.Color();
 function drawHts(){
   if (!hillI) return; const m4 = new THREE.Matrix4(); let a = 0, b = 0, c = 0, w = 0;
   hts.forEach((h, k) => { const [ix, iz] = cxz(k);
-    if (h > 0 && a < 4000) { m4.makeScale(1, h * SH, 1).setPosition(ix + .5, GY + h * SH / 2, iz + .5); hillI.setMatrixAt(a++, m4); }
+    if (h > 0 && a < 4000) { m4.makeScale(1, h * SH, 1).setPosition(ix + .5, GY + h * SH / 2, iz + .5); hillI.setMatrixAt(a, m4);
+      m4.makeTranslation(ix + .5, GY + h * SH, iz + .5); hillTI.setMatrixAt(a, m4); hcol.setRGB(...(HCOL[h] || HCOL[3])); hillTI.setColorAt(a, hcol); a++; }
     else if (h < 0) { m4.makeTranslation(ix + .5, GY + .012, iz + .5); if (h <= -2) { if (c < 4000) poolI.setMatrixAt(c++, m4); } else if (b < 4000) pitI.setMatrixAt(b++, m4);
       if (hOf(ix, iz - 1) > h && w < 4000) { m4.makeScale(1, 1, h <= -2 ? .3 : .22).setPosition(ix + .5, GY + .016, iz + (h <= -2 ? .15 : .11)); wallI.setMatrixAt(w++, m4); } } });   // 奥のかべ（へこんで見える）
-  hillI.count = a; pitI.count = b; poolI.count = c; wallI.count = w;
+  hillI.count = hillTI.count = a; hillTI.instanceMatrix.needsUpdate = true; if (hillTI.instanceColor) hillTI.instanceColor.needsUpdate = true; pitI.count = b; poolI.count = c; wallI.count = w;
   [hillI, pitI, poolI, wallI].forEach(o => o.instanceMatrix.needsUpdate = true);
 }
 function drawPads(){
@@ -318,34 +347,34 @@ function drawPads(){
   padI.count = padSI.count = n; padI.instanceMatrix.needsUpdate = padSI.instanceMatrix.needsUpdate = true;
 }
 function drawRoads(){
-  const m4 = new THREE.Matrix4(); let n = 0, nc = 0;
+  if (!RI.length) return; const m4 = new THREE.Matrix4(), n3 = [0, 0, 0], c3 = [0, 0, 0]; let n = 0, nc = 0;
   // 2026-12-20 本人「道 斜めに引けないの？」：角だけでとなり合う道（上下左右にとなりの道がないマスどうし）は、マスの中心どうしを はば1の帯でつなぐ（まっすぐな斜めの道になる）
   const v = new THREE.Vector3(), sc = new THREE.Vector3(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), R = (x, z) => roads.has(ck(x, z));
-  const put = (x, z, a, sx, sz) => { if (n >= ROADMAX * 2) return; q.setFromAxisAngle(Y, a);
+  const put = (x, z, a, sx, sz, t) => { if (n >= ROADMAX * 2) return; q.setFromAxisAngle(Y, a);
     const gy = GY + ghAt(x, z);
-    m4.compose(v.set(x, gy + RH / 2, z), q, sc.set(sx, 1, sz)); roadI.setMatrixAt(n, m4);
+    m4.compose(v.set(x, gy + RH / 2, z), q, sc.set(sx, 1, sz)); RI[t].setMatrixAt(n3[t]++, m4);
     m4.compose(v.set(x + .04, gy + .008, z + .1), q, sc.set(sx + .06, 1, sz + .06)); roadEI.setMatrixAt(n, m4); n++; };
   const dl = (x, z, dx, dz) => R(x + dx, z + dz) && !R(x + dx, z) && !R(x, z + dz);
-  roads.forEach(k => { const [ix, iz] = cxz(k), hasD = dl(ix, iz, 1, 1) || dl(ix, iz, 1, -1) || dl(ix, iz, -1, 1) || dl(ix, iz, -1, -1);
+  roads.forEach(k => { const [ix, iz] = cxz(k), t = rty.get(k) || 0, hasD = dl(ix, iz, 1, 1) || dl(ix, iz, 1, -1) || dl(ix, iz, -1, 1) || dl(ix, iz, -1, -1);
     // 斜めにつながるマスは、まん中を丸（丸いつなぎ目）にして、上下左右のとなりの道へは半マスずつのばす（角が外へ出ない）
-    if (hasD) { if (nc < ROADMAX) { const gy = GY + ghAt(ix + .5, iz + .5); m4.makeTranslation(ix + .5, gy + RH / 2, iz + .5); roadC.setMatrixAt(nc, m4); m4.makeScale(1.06, 1, 1.06).setPosition(ix + .54, gy + .008, iz + .6); roadCE.setMatrixAt(nc, m4); nc++; }
-      if (R(ix + 1, iz)) put(ix + .75, iz + .5, 0, .5, 1); if (R(ix - 1, iz)) put(ix + .25, iz + .5, 0, .5, 1);
-      if (R(ix, iz + 1)) put(ix + .5, iz + .75, 0, 1, .5); if (R(ix, iz - 1)) put(ix + .5, iz + .25, 0, 1, .5); }
+    if (hasD) { if (nc < ROADMAX) { const gy = GY + ghAt(ix + .5, iz + .5); m4.makeTranslation(ix + .5, gy + RH / 2, iz + .5); RC[t].setMatrixAt(c3[t]++, m4); m4.makeScale(1.06, 1, 1.06).setPosition(ix + .54, gy + .008, iz + .6); roadCE.setMatrixAt(nc, m4); nc++; }
+      if (R(ix + 1, iz)) put(ix + .75, iz + .5, 0, .5, 1, t); if (R(ix - 1, iz)) put(ix + .25, iz + .5, 0, .5, 1, t);
+      if (R(ix, iz + 1)) put(ix + .5, iz + .75, 0, 1, .5, t); if (R(ix, iz - 1)) put(ix + .5, iz + .25, 0, 1, .5, t); }
     else { const rp = rampOf(ix, iz);
       if (rp && n < ROADMAX * 2) { // 2026-12-26 本人「道を段差に引いたら、坂になる」：1段高い道がとなりにあれば、そっちへ上がる坂にする
         const [dx, dz] = rp, gy = GY + Math.max(0, hOf(ix, iz)) * SH, L = Math.hypot(1, SH), ang = Math.atan2(SH, 1);
         const e = new THREE.Euler(dz ? (dz > 0 ? -ang : ang) : 0, 0, dx ? (dx > 0 ? ang : -ang) : 0); q.setFromEuler(e);
-        m4.compose(v.set(ix + .5, gy + SH / 2 + RH / 2, iz + .5), q, sc.set(dx ? L : 1, 1, dz ? L : 1)); roadI.setMatrixAt(n, m4);
+        m4.compose(v.set(ix + .5, gy + SH / 2 + RH / 2, iz + .5), q, sc.set(dx ? L : 1, 1, dz ? L : 1)); RI[t].setMatrixAt(n3[t]++, m4);
         q.identity(); m4.compose(v.set(ix + .54, gy + .008, iz + .6), q, sc.set(1.06, 1, 1.06)); roadEI.setMatrixAt(n, m4); n++; }
-      else put(ix + .5, iz + .5, 0, 1, 1); }
-    for (const dz of [-1, 1]) if (dl(ix, iz, 1, dz)) put(ix + 1, iz + (dz > 0 ? 1 : 0), -dz * Math.PI / 4, 1.42, 1); });
-  roadI.count = roadEI.count = n; roadI.instanceMatrix.needsUpdate = roadEI.instanceMatrix.needsUpdate = true;
-  roadC.count = roadCE.count = nc; roadC.instanceMatrix.needsUpdate = roadCE.instanceMatrix.needsUpdate = true;
+      else put(ix + .5, iz + .5, 0, 1, 1, t); }
+    for (const dz of [-1, 1]) if (dl(ix, iz, 1, dz)) put(ix + 1, iz + (dz > 0 ? 1 : 0), -dz * Math.PI / 4, 1.42, 1, t); });
+  RI.forEach((o, i) => { o.count = n3[i]; o.instanceMatrix.needsUpdate = true; }); RC.forEach((o, i) => { o.count = c3[i]; o.instanceMatrix.needsUpdate = true; });
+  roadEI.count = n; roadCE.count = nc; roadEI.instanceMatrix.needsUpdate = roadCE.instanceMatrix.needsUpdate = true;
 }
 // マス目の線（置くときだけ見える）
 const gridM = new THREE.ShaderMaterial({transparent: true, depthWrite: false, uniforms: {on: {value: 0}, uBend: BEND},
   vertexShader: 'uniform float uBend; varying vec2 vP; varying float vD; void main(){ vec4 w = modelMatrix * vec4(position,1.); vP = w.xz; vec4 mv = viewMatrix * w; vD = -mv.z; mv.y -= mv.z*mv.z*uBend; gl_Position = projectionMatrix * mv; }',
-  fragmentShader: 'uniform float on; varying vec2 vP; void main(){ vec2 f = abs(fract(vP) - .5); vec2 w = fwidth(vP) * 1.2; float l = 1. - min(smoothstep(.5 - w.x, .5, f.x) + smoothstep(.5 - w.y, .5, f.y), 1.); gl_FragColor = vec4(1., 1., 1., (1. - l) * .32 * on); }'});
+  fragmentShader: 'uniform float on; varying vec2 vP; void main(){ vec2 f = abs(fract(vP) - .5); vec2 w = fwidth(vP) * 1.2; float l = 1. - min(smoothstep(.5 - w.x, .5, f.x) + smoothstep(.5 - w.y, .5, f.y), 1.); gl_FragColor = vec4(1., 1., 1., (1. - l) * .5 * on); }'});
 // 置く場所のしるし（緑＝置ける／赤＝置けない）
 const ghostM = bend(new THREE.MeshBasicMaterial({color: 0x4cff7a, transparent: true, opacity: .45, depthWrite: false}));
 const ghost = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), ghostM); ghost.visible = false; ghost.renderOrder = 3;
@@ -364,7 +393,13 @@ const seaM = new THREE.ShaderMaterial({uniforms: {uBend: BEND, fogC: {value: new
     }`});
 const sea = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400, 160, 160), seaM); sea.rotation.x = -Math.PI / 2; sea.position.y = -1.0; scene.add(sea);
 const hemi = new THREE.HemisphereLight(0xffffff, 0x9fbf80, 1.1); scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(-10, 20, 12); scene.add(sun);
+const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(-10, 20, 12); scene.add(sun); scene.add(sun.target);
+// 2026-12-26 本人「太陽と月の位置を決めて、影を設定して欲しい」：太陽と月は島の奥（向こう側）にある：朝は右奥（東）の低いところ・昼は左奥の高いところ・夕方は左奥（西）の低いところ、夜は右奥に月。紙の絵の影が手前に落ちて見える。その向きで本物の影を落とす
+//   （「軽く」の端末は影なし＝前の作りものの影のまま）
+const sunDir = new THREE.Vector3(-7, 14, -12).normalize(); let shR = 0;
+if (SHADOW) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.shadow.camera.near = 1; sun.shadow.camera.far = 200; }
+function sunFollow(){ if (!SHADOW) return; const r = Math.round(Math.max(14, Math.min(120, cam.dist * 1.1)));   // 影は見ているまわりだけ（せまいほど影がくっきり）。低い角度では、見えている奥のほうへずらす
+  sun.target.position.set(cam.tx, 0, cam.tz - r * .45 * (1 - Math.sin(PITCH))); sun.position.copy(sun.target.position).addScaledVector(sunDir, 80); if (r !== shR) { shR = r; const c = sun.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.updateProjectionMatrix(); } }
 
 // ---- 建物（マスの上に立てる絵）
 // 2026-12-20 本人「画像上に1マスずれるよ」：真正面の絵は、敷地の手前のふち＝絵のいちばん下。絵の足もとをマスの手前のふちにそろえる（ななめの絵は前のまま .78）
@@ -425,7 +460,7 @@ function makeBridge(d){
   else { const m1 = mat(0xc08a52), m2 = mat(0xa8743f), m3 = mat(0x6e4524);
     for (let i = 0; i < 11; i++) { const u = -L / 2 + (i + .5) * L / 11; box(L / 11 - .04, .14, W, u, .05, 0, i % 2 ? m1 : m2); }
     [-1, 1].forEach(sd => { box(L, .08, .08, 0, .55, sd * (W / 2 - .05), m3); for (let i = 0; i <= 4; i++) box(.1, .55, .1, -L / 2 + i * L / 4, .3, sd * (W / 2 - .05), m3); }); }
-  g.rotation.y = -ang + Math.PI / 2; g.position.set(d.x, GY - .12, d.z); world.add(g);
+  g.rotation.y = -ang + Math.PI / 2; g.position.set(d.x, GY - .12, d.z); g.traverse(o => shd(o, 1, 1)); world.add(g);
   const s = {grp: g, x: d.x, z: d.z, d, kind: 'bridge', ang, L, W, mat: {opacity: 1, color: {set(){}}}}; decoS.push(s); return s; }
 const onBridge = (x, z) => decoS.some(s => { if (s.kind !== 'bridge') return false; const c = Math.cos(-s.ang + Math.PI / 2), sn = Math.sin(-s.ang + Math.PI / 2), dx = x - s.x, dz = z - s.z;
   const u = dx * c - dz * sn, w = dx * sn + dz * c; return Math.abs(u) < s.L / 2 + .3 && Math.abs(w) < s.W / 2; });
@@ -452,16 +487,21 @@ function build(D, mapIdx){
   beach.rotation.x = -Math.PI / 2; beach.position.y = -1.55; world.add(beach);
   oCan = document.createElement('canvas'); oCan.width = oCan.height = TS; oTex = new THREE.CanvasTexture(oCan); oTex.flipY = false; oTex.colorSpace = THREE.SRGBColorSpace; oTex.anisotropy = 4; oTex.repeat.set(1 / SPAN, -1 / SPAN); oTex.offset.set(.5, .5);
   const ov = new THREE.Mesh(new THREE.ShapeGeometry(shapeOf(0), 1), lam({map: oTex, transparent: true, depthWrite: false})); ov.rotation.x = -Math.PI / 2; ov.position.y = GY + .005; ov.renderOrder = 1; world.add(ov); drawOverlay();
-  roadI = new THREE.InstancedMesh(roadG, roadM, ROADMAX * 2); roadEI = new THREE.InstancedMesh(shG, roadE, ROADMAX * 2); roadI.renderOrder = 2; roadEI.renderOrder = 1.5; roadI.frustumCulled = roadEI.frustumCulled = false; world.add(roadEI); world.add(roadI);
-  roadC = new THREE.InstancedMesh(roadCG, roadCM, ROADMAX); roadCE = new THREE.InstancedMesh(shCG, roadE, ROADMAX);
+  roadEI = new THREE.InstancedMesh(shG, roadE, ROADMAX * 2); roadEI.renderOrder = 1.5; roadEI.frustumCulled = false; world.add(roadEI);
+  RI = roadMs.map(m => { const o = new THREE.InstancedMesh(roadG, m, ROADMAX * 2); o.renderOrder = 2; o.frustumCulled = false; o.count = 0; shd(o, 1, 1); world.add(o); return o; });
+  RC = roadCMs.map(m => { const o = new THREE.InstancedMesh(roadCG, m, ROADMAX); o.renderOrder = 2; o.frustumCulled = false; o.count = 0; shd(o, 1, 1); world.add(o); return o; });
+  roadCE = new THREE.InstancedMesh(shCG, roadE, ROADMAX);
   // 2026-12-26 建物の足もとに、紙を重ねたような厚みのある敷地の台（建物・管理事務所・ミケの店・鍛冶屋。毎フレーム位置を合わせる）
   padI = new THREE.InstancedMesh(padG, padM, 400); padI.frustumCulled = false; padI.count = 0; world.add(padI);
   hillI = new THREE.InstancedMesh(hillG, hillM, 4000); pitI = new THREE.InstancedMesh(shG, pitM, 4000); poolI = new THREE.InstancedMesh(shG, poolM, 4000); wallI = new THREE.InstancedMesh(shG, wallM, 4000);
   [hillI, pitI, poolI, wallI].forEach(o => { o.frustumCulled = false; o.count = 0; world.add(o); }); wallI.renderOrder = 1.6;
-  padSI = new THREE.InstancedMesh(shG, roadE, 400); padSI.frustumCulled = false; padSI.count = 0; padSI.renderOrder = 1.5; world.add(padSI); roadC.renderOrder = 2; roadCE.renderOrder = 1.5; roadC.frustumCulled = roadCE.frustumCulled = false; world.add(roadCE); world.add(roadC);
+  padSI = new THREE.InstancedMesh(shG, roadE, 400); padSI.frustumCulled = false; padSI.count = 0; padSI.renderOrder = 1.5; world.add(padSI); roadCE.renderOrder = 1.5; roadCE.frustumCulled = false; world.add(roadCE);
+  hillTI = new THREE.InstancedMesh(shG, hillTopM, 4000); hillTI.frustumCulled = false; hillTI.count = 0; hillTI.setColorAt(0, new THREE.Color()); world.add(hillTI);
+  shd(padI, 1, 1); shd(hillI, 1, 1); shd(hillTI, 0, 1); shd(pitI, 0, 1); shd(poolI, 0, 1); shd(top, 0, 1); shd(ov, 0, 1); if (SHADOW) [roadEI, roadCE, padSI].forEach(o => o.visible = false);   // 本物の影があるときは、作りものの影は出さない
   const gp = new THREE.Mesh(new THREE.ShapeGeometry(shapeOf(0), 1).rotateX(-Math.PI / 2), gridM); gp.position.y = GY + .035; gp.renderOrder = 2.5; world.add(gp); world.add(ghost);
   // 道・飾り（古い置き方＝マス目より前のものは、マスに合わせて置きなおす）
   const old = !D.grid; roads = new Set(old ? [] : (D.roads || []).filter(k => { const [x, z] = cxz(k); return cellLand(x, z); }));
+  rty = new Map(); if (!old && D.rty && typeof D.rty === 'object') Object.entries(D.rty).forEach(([k, t]) => { t = +t; if (roads.has(k) && (t === 1 || t === 2)) rty.set(k, t); });
   hts = new Map(); if (!old && D.hts && typeof D.hts === 'object') Object.entries(D.hts).forEach(([k, h]) => { const [x, z] = cxz(k); h = Math.round(+h || 0); if (h && h >= HMIN && h <= HMAX && cellLand(x, z)) hts.set(k, h); });
   (D.deco || []).forEach(d => { if (BRIDGE[d.k]) { addDeco(old ? Object.assign({}, d, {x: d.x * SC, z: d.z * SC}) : d); return; }
     const [w, dd] = dsz(d.k), nd = old ? {k: d.k, x: Math.round(d.x * SC - w / 2), z: Math.round(d.z * SC - dd / 2)} : d; if (rectFree(nd.x, nd.z, w, dd)) addDeco(nd); });
@@ -489,7 +529,7 @@ function build(D, mapIdx){
   return moved;
 }
 // 場所を決めた・置きなおしたら、ゲームに保存してもらう（お金はかからない）
-const saveLayout = () => req('layout', {pos: blds.map(o => ({i: o.i, x: o.cx, z: o.cz})), office: office ? {x: office.cx, z: office.cz} : null, fix: Object.fromEntries(Object.keys(fixed).map(k => [k, {x: fixed[k].cx, z: fixed[k].cz}])), deco: decoS.map(s => s.d), roads: [...roads]}).then(() => send({type: 'room', room: roomAll()}));
+const saveLayout = () => req('layout', {pos: blds.map(o => ({i: o.i, x: o.cx, z: o.cz})), office: office ? {x: office.cx, z: office.cz} : null, fix: Object.fromEntries(Object.keys(fixed).map(k => [k, {x: fixed[k].cx, z: fixed[k].cz}])), deco: decoS.map(s => s.d), roads: [...roads], rty: Object.fromEntries(rty)}).then(() => send({type: 'room', room: roomAll()}));
 // 2026-12-20 本人「キャラは建物エリアに入れないようにして。おかしな被り方する」：建物（管理事務所・ミケの店・鍛冶屋も）のまわり1マスにも入らない（絵がマスより少し大きいので）
 const inBldZone = (x, z) => { const L = blds.concat(office ? [office] : [], Object.values(fixed)); for (const o of L) { const m = 1; if (x >= o.cx - m && x < o.cx + o.w + m && z >= o.cz - m && z < o.cz + o.d + m) return true; } return false; };
 const free = (x, z) => { if (!inIsland(x, z, .8)) return false; if (onRiver(x, z)) return onBridge(x, z); if (inBldZone(x, z)) return false; return !occ.has(ck(Math.floor(x), Math.floor(z))); };
@@ -510,12 +550,12 @@ const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMater
     }`}));
 const postScene = new THREE.Scene(), postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); postScene.add(post);
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); mkRT(); });
-const TIMES = [{n: '朝', sky: 0xffd9b8, tint: [1.05, .98, .92], spr: 0xfff2e6, hi: 1, si: 1.2, night: .1},
-  {n: '昼', sky: 0x7fc8e8, tint: [1, 1, 1], spr: 0xffffff, hi: 1.1, si: 1.5, night: 0},
-  {n: '夕方', sky: 0xff9e70, tint: [1.08, .9, .8], spr: 0xffd2b0, hi: .85, si: 1, night: .25},
-  {n: '夜', sky: 0x16204a, tint: [.75, .82, 1.1], spr: 0x6c78b8, hi: .45, si: .25, night: 1}];
+const TIMES = [{n: '朝', sky: 0xffd9b8, tint: [1.05, .98, .92], spr: 0xfff2e6, hi: 1, si: 1.2, night: .1, dir: [11, 7, -11], sc: 0xffe2c0},
+  {n: '昼', sky: 0x7fc8e8, tint: [1, 1, 1], spr: 0xffffff, hi: 1.1, si: 1.5, night: 0, dir: [-7, 14, -12], sc: 0xffffff},
+  {n: '夕方', sky: 0xff9e70, tint: [1.08, .9, .8], spr: 0xffd2b0, hi: .85, si: 1, night: .25, dir: [-12, 6, -10], sc: 0xffb98a},
+  {n: '夜', sky: 0x16204a, tint: [.75, .82, 1.1], spr: 0x6c78b8, hi: .45, si: .45, night: 1, dir: [8, 13, -12], sc: 0xa9bcff}];   // 夜は月の光
 let ti = (h => h >= 5 && h < 9 ? 0 : h < 16 ? 1 : h < 19 ? 2 : 3)(new Date().getHours()), curT = null;
-function setTime(){ const T = curT = TIMES[ti]; scene.background = new THREE.Color(T.sky); scene.fog = new THREE.Fog(T.sky, 80, 200); hemi.intensity = T.hi; sun.intensity = T.si;
+function setTime(){ const T = curT = TIMES[ti]; scene.background = new THREE.Color(T.sky); scene.fog = new THREE.Fog(T.sky, 80, 200); hemi.intensity = T.hi; sun.intensity = T.si; sun.color.set(T.sc); sunDir.set(...T.dir).normalize();
   sprites.forEach(s => s.mat.color.set(T.spr)); seaM.uniforms.night.value = T.night; post.material.uniforms.tint.value.set(...T.tint); $('tm').innerHTML = IC('clock') + ' ' + T.n; }
 $('tm').onclick = () => { ti = (ti + 1) % 4; setTime(); };
 $('ag').style.display = 'none';
@@ -569,7 +609,7 @@ function loop(now){
   if (hts.size) sprites.forEach(s => { if (s.kind !== 'char') s.grp.position.y = GY + ghAt(s.grp.position.x, s.grp.position.z - .05); });   // 高台の上のものは、高台にのせる
   gridM.uniforms.on.value += ((edit || placing ? 1 : 0) - gridM.uniforms.on.value) * Math.min(1, dt * 8);
   const pt = pitchGoal(); if (Math.abs(PITCH - pt) > 1e-4) { PITCH += (pt - PITCH) * Math.min(1, dt * 5); sprites.forEach(s => s.mesh.rotation.x = -leanOf(s)); }
-  { const D = cam.dist * CAM_K; camera.position.set(cam.tx, Math.sin(PITCH) * D, cam.tz + Math.cos(PITCH) * D); } camera.lookAt(cam.tx, 0, cam.tz); camera.updateMatrixWorld();
+  { const D = cam.dist * CAM_K; camera.position.set(cam.tx, Math.sin(PITCH) * D, cam.tz + Math.cos(PITCH) * D); camera.up.set(0, Math.cos(PITCH), -Math.sin(PITCH)); } camera.lookAt(cam.tx, 0, cam.tz); camera.updateMatrixWorld();
   // 2026-11-28 本人「マップの地平線の位置がおかしい」：低い角度だと島のはし（まっすぐな線）が地平線に見えていた → 角度が低いほど霧を手前にして、はしを空の色にとかす
   //   → 本人「島が斜め、横から見たら宙に浮いてる」：丸く下げる量（BEND）が横からだと強すぎて、海が下に消えて島が空に浮いて見えていた
   //     角度が低いほど BEND を弱く（横から＝2割）、海を大きく・遠くまで描いて、海にも霧をかける → 水平線は海と空の境目になる
@@ -587,6 +627,7 @@ function loop(now){
     if (!s.labPos && s.mat.map && s.mat.map.userData.topFrac) { s.labPos = 1; labGeo(s, s.h * s.mat.map.userData.topFrac + .02); }
     s.lab.visible = showTag || !!s.done; });
   post.material.uniforms.blur.value = Math.min(1, Math.max(0, (cam.dist - 18) / 24));
+  sunFollow(); gridM.depthTest = !(edit && PITCH > 1);   // 上から見ているときは、高台や道の上にもマス目を出す
   if (LITE) renderer.render(scene, camera);
   else { renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null); post.material.uniforms.tD.value = rt.texture; post.material.uniforms.res.value.set(innerWidth, innerHeight); renderer.render(postScene, postCam); }
   requestAnimationFrame(loop);
@@ -604,31 +645,51 @@ function groundAt(cx, cy){
 const cellFor = (x, z, w, d) => [Math.round(x - w / 2), Math.round(z - d / 2)];
 
 // ---- かざる（木・飾り・道を置く／けす／うごかす）
-const TOOLS = [{k: 'road', n: '道', i: '<b class="sw road"></b>'},
-  {k: 'hup', n: '盛る', i: '<b class="sw hup"></b>'}, {k: 'hdown', n: '削る', i: '<b class="sw hdn"></b>'}, {k: 'hflat', n: 'ならす', i: '<b class="sw hfl"></b>'},
-  {k: 'tree3', n: 'もみ'}, {k: 'bush1', n: 'しげみ'}, {k: 'flower1', n: '花だん'}, {k: 'lamp1', n: '街灯'}, {k: 'bench1', n: 'ベンチ'}, {k: 'fence1', n: '柵'},
-  {k: 'tree4', n: 'みかん'}, {k: 'rock1', n: '岩'}, {k: 'fountain1', n: '噴水'}, {k: 'tree1', n: 'りんごの大木'}, {k: 'tree2', n: 'さくら'},
-  // 2026-11-26 本人「将来、敵が攻めてくる。街の壁や城壁も建てたい」：絵ができたものから出る（img/town3d/○○.webp があるもの）
-  {k: 'wall1', n: '木の壁', opt: 1}, {k: 'wall2', n: '石の壁', opt: 1}, {k: 'wall3', n: '城壁', opt: 1}, {k: 'gate1', n: '門', opt: 1}, {k: 'tower1', n: '見張り塔', opt: 1},
-  {k: 'bridge1', n: '木の橋', i: '<b class="sw br1"></b>'}, {k: 'bridge2', n: '石の橋', i: '<b class="sw br2"></b>'},
-  {k: 'erase', n: 'とりのぞく', i: '<b class="sw er"></b>'}, {k: 'map', n: '島をかえる', i: '<img alt="" src="img/town3d/ic/island.webp">'}];
-TOOLS.forEach(t => { if (!t.opt) return; t.hide = 1; const im = new Image(); im.onload = () => { t.hide = 0; if (edit) drawPal(); }; im.src = 'img/town3d/' + t.k + '.webp'; });
-let edit = false, tool = 'road', coins = 0, moving = null, placing = null, blist = null;
+// 2026-12-26 本人「飾るってなんかよくわからないから、設置モード」「右側に、家マーク（建物）、道路マーク（土道、レンガ道、石畳）、工事マーク（もる、ほる、消す、戻すをアイコンで）、装飾パーツマーク（飾り、壁は一度非表示で）」
+//   アイコンは端末で見た目がかわらないように、絵（SVG・道は道の模様そのもの）
+const SV = b => '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">' + b + '</svg>';
+const ICO = {bld: SV('<path d="M3 11 12 3.5l9 7.5v10h-6v-6H9v6H3z" fill="#ffd34d" stroke="#5a3a10" stroke-width="1.4"/><rect x="15.5" y="4" width="2.6" height="4.5" fill="#c0563b"/>'),
+  road: SV('<path d="M8.5 2h7L21 22H3z" fill="#8d8a86"/><path d="M12 4v3M12 10.5v3.5M12 17.5v3.5" stroke="#fff" stroke-width="1.8"/>'),
+  work: SV('<path d="M10 3h4l5.2 16H4.8z" fill="#ff8a1f" stroke="#7a3a00" stroke-width="1"/><path d="M7.8 10h8.4M6.6 14h10.8" stroke="#fff" stroke-width="2.2"/><rect x="2.5" y="19" width="19" height="2.8" rx="1" fill="#5a3a10"/>'),
+  deco: SV('<circle cx="12" cy="9" r="6.5" fill="#5cbf4a" stroke="#2f7a28" stroke-width="1"/><rect x="11" y="14" width="2" height="8" fill="#8a5a2a"/><circle cx="9.3" cy="7.5" r="1.4" fill="#ff6b8a"/><circle cx="14.3" cy="10.3" r="1.4" fill="#ffd34d"/><circle cx="13.4" cy="5.6" r="1.2" fill="#fff"/>'),
+  hup: SV('<path d="M1.5 21h21v-4.5c-3.5 0-5-6.5-10.5-6.5S5 16.5 1.5 16.5z" fill="#8fc85c" stroke="#3f7a26" stroke-width="1"/><path d="M12 2v7M8.8 5.2 12 2l3.2 3.2" stroke="#fff" stroke-width="2.2"/>'),
+  hdown: SV('<path d="M1.5 12.5h6c1.2 5.5 7.8 5.5 9 0h6V21h-21z" fill="#a8794a" stroke="#5a3a1a" stroke-width="1"/><path d="M12 2v7M8.8 5.8 12 9l3.2-3.2" stroke="#fff" stroke-width="2.2"/>'),
+  erase: SV('<path d="M3.5 15.5 13 6l6.5 6.5-7.5 7.5H7.5z" fill="#ff8fa3" stroke="#a0304a" stroke-width="1.2"/><path d="M8.2 10.8l6.5 6.5" stroke="#a0304a" stroke-width="1.2"/><path d="M12.5 20H21" stroke="#fff" stroke-width="2"/>'),
+  hflat: SV('<path d="M2 19h20" stroke="#8fc85c" stroke-width="3.2"/><path d="M8.5 7.5a6 6 0 1 1-.5 7.6" stroke="#fff" stroke-width="2.2"/><path d="M4.5 4.5v5h5" stroke="#fff" stroke-width="2.2"/>')};
+const CATS = [{k: 'bld', n: '建物'}, {k: 'road', n: '道路'}, {k: 'work', n: '工事'}, {k: 'deco', n: '装飾'}];
+const rtImg = t => '<img class="rt" alt="" src="' + t.image.toDataURL() + '">';
+const TOOLS = [...RTYPES.map(r => ({k: r.k, n: r.n, c: 'road', ri: r.t})),
+  {k: 'bridge1', n: '木の橋', c: 'road', i: '<b class="sw br1"></b>'}, {k: 'bridge2', n: '石の橋', c: 'road', i: '<b class="sw br2"></b>'},
+  {k: 'hup', n: '盛る', c: 'work', i: ICO.hup}, {k: 'hdown', n: '掘る', c: 'work', i: ICO.hdown}, {k: 'erase', n: '消す', c: 'work', i: ICO.erase}, {k: 'hflat', n: '戻す', c: 'work', i: ICO.hflat},
+  {k: 'map', n: '島をかえる', c: 'work', i: '<img alt="" src="img/town3d/ic/island.webp">'},
+  ...['tree3:もみ', 'bush1:しげみ', 'flower1:花だん', 'lamp1:街灯', 'bench1:ベンチ', 'fence1:柵', 'tree4:みかん', 'rock1:岩', 'fountain1:噴水', 'tree1:りんごの大木', 'tree2:さくら'].map(x => ({k: x.split(':')[0], n: x.split(':')[1], c: 'deco'}))];
+// 2026-11-26 本人「将来、敵が攻めてくる。街の壁や城壁も建てたい」→ 2026-12-26 本人「壁は一度非表示で」（木の壁・石の壁・城壁・門・見張り塔は、今は出さない）
+let edit = false, tool = null, cat = null, coins = 0, moving = null, placing = null, blist = null;
+const isPaint = t => RT_OF[t] != null || HTOOL[t] != null;
 const szTxt = k => DSZ[k] ? DSZ[k][0] + '×' + DSZ[k][1] : '';
+CATS.forEach(c => { const b = document.querySelector('#cat [data-c="' + c.k + '"]'); if (b) b.innerHTML = ICO[c.k] + c.n; });
+function drawCat(){ document.querySelectorAll('#cat [data-c]').forEach(b => b.classList.toggle('sel', b.dataset.c === cat || (b.dataset.c === 'bld' && !!blist))); $('angb').textContent = editP > 1.4 ? 'ななめ' : '真上'; }
 function drawPal(){
-  $('palrow').innerHTML = TOOLS.filter(t => !t.hide).map(t => '<button data-k="' + t.k + '"' + (t.k === tool ? ' class="sel"' : '') + '>' + (t.i ? t.i : '<img alt="" src="img/town3d/' + t.k + '.webp">') + t.n +
-    (szTxt(t.k) ? '<em>' + szTxt(t.k) + 'マス</em>' : '') + (PRICE[t.k] ? '<small>' + IC('silver') + PRICE[t.k].toLocaleString() + '</small>' : '') + '</button>').join('');
- $('palp').textContent = tool === 'hup' ? '島をタップ・なぞると1段ずつ高くなる（最大' + HMAX + '段・無料）。建物・飾り・道のあるマスはかえられない' : tool === 'hdown' ? '島をタップ・なぞると1段ずつ低くなる（' + (-HMIN) + '段で池になる・無料）' : tool === 'hflat' ? 'タップ・なぞると高さが元にもどる（無料）' : tool === 'road' ? '島をタップ・なぞると土の道ができる（1マス 街コイン' + (PRICE.road || 0) + '・川には橋を置いてね）' : tool === 'erase' ? '木・飾り・道をタップするとなくなる（お金はもどらない）' :  '置きたい場所をタップ'; }
+  drawCat(); $('pal').classList.toggle('on', edit && !!cat && cat !== 'bld' && !$('maps').classList.contains('on')); if (!cat || cat === 'bld') return;
+  $('palrow').innerHTML = TOOLS.filter(t => t.c === cat).map(t => '<button data-k="' + t.k + '"' + (t.k === tool ? ' class="sel"' : '') + '>' + (t.ri ? rtImg(t.ri) : t.i ? t.i : '<img alt="" src="img/town3d/' + t.k + '.webp">') + t.n +
+    (szTxt(t.k) ? '<em>' + szTxt(t.k) + 'マス</em>' : '') + (RT_OF[t.k] != null ? '<small>' + IC('silver') + (PRICE.road || 0).toLocaleString() + '</small>' : PRICE[t.k] ? '<small>' + IC('silver') + PRICE[t.k].toLocaleString() + '</small>' : '') + '</button>').join('');
+  const rn = RT_OF[tool] != null ? RTYPES[RT_OF[tool]].n : '';
+  $('palp').textContent = !tool ? 'つかうものをえらんでね（えらぶ前は、上下になぞると角度・2本指で拡大・長押しでマップをつかむ）' : tool === 'hup' ? '島をタップ・なぞると1段ずつ高くなる（最大' + HMAX + '段・無料）。建物・飾り・道のあるマスはかえられない' : tool === 'hdown' ? '島をタップ・なぞると1段ずつ低くなる（' + (-HMIN) + '段で池になる・無料）' : tool === 'hflat' ? 'タップ・なぞると高さが元にもどる（無料）' : rn ? '島をタップ・なぞると' + rn + 'ができる（1マス 街コイン' + (PRICE.road || 0) + '・ほかの道の上をなぞると' + rn + 'にかわる）' : tool === 'erase' ? '木・飾り・道をタップするとなくなる（お金はもどらない）' : '置きたい場所をタップ'; }
 $('palrow').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return;
-  if (b.dataset.k === 'map') { openMaps(true); return; } tool = b.dataset.k; if (moving) { moving.mat.opacity = 1; moving = null; } drawPal(); };
-const setEdit = on => { edit = on; $('pal').classList.toggle('on', on); $('ed').textContent = on ? 'おわる' : 'かざる'; $('hint').style.opacity = 0; if (moving) { moving.mat.opacity = 1; moving = null; } if (on) { endBuild(); drawPal(); if (cam.dist > 50) cam.dist = 34; } };
+  if (b.dataset.k === 'map') { openMaps(true); return; } tool = tool === b.dataset.k ? null : b.dataset.k; if (moving) { moving.mat.opacity = 1; moving = null; } drawPal(); };   // もう一度押すと、えらぶのをやめる
+$('cat').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { const c = b.dataset.c; tool = null;
+    if (c === 'bld') { cat = null; if (blist) endBuild(); else openBuild(); drawPal(); return; } if (blist) endBuild(); cat = cat === c ? null : c; drawPal(); return; }
+  if (e.target.closest('#angb')) setPitch(editP > 1.4 ? ANGLES[3].p : P_TOP); };
+function setPitch(p){ editP = Math.max(P_MIN, Math.min(P_TOP, p)); PITCH = editP; sprites.forEach(s => s.mesh.rotation.x = -leanOf(s)); drawCat(); }
+const setEdit = on => { edit = on; document.body.classList.toggle('editing', on); $('ed').textContent = on ? 'おわる' : '設置'; $('hint').style.opacity = 0; if (moving) { moving.mat.opacity = 1; moving = null; } tool = null; cat = null;
+  endBuild(); if (on) { editP = P_TOP; if (cam.dist > 50) cam.dist = 34; toast('上下になぞると角度・2本指で拡大・長押しでマップをつかむ'); } drawPal(); };
 $('ed').onclick = () => setEdit(!edit);
 
 // ---- 建てる（2026-11-26 マス目）：建物をえらぶ → 島をタップ（緑なら置ける）→「ここに建てる」
 async function openBuild(){
-  if (blist) { endBuild(); return; } setEdit(false); const r = await req('blist', {});
+  if (blist) { endBuild(); return; } const r = await req('blist', {});
   if (!r.ok || !r.list) return toast(r.msg || 'できませんでした');
-  blist = r; placing = null; $('bd').textContent = 'やめる'; drawBPal(); if (cam.dist > 50) cam.dist = 40; }
+  blist = r; placing = null; $('bd').textContent = 'やめる'; drawBPal(); if (cam.dist > 50) cam.dist = 40; if (edit) drawCat(); }
 // 建てる一覧（2026-11-26 本人「選択が横だとちゃんと見えないので縦に」）：絵・名前・広さ・何に効くか・説明・費用
 const leftTxt = ms => { const t = Math.ceil(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sc = t % 60; return h ? h + '時間' + m + '分' : m ? m + '分' + String(sc).padStart(2, '0') + '秒' : sc + '秒'; };
 // 2026-11-29 本人「受け取り後、画面でっぱなしでタップしても消えない」：.got が pointer-events:none でタップが届いていなかった → 出ている間はタップで閉じる
@@ -649,7 +710,7 @@ function drawBPal(){
 $('blist').onclick = e => { const b = e.target.closest('[data-b]'); if (!b) return; const it = blist.list.find(x => x.k === b.dataset.b); if (!it) return;
   if (!it.ok) return toast(it.why || '今は建てられません'); placing = {b: it.k, s: bsz(it.k, 1), it}; ghost.visible = false; $('ask').classList.remove('on'); drawBPal(); };
 $('blre').onclick = () => { placing = null; ghost.visible = false; $('ask').classList.remove('on'); drawBPal(); };
-function endBuild(){ blist = null; placing = null; ghost.visible = false; $('ask').classList.remove('on'); $('bd').textContent = '建てる'; $('bl').classList.remove('on', 'min'); }
+function endBuild(){ blist = null; placing = null; ghost.visible = false; $('ask').classList.remove('on'); $('bd').textContent = '建てる'; $('bl').classList.remove('on', 'min'); if (typeof drawCat === 'function' && edit) drawCat(); }
 $('bd').onclick = openBuild;
 function buildTap(cx, cy){ const [x, z] = groundAt(cx, cy), s = placing.s, [ix, iz] = cellFor(x, z, s, s), ok = rectFree(ix, iz, s, s);
   showGhost(ix, iz, s, s, ok); placing.at = ok ? [ix, iz] : null; $('ask').classList.toggle('on', ok); if (!ok) toast('ここには建てられません（川・道・ほかのものと重なる）'); }
@@ -664,9 +725,9 @@ async function editTap(cx, cy){
     if (br || (here && here.kind === 'deco')) { const s = br || here.s, r = await req('unplace', {d: s.d}); if (!r.ok) return toast(r.msg || 'できませんでした'); delDeco(s); send({type: 'room', room: roomAll()}); return; }
     if (here && here.kind === 'bld') return toast('建物は、建物をタップした画面の「こわす」でなくせます');
     if (here && here.kind === 'ofc') return toast((here.fk ? FIXB[here.fk].tag : '管理事務所') + 'はなくせません（うごかすのは無料）');
-    const k = ck(ix, iz); if (roads.has(k)) { roads.delete(k); const r = await req('roads', {list: [...roads], add: 0}); if (!r.ok) { roads.add(k); return toast(r.msg || 'できませんでした'); } drawRoads(); send({type: 'room', room: roomAll()}); }
+    const k = ck(ix, iz); if (roads.has(k)) { const t0 = rty.get(k); roads.delete(k); rty.delete(k); const r = await req('roads', {list: [...roads], add: 0, rty: Object.fromEntries(rty)}); if (!r.ok) { roads.add(k); if (t0) rty.set(k, t0); return toast(r.msg || 'できませんでした'); } snapRoads(); drawRoads(); send({type: 'room', room: roomAll()}); }   // 2026-12-26 本人「長押しすると、掴めるんだけど、消した道が復活す」：消したあと、保存した道の控えも新しくする
     return; }
-  if (tool === 'road' || HTOOL[tool] != null) return;         // 道と高さは押した・なぞったところ（下の paintRoad）
+  if (!tool || isPaint(tool)) return;         // 道と高さは押した・なぞったところ（下の paintRoad）
   if (!inIsland(x, z, .9)) return toast('島の上に置いてね');
   if (BRIDGE[tool]) { if (riverD(x, z) > RW + .8) return toast('橋は川の上に置いてね'); const {px, pz} = riverDir(x, z);
     if (decoS.some(s => s.kind === 'bridge' && Math.hypot(s.x - px, s.z - pz) < 3.5)) return toast('ほかの橋と近すぎます');
@@ -737,27 +798,29 @@ async function paintH(cx, cy, end){
 async function paintRoad(cx, cy, end){
   if (HTOOL[tool] != null) return paintH(cx, cy, end);
   if (!end) { const [x, z] = groundAt(cx, cy), ix = Math.floor(x), iz = Math.floor(z), k = ck(ix, iz);
-    if (roads.has(k) || !cellLand(ix, iz) || occ.has(k) || roads.size >= ROADMAX) return;
+    const t = RT_OF[tool] || 0; if (roads.has(k)) { if ((rty.get(k) || 0) !== t && drag && !drag.rt.has(k)) { drag.rt.add(k); if (t) rty.set(k, t); else rty.delete(k); painted++; drawRoads(); } return; }   // ほかの種類の道の上をなぞると、その種類にかえる
+    if (!cellLand(ix, iz) || occ.has(k) || roads.size >= ROADMAX) return;
     { const h = hOf(ix, iz); if (h < 0) return; if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => roads.has(ck(ix + a, iz + b)) && Math.abs(hOf(ix + a, iz + b) - h) >= 2)) return; }   // くぼみ・池には引けない。2段以上の段差にはつなげない
-    roads.add(k); painted++; drawRoads(); return; }
-  if (!painted) return; const n = painted; painted = 0; const r = await req('roads', {list: [...roads], add: n});
-  if (!r.ok) { toast(r.msg || 'お金が足りません'); roads = new Set(DATA.roadsSaved || []); drawRoads(); return; } DATA.roadsSaved = [...roads]; setCoins(r.coins); send({type: 'room', room: roomAll()});
+    roads.add(k); if (t) rty.set(k, t); else rty.delete(k); painted++; drawRoads(); return; }
+  if (!painted) return; const n = painted; painted = 0; const r = await req('roads', {list: [...roads], add: n, rty: Object.fromEntries(rty)});
+  if (!r.ok) { toast(r.msg || 'お金が足りません'); roads = new Set(DATA.roadsSaved || []); rty = new Map(Object.entries(DATA.rtySaved || {})); drawRoads(); return; } snapRoads(); setCoins(r.coins); send({type: 'room', room: roomAll()});
 }
+function snapRoads(){ DATA.roadsSaved = [...roads]; DATA.rtySaved = Object.fromEntries(rty); }
 const setCoins = c => { if (c == null) return; coins = c; $('cn').innerHTML = IC('silver') + c.toLocaleString(); };
 
 // ---- 島をえらぶ
 let mapSel = 0;
 const MAPV = {get d(){ return Math.max(330, 118 / (2 * Math.tan(Math.PI / 12) * Math.min(1.2, innerWidth / innerHeight))); }, get z(){ return this.d * 0.09; }};   // 縦長の画面でも、島の横はばが入る遠さにする   // 2026-12-24 本人「島選択で島が下にあって、文字と被る」：島ぜんぶが、下の説明の上に入るように遠くから見る
 function openMaps(change){ mapSel = DATA ? DATA.map ?? 0 : 0; endBuild();
-  $('mapsp').textContent = change ? '島をかえると、置いた木・飾り・道はなくなります（建物はそのまま、新しい島にうつります）。' : '5つの島から、好きな形をえらべます。川の場所や島の形がちがいます。あとから「🌳 かざる」でかえられます。';
+  $('mapsp').textContent = change ? '島をかえると、置いた木・飾り・道はなくなります（建物はそのまま、新しい島にうつります）。' : '5つの島から、好きな形をえらべます。川の場所や島の形がちがいます。あとから「設置」の工事でかえられます。';
   $('maprow').innerHTML = MAPS.map((m, i) => '<button data-m="' + i + '"' + (i === mapSel ? ' class="sel"' : '') + '>' + m.n + '</button>').join('');
   $('maps').classList.add('on'); $('pal').classList.remove('on'); cam.dist = MAPV.d; cam.tx = 0; cam.tz = MAPV.z; }
-const fresh = D => Object.assign({}, D, {roads: null, hts: null, deco: [], grid: 2, plots: D.plots.map(p => p && p.t === 'bld' ? Object.assign({}, p, {x: undefined, z: undefined}) : p)});
+const fresh = D => Object.assign({}, D, {roads: null, rty: null, hts: null, deco: [], grid: 2, plots: D.plots.map(p => p && p.t === 'bld' ? Object.assign({}, p, {x: undefined, z: undefined}) : p)});
 $('maprow').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; mapSel = +b.dataset.m; [...$('maprow').children].forEach((c, i) => c.classList.toggle('sel', i === mapSel));
   $('mapsp').textContent = MAPS[mapSel].d; const keep = DATA; build(fresh(keep), mapSel); DATA = keep; cam.dist = MAPV.d; cam.tx = 0; cam.tz = MAPV.z; };
 $('mapok').onclick = async () => { const r = await req('pickMap', {map: mapSel}); if (!r.ok) return toast(r.msg || 'できませんでした');
   const D = fresh(DATA); D.map = mapSel; build(D, mapSel); $('maps').classList.remove('on');
-  await saveLayout(); DATA.roadsSaved = [...roads]; setEdit(false); focusHome(); };
+  await saveLayout(); snapRoads(); setEdit(false); focusHome(); };
 function focusHome(){ const h = blds.find(o => o.p.b === 'home'); cam.tx = h ? h.cx + h.w / 2 : M.home[0]; cam.tz = (h ? h.cz + h.d : M.home[1]) + 1; cam.dist = 26; }
 
 // ---- 操作
@@ -770,20 +833,24 @@ function tap(cx, cy){
   if (best) send({type: 'tap', i: best.plot, room: roomAll()});
 }
 el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0;
-  if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = {d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: cam.dist}; drag = null; painted && paintRoad(0, 0, true); }
-  else { drag = {x: e.clientX, y: e.clientY, tx: cam.tx, tz: cam.tz, road: edit && (tool === 'road' || HTOOL[tool] != null) && !moving}; if (drag.road) paintRoad(e.clientX, e.clientY);
+  if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = {d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: cam.dist, my: (a[1] + b[1]) / 2, p0: editP}; if (drag && drag.road) paintRoad(0, 0, true); drag = null; }
+  else { const pr = edit && isPaint(tool) && !moving && !placing; drag = {x: e.clientX, y: e.clientY, tx: cam.tx, tz: cam.tz, road: pr, ang: edit && !pr, p0: editP, rt: new Set()};
+    if (pr) { drag.r0 = new Set(roads); drag.t0 = new Map(rty); drag.h0 = new Map(hts); paintRoad(e.clientX, e.clientY); }
     clearTimeout(lpT); if (!placing && !$('maps').classList.contains('on')) { const cx = e.clientX, cy = e.clientY, s = objAt(cx, cy);
       if (s) lpT = setTimeout(() => { if (pts.size === 1 && moved < 8 && drag) { if (drag.road) cancelPaint(); drag = null; lpStart(s); } }, 450);
       // 2026-12-26 本人「飾るモードなんだけど、長押しでマップを掴んで移動にしてくんない？」：道・盛る・削るの道具のとき、何もない所を長押しすると、ぬったところを取り消してマップをつかむ
-      else if (drag.road) lpT = setTimeout(() => { if (pts.size === 1 && moved < 8 && drag && drag.road) { cancelPaint(); const q = [...pts.values()][0] || [cx, cy];
+      else if (edit) lpT = setTimeout(() => { if (pts.size === 1 && moved < 8 && drag) { if (drag.road) cancelPaint(); const q = [...pts.values()][0] || [cx, cy];
         drag = {x: q[0], y: q[1], tx: cam.tx, tz: cam.tz, road: false}; try { navigator.vibrate && navigator.vibrate(15); } catch (_) {} toast('マップをつかみました（指をはなすまで動かせます）'); } }, 450); } } });
-function cancelPaint(){ painted = 0; roads = new Set(DATA.roadsSaved || []); drawRoads(); if (hPainted) { hPainted = null; hts = new Map(Object.entries(DATA.htsSaved || {}).map(([k, v]) => [k, +v])); drawHts(); drawRoads(); } }
-let lpT = 0;
+// ぬりはじめをとりやめる：この指で押す前の道・高さにもどす（2026-12-26 本人「消した道が復活す」：前は「最後に保存した道」にもどしていた）
+function cancelPaint(){ const d = drag; painted = 0; if (d && d.r0) { roads = new Set(d.r0); rty = new Map(d.t0); } drawRoads(); if (hPainted) { hPainted = null; if (d && d.h0) hts = new Map(d.h0); drawHts(); drawRoads(); } }
+let lpT = 0; const PSW = () => (Math.PI / 2) / (innerHeight * .55);
 el.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
   if (lp) { lpMove(e.clientX, e.clientY); return; }
-  if (pinch && pts.size === 2) { moved = 99; const [a, b] = [...pts.values()]; cam.dist = Math.max(ZMIN, Math.min(ZMAX, pinch.z * pinch.d / Math.hypot(a[0] - b[0], a[1] - b[1]))); return; }
+  if (pinch && pts.size === 2) { moved = 99; const [a, b] = [...pts.values()]; cam.dist = Math.max(ZMIN, Math.min(ZMAX, pinch.z * pinch.d / Math.hypot(a[0] - b[0], a[1] - b[1])));
+    if (edit) setPitch(pinch.p0 - ((a[1] + b[1]) / 2 - pinch.my) * PSW()); return; }   // 設置モード：2本指を上下に動かしても角度がかわる
   if (!drag) return; moved = Math.max(moved, Math.hypot(e.clientX - drag.x, e.clientY - drag.y));
   if (drag.road) { paintRoad(e.clientX, e.clientY); return; }
+  if (drag.ang) { setPitch(drag.p0 - (e.clientY - drag.y) * PSW()); return; }   // 設置モード：上になぞると真上へ、下になぞると横から
   const k = cam.dist / innerHeight * .55, lim = M.base + 6; cam.tx = Math.max(-lim, Math.min(lim, drag.tx - (e.clientX - drag.x) * k)); cam.tz = Math.max(-lim, Math.min(lim, drag.tz - (e.clientY - drag.y) * k * 1.4 * Math.SQRT1_2 / Math.max(.2, Math.sin(PITCH)))); });   /* 2026-12-26 低い角度では、上下になぞったときの奥への動きを大きく */
 const up = e => { clearTimeout(lpT); if (lp) { pts.delete(e.pointerId); drag = null; lpEnd(); return; }
   if (pts.size === 1 && drag) { if (drag.road) paintRoad(0, 0, true); else if (moved < 8) { if ($('maps').classList.contains('on')) {} else if (placing) buildTap(e.clientX, e.clientY); else if (edit) editTap(e.clientX, e.clientY); else if (!blist) tap(e.clientX, e.clientY); } }
@@ -799,13 +866,13 @@ $('lvov').onclick = e => { if (e.target.id === 'lvov') $('lvov').classList.remov
 loop();
 
 // ---- ゲームから
-function start(D){ const first = D.map == null; const mv = build(D, first ? 0 : D.map); DATA.roadsSaved = [...roads]; DATA.htsSaved = Object.fromEntries(hts); ldStarted = true; setTimeout(ldCheck, 50);
+function start(D){ const first = D.map == null; const mv = build(D, first ? 0 : D.map); snapRoads(); DATA.htsSaved = Object.fromEntries(hts); ldStarted = true; setTimeout(ldCheck, 50);
   if (first) openMaps(false); else { focusHome(); if (mv) saveLayout(); else send({type: 'room', room: roomAll()}); } }
 addEventListener('message', e => { if (e.origin !== location.origin || !e.data || e.data.src !== 'game') return; const d = e.data;
   if (d.type === 'pause') { paused = !!d.on; if (!paused) clock.getDelta(); return; }
   if (d.type === 'town' && d.town.name) $('tnm').textContent = d.town.name;
   if (d.type === 'town' && !DATA) { PRICE = d.town.price || {}; setCoins(d.town.coins); start(d.town); }
-  else if (d.type === 'town' && d.upd && DATA && d.town.map != null) { const c = Object.assign({}, cam); PRICE = d.town.price || PRICE; setCoins(d.town.coins); build(d.town, d.town.map); DATA.roadsSaved = [...roads]; Object.assign(cam, c); send({type: 'room', room: roomAll()}); }   // 建物の画面からもどったとき：カメラはそのまま
+  else if (d.type === 'town' && d.upd && DATA && d.town.map != null) { const c = Object.assign({}, cam); PRICE = d.town.price || PRICE; setCoins(d.town.coins); build(d.town, d.town.map); snapRoads(); Object.assign(cam, c); send({type: 'room', room: roomAll()}); }   // 建物の画面からもどったとき：カメラはそのまま
   if (d.type === 'hud') { const h = d.hud; { const it = h.items || [], e = $('cli'); e.innerHTML = it.slice(0, 8).map(g => '<span>' + gotHTML(g) + '</span>').join('') + (it.length > 8 ? '<span>ほか' + (it.length - 8) + '</span>' : ''); e.style.display = it.length ? '' : 'none'; } $('clv').innerHTML = IC('silver') + h.silver.toLocaleString() + (h.n ? '・' + IC('box') + h.n : h.mats ? '・' + IC('xp') : ''); $('cl').classList.toggle('dot', h.silver > 0 || h.mats); setCoins(h.coins); { const b = $('lvb'), n = h.lvups || 0; b.style.display = n ? '' : 'none'; b.textContent = '⬆ LVアップしたキャラ ' + n + '人'; } }
   if (d.type === 'openBuild' && DATA && !$('maps').classList.contains('on')) openBuild();
   if (d.type === 'got') { const e = $('got'); e.innerHTML = (d.list.length ? '<b>受け取りました</b>' + d.list.map(g => '<div>' + gotHTML(g) + '</div>').join('') : '<b>まだたまっていません</b>') + (d.err ? '<small class="gerr">エラーの内容は自動で送りました。タップで閉じる</small>' : '');
