@@ -763,7 +763,11 @@ el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); pts
   if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = {d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: cam.dist}; drag = null; painted && paintRoad(0, 0, true); }
   else { drag = {x: e.clientX, y: e.clientY, tx: cam.tx, tz: cam.tz, road: edit && (tool === 'road' || HTOOL[tool] != null) && !moving}; if (drag.road) paintRoad(e.clientX, e.clientY);
     clearTimeout(lpT); if (!placing && !$('maps').classList.contains('on')) { const cx = e.clientX, cy = e.clientY, s = objAt(cx, cy);
-      if (s) lpT = setTimeout(() => { if (pts.size === 1 && moved < 8 && drag) { if (drag.road) { painted = 0; roads = new Set(DATA.roadsSaved || []); drawRoads(); } drag = null; lpStart(s); } }, 450); } } });
+      if (s) lpT = setTimeout(() => { if (pts.size === 1 && moved < 8 && drag) { if (drag.road) cancelPaint(); drag = null; lpStart(s); } }, 450);
+      // 2026-12-26 本人「飾るモードなんだけど、長押しでマップを掴んで移動にしてくんない？」：道・盛る・削るの道具のとき、何もない所を長押しすると、ぬったところを取り消してマップをつかむ
+      else if (drag.road) lpT = setTimeout(() => { if (pts.size === 1 && moved < 8 && drag && drag.road) { cancelPaint(); const q = [...pts.values()][0] || [cx, cy];
+        drag = {x: q[0], y: q[1], tx: cam.tx, tz: cam.tz, road: false}; try { navigator.vibrate && navigator.vibrate(15); } catch (_) {} toast('マップをつかみました（指をはなすまで動かせます）'); } }, 450); } } });
+function cancelPaint(){ painted = 0; roads = new Set(DATA.roadsSaved || []); drawRoads(); if (hPainted) { hPainted = null; hts = new Map(Object.entries(DATA.htsSaved || {}).map(([k, v]) => [k, +v])); drawHts(); drawRoads(); } }
 let lpT = 0;
 el.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
   if (lp) { lpMove(e.clientX, e.clientY); return; }
