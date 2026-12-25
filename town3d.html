@@ -221,7 +221,7 @@ function billboard(url, x, z, h, opt = {}){
   const mesh = new THREE.Mesh(geo, m); mesh.rotation.order = 'YXZ'; mesh.rotation.x = -leanOf(opt);
   const grp = new THREE.Group(); let sh = null;
   if (opt.sw && opt.kind === 'char') { const sw = h * opt.sw; sh = new THREE.Mesh(new THREE.PlaneGeometry(sw, sw * .45), shadowM); sh.rotation.x = -Math.PI / 2; sh.position.y = .03; grp.add(sh); }
-  grp.add(mesh); grp.position.set(x, GY, z); if (opt.flip) mesh.scale.x = -1; world.add(grp);
+  grp.add(mesh); grp.position.set(x, GY, z); if (opt.kind === 'bld') mesh.position.y = PH; if (opt.flip) mesh.scale.x = -1; world.add(grp);   // 建物は敷地の台の上に立てる
   const s = Object.assign({grp, mesh, sh, mat: m, x, z, h}, opt); sprites.push(s); if (curT) m.color.set(curT.spr); return s; }
 function unbill(s){ world.remove(s.grp); s.mat.dispose(); s.mesh.geometry.dispose(); const i = sprites.indexOf(s); if (i >= 0) sprites.splice(i, 1); if (s.tagE) { s.tagE.remove(); } if (s.lab) { s.lab.material.dispose(); s.lab.geometry.dispose(); s.labT.dispose(); } }
 
@@ -247,23 +247,52 @@ function drawOverlay(){
   for (let i = 0; i < 160; i++) { const L = M.rivers[i % M.rivers.length], k = Math.floor(rnd() * (L.length - 1)), t = rnd(); const x = L[k][0] + (L[k + 1][0] - L[k][0]) * t, z = L[k][1] + (L[k + 1][1] - L[k][1]) * t; const [a, b] = P(x + (rnd() - .5) * 1.5, z); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(a, b, 6 + rnd() * 8, 2); }
   oTex.needsUpdate = true;
 }
-// 道：土の1×1マス（ふちを少し濃く）。つながると1本の道に見える
-const ROADMAX = 3000;
-const roadG = new THREE.PlaneGeometry(1, 1); roadG.rotateX(-Math.PI / 2);
-const roadM = lam({map: dirtT, transparent: true, depthWrite: false}), roadE = lam({color: 0xb08a55, transparent: true, depthWrite: false});
+// 道：1×1マス。つながると1本の道に見える
+// 2026-12-26 本人「最初ペーパーマリオのイメージじゃなかった？」「道がベタ塗りで奥行きがない」：紙を重ねたような、少し厚みのある石だたみの帯にする（上は石だたみ・ふちは紙の色・手前に影）
+const ROADMAX = 3000, RH = .14;
+const cobT = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); sd = 13;
+  g.fillStyle = '#b9a37f'; g.fillRect(0, 0, 128, 128);
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { const ox = (y % 2) * 16; const px = (x * 32 + ox) % 128, py = y * 32;
+    const col = ['#d8c8a6', '#cdbb96', '#e2d3b3', '#c9b48c'][Math.floor(rnd() * 4)];
+    const st = (X) => { g.fillStyle = col; g.beginPath(); g.roundRect(X + 2, py + 2, 28, 28, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.roundRect(X + 5, py + 4, 18, 7, 4); g.fill(); g.strokeStyle = 'rgba(110,85,55,.55)'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(X + 2, py + 2, 28, 28, 7); g.stroke(); };
+    st(px); if (px + 32 > 128) st(px - 128); }
+  for (let i = 0; i < 300; i++) { g.fillStyle = rnd() < .5 ? 'rgba(120,95,60,.12)' : 'rgba(255,250,235,.15)'; g.fillRect(rnd() * 128, rnd() * 128, 1.5, 1.5); }   // 紙のざらつき
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; })();
+const roadG = new THREE.BoxGeometry(1, RH, 1);
+const roadTop = lam({map: cobT}), roadSide = lam({color: 0xf3e6c8}), roadBot = lam({color: 0x8a6d47});
+const roadM = [roadSide, roadSide, roadTop, roadBot, roadSide, roadSide];
+const shG = new THREE.PlaneGeometry(1, 1); shG.rotateX(-Math.PI / 2);
+const roadE = lam({color: 0x2a3a18, transparent: true, opacity: .22, depthWrite: false});   // 手前に落ちる影
 let roadI = null, roadEI = null, roadC = null, roadCE = null;
-const roadCG = new THREE.CircleGeometry(.5, 28); roadCG.rotateX(-Math.PI / 2);   // 斜めの道の丸いつなぎ目
+const roadCG = new THREE.CylinderGeometry(.5, .5, RH, 28), roadCM = [roadSide, roadTop, roadBot];   // 斜めの道の丸いつなぎ目
+const shCG = new THREE.CircleGeometry(.5, 28); shCG.rotateX(-Math.PI / 2);
+const PH = .1, padG = new THREE.BoxGeometry(1, PH, 1);
+const padT = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); sd = 17;
+  g.fillStyle = '#9fcf6a'; g.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 500; i++) { g.fillStyle = ['rgba(70,130,40,.35)', 'rgba(190,230,130,.4)', 'rgba(120,170,60,.3)'][i % 3]; g.fillRect(rnd() * 128, rnd() * 128, 1.5 + rnd() * 2, 3 + rnd() * 3); }
+  g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, 125, 125);   // 紙のふち
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; })();
+const padSide = lam({color: 0xf6ecd2}), padM = [padSide, padSide, lam({map: padT}), lam({color: 0x7a5c3a}), padSide, padSide];
+let padI = null, padSI = null;
+function drawPads(){
+  if (!padI) return; const m4 = new THREE.Matrix4(); let n = 0;
+  const all = blds.concat(office ? [office] : [], Object.values(fixed));
+  for (const o of all) { if (n >= 400) break; const x = o.cx + o.w / 2, z = o.cz + o.d / 2;
+    m4.makeScale(o.w - .08, 1, o.d - .08).setPosition(x, GY + PH / 2, z); padI.setMatrixAt(n, m4);
+    m4.makeScale(o.w, 1, o.d).setPosition(x + .05, GY + .006, z + .12); padSI.setMatrixAt(n, m4); n++; }
+  padI.count = padSI.count = n; padI.instanceMatrix.needsUpdate = padSI.instanceMatrix.needsUpdate = true;
+}
 function drawRoads(){
   const m4 = new THREE.Matrix4(); let n = 0, nc = 0;
   // 2026-12-20 本人「道 斜めに引けないの？」：角だけでとなり合う道（上下左右にとなりの道がないマスどうし）は、マスの中心どうしを はば1の帯でつなぐ（まっすぐな斜めの道になる）
   const v = new THREE.Vector3(), sc = new THREE.Vector3(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), R = (x, z) => roads.has(ck(x, z));
   const put = (x, z, a, sx, sz) => { if (n >= ROADMAX * 2) return; q.setFromAxisAngle(Y, a);
-    m4.compose(v.set(x, GY + .025, z), q, sc.set(sx, 1, sz)); roadI.setMatrixAt(n, m4);
-    m4.compose(v.set(x, GY + .015, z), q, sc.set(sx + .16, 1, sz + .16)); roadEI.setMatrixAt(n, m4); n++; };
+    m4.compose(v.set(x, GY + RH / 2, z), q, sc.set(sx, 1, sz)); roadI.setMatrixAt(n, m4);
+    m4.compose(v.set(x + .04, GY + .008, z + .1), q, sc.set(sx + .06, 1, sz + .06)); roadEI.setMatrixAt(n, m4); n++; };
   const dl = (x, z, dx, dz) => R(x + dx, z + dz) && !R(x + dx, z) && !R(x, z + dz);
   roads.forEach(k => { const [ix, iz] = cxz(k), hasD = dl(ix, iz, 1, 1) || dl(ix, iz, 1, -1) || dl(ix, iz, -1, 1) || dl(ix, iz, -1, -1);
     // 斜めにつながるマスは、まん中を丸（丸いつなぎ目）にして、上下左右のとなりの道へは半マスずつのばす（角が外へ出ない）
-    if (hasD) { if (nc < ROADMAX) { m4.makeTranslation(ix + .5, GY + .025, iz + .5); roadC.setMatrixAt(nc, m4); m4.makeScale(1.16, 1, 1.16).setPosition(ix + .5, GY + .015, iz + .5); roadCE.setMatrixAt(nc, m4); nc++; }
+    if (hasD) { if (nc < ROADMAX) { m4.makeTranslation(ix + .5, GY + RH / 2, iz + .5); roadC.setMatrixAt(nc, m4); m4.makeScale(1.06, 1, 1.06).setPosition(ix + .54, GY + .008, iz + .6); roadCE.setMatrixAt(nc, m4); nc++; }
       if (R(ix + 1, iz)) put(ix + .75, iz + .5, 0, .5, 1); if (R(ix - 1, iz)) put(ix + .25, iz + .5, 0, .5, 1);
       if (R(ix, iz + 1)) put(ix + .5, iz + .75, 0, 1, .5); if (R(ix, iz - 1)) put(ix + .5, iz + .25, 0, 1, .5); }
     else put(ix + .5, iz + .5, 0, 1, 1);
@@ -378,8 +407,11 @@ function build(D, mapIdx){
   beach.rotation.x = -Math.PI / 2; beach.position.y = -1.55; world.add(beach);
   oCan = document.createElement('canvas'); oCan.width = oCan.height = TS; oTex = new THREE.CanvasTexture(oCan); oTex.flipY = false; oTex.colorSpace = THREE.SRGBColorSpace; oTex.anisotropy = 4; oTex.repeat.set(1 / SPAN, -1 / SPAN); oTex.offset.set(.5, .5);
   const ov = new THREE.Mesh(new THREE.ShapeGeometry(shapeOf(0), 1), lam({map: oTex, transparent: true, depthWrite: false})); ov.rotation.x = -Math.PI / 2; ov.position.y = GY + .005; ov.renderOrder = 1; world.add(ov); drawOverlay();
-  roadI = new THREE.InstancedMesh(roadG, roadM, ROADMAX * 2); roadEI = new THREE.InstancedMesh(roadG, roadE, ROADMAX * 2); roadI.renderOrder = 2; roadEI.renderOrder = 1.5; roadI.frustumCulled = roadEI.frustumCulled = false; world.add(roadEI); world.add(roadI);
-  roadC = new THREE.InstancedMesh(roadCG, roadM, ROADMAX); roadCE = new THREE.InstancedMesh(roadCG, roadE, ROADMAX); roadC.renderOrder = 2; roadCE.renderOrder = 1.5; roadC.frustumCulled = roadCE.frustumCulled = false; world.add(roadCE); world.add(roadC);
+  roadI = new THREE.InstancedMesh(roadG, roadM, ROADMAX * 2); roadEI = new THREE.InstancedMesh(shG, roadE, ROADMAX * 2); roadI.renderOrder = 2; roadEI.renderOrder = 1.5; roadI.frustumCulled = roadEI.frustumCulled = false; world.add(roadEI); world.add(roadI);
+  roadC = new THREE.InstancedMesh(roadCG, roadCM, ROADMAX); roadCE = new THREE.InstancedMesh(shCG, roadE, ROADMAX);
+  // 2026-12-26 建物の足もとに、紙を重ねたような厚みのある敷地の台（建物・管理事務所・ミケの店・鍛冶屋。毎フレーム位置を合わせる）
+  padI = new THREE.InstancedMesh(padG, padM, 400); padI.frustumCulled = false; padI.count = 0; world.add(padI);
+  padSI = new THREE.InstancedMesh(shG, roadE, 400); padSI.frustumCulled = false; padSI.count = 0; padSI.renderOrder = 1.5; world.add(padSI); roadC.renderOrder = 2; roadCE.renderOrder = 1.5; roadC.frustumCulled = roadCE.frustumCulled = false; world.add(roadCE); world.add(roadC);
   const gp = new THREE.Mesh(new THREE.ShapeGeometry(shapeOf(0), 1).rotateX(-Math.PI / 2), gridM); gp.position.y = GY + .035; gp.renderOrder = 2.5; world.add(gp); world.add(ghost);
   // 道・飾り（古い置き方＝マス目より前のものは、マスに合わせて置きなおす）
   const old = !D.grid; roads = new Set(old ? [] : (D.roads || []).filter(k => { const [x, z] = cxz(k); return cellLand(x, z); }));
@@ -485,7 +517,7 @@ function loop(now){
   });
   sprites.forEach(s => { const o = Math.round((s.grp.position.z + 80) * 100); s.mesh.renderOrder = 10000 + o; if (s.lab) s.lab.renderOrder = 10000 + o + .5; if (s.sh) s.sh.renderOrder = 3; });
   sprites.forEach((s, i) => { if (s.kind === 'deco' && /tree|bush/.test(s.d.k)) s.mesh.rotation.z = Math.sin(t * 1.3 + i) * .01; });
-  seaM.uniforms.t.value = t;
+  seaM.uniforms.t.value = t; drawPads();
   gridM.uniforms.on.value += ((edit || placing ? 1 : 0) - gridM.uniforms.on.value) * Math.min(1, dt * 8);
   const pt = ANGLES[angI].p; if (Math.abs(PITCH - pt) > 1e-4) { PITCH += (pt - PITCH) * Math.min(1, dt * 5); sprites.forEach(s => s.mesh.rotation.x = -leanOf(s)); }
   { const D = cam.dist * CAM_K; camera.position.set(cam.tx, Math.sin(PITCH) * D, cam.tz + Math.cos(PITCH) * D); } camera.lookAt(cam.tx, 0, cam.tz); camera.updateMatrixWorld();
