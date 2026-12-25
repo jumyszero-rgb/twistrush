@@ -105,7 +105,10 @@ const LITE = (() => { try { const m = localStorage.getItem('twistrush.lite') || 
 const DPR = LITE ? 1 : Math.min(2, devicePixelRatio || 1);
 renderer.setPixelRatio(DPR); renderer.setSize(innerWidth, innerHeight); document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.5, 1500);
+// 2026-12-26 本人「島の建物画像と島の角度があってない。道と建物の角度見てみて」：画角30度だと、まっすぐな道が画面のはしで斜めに見え（遠近で先がすぼまる）、まっすぐ立った建物の絵とずれていた
+//   → 画角を12度にせまくして、そのぶん遠くから見る（見える広さは同じ）。道がほぼまっすぐになり、建物の絵とそろう。cam.dist は「画角30度のときの距離」のまま使う
+const FOV_D = 12, CAM_K = Math.tan(Math.PI / 12) / Math.tan(FOV_D / 2 * Math.PI / 180);
+const camera = new THREE.PerspectiveCamera(FOV_D, innerWidth / innerHeight, 1, 5000);
 // カメラの角度（2026-11-26 本人「角度を変えられる」）：上から45度／ななめ30度／横から18度
 const ANGLES = [{n: '上から', p: Math.PI / 4}, {n: 'ななめ', p: Math.PI / 6}, {n: '横から', p: Math.PI / 10}];
 // 2026-12-20 本人「島も45度固定で良いよ」：建物の絵（上から45度で描いた）とずれないように、角度は「上から」だけ
@@ -485,13 +488,13 @@ function loop(now){
   seaM.uniforms.t.value = t;
   gridM.uniforms.on.value += ((edit || placing ? 1 : 0) - gridM.uniforms.on.value) * Math.min(1, dt * 8);
   const pt = ANGLES[angI].p; if (Math.abs(PITCH - pt) > 1e-4) { PITCH += (pt - PITCH) * Math.min(1, dt * 5); sprites.forEach(s => s.mesh.rotation.x = -leanOf(s)); }
-  camera.position.set(cam.tx, Math.sin(PITCH) * cam.dist, cam.tz + Math.cos(PITCH) * cam.dist); camera.lookAt(cam.tx, 0, cam.tz); camera.updateMatrixWorld();
+  { const D = cam.dist * CAM_K; camera.position.set(cam.tx, Math.sin(PITCH) * D, cam.tz + Math.cos(PITCH) * D); } camera.lookAt(cam.tx, 0, cam.tz); camera.updateMatrixWorld();
   // 2026-11-28 本人「マップの地平線の位置がおかしい」：低い角度だと島のはし（まっすぐな線）が地平線に見えていた → 角度が低いほど霧を手前にして、はしを空の色にとかす
   //   → 本人「島が斜め、横から見たら宙に浮いてる」：丸く下げる量（BEND）が横からだと強すぎて、海が下に消えて島が空に浮いて見えていた
   //     角度が低いほど BEND を弱く（横から＝2割）、海を大きく・遠くまで描いて、海にも霧をかける → 水平線は海と空の境目になる
   { const k = Math.max(0, Math.min(1, (PITCH - Math.PI / 10) / (Math.PI / 4 - Math.PI / 10)));
-    BEND.value = 0.0012 * (.2 + .8 * k) * Math.min(1, Math.pow(60 / Math.max(60, cam.dist), 2));   // 2026-12-24 本人「島選択で島が下にあって、文字と被る」：遠くから見るとき（島をえらぶ）は丸く下げない。下げると島が画面の下に沈み、空が出ていた
-    if (scene.fog) { scene.fog.near = cam.dist * 1.1 + 30 + 60 * (1 - k); scene.fog.far = cam.dist * 2.2 + 90 + 260 * (1 - k);
+    BEND.value = 0.0012 * (.2 + .8 * k) * Math.min(1, Math.pow(60 / Math.max(60, cam.dist), 2)) / (CAM_K * CAM_K);   /* 遠くから見るぶん、丸め方も同じ見え方になるように割る */   // 2026-12-24 本人「島選択で島が下にあって、文字と被る」：遠くから見るとき（島をえらぶ）は丸く下げない。下げると島が画面の下に沈み、空が出ていた
+    if (scene.fog) { const Dk = cam.dist * CAM_K - cam.dist; scene.fog.near = cam.dist * 1.1 + 30 + 60 * (1 - k) + Dk; scene.fog.far = cam.dist * 2.2 + 90 + 260 * (1 - k) + Dk;
       seaM.uniforms.fogC.value.copy(scene.fog.color); seaM.uniforms.fogN.value = scene.fog.near; seaM.uniforms.fogF.value = scene.fog.far; } }
   const showTag = cam.dist < 60;
   const nowS = Math.floor(Date.now() / 1000);
