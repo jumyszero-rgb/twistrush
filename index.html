@@ -619,7 +619,7 @@ html:not(.is-staging) #stgTools{display:none;}
   .exrcnd{font-size:12px;text-align:left;margin:2px auto 8px;display:inline-block;} .exrf i{position:absolute;left:0;right:0;top:-4px;font-size:9px;font-style:normal;font-weight:900;background:#000a;border-radius:6px;} .exrgrp.new{border-top:1px solid rgba(255,255,255,.15);padding-top:6px;margin-top:6px;} .exrpick{margin-top:4px;padding:6px 10px;font-size:13px;} .exrbox{max-height:90vh;overflow-y:auto;}
   .exrnone{width:58px;height:58px;border-radius:12px;border:1px dashed rgba(255,255,255,.3);display:grid;place-items:center;font-size:11px;opacity:.6;}
   .exrinfo{font-size:12.5px;} .exrarrow{color:#ffd24a;font-size:16px;margin:2px 0;} .exrnote{font-size:11px;opacity:1;margin:10px 0 4px;}
-  .exrq{font-weight:800;margin:8px 0;} .exrbtns{display:flex;gap:8px;} .exrbtns .btn{flex:1;}
+  .exrq{font-weight:800;margin:8px 0;} .exrbtns{display:flex;gap:8px;justify-content:center;} .exrbtns .btn{flex:1;}
   .passbtn .ml small{display:block;font-size:10px;opacity:1;font-weight:600;} .passbtn{position:relative;background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,210,74,.18));}
   .passbtn.dot::after{content:'';position:absolute;top:6px;right:8px;width:11px;height:11px;border-radius:50%;background:#ff4f7b;box-shadow:0 0 0 2px #fff;}
   .passban{display:block;width:100%;margin:0 0 10px;padding:10px;border-radius:14px;border:2px solid #ffd24a;background:linear-gradient(135deg,#3a2a00,#6b4c00);color:#fff;font-weight:900;font-size:15px;font-family:inherit;}
@@ -9087,7 +9087,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   const EVO_FACE = ["g01_e1", "g01_e2", "g02_e1", "g02_e2", "g03_e1", "g03_e2", "g04_e1", "g04_e2", "g05_e1", "g05_e2", "g06_e1", "g06_e2", "g07_e1", "g07_e2", "g08_e1", "g08_e2", "g09_e1", "g09_e2", "g100_e1", "g100_e2", "g101_e1", "g101_e2", "g102_e1", "g102_e2", "g103_e1", "g103_e2", "g10_e1", "g10_e2", "g11_e1", "g11_e2", "g12_e1", "g12_e2", "g13_e1", "g13_e2", "g14_e1", "g14_e2", "g15_e1", "g15_e2", "g16_e1", "g16_e2", "g17_e1", "g17_e2", "g18_e1", "g18_e2", "g19_e1", "g19_e2", "g20_e1", "g20_e2", "g21_e1", "g21_e2", "g22_e1", "g22_e2", "g23_e1", "g23_e2", "g24_e1", "g24_e2", "g25_e1", "g25_e2", "g26_e1", "g26_e2", "g27_e1", "g27_e2", "g70_e1", "g70_e2", "g71_e1", "g71_e2", "g72_e1", "g72_e2", "g76_e1", "g76_e2", "g80_e1", "g80_e2", "g81_e1", "g81_e2", "g82_e1", "g82_e2", "g83_e1", "g83_e2", "g84_e1", "g84_e2", "g85_e1", "g85_e2", "g86_e1", "g86_e2", "g87_e1", "g87_e2", "g88_e1", "g88_e2", "g89_e1", "g89_e2", "g90_e1", "g90_e2", "g91_e1", "g91_e2", "g92_e1", "g92_e2", "g93_e1", "g93_e2", "g94_e1", "g94_e2", "g95_e1", "g95_e2", "g96_e1", "g96_e2", "g97_e1", "g97_e2", "g98_e1", "g98_e2", "g99_e1", "g99_e2", "gilbert_e1", "gilbert_e2", "busy_e1", "busy_e2", "camilla_e1", "camilla_e2", "chiyo_e1", "chiyo_e2", "chronoa_e1", "chronoa_e2", "ciel_e1", "ciel_e2", "ichigo_e1", "ichigo_e2", "joker_e1", "joker_e2", "kagura_e1", "kagura_e2", "mocha_e1", "mocha_e2", "nefer_e1", "nefer_e2", "rinpan_e1", "rinpan_e2", "titan_e1", "titan_e2", "windy_e1", "windy_e2"], EVO_FACE_V = '1';   // 進化の絵の顔（img/zface_evo.webp・16列）
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.841';
+  const APP_VER = '0.9.842';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   // 2026-12-18 本人「進化したら、アイコンも進化画像にした方が良い」：自分のキャラ（u）が進化していて進化の絵があれば、進化の絵の顔（img/zface_evo.webp）
   const uOfEl = el => { const w = el.dataset.u ? el : el.closest('[data-u]'); if (!w) return null; const u = unitOf(w.dataset.u); return u && ciOf(u) === +el.dataset.ci ? u : null; };
@@ -12166,9 +12166,21 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       const k = JSON.stringify(p); (m[k] = m[k] || Object.assign(p, {n: 0})).n++; });
     return exProfG[key] = Object.values(m);
   }
-  function exCanMake(list){
-    const key = JSON.stringify(list); if (key in exCanCache) return exCanCache[key];
-    const gq = list.find(c => c.k === 'gradeEq'), need = [], P0 = exProfiles(gq ? gq.gr : null);
+  // 2026-12-25 本人「ほら、こうなる」（光属性4人以上＋HP型3人以上で、持っているキャラでは組めない）：持っているキャラだけでも組めるかを見る
+  let exOwnSig = '', exOwnP = {}, exOwnCache = {};
+  function exProfilesOwn(gr){
+    const sig = units.length + ':' + units.map(u => u.id).join(',').length; if (sig !== exOwnSig) { exOwnSig = sig; exOwnP = {}; exOwnCache = {}; }
+    const key = gr || '*'; if (exOwnP[key]) return exOwnP[key]; const m = {};
+    units.forEach(u => { if (!u || u.rent) return; const st = CHAR_STAT[u.id]; if (!st || (gr && st.grade !== gr)) return;
+      const p = {gr: st.grade, a: attrOf(u.id), t: st.type, hi: ['SR', 'MR', 'LR'].includes(st.grade), h: exHas(u.id, EX_HEAL_FX), o: exHas(u.id, ['octa', 'octaDrop', 'octaRect'])};
+      Object.keys(EX_SKG).forEach(g => { p['k_' + g] = exHasG(u.id, g); });
+      const k = JSON.stringify(p); (m[k] = m[k] || Object.assign(p, {n: 0})).n++; });
+    return exOwnP[key] = Object.values(m);
+  }
+  function exCanOwn(list){ exProfilesOwn(); const key = JSON.stringify(list); if (key in exOwnCache) return exOwnCache[key]; return exOwnCache[key] = exCanMake(list, exProfilesOwn); }
+  function exCanMake(list, src){
+    const key = JSON.stringify(list); if (!src && key in exCanCache) return exCanCache[key];
+    const gq = list.find(c => c.k === 'gradeEq'), need = [], P0 = (src || exProfiles)(gq ? gq.gr : null);
     let P = P0, dA = false, dT = false;
     list.forEach(c => {
       if (c.k === 'attrNone') P = P.filter(p => p.a !== c.a);
@@ -12203,7 +12215,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     // 「全員ちがう属性・タイプ」のときは、のこりの枠も、まだ使っていない属性・タイプで埋められるか見る
     const fill = left => { if (!left) return true; for (const p of P) { const u = used.get(p) || 0; if (u >= p.n || (dA && aS.has(p.a)) || (dT && tS.has(p.t))) continue;
       used.set(p, u + 1); if (dA) aS.add(p.a); if (dT) tS.add(p.t); const r = fill(left - 1); used.set(p, u); if (dA) aS.delete(p.a); if (dT) tS.delete(p.t); if (r) return true; } return false; };
-    return exCanCache[key] = go(0, EX_TEAM_MAX);
+    const r = go(0, EX_TEAM_MAX); if (!src) exCanCache[key] = r; return r;
   }
   // 技のグループ（遠征の条件用）。ゲームにいるキャラの技の効果から決める
   const EX_SKG = {
@@ -12496,8 +12508,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const g = exGOf(st), s = Math.min(st.ch ? 11 : 10, st.s + EX_GR[g].add), boost = 1;
     // nc：ノーマルの条件の数を決めてある遠征（はじめ向け）
     // 2026-11-19 本人：「防御型3人＋火属性2人」のように、4人のチームでは組めない条件の組み合わせは出さない（組めない条件は飛ばして次の候補へ）
-    const want = st.nc && !g ? st.nc : EX_NCND[s], pick = [exCndUp(st.core, g)];
-    for (const c0 of st.poolS) { if (pick.length >= want) break; const c = exCndUp(c0, g); if (exCanMake(pick.concat([c]))) pick.push(c); }
+    // 人数の条件は、持っているキャラで組めなければ、もとの人数まで1人ずつ減らす（それでも組めない条件は出さない。中心の条件だけは目標として残す）
+    const fit = (base, c0) => { const c = exCndUp(c0, g); if (c.n == null) return exCanMake(base.concat([c])) && exCanOwn(base.concat([c])) ? c : null;
+      for (let n = c.n; n >= (c0.n || 1); n--) { const d = Object.assign({}, c, {n}); if (exCanMake(base.concat([d])) && exCanOwn(base.concat([d]))) return d; } return null; };
+    const want = st.nc && !g ? st.nc : EX_NCND[s], pick = [fit([], st.core) || exCndUp(st.core, g)];
+    for (const c0 of st.poolS) { if (pick.length >= want) break; const c = fit(pick, c0); if (c) pick.push(c); }
     const cnds = pick.map(c => Object.assign({}, c, EX_CND[c.k](c)));   // 条件の中身（人数・グレードなど）も持たせる（おすすめチームで使う）
     return Object.assign({}, st, {s, s0: st.s, g, boost, cnds}, st.inv ? {xb: ivXb(g), db: ivDb(g), sv: IV_SV[g]} : {});
   }
