@@ -530,7 +530,7 @@ html:not(.is-staging) #stgTools{display:none;}
   #expd.overlay{position:fixed;inset:0;z-index:23;border-radius:0;padding:0;gap:0;justify-content:flex-start;text-align:left;color:#fff;background:linear-gradient(180deg, rgba(22,10,44,.94), rgba(22,10,44,.97)), var(--title-img, url('img/title.jpg')) center / cover no-repeat, #1f1236;}
   .excard,.exact{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px;margin:8px 0;}
   .excard.exlock{opacity:1;filter:grayscale(.7) brightness(.85);} .cxt,.cmt{font-style:normal;font-size:10px;padding:1px 5px;border-radius:6px;margin-left:3px;} .cxt{background:#5a2a8a;color:#ffd24a;} .cmt{background:#5a1a1a;color:#ff9a9a;} .exinvn{margin:6px 0;padding:6px 8px;border-radius:9px;background:rgba(199,155,255,.16);border:1px solid rgba(199,155,255,.45);font-size:11px;line-height:1.5;} .exhrs{display:flex;gap:6px;margin:6px 0 4px;} .exhrs button{flex:1;padding:6px 0;border-radius:9px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:inherit;font-weight:800;font-size:12px;} .exgrs{display:grid;grid-template-columns:repeat(3,1fr);} .exst10{color:#ff7ad9;font-weight:900;text-shadow:0 0 6px rgba(255,122,217,.6);} .exhrs button small{display:block;font-size:10px;opacity:1;} .exhrs button:disabled{opacity:.45;} .exhrs.exgrs button.on{background:linear-gradient(135deg,#c79bff,#7a5cff);color:#fff;} .exhrs button.on{background:linear-gradient(135deg,#ffd24a,#ff8a3d);color:#3a1a00;border-color:transparent;} .excard.went{opacity:.55;} .exhd{display:flex;align-items:center;gap:8px;} .exhd b{font-size:15px;flex:1;} .exst{color:#ffd24a;font-size:12px;} .exh{font-size:11px;padding:1px 7px;border-radius:8px;background:rgba(255,255,255,.14);}
-  .excnd{list-style:none;margin:6px 0;padding:0;font-size:12.5px;} .excnd li{padding:2px 0;} .excnd li.ok{color:#7ff0a8;} .excnd li.ng{color:#ff9db0;}
+  .exr-ev{text-align:center;color:#fff;font-size:14px;margin-top:10px;} .exr-ev b{font-size:16px;} .exsub{font-size:11.5px;font-weight:800;color:#fff;margin-top:6px;} .excnd{list-style:none;margin:6px 0;padding:0;font-size:12.5px;} .excnd li{padding:2px 0;} .excnd li.ok{color:#7ff0a8;} .excnd li.ng{color:#ff9db0;}
   .exrw{font-size:11px;opacity:1;margin-bottom:6px;} .exnote{font-size:12px;color:#fff;margin-top:4px;}
   .exteam{display:flex;gap:5px;margin:6px 0;} .exteam button{flex:1;font-size:11.5px;padding:5px 0;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;line-height:1.15;}
   .exteam button.on{background:#7ee8ff;color:#152;font-weight:900;} .exteam button.busy small{display:block;font-size:10px;color:#ffb0c0;} .exteam.many{flex-wrap:wrap;} .exteam.many button{flex:0 0 calc(20% - 4px);}
@@ -9076,7 +9076,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   const EVO_FACE = ["g01_e1", "g01_e2", "g02_e1", "g02_e2", "g03_e1", "g03_e2", "g04_e1", "g04_e2", "g05_e1", "g05_e2", "g06_e1", "g06_e2", "g07_e1", "g07_e2", "g08_e1", "g08_e2", "g09_e1", "g09_e2", "g100_e1", "g100_e2", "g101_e1", "g101_e2", "g102_e1", "g102_e2", "g103_e1", "g103_e2", "g10_e1", "g10_e2", "g11_e1", "g11_e2", "g12_e1", "g12_e2", "g13_e1", "g13_e2", "g14_e1", "g14_e2", "g15_e1", "g15_e2", "g16_e1", "g16_e2", "g17_e1", "g17_e2", "g18_e1", "g18_e2", "g19_e1", "g19_e2", "g20_e1", "g20_e2", "g21_e1", "g21_e2", "g22_e1", "g22_e2", "g23_e1", "g23_e2", "g24_e1", "g24_e2", "g25_e1", "g25_e2", "g26_e1", "g26_e2", "g27_e1", "g27_e2", "g70_e1", "g70_e2", "g71_e1", "g71_e2", "g72_e1", "g72_e2", "g76_e1", "g76_e2", "g80_e1", "g80_e2", "g81_e1", "g81_e2", "g82_e1", "g82_e2", "g83_e1", "g83_e2", "g84_e1", "g84_e2", "g85_e1", "g85_e2", "g86_e1", "g86_e2", "g87_e1", "g87_e2", "g88_e1", "g88_e2", "g89_e1", "g89_e2", "g90_e1", "g90_e2", "g91_e1", "g91_e2", "g92_e1", "g92_e2", "g93_e1", "g93_e2", "g94_e1", "g94_e2", "g95_e1", "g95_e2", "g96_e1", "g96_e2", "g97_e1", "g97_e2", "g98_e1", "g98_e2", "g99_e1", "g99_e2", "gilbert_e1", "gilbert_e2", "busy_e1", "busy_e2", "camilla_e1", "camilla_e2", "chiyo_e1", "chiyo_e2", "chronoa_e1", "chronoa_e2", "ciel_e1", "ciel_e2", "ichigo_e1", "ichigo_e2", "joker_e1", "joker_e2", "kagura_e1", "kagura_e2", "mocha_e1", "mocha_e2", "nefer_e1", "nefer_e2", "rinpan_e1", "rinpan_e2", "titan_e1", "titan_e2", "windy_e1", "windy_e2"], EVO_FACE_V = '1';   // 進化の絵の顔（img/zface_evo.webp・16列）
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.829';
+  const APP_VER = '0.9.830';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   // 2026-12-18 本人「進化したら、アイコンも進化画像にした方が良い」：自分のキャラ（u）が進化していて進化の絵があれば、進化の絵の顔（img/zface_evo.webp）
   const uOfEl = el => { const w = el.dataset.u ? el : el.closest('[data-u]'); if (!w) return null; const u = unitOf(w.dataset.u); return u && ciOf(u) === +el.dataset.ci ? u : null; };
@@ -12096,6 +12096,12 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     gradeAll: c => ({t: '全員 SR以上', ok: m => m.every(u => ['SR', 'MR', 'LR'].includes((CHAR_STAT[u.id] || {}).grade))}),
     gradeEq: c => ({t: '全員 ' + c.gr + '（ちょうど）', ok: m => m.every(u => (CHAR_STAT[u.id] || {}).grade === c.gr)}),
     heal: c => ({t: '回復の技を持つキャラ ' + c.n + '人以上', ok: m => m.filter(u => exHas(u.id, EX_HEAL_FX)).length >= c.n}),
+    // 2026-12-25 本人：遠征の条件は「必須（満たさないと出発できない）」。グレードの人数・複合、属性・タイプ・技の人数と「入れない」
+    gradeCnt: c => ({t: c.gr + ' ' + c.n + '人以上', ok: m => m.filter(u => (CHAR_STAT[u.id] || {}).grade === c.gr).length >= c.n}),
+    gradeMix: c => ({t: c.a.map(([g, n]) => g + ' ' + n + '人').join('・') + '以上', ok: m => c.a.every(([g, n]) => m.filter(u => (CHAR_STAT[u.id] || {}).grade === g).length >= n)}),
+    typeNone: c => ({t: TYPE_INFO[c.ty].name + 'を入れない', ok: m => !m.some(u => CHAR_STAT[u.id] && CHAR_STAT[u.id].type === c.ty)}),
+    skMin: c => ({t: EX_SKG[c.g].n + 'の技を持つキャラ ' + c.n + '人以上', ok: m => m.filter(u => exHasG(u.id, c.g)).length >= c.n}),
+    skNone: c => ({t: EX_SKG[c.g].n + 'の技を持つキャラを入れない', ok: m => !m.some(u => exHasG(u.id, c.g))}),
     octa: c => ({t: 'オクタの技を持つキャラ ' + c.n + '人以上', ok: m => m.filter(u => exHas(u.id, ['octa', 'octaDrop', 'octaRect'])).length >= c.n}),
     powMin: c => ({t: 'チーム戦闘力 ' + c.n.toLocaleString() + '以上', ok: m => statPow(m.reduce((s, u) => { unitStats(u).forEach((v, k) => s[k] += v); return s; }, [0, 0, 0, 0])) >= c.n}),
     diffAttr: c => ({t: '全員ちがう属性', ok: m => new Set(m.map(u => attrOf(u.id))).size === m.length}),
@@ -12105,15 +12111,14 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const EX_TEAM_MAX = 4, exCanCache = {};
   let exProf = null;
   const exProfG = {};
+  // 2026-12-25：キャラの特徴（グレード・属性・タイプ・技のグループ）ごとにまとめた数。条件が組めるかは、ゲームにいる全キャラで見る（遠征の条件は必須になったので、N・Rも入れて見る）
   function exProfiles(gr){
-    if (gr) { if (exProfG[gr]) return exProfG[gr]; const m = {};
-      ALLC.forEach(c => { const st = CHAR_STAT[c.id]; if (!st || st.grade !== gr) return; const p = {a: attrOf(c.id), t: st.type, hi: true, h: exHas(c.id, EX_HEAL_FX), o: exHas(c.id, ['octa', 'octaDrop', 'octaRect'])}, k = JSON.stringify(p); (m[k] = m[k] || Object.assign(p, {n: 0})).n++; });
-      return exProfG[gr] = Object.values(m); }
-    if (exProf) return exProf; const m = {};
-    ALLC.forEach(c => { const st = CHAR_STAT[c.id]; if (!st || !['SR', 'MR', 'LR'].includes(st.grade)) return;   // 2026-11-19 本人：N・Rは素材用。組めるかはSR以上だけで見る
-      const p = {a: attrOf(c.id), t: st.type, hi: ['SR', 'MR', 'LR'].includes(st.grade), h: exHas(c.id, EX_HEAL_FX), o: exHas(c.id, ['octa', 'octaDrop', 'octaRect'])}, k = JSON.stringify(p);
-      (m[k] = m[k] || Object.assign(p, {n: 0})).n++; });
-    return exProf = Object.values(m);
+    const key = gr || '*'; if (exProfG[key]) return exProfG[key]; const m = {};
+    ALLC.forEach(c => { const st = CHAR_STAT[c.id]; if (!st || (gr && st.grade !== gr)) return;
+      const p = {gr: st.grade, a: attrOf(c.id), t: st.type, hi: ['SR', 'MR', 'LR'].includes(st.grade), h: exHas(c.id, EX_HEAL_FX), o: exHas(c.id, ['octa', 'octaDrop', 'octaRect'])};
+      Object.keys(EX_SKG).forEach(g => { p['k_' + g] = exHasG(c.id, g); });
+      const k = JSON.stringify(p); (m[k] = m[k] || Object.assign(p, {n: 0})).n++; });
+    return exProfG[key] = Object.values(m);
   }
   function exCanMake(list){
     const key = JSON.stringify(list); if (key in exCanCache) return exCanCache[key];
@@ -12121,19 +12126,24 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     let P = P0, dA = false, dT = false;
     list.forEach(c => {
       if (c.k === 'attrNone') P = P.filter(p => p.a !== c.a);
+      else if (c.k === 'typeNone') P = P.filter(p => p.t !== c.ty);
+      else if (c.k === 'skNone') P = P.filter(p => !p['k_' + c.g]);
       else if (c.k === 'gradeAll') P = P.filter(p => p.hi);
       else if (c.k === 'diffAttr') dA = true;
       else if (c.k === 'diffType') dT = true;
       else if (c.k === 'attrMin') need.push([p => p.a === c.a, c.n]);
       else if (c.k === 'typeMin') need.push([p => p.t === c.ty, c.n]);
       else if (c.k === 'gradeMin') need.push([p => p.hi, c.n]);
+      else if (c.k === 'gradeCnt') need.push([p => p.gr === c.gr, c.n]);
+      else if (c.k === 'gradeMix') c.a.forEach(([g, n]) => need.push([p => p.gr === g, n]));
       else if (c.k === 'heal') need.push([p => p.h, c.n]);
       else if (c.k === 'octa') need.push([p => p.o, c.n]);
+      else if (c.k === 'skMin') need.push([p => p['k_' + c.g], c.n]);
     });
     const have = need.map(() => 0), used = new Map(), aS = new Set(), tS = new Set();
     const ok = () => need.every((q, i) => have[i] >= q[1]);
     const go = (from, left) => {
-      if (ok()) return true; if (!left) return false;
+      if (ok()) return dA || dT ? fill(left) : true; if (!left) return false;
       if (need.some((q, i) => q[1] - have[i] > left)) return false;
       for (let i = from; i < P.length; i++) { const p = P[i], u = used.get(p) || 0;
         if (u >= p.n || (dA && aS.has(p.a)) || (dT && tS.has(p.t))) continue;
@@ -12144,37 +12154,50 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
         if (r) return true; }
       return false;
     };
+    // 「全員ちがう属性・タイプ」のときは、のこりの枠も、まだ使っていない属性・タイプで埋められるか見る
+    const fill = left => { if (!left) return true; for (const p of P) { const u = used.get(p) || 0; if (u >= p.n || (dA && aS.has(p.a)) || (dT && tS.has(p.t))) continue;
+      used.set(p, u + 1); if (dA) aS.add(p.a); if (dT) tS.add(p.t); const r = fill(left - 1); used.set(p, u); if (dA) aS.delete(p.a); if (dT) tS.delete(p.t); if (r) return true; } return false; };
     return exCanCache[key] = go(0, EX_TEAM_MAX);
   }
+  // 技のグループ（遠征の条件用）。ゲームにいるキャラの技の効果から決める
+  const EX_SKG = {
+    heal: {n: '回復', fx: ['heart', 'sheart', 'gheart', 'heal', 'regen']},
+    octa: {n: 'オクタ', fx: ['octa', 'octaDrop', 'octaRect']},
+    guard: {n: '守りを固める', fx: ['buf:def', 'guard', 'evade']},
+    boost: {n: '攻撃を強くする', fx: ['critup', 'pierce', 'focus', 'buf:atk']},
+    weak: {n: '敵を弱くする', fx: ['edeb:spd', 'edeb:atk', 'edeb:def', 'confuse', 'freeze', 'dot', 'zap']},
+    board: {n: '盤面を消す', fx: ['rows', 'cols', 'rect', 'clr', 'diag', 'center', 'xshape', 'lshape', 'botrow']},
+  };
+  function exHasG(id, g){ const f = FX_DEF[id], G = EX_SKG[g]; if (!f || !G) return false; return [].concat(f.sp || [], f.ougi || []).some(e => G.fx.includes(e[0]) || G.fx.includes(e[0] + ':' + e[1]) || (e[0] === 'buf2' && G.fx.includes('buf:' + e[1]))); }
   const EX_HEAL_FX = ['heart', 'sheart', 'gheart', 'heal', 'regen'];
   function exHas(id, kinds){ const f = FX_DEF[id]; if (!f) return false; return [].concat(f.sp || [], f.ougi || []).some(e => kinds.includes(e[0])); }
   const EX_STAGES = [
     // 2026-12-19 本人「各グレード指定＋条件の遠征。LRの装備素材はここからしか出ない」：R・SR・MR・LRの4か所（Nはなし）。全員ちょうどそのグレード＋毎日かわる条件。24時間だけ。ユーザーLV100から20ごと
-    {id: 31, lv: 100, n: '見習いたちの修練場', s: 5, h: 24, gq: 'R', core: {k: 'gradeEq', gr: 'R'}, pool: [{k: 'typeMin', ty: 'atk', n: 1}, {k: 'attrMin', a: 'wind', n: 1}, {k: 'typeMin', ty: 'hp', n: 1}, {k: 'diffAttr'}, {k: 'attrMin', a: 'fire', n: 1}, {k: 'typeMin', ty: 'spd', n: 1}]},
-    {id: 32, lv: 120, n: '精鋭の古代迷宮', s: 5, h: 24, gq: 'SR', core: {k: 'gradeEq', gr: 'SR'}, pool: [{k: 'typeMin', ty: 'def', n: 1}, {k: 'attrMin', a: 'water', n: 1}, {k: 'diffType'}, {k: 'heal', n: 1}, {k: 'attrMin', a: 'earth', n: 1}, {k: 'typeMin', ty: 'atk', n: 1}]},
-    {id: 33, lv: 140, n: '英雄の竜骨山脈', s: 5, h: 24, gq: 'MR', core: {k: 'gradeEq', gr: 'MR'}, pool: [{k: 'typeMin', ty: 'spd', n: 1}, {k: 'attrMin', a: 'thunder', n: 1}, {k: 'diffAttr'}, {k: 'typeMin', ty: 'hp', n: 1}, {k: 'attrMin', a: 'dark', n: 1}, {k: 'heal', n: 1}]},
-    {id: 34, lv: 160, n: '伝説の星降る神殿', s: 5, h: 24, gq: 'LR', core: {k: 'gradeEq', gr: 'LR'}, pool: [{k: 'diffType'}, {k: 'attrMin', a: 'light', n: 1}, {k: 'typeMin', ty: 'def', n: 1}, {k: 'diffAttr'}, {k: 'typeMin', ty: 'atk', n: 1}, {k: 'heal', n: 1}]},
+    {id: 31, lv: 100, n: '見習いたちの修練場', s: 5, h: 24, gq: 'R', core: {k: 'gradeEq', gr: 'R'}, pool: [{k: 'typeMin', ty: 'atk', n: 1}, {k: 'attrMin', a: 'wind', n: 1}, {k: 'typeMin', ty: 'hp', n: 1}, {k: 'diffAttr'}, {k: 'attrMin', a: 'fire', n: 1}, {k: 'typeMin', ty: 'spd', n: 1}, {k: 'skMin', g: 'guard', n: 1}, {k: 'typeNone', ty: 'hp'}]},
+    {id: 32, lv: 120, n: '精鋭の古代迷宮', s: 5, h: 24, gq: 'SR', core: {k: 'gradeEq', gr: 'SR'}, pool: [{k: 'typeMin', ty: 'def', n: 1}, {k: 'attrMin', a: 'water', n: 1}, {k: 'diffType'}, {k: 'heal', n: 1}, {k: 'attrMin', a: 'earth', n: 1}, {k: 'typeMin', ty: 'atk', n: 1}, {k: 'typeNone', ty: 'spd'}, {k: 'skMin', g: 'boost', n: 1}]},
+    {id: 33, lv: 140, n: '英雄の竜骨山脈', s: 5, h: 24, gq: 'MR', core: {k: 'gradeEq', gr: 'MR'}, pool: [{k: 'typeMin', ty: 'spd', n: 1}, {k: 'attrMin', a: 'thunder', n: 1}, {k: 'diffAttr'}, {k: 'typeMin', ty: 'hp', n: 1}, {k: 'attrMin', a: 'dark', n: 1}, {k: 'heal', n: 1}, {k: 'skNone', g: 'heal'}, {k: 'typeNone', ty: 'def'}]},
+    {id: 34, lv: 160, n: '伝説の星降る神殿', s: 5, h: 24, gq: 'LR', core: {k: 'gradeEq', gr: 'LR'}, pool: [{k: 'diffType'}, {k: 'attrMin', a: 'light', n: 1}, {k: 'typeMin', ty: 'def', n: 1}, {k: 'diffAttr'}, {k: 'typeMin', ty: 'atk', n: 1}, {k: 'heal', n: 1}, {k: 'typeNone', ty: 'hp'}, {k: 'skMin', g: 'board', n: 1}]},
     // 2026-12-21 本人「遠征はもっと高レベル帯が必要」：第1章クリアで開く高レベルの遠征先（基本LV200〜320・ゴッドでLV250〜370）。★6から（ゴッドで★11）。上級スキルブックの破片が2倍
-    {id: 41, lv: 200, ch: 1, n: '霧氷の境界線', s: 6, h: 24, core: {k: 'gradeAll'}, pool: [{k: 'attrMin', a: 'water', n: 1}, {k: 'typeMin', ty: 'def', n: 1}, {k: 'diffAttr'}, {k: 'heal', n: 1}, {k: 'typeMin', ty: 'hp', n: 1}, {k: 'diffType'}]},
-    {id: 42, lv: 240, ch: 1, n: '灼熱の火口遺跡', s: 6, h: 24, core: {k: 'gradeAll'}, pool: [{k: 'attrMin', a: 'fire', n: 1}, {k: 'typeMin', ty: 'atk', n: 1}, {k: 'diffType'}, {k: 'attrMin', a: 'earth', n: 1}, {k: 'heal', n: 1}, {k: 'diffAttr'}]},
-    {id: 43, lv: 280, ch: 1, n: '雷鳴の浮遊島', s: 6, h: 24, core: {k: 'gradeAll'}, pool: [{k: 'attrMin', a: 'thunder', n: 1}, {k: 'typeMin', ty: 'spd', n: 1}, {k: 'attrMin', a: 'wind', n: 1}, {k: 'diffAttr'}, {k: 'typeMin', ty: 'atk', n: 1}, {k: 'heal', n: 1}]},
-    {id: 44, lv: 320, ch: 1, n: '星の終わりの深淵', s: 6, h: 24, core: {k: 'gradeAll'}, pool: [{k: 'attrMin', a: 'dark', n: 1}, {k: 'attrMin', a: 'light', n: 1}, {k: 'diffType'}, {k: 'diffAttr'}, {k: 'typeMin', ty: 'def', n: 1}, {k: 'heal', n: 1}]},
-    {id: 1, lv: 1, n: '大豆島の鳥類討伐', s: 1, h: 8, core: {k: 'attrMin', a: 'fire', n: 2}, pool: [{k: 'lvAll', n: 10}, {k: 'typeMin', ty: 'atk', n: 1}, {k: 'heal', n: 1}, {k: 'typeMin', ty: 'spd', n: 1}]},
-    {id: 2, lv: 20, n: '火山島 マカニ村防衛戦', s: 2, h: 12, core: {k: 'attrMin', a: 'water', n: 2}, pool: [{k: 'typeMin', ty: 'def', n: 1}, {k: 'heal', n: 1}, {k: 'lvAll', n: 15}, {k: 'attrNone', a: 'wind'}, {k: 'gradeMin', n: 1}]},
-    {id: 3, lv: 40, n: '海底大渦 竜種討伐', s: 4, h: 24, core: {k: 'attrMin', a: 'thunder', n: 2}, pool: [{k: 'lvAll', n: 30}, {k: 'gradeMin', n: 2}, {k: 'typeMin', ty: 'spd', n: 1}, {k: 'heal', n: 1}, {k: 'attrNone', a: 'fire'}, {k: 'powMin', n: 2200}]},
+    {id: 41, lv: 200, ch: 1, n: '霧氷の境界線', s: 6, h: 24, core: {k: 'gradeAll'}, pool: [{k: 'attrMin', a: 'water', n: 1}, {k: 'typeMin', ty: 'def', n: 1}, {k: 'diffAttr'}, {k: 'heal', n: 1}, {k: 'typeMin', ty: 'hp', n: 1}, {k: 'diffType'}, {k: 'gradeMix', a: [['LR', 1], ['MR', 1]]}, {k: 'skNone', g: 'heal'}]},
+    {id: 42, lv: 240, ch: 1, n: '灼熱の火口遺跡', s: 6, h: 24, core: {k: 'gradeAll'}, pool: [{k: 'attrMin', a: 'fire', n: 1}, {k: 'typeMin', ty: 'atk', n: 1}, {k: 'diffType'}, {k: 'attrMin', a: 'earth', n: 1}, {k: 'heal', n: 1}, {k: 'diffAttr'}, {k: 'gradeCnt', gr: 'LR', n: 2}, {k: 'typeNone', ty: 'spd'}]},
+    {id: 43, lv: 280, ch: 1, n: '雷鳴の浮遊島', s: 6, h: 24, core: {k: 'gradeAll'}, pool: [{k: 'attrMin', a: 'thunder', n: 1}, {k: 'typeMin', ty: 'spd', n: 1}, {k: 'attrMin', a: 'wind', n: 1}, {k: 'diffAttr'}, {k: 'typeMin', ty: 'atk', n: 1}, {k: 'heal', n: 1}, {k: 'gradeMix', a: [['LR', 1], ['MR', 2]]}, {k: 'typeNone', ty: 'hp'}]},
+    {id: 44, lv: 320, ch: 1, n: '星の終わりの深淵', s: 6, h: 24, core: {k: 'gradeAll'}, pool: [{k: 'attrMin', a: 'dark', n: 1}, {k: 'attrMin', a: 'light', n: 1}, {k: 'diffType'}, {k: 'diffAttr'}, {k: 'typeMin', ty: 'def', n: 1}, {k: 'heal', n: 1}, {k: 'gradeCnt', gr: 'LR', n: 3}, {k: 'skMin', g: 'weak', n: 1}]},
+    {id: 1, lv: 1, n: '大豆島の鳥類討伐', s: 1, h: 8, core: {k: 'attrMin', a: 'fire', n: 1}, pool: [{k: 'typeMin', ty: 'atk', n: 1}, {k: 'skMin', g: 'heal', n: 1}, {k: 'typeMin', ty: 'spd', n: 1}, {k: 'attrNone', a: 'water'}]},
+    {id: 2, lv: 20, n: '火山島 マカニ村防衛戦', s: 2, h: 12, core: {k: 'attrMin', a: 'water', n: 2}, pool: [{k: 'typeMin', ty: 'def', n: 1}, {k: 'skMin', g: 'heal', n: 1}, {k: 'attrNone', a: 'wind'}, {k: 'gradeCnt', gr: 'R', n: 1}, {k: 'typeNone', ty: 'spd'}]},
+    {id: 3, lv: 40, n: '海底大渦 竜種討伐', s: 4, h: 24, core: {k: 'attrMin', a: 'thunder', n: 2}, pool: [{k: 'gradeMin', n: 2}, {k: 'typeMin', ty: 'spd', n: 1}, {k: 'skMin', g: 'heal', n: 1}, {k: 'attrNone', a: 'fire'}, {k: 'skMin', g: 'weak', n: 1}]},
     // 2026-11-18 本人：はじめのレベルでもできる簡単な遠征を1つ（ノーマルの敵はLV1のチームでも100%近く・条件もやさしい）
-    {id: 11, lv: 1, n: '村はずれの畑のお手伝い', s: 1, h: 6, ep: 450, nc: 2, core: {k: 'lvAll', n: 3}, pool: [{k: 'typeMin', ty: 'hp', n: 1}, {k: 'typeMin', ty: 'atk', n: 1}, {k: 'typeMin', ty: 'def', n: 1}, {k: 'typeMin', ty: 'spd', n: 1}, {k: 'heal', n: 1}, {k: 'octa', n: 1}]},   // 2026-11-19 本人：LVだけでなく、日替わりでタイプ・技の条件も1つ
-    {id: 4, lv: 10, n: '迷いの森の薬草採り', s: 1, h: 8, core: {k: 'heal', n: 2}, pool: [{k: 'attrMin', a: 'wind', n: 1}, {k: 'lvAll', n: 8}, {k: 'typeMin', ty: 'hp', n: 1}, {k: 'attrNone', a: 'dark'}]},
-    {id: 5, lv: 20, n: '古代遺跡の宝探し', s: 2, h: 12, core: {k: 'attrMin', a: 'light', n: 1}, pool: [{k: 'typeMin', ty: 'spd', n: 2}, {k: 'lvAll', n: 15}, {k: 'octa', n: 1}, {k: 'gradeMin', n: 1}], bonus: [['gticket', 1, 0.3]]},
-    {id: 6, lv: 10, n: '雪原の行商キャラバン護衛', s: 2, h: 8, core: {k: 'typeMin', ty: 'def', n: 2}, pool: [{k: 'diffAttr'}, {k: 'lvAll', n: 12}, {k: 'heal', n: 1}, {k: 'attrMin', a: 'fire', n: 1}], bonus: [['silver', 200, 1]]},
-    {id: 7, lv: 30, n: '雷雲の塔の登頂', s: 3, h: 12, core: {k: 'attrMin', a: 'earth', n: 2}, pool: [{k: 'typeMin', ty: 'atk', n: 2}, {k: 'lvAll', n: 20}, {k: 'attrNone', a: 'water'}, {k: 'gradeMin', n: 1}, {k: 'typeMin', ty: 'spd', n: 1}]},
-    {id: 8, lv: 30, n: '王都の闘技大会', s: 3, h: 12, core: {k: 'powMin', n: 1500}, pool: [{k: 'gradeMin', n: 1}, {k: 'diffType'}, {k: 'lvAll', n: 20}, {k: 'octa', n: 1}], bonus: [['gticket', 1, 0.5]]},
-    {id: 9, lv: 50, n: '月夜の墓地の悪霊払い', s: 4, h: 24, core: {k: 'attrMin', a: 'light', n: 2}, pool: [{k: 'heal', n: 1}, {k: 'attrNone', a: 'dark'}, {k: 'lvAll', n: 25}, {k: 'gradeMin', n: 2}, {k: 'typeMin', ty: 'hp', n: 1}]},
+    {id: 11, lv: 1, n: '村はずれの畑のお手伝い', s: 1, h: 6, ep: 450, nc: 1, core: {k: 'skMin', g: 'heal', n: 1}, pool: [{k: 'typeMin', ty: 'hp', n: 1}, {k: 'typeMin', ty: 'atk', n: 1}, {k: 'typeMin', ty: 'def', n: 1}, {k: 'typeMin', ty: 'spd', n: 1}, {k: 'skMin', g: 'octa', n: 1}]},   // 2026-11-19 本人：LVだけでなく、日替わりでタイプ・技の条件も1つ
+    {id: 4, lv: 10, n: '迷いの森の薬草採り', s: 1, h: 8, core: {k: 'skMin', g: 'heal', n: 1}, pool: [{k: 'attrMin', a: 'wind', n: 1}, {k: 'typeMin', ty: 'hp', n: 1}, {k: 'attrNone', a: 'dark'}, {k: 'skMin', g: 'octa', n: 1}]},
+    {id: 5, lv: 20, n: '古代遺跡の宝探し', s: 2, h: 12, core: {k: 'attrMin', a: 'light', n: 1}, pool: [{k: 'typeMin', ty: 'spd', n: 2}, {k: 'skMin', g: 'octa', n: 1}, {k: 'gradeMin', n: 1}, {k: 'typeNone', ty: 'def'}], bonus: [['gticket', 1, 0.3]]},
+    {id: 6, lv: 10, n: '雪原の行商キャラバン護衛', s: 2, h: 8, core: {k: 'typeMin', ty: 'def', n: 2}, pool: [{k: 'diffAttr'}, {k: 'skMin', g: 'heal', n: 1}, {k: 'attrMin', a: 'fire', n: 1}, {k: 'skMin', g: 'guard', n: 1}], bonus: [['silver', 200, 1]]},
+    {id: 7, lv: 30, n: '雷雲の塔の登頂', s: 3, h: 12, core: {k: 'attrMin', a: 'earth', n: 2}, pool: [{k: 'typeMin', ty: 'atk', n: 2}, {k: 'attrNone', a: 'water'}, {k: 'gradeMin', n: 1}, {k: 'typeMin', ty: 'spd', n: 1}, {k: 'skNone', g: 'heal'}]},
+    {id: 8, lv: 30, n: '王都の闘技大会', s: 3, h: 12, core: {k: 'gradeMin', n: 1}, pool: [{k: 'diffType'}, {k: 'skMin', g: 'octa', n: 1}, {k: 'skMin', g: 'boost', n: 1}, {k: 'typeNone', ty: 'hp'}], bonus: [['gticket', 1, 0.5]]},
+    {id: 9, lv: 50, n: '月夜の墓地の悪霊払い', s: 4, h: 24, core: {k: 'attrMin', a: 'light', n: 2}, pool: [{k: 'skMin', g: 'heal', n: 1}, {k: 'attrNone', a: 'dark'}, {k: 'gradeMin', n: 2}, {k: 'typeMin', ty: 'hp', n: 1}, {k: 'skMin', g: 'weak', n: 1}]},
     // 2026-12-01 本人「⑤汚れて読めない招待券：この招待券じゃないと行けない遠征先。経験値+110%〜500%・アイテムが出る率と個数アップ・同時3チームまで・シルバー3000基準・強さはノーマルから6段階」
-    {id: 21, lv: 1, n: '霧の向こうの隠れ里', s: 1, h: 12, inv: 1, core: {k: 'lvAll', n: 5}, pool: [{k: 'typeMin', ty: 'hp', n: 1}, {k: 'typeMin', ty: 'atk', n: 1}, {k: 'heal', n: 1}, {k: 'diffAttr'}, {k: 'typeMin', ty: 'spd', n: 1}, {k: 'octa', n: 1}, {k: 'diffType'}]},
-    {id: 10, lv: 60, n: '天空城の魔王軍偵察', s: 5, h: 24, core: {k: 'gradeAll'}, pool: [{k: 'attrMin', a: 'light', n: 1}, {k: 'attrMin', a: 'dark', n: 1}, {k: 'lvAll', n: 40}, {k: 'powMin', n: 3000}, {k: 'heal', n: 1}, {k: 'octa', n: 1}]},
+    {id: 21, lv: 1, n: '霧の向こうの隠れ里', s: 1, h: 12, inv: 1, core: {k: 'skMin', g: 'heal', n: 1}, pool: [{k: 'typeMin', ty: 'hp', n: 1}, {k: 'typeMin', ty: 'atk', n: 1}, {k: 'diffAttr'}, {k: 'typeMin', ty: 'spd', n: 1}, {k: 'skMin', g: 'octa', n: 1}, {k: 'diffType'}]},
+    {id: 10, lv: 60, n: '天空城の魔王軍偵察', s: 5, h: 24, core: {k: 'gradeAll'}, pool: [{k: 'attrMin', a: 'light', n: 1}, {k: 'attrMin', a: 'dark', n: 1}, {k: 'skMin', g: 'heal', n: 1}, {k: 'skMin', g: 'octa', n: 1}, {k: 'gradeMix', a: [['MR', 1], ['LR', 1]]}, {k: 'typeNone', ty: 'spd'}]},
   ];
-  const EX_NCND = [0, 2, 3, 3, 4, 5, 5, 5, 5, 5, 5, 5];   // ★6〜10（2026-11-16）は条件の数は5のまま、中身がきびしくなる                         // 難しさ（★）ごとの条件の数
+  const EX_NCND = [0, 1, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3];   // 2026-12-25 条件は必須になったので数を減らす（★1＝1・★2〜3＝2・★4から3）。前は [0, 2, 3, 3, 4, 5, …]   // ★6〜10（2026-11-16）は条件の数は5のまま、中身がきびしくなる                         // 難しさ（★）ごとの条件の数
   // 2026-11-18 本人：遠征で簡単にLV20をこえて、ふつうの戦いより上がりやすい → およそ4分の1に（★1でステージ5回ぶんくらい）
   // 2026-11-23 本人「前に下げた遠征の経験値を前に戻して」：v0.9.168 で約4分の1にした値を、元の値にもどす
   const EX_EXP = [0, 1500, 3000, 4500, 9000, 14000, 20000, 28000, 38000, 50000, 65000, 82000];   // ★11：第2章の遠征のゴッド          // ひとりあたりの経験値（達成率100%のとき）
@@ -12451,10 +12474,13 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 2026-11-18 本人：簡単に100%にならなくてよい（達成率が低くても経験値とアイテムは少しもらえる）→ 敵は推奨LVより10上のチームくらい。推奨LVで約75%、100%にはさらに10LVほど
   const exReqPow = st => st.ep && !st.g ? st.ep : Math.round((344 + 78 * (exReqLv(st) + 10)) / 50) * 50;   // ep：ノーマルの敵の戦力を決めてある遠征（はじめ向け）
   const exTeamPow = m => statPow(m.reduce((s, u) => { unitStats(u).forEach((v, k) => s[k] += v); return s; }, [0, 0, 0, 0]));
+  // 2026-12-25 本人：条件は必須（ぜんぶ満たさないと出発できない）。戦闘力とキャラLVは足りなくても行けるが、達成率が下がる
+  //   達成率＝（戦力の割合）²×（LVの割合）²：最初はゆっくり、目安にとどくころに急に上がる（半分の強さなら 1/4、両方半分なら 1/16）
   function exJudge(st, m){
-    const ok = st.cnds.filter(c => c.ok(m)).length, cr = ok / st.cnds.length;
-    const pw = exTeamPow(m), rq = exReqPow(st), pf = Math.min(1, pw / rq);   // 2026-11-18 本人：敵5000に自分2500なら50%
-    return {ok, all: st.cnds.length, cr, pw, rq, pf, rate: Math.round(cr * pf * 100) / 100};
+    const ok = st.cnds.filter(c => c.ok(m)).length, go = ok === st.cnds.length;
+    const pw = exTeamPow(m), rq = exReqPow(st), pf = Math.min(1, pw / rq);
+    const lv = m.length ? m.reduce((a, u) => a + u.lv, 0) / m.length : 0, rl = exReqLv(st), lf = Math.min(1, lv / Math.max(1, rl));
+    return {ok, all: st.cnds.length, go, cr: go ? 1 : 0, pw, rq, pf, lv: Math.round(lv), rl, lf, rate: go ? Math.round(pf * pf * lf * lf * 100) / 100 : 0};
   }
   const exPct = r => Math.round(r * 100) + '%';
   const exCol = r => r >= 1 ? '#ffd24a' : r >= 0.5 ? '#7ee8ff' : '#ff8aa0';
@@ -12487,8 +12513,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       const went = !st.inv && done.includes(st.id), t = exPickTeam[st.id] != null ? exPickTeam[st.id] : teamNo, m = exMembers(t);
       const j = m.length === 4 ? exJudge(st, m) : null, busy = exTeamBusy(t);
       h += '<div class="excard' + (went ? ' went' : '') + '"><div class="exhd"><b>' + st.n + '</b><span class="exst">' + exStar(st.s) + '</span><span class="exh">' + exHOf(st) + '時間</span></div>' +
-        '<ul class="excnd">' + st.cnds.map(c => '<li class="' + (m.length === 4 ? (c.ok(m) ? 'ok' : 'ng') : '') + '">' + (m.length === 4 ? (c.ok(m) ? '✓' : '✗') : '・') + ' ' + c.t + '</li>').join('') +
-          '<li class="' + (j ? (j.pf >= 1 ? 'ok' : 'ng') : '') + '">' + (j ? (j.pf >= 1 ? '✓' : '⚠') : '⚔') + ' 敵の強さ：推奨 キャラLV' + exReqLv(st) + (j ? '<small> いまの戦力 ' + exPct(j.pf) + '</small>' : '') + '</li></ul>' +
+        '<div class="exsub">必須の条件（ぜんぶ満たすと出発できます）</div><ul class="excnd">' + st.cnds.map(c => '<li class="' + (m.length === 4 ? (c.ok(m) ? 'ok' : 'ng') : '') + '">' + (m.length === 4 ? (c.ok(m) ? '✓' : '✗') : '・') + ' ' + c.t + '</li>').join('') +
+          '</ul><div class="exsub">目安（足りなくても行けます。足りないと達成率が下がります）</div><ul class="excnd">' +
+          '<li class="' + (j ? (j.pf >= 1 ? 'ok' : 'ng') : '') + '">' + (j ? (j.pf >= 1 ? '✓' : '⚠') : '⚔') + ' 敵の強さ：戦闘力 ' + exReqPow(st).toLocaleString() + (j ? '<small> いまの戦力 ' + exPct(j.pf) + '</small>' : '') + '</li>' +
+          '<li class="' + (j ? (j.lf >= 1 ? 'ok' : 'ng') : '') + '">' + (j ? (j.lf >= 1 ? '✓' : '⚠') : '⚔') + ' キャラLV ' + exReqLv(st) + '（4人の平均）' + (j ? '<small> いま LV' + j.lv + '</small>' : '') + '</li></ul>' +
         (went ? '' : '<div class="exhrs exgrs">' + EX_GR.map((G, k) => { if (st.inv) return '<button data-exg="' + st.id + ':' + k + '" class="' + (k === st.g ? 'on' : '') + '">' + G.n + '<small>💌券 ' + own('ivt_' + k) + '枚</small></button>'; const ok = ULv >= exGLv(st, k); return '<button data-exg="' + st.id + ':' + k + '" class="' + (k === st.g ? 'on' : '') + '"' + (ok ? '' : ' disabled') + '>' + G.n + '<small>' + (ok ? '★' + Math.min(st.ch ? 11 : 10, st.s0 + G.add) : '🔒LV' + exGLv(st, k)) + '</small></button>'; }).join('') + '</div>') +
         (went || st.gq ? (st.gq && !went ? '<div class="exinvn">🏅 ' + st.gq + 'のキャラだけで行く遠征先（24時間だけ）。' + EX_GQ_TXT[st.gq] + '</div>' : '') : '<div class="exhrs">' + EX_HOURS.map(h => '<button data-exh="' + st.id + ':' + h + '" class="' + (h === exHOf(st) ? 'on' : '') + '">' + h + '時間</button>').join('') + '</div>') +
         (st.inv ? '<div class="exinvn">💌 招待券でだけ行ける遠征先（この強さの券 ' + own('ivt_' + st.g) + '枚。骨董品屋の「汚れて読めない招待券」を洗浄剤で洗うと、どれかの券になる）<br>経験値 +' + Math.round((st.xb - 1) * 100) + '%・アイテムが出る率と個数 ×' + st.db.toFixed(1) + '・ほかの遠征とは別に' + IV_MAX + 'チームまで（いま ' + exInvN() + '）</div>' : '') + '<div class="exrw">報酬：経験値 ひとり' + Math.round(EX_EXP[st.s] * st.boost * (st.xb || 1) * exTm(st, exHOf(st)) * EXP_UP).toLocaleString() + '・シルバー' + Math.round(((st.sv || EX_SILVER[st.s]) + ((st.bonus || []).find(x => x[0] === 'silver') || [0, 0])[1]) * st.boost * exTm(st, exHOf(st))) + '・' + EX_ITEMS[st.s].concat((st.bonus || []).filter(x => x[0] !== 'silver')).map(x => EX_ITEM_NAME(x[0]) + (x[2] < 1 ? '（ときどき）' : '')).join('・') + '<br>素材：' + (EX_MATS[st.id] || []).map(c => EX_MAT_CAT[c]).join('・') + '（ときどき・中身はランダム）・🔷強化石' + (ENH_DROP_B[st.s] ? '・✨祝福の強化石（まれ）' : '') + '</div>' +
@@ -12497,7 +12525,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
           '<div class="exmini">' + m.map(u => '<span class="cface" data-ci="' + ciOf(u) + '" data-u="' + u.u + '"></span>').join('') + '<button class="exedit" data-exedit="' + t + '">👥 編成</button></div>' + (busy ? '' : '<button class="exrec" data-exrec="' + st.id + '">✨ この遠征のおすすめチームにする</button>') +
           (m.length < 4 ? '<div class="exnote">このチームは' + m.length + '人です。4人そろえてください</div>' : busy ? '<div class="exnote">このチームのキャラは遠征中です</div>' :
             st.gq && !exGqOk(st, m) ? '<div class="exnote">🏅 この遠征先は、4人とも' + st.gq + 'のキャラでないと出発できません</div>' :
-            '<div class="exgo"><span>達成率 <b style="color:' + exCol(j.rate) + ';font-size:16px">' + exPct(j.rate) + '</b>（条件 ' + j.ok + ' / ' + j.all + (j.pf < 1 ? '・戦力 ' + exPct(j.pf) : '') + '）<br><small>報酬 ×' + j.rate.toFixed(2).replace(/0$/, '') + '</small>' + exFoodChip(st) + '</span><button data-go="' + st.id + '"' + ((st.inv ? exInvN() >= IV_MAX || !own('ivt_' + st.g) : exNormN() >= exSlots()) ? ' disabled' : '') + '>' + (st.inv ? '💌 招待券で出発' : '出発') + '</button></div>')) +
+            (!j.go ? '<div class="exnote">必須の条件を満たしていないので出発できません（' + j.ok + ' / ' + j.all + '）</div>' : '') + '<div class="exgo"><span>達成率 <b style="color:' + exCol(j.rate) + ';font-size:16px">' + exPct(j.rate) + '</b>（戦力 ' + exPct(j.pf) + '・LV ' + exPct(j.lf) + '）<br><small>報酬 ×' + j.rate.toFixed(2).replace(/0$/, '') + '</small>' + exFoodChip(st) + '</span><button data-go="' + st.id + '"' + (!j.go || (st.inv ? exInvN() >= IV_MAX || !own('ivt_' + st.g) : exNormN() >= exSlots()) ? ' disabled' : '') + '>' + (st.inv ? '💌 招待券で出発' : '出発') + '</button></div>')) +
         '</div>';
     });
     h += helpFold('expd', '遠征中のキャラは、帰ってくるまでストーリー・キャラ対戦・アリーナで使えません。達成率＝満たした条件の割合 × 戦力の割合（チームの戦闘力が目安にとどかないと下がります）。グレードが上がるほど目安が上がり、報酬もふえます。100%で報酬がそのまま、50%なら報酬も半分になります。遠征枠はユーザーLV20・30・40で1つずつ増えます。素材（武器・防具・アクセ）は出るかどうか、何が何個出るかがランダムです。★が高いほど良い素材が出やすく、★4・★5ではとてもまれに伝説素材や装備そのものが見つかります。') + '</section>';
@@ -12541,7 +12569,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const jc = cur.length === 4 ? exJudge(st, cur) : null, jr = exJudge(st, rec);
     const same = cur.length === 4 && rec.every(u => cur.includes(u));
     const row = (m, j, cls) => '<div class="exrrow ' + cls + '">' + [0, 1, 2, 3].map(k => m[k] ? '<div class="exrf" data-ci="' + ciOf(m[k]) + '" data-u="' + m[k].u + '"><small>LV' + m[k].lv + '</small></div>' : '<span class="exrnone">空き</span>').join('') + '</div>' +
-      (j ? '<div class="exrinfo">達成率 <b style="color:' + exCol(j.rate) + '">' + exPct(j.rate) + '</b>（条件 ' + j.ok + ' / ' + j.all + '・戦力 ' + exPct(j.pf) + '）</div>' : '<div class="exrinfo">4人そろっていません</div>');
+      (j ? '<div class="exrinfo">達成率 <b style="color:' + exCol(j.rate) + '">' + exPct(j.rate) + '</b>（必須 ' + j.ok + ' / ' + j.all + '・戦力 ' + exPct(j.pf) + '・LV ' + exPct(j.lf) + '）</div>' : '<div class="exrinfo">4人そろっていません</div>');
     const d = document.createElement('div'); d.id = 'exRec'; d.className = 'exrec-ov';
     d.innerHTML = '<div class="exrbox"><h3>✨ おすすめチーム</h3><p class="exrst">' + st.n + (st.g ? '（' + EX_GR[st.g].n + '）' : '') + '・チーム' + (t + 1) + '</p>' +
       '<div class="exrgrp old"><div class="exrlbl">いまのチーム</div>' + row(cur, jc, 'old') + '</div><div class="exrarrow">▼</div>' +
@@ -12579,18 +12607,27 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const dk = today(); if (!st.inv && (exData.done[dk] || []).includes(id)) return;
     if (st.inv && !exGo.ok) { askYes('💌 招待券（' + EX_GR[st.g].n + '）を1枚使って「' + st.n + '」へ出発しますか？', () => { exGo.ok = 1; try { exGo(id); } finally { exGo.ok = 0; } }); const ab = $('askBox'); if (ab) ab.style.zIndex = 9600; return; }
     const j = exJudge(st, m), now = Date.now(), hh = exHOf(st);
+    if (!j.go) { toast('必須の条件を満たしていないので出発できません'); return; }
     const fn = exFoodOn ? exFoodN(st) : 0; if (fn && meatN() < fn) { toast('食料の肉が足りません（' + fn + '個いります）。「食料なし」にすると出発できます'); return; } if (fn) useMeat(fn);
     if (st.inv) { useMat('ivt_' + st.g, 1); saveInv(); }
     exData.active.push({id, inv: st.inv ? 1 : 0, xb: st.xb || 1, db: st.db || 1, sv: st.sv || 0, name: st.n + (st.g ? '（' + EX_GR[st.g].n + '）' : ''), s: st.s, g: st.g, team: t, uids: m.map(u => u.u), start: now, end: now + hh * 3600000, rate: j.rate, bonus: st.bonus || [], h: hh, tm: exTm(st, hh) * st.boost * (fn ? 1.25 : 1), food: fn});
     if (!st.inv) exData.done = {[dk]: (exData.done[dk] || []).concat(id)};
     exSave(); try { if (!playSeFile('ex_go', 1.2)) sndMarch(); } catch (_) {} toast('「' + st.n + '」へ出発しました（' + hh + '時間）'); try { qAdd('exgo'); } catch (_) {} drawExpd(); drawExpdBadge();
   }
+  const EX_EV = [[0.5, 0.7, ['道に迷って、ほとんど戦えなかった', '大雨で足止めされた', '途中で引き返すことになった']],
+    [0.7, 0.9, ['敵が少なく、あまり戦えなかった', '移動に時間がかかった']],
+    [0.9, 1.1, ['予定どおりに進んだ', 'いつもどおりの戦いだった']],
+    [1.1, 1.3, ['強い魔物の群れを倒した', '手ごわい相手に勝った']],
+    [1.3, 1.5001, ['かくれた訓練場を見つけた', '伝説の魔物を倒した', '旅の達人に稽古をつけてもらった']]];
+  function exEvent(){ const m = Math.round((0.5 + (Math.random() + Math.random()) / 2) * 100) / 100, b = EX_EV.find(x => m >= x[0] && m < x[1]) || EX_EV[2];
+    return {m, t: b[2][Math.floor(Math.random() * b[2].length)]}; }
   // 2026-11-19 本人：遠征の経験値・素材のパスの上乗せ。シルバー（今の月パス）+15%・ゴールド+30%（ゴールドパスを作ったらここで分ける）
   const exPassMul = () => passTier() === 'gold' ? 1.3 : passOn() ? 1.15 : 1;
   function exGet(i){
     const a = exData.active[i]; if (!a || exLeft(a) > 0) return;
     const dm = a.db || 1, qn = n => dm > 1 ? Math.max(n, exCnt(n * dm)) : n;
-    const mul = a.rate != null ? a.rate : 1, tm = a.tm || 1, tmI = tm < 1 ? Math.sqrt(tm) : tm, gain = Math.round(EX_EXP[a.s] * mul * tm * exPassMul() * (a.xb || 1) * EXP_UP), ups = [], got = [], gotR = [], team = [];
+    // 2026-12-25 本人「経験値もランダムで1.5〜0.5に。それなりの理由をつけて内容評価する」：帰ってきたときに、遠征で何があったかで経験値が ×0.5〜×1.5（まんなかが出やすい）
+    const ev = exEvent(), mul = a.rate != null ? a.rate : 1, tm = a.tm || 1, tmI = tm < 1 ? Math.sqrt(tm) : tm, gain = Math.round(EX_EXP[a.s] * mul * tm * exPassMul() * (a.xb || 1) * EXP_UP * ev.m), ups = [], got = [], gotR = [], team = [];
     let svGot = 0; const giv = [];                      // 広告2倍でもう一度わたすための記録（[キー, 数] と装備は ['@ID', 1]）
     const gv = (k, n) => { giveItem(k, n); giv.push([k, n]); };
     a.uids.forEach(uid => { const u = unitOf(uid); if (!u) return; let lv = u.lv, exp = u.exp + gain; const cap = capOf(u), was = lv, e0 = u.exp;
@@ -12623,11 +12660,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       if (got.length <= 1 && (EX_MATS[a.id] || []).length) { const cs = EX_MATS[a.id], [k, q0] = exRollMat(cs[Math.floor(Math.random() * cs.length)], a.s, EX_STAGE_ATTR[a.id]), q = qn(q0); gv(k, q); got.push(EX_MAT[k][1] + EX_MAT[k][0] + ' ×' + q); }
     }
     exData.active.splice(i, 1); exSave();
-    msgLog('get', '🧭 遠征「' + a.name + '」（達成率 ' + exPct(mul) + '）：経験値 ひとり +' + gain.toLocaleString() + (got.length ? '・' + got.join('・') : ''));
-    exLastMsg = '<b style="color:' + exCol(mul) + '">遠征「' + a.name + '」から帰ってきました！ 達成率 ' + exPct(mul) + '</b><br>経験値 ひとり +' + gain.toLocaleString() + (got.length ? '<br>' + got.join('・') : '') + (ups.length ? '<br>レベルアップ：' + ups.join('・') : '');
+    msgLog('get', '🧭 遠征「' + a.name + '」（達成率 ' + exPct(mul) + '・' + ev.t + ' 経験値×' + ev.m + '）：経験値 ひとり +' + gain.toLocaleString() + (got.length ? '・' + got.join('・') : ''));
+    exLastMsg = '<b style="color:' + exCol(mul) + '">遠征「' + a.name + '」から帰ってきました！ 達成率 ' + exPct(mul) + '</b><br>' + ev.t + '（経験値 ×' + ev.m + '）<br>経験値 ひとり +' + gain.toLocaleString() + (got.length ? '<br>' + got.join('・') : '') + (ups.length ? '<br>レベルアップ：' + ups.join('・') : '');
     drawExpd(); drawExpdBadge();
     saveInv();
-    exResult({name: a.name, rate: mul, silver: svGot, gain, items: got.filter(t => !/^シルバー /.test(t)), team, giv, uids: a.uids.slice()});
+    exResult({name: a.name, rate: mul, ev, silver: svGot, gain, items: got.filter(t => !/^シルバー /.test(t)), team, giv, uids: a.uids.slice()});
   }
   // ===== 遠征の結果画面（2026-11-18 本人：帰ってきたら別画面で、得たものと各キャラのレベルのゲージを動かして見せる。細かいところが大事）=====
   function exResult(x){
@@ -12659,7 +12696,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       lockUntil = performance.now() + 700;
       const r = x.rate, word = r >= 1 ? 'PERFECT!' : r >= 0.7 ? 'GREAT!' : r >= 0.4 ? 'GOOD' : 'ざんねん…';
       pane('<div class="rsq-rays"></div><div class="rsq-glow on"></div><div class="rsq-ttl">遠征から帰還！</div><div class="rsq-sub">' + x.name + '</div>' +
-        '<div class="exr-rate" style="color:' + exCol(r) + '"><small>達成率</small><b>' + exPct(r) + '</b><i>' + word + '</i></div><div class="rsq-tap">タップで次へ</div>');
+        '<div class="exr-rate" style="color:' + exCol(r) + '"><small>達成率</small><b>' + exPct(r) + '</b><i>' + word + '</i></div>' + (x.ev ? '<div class="exr-ev">' + x.ev.t + '<br><b>経験値 ×' + x.ev.m + '</b></div>' : '') + '<div class="rsq-tap">タップで次へ</div>');
       try { bell(1319, T(), 0.5, 0.06); bell(1760, T() + 0.12, 0.6, 0.06); if (r >= 1) bell(2349, T() + 0.24, 0.8, 0.06); } catch (_) {}
     });
     // ② 得たもの（ダイヤル・1つずつ出る）→ チームのレベルのゲージ → 閉じる
