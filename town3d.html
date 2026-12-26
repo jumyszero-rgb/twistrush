@@ -5,7 +5,7 @@
 (function(){ var L = ''; try { L = localStorage.getItem('twistrush.lang') || ''; } catch (e) {}
   if (L !== 'ja' && L !== 'en') L = /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en';
   window.TR_LANG = L; if (L === 'ja') return;
-  document.documentElement.lang = 'en'; var V = 'h32';
+  document.documentElement.lang = 'en'; var V = 'h33';
   document.write('<script src="lang/en.js?v=' + V + '"><\/script><script src="lang/tr.js?v=' + V + '"><\/script>'); })();
 </script>
 
@@ -655,12 +655,12 @@ const ICO = {bld: SV('<path d="M3 11 12 3.5l9 7.5v10h-6v-6H9v6H3z" fill="#ffd34d
   hup: SV('<path d="M1.5 21h21v-4.5c-3.5 0-5-6.5-10.5-6.5S5 16.5 1.5 16.5z" fill="#8fc85c" stroke="#3f7a26" stroke-width="1"/><path d="M12 2v7M8.8 5.2 12 2l3.2 3.2" stroke="#fff" stroke-width="2.2"/>'),
   hdown: SV('<path d="M1.5 12.5h6c1.2 5.5 7.8 5.5 9 0h6V21h-21z" fill="#a8794a" stroke="#5a3a1a" stroke-width="1"/><path d="M12 2v7M8.8 5.8 12 9l3.2-3.2" stroke="#fff" stroke-width="2.2"/>'),
   erase: SV('<path d="M3.5 15.5 13 6l6.5 6.5-7.5 7.5H7.5z" fill="#ff8fa3" stroke="#a0304a" stroke-width="1.2"/><path d="M8.2 10.8l6.5 6.5" stroke="#a0304a" stroke-width="1.2"/><path d="M12.5 20H21" stroke="#fff" stroke-width="2"/>'),
-  hflat: SV('<path d="M2 19h20" stroke="#8fc85c" stroke-width="3.2"/><path d="M8.5 7.5a6 6 0 1 1-.5 7.6" stroke="#fff" stroke-width="2.2"/><path d="M4.5 4.5v5h5" stroke="#fff" stroke-width="2.2"/>')};
+  undo: SV('<path d="M9 5 4 10l5 5" stroke="#fff" stroke-width="2.6"/><path d="M4.5 10H14a6 6 0 0 1 0 12h-3" stroke="#fff" stroke-width="2.6"/>')};
 const CATS = [{k: 'bld', n: '建物'}, {k: 'road', n: '道路'}, {k: 'work', n: '工事'}, {k: 'deco', n: '装飾'}];
 const rtImg = t => '<img class="rt" alt="" src="' + t.image.toDataURL() + '">';
 const TOOLS = [...RTYPES.map(r => ({k: r.k, n: r.n, c: 'road', ri: r.t})),
   {k: 'bridge1', n: '木の橋', c: 'road', i: '<b class="sw br1"></b>'}, {k: 'bridge2', n: '石の橋', c: 'road', i: '<b class="sw br2"></b>'},
-  {k: 'hup', n: '盛る', c: 'work', i: ICO.hup}, {k: 'hdown', n: '掘る', c: 'work', i: ICO.hdown}, {k: 'erase', n: '消す', c: 'work', i: ICO.erase}, {k: 'hflat', n: '戻す', c: 'work', i: ICO.hflat},
+  {k: 'hup', n: '盛る', c: 'work', i: ICO.hup}, {k: 'hdown', n: '掘る', c: 'work', i: ICO.hdown}, {k: 'erase', n: '消す', c: 'work', i: ICO.erase}, {k: 'undo', n: '戻す', c: 'work', i: ICO.undo},
   {k: 'map', n: '島をかえる', c: 'work', i: '<img alt="" src="img/town3d/ic/island.webp">'},
   ...['tree3:もみ', 'bush1:しげみ', 'flower1:花だん', 'lamp1:街灯', 'bench1:ベンチ', 'fence1:柵', 'tree4:みかん', 'rock1:岩', 'fountain1:噴水', 'tree1:りんごの大木', 'tree2:さくら'].map(x => ({k: x.split(':')[0], n: x.split(':')[1], c: 'deco'}))];
 // 2026-11-26 本人「将来、敵が攻めてくる。街の壁や城壁も建てたい」→ 2026-12-26 本人「壁は一度非表示で」（木の壁・石の壁・城壁・門・見張り塔は、今は出さない）
@@ -671,14 +671,14 @@ CATS.forEach(c => { const b = document.querySelector('#cat [data-c="' + c.k + '"
 function drawCat(){ document.querySelectorAll('#cat [data-c]').forEach(b => b.classList.toggle('sel', b.dataset.c === cat || (b.dataset.c === 'bld' && !!blist))); $('angb').textContent = editP > 1.4 ? 'ななめ' : '真上'; }
 function drawPal(){
   drawCat(); $('pal').classList.toggle('on', edit && !!cat && cat !== 'bld' && !$('maps').classList.contains('on')); if (!cat || cat === 'bld') return;
-  $('palrow').innerHTML = TOOLS.filter(t => t.c === cat).map(t => '<button data-k="' + t.k + '"' + (t.k === tool ? ' class="sel"' : '') + '>' + (t.ri ? rtImg(t.ri) : t.i ? t.i : '<img alt="" src="img/town3d/' + t.k + '.webp">') + t.n +
+  $('palrow').innerHTML = TOOLS.filter(t => t.c === cat).map(t => '<button data-k="' + t.k + '"' + (t.k === tool ? ' class="sel"' : '') + '>' + (t.ri ? rtImg(t.ri) : t.i ? t.i : '<img alt="" src="img/town3d/' + t.k + '.webp">') + (t.k === 'undo' ? t.n + '<small>あと' + undoN + '回</small>' : t.n) +
     (szTxt(t.k) ? '<em>' + szTxt(t.k) + 'マス</em>' : '') + (RT_OF[t.k] != null ? '<small>' + IC('silver') + (PRICE.road || 0).toLocaleString() + '</small>' : PRICE[t.k] ? '<small>' + IC('silver') + PRICE[t.k].toLocaleString() + '</small>' : '') + '</button>').join('');
   const rn = RT_OF[tool] != null ? RTYPES[RT_OF[tool]].n : '';
-  $('palp').textContent = !tool ? 'つかうものをえらんでね（えらぶ前は、上下になぞると角度・2本指で拡大・長押しでマップをつかむ）' : tool === 'hup' ? '島をタップ・なぞると1段ずつ高くなる（最大' + HMAX + '段・無料）。建物・飾り・道のあるマスはかえられない' : tool === 'hdown' ? '島をタップ・なぞると1段ずつ低くなる（' + (-HMIN) + '段で池になる・無料）' : tool === 'hflat' ? 'タップ・なぞると高さが元にもどる（無料）' : rn ? '島をタップ・なぞると' + rn + 'ができる（1マス 街コイン' + (PRICE.road || 0) + '・ほかの道の上をなぞると' + rn + 'にかわる）' : tool === 'erase' ? '木・飾り・道をタップするとなくなる（お金はもどらない）' : '置きたい場所をタップ'; }
+  $('palp').textContent = !tool ? 'つかうものをえらんでね（えらぶ前は、上下になぞると角度・2本指で拡大・長押しでマップをつかむ）' : tool === 'hup' ? '島をタップ・なぞると1段ずつ高くなる（最大' + HMAX + '段・無料）。建物・飾り・道のあるマスはかえられない' : tool === 'hdown' ? '島をタップ・なぞると1段ずつ低くなる（' + (-HMIN) + '段で池になる・無料）' : tool === 'erase' ? '木・飾り・道をタップするとなくなる（お金はもどらない）。なぞると高さが元にもどる（無料）' : rn ? '島をタップ・なぞると' + rn + 'ができる（1マス 街コイン' + (PRICE.road || 0) + '・ほかの道の上をなぞると' + rn + 'にかわる）' : tool === 'erase' ? '木・飾り・道をタップするとなくなる（お金はもどらない）' : '置きたい場所をタップ'; }
 $('palrow').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return;
-  if (b.dataset.k === 'map') { openMaps(true); return; } tool = tool === b.dataset.k ? null : b.dataset.k; if (moving) { moving.mat.opacity = 1; moving = null; } drawPal(); };   // もう一度押すと、えらぶのをやめる
+  if (b.dataset.k === 'map') { openMaps(true); return; } if (b.dataset.k === 'undo') { doUndo(); return; } tool = tool === b.dataset.k ? null : b.dataset.k; if (moving) { moving.mat.opacity = 1; moving = null; } drawPal(); };   // もう一度押すと、えらぶのをやめる
 $('cat').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { const c = b.dataset.c; tool = null;
-    if (c === 'bld') { cat = null; if (blist) endBuild(); else openBuild(); drawPal(); return; } if (blist) endBuild(); cat = cat === c ? null : c; drawPal(); return; }
+    if (c === 'bld') { cat = null; if (blist) endBuild(); else openBuild(); drawPal(); return; } if (blist) endBuild(); cat = cat === c ? null : c; drawPal(); if (cat === 'work') req('undoN', {}).then(r => { if (r && typeof r.n === 'number') { undoN = r.n; drawPal(); } }); return; }
   if (e.target.closest('#angb')) setPitch(editP > 1.4 ? ANGLES[3].p : P_TOP); };
 function setPitch(p){ editP = Math.max(P_MIN, Math.min(P_TOP, p)); PITCH = editP; sprites.forEach(s => s.mesh.rotation.x = -leanOf(s)); drawCat(); }
 const setEdit = on => { edit = on; document.body.classList.toggle('editing', on); $('ed').textContent = on ? 'おわる' : '設置'; $('hint').style.opacity = 0; if (moving) { moving.mat.opacity = 1; moving = null; } tool = null; cat = null;
@@ -784,15 +784,23 @@ async function lpEnd(){ const L = lp; lp = null; ghost.visible = false; const o 
   if (isO) { if (o.fk) { delFix(o.fk); addFix(o.fk, nx, nz); } else { delOffice(); addOffice(nx, nz); } } else if (isB) { const p = Object.assign({}, o.p, {x: nx, z: nz}); delBld(o); addBld(o.i, p); } else { delDeco(s); addDeco({k: s.d.k, x: nx, z: nz}); }
   setCoins(r.coins); send({type: 'room', room: roomAll()}); }
 let painted = 0;
-const HTOOL = {hup: 1, hdown: -1, hflat: 0};
+// 2026-12-26 本人「消去はならすと同じ」：消すでなぞると、高さが元にもどる（タップした木・飾り・道はなくなる）
+const HTOOL = {hup: 1, hdown: -1, erase: 0};
+// 2026-12-26 本人「戻すは動作を戻すということだよ。10個まぇまで」：飾り・道・高さの操作を、ひとつずつ前にもどす（使った街コインはもどる）
+let undoN = 0;
+async function doUndo(){ const r = await req('undo', {}); if (!r.ok) { undoN = r.n || 0; drawPal(); return toast(r.msg || 'もどせる操作がありません'); }
+  decoS.slice().forEach(delDeco); (r.deco || []).forEach(d => addDeco(d)); DATA.deco = r.deco || [];
+  if (r.roads == null) { const h = blds.find(o => o.p.b === 'home') || blds[0]; roads = h ? defaultRoad(h.cx, h.cz, h.w) : new Set(); } else roads = new Set(r.roads);
+  rty = new Map(Object.entries(r.rty || {}).map(([k, t]) => [k, +t])); hts = new Map(Object.entries(r.hts || {}).map(([k, h]) => [k, +h]));
+  drawHts(); drawRoads(); snapRoads(); DATA.htsSaved = Object.fromEntries(hts); setCoins(r.coins); undoN = r.n; drawPal(); toast('ひとつ前にもどしました（あと' + undoN + '回）'); send({type: 'room', room: roomAll()}); }
 let hPainted = null;
 async function paintH(cx, cy, end){
   if (!end) { const [x, z] = groundAt(cx, cy), ix = Math.floor(x), iz = Math.floor(z), k = ck(ix, iz);
     if (!hPainted) hPainted = new Set(); if (hPainted.has(k)) return;   // なぞっている間、1マスは1回だけ
     if (!cellLand(ix, iz) || occ.has(k) || roads.has(k)) { hPainted.add(k); return; }
     const h0 = hOf(ix, iz), d = HTOOL[tool], h = d === 0 ? 0 : Math.max(HMIN, Math.min(HMAX, h0 + d)); hPainted.add(k); if (h === h0) return;
-    if (h) hts.set(k, h); else hts.delete(k); drawHts(); drawRoads(); return; }
-  if (!hPainted) return; hPainted = null; const r = await req('hts', {map: Object.fromEntries(hts)});
+    hPainted.chg = 1; if (h) hts.set(k, h); else hts.delete(k); drawHts(); drawRoads(); return; }
+  if (!hPainted) return; const chg = hPainted.chg; hPainted = null; if (!chg) return;   /* 何もかわっていなければ送らない（戻すの回数をむだにしない） */ const r = await req('hts', {map: Object.fromEntries(hts)});
   if (!r.ok) { toast(r.msg || 'できませんでした'); hts = new Map(Object.entries(DATA.htsSaved || {})); drawHts(); return; } DATA.htsSaved = Object.fromEntries(hts); send({type: 'room', room: roomAll()});
 }
 async function paintRoad(cx, cy, end){
@@ -853,7 +861,7 @@ el.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts
   if (drag.ang) { setPitch(drag.p0 - (e.clientY - drag.y) * PSW()); return; }   // 設置モード：上になぞると真上へ、下になぞると横から
   const k = cam.dist / innerHeight * .55, lim = M.base + 6; cam.tx = Math.max(-lim, Math.min(lim, drag.tx - (e.clientX - drag.x) * k)); cam.tz = Math.max(-lim, Math.min(lim, drag.tz - (e.clientY - drag.y) * k * 1.4 * Math.SQRT1_2 / Math.max(.2, Math.sin(PITCH)))); });   /* 2026-12-26 低い角度では、上下になぞったときの奥への動きを大きく */
 const up = e => { clearTimeout(lpT); if (lp) { pts.delete(e.pointerId); drag = null; lpEnd(); return; }
-  if (pts.size === 1 && drag) { if (drag.road) paintRoad(0, 0, true); else if (moved < 8) { if ($('maps').classList.contains('on')) {} else if (placing) buildTap(e.clientX, e.clientY); else if (edit) editTap(e.clientX, e.clientY); else if (!blist) tap(e.clientX, e.clientY); } }
+  if (pts.size === 1 && drag) { if (drag.road) { paintRoad(0, 0, true); if (tool === 'erase' && moved < 8) editTap(e.clientX, e.clientY); } else if (moved < 8) { if ($('maps').classList.contains('on')) {} else if (placing) buildTap(e.clientX, e.clientY); else if (edit) editTap(e.clientX, e.clientY); else if (!blist) tap(e.clientX, e.clientY); } }
   pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) drag = null; };
 el.addEventListener('pointerup', up); el.addEventListener('pointercancel', e => { clearTimeout(lpT); if (lp) { lpBack(); lp = null; } pts.delete(e.pointerId); pinch = null; drag = null; painted && paintRoad(0, 0, true); });
 el.addEventListener('wheel', e => { e.preventDefault(); cam.dist = Math.max(ZMIN, Math.min(ZMAX, cam.dist * (e.deltaY > 0 ? 1.1 : .9))); }, {passive: false});
@@ -878,7 +886,7 @@ addEventListener('message', e => { if (e.origin !== location.origin || !e.data |
   if (d.type === 'got') { const e = $('got'); e.innerHTML = (d.list.length ? '<b>受け取りました</b>' + d.list.map(g => '<div>' + gotHTML(g) + '</div>').join('') : '<b>まだたまっていません</b>') + (d.err ? '<small class="gerr">エラーの内容は自動で送りました。タップで閉じる</small>' : '');
     e.classList.add('on'); e.classList.toggle('err', !!d.err); clearTimeout(e.k); if (!d.err) e.k = setTimeout(() => e.classList.remove('on'), Math.min(6000, 2600 + d.list.length * 500)); }   // エラーのときは、タップするまで消さない
   if (d.type === 'lvlist') { const L = d.list || []; $('lvl').innerHTML = L.length ? L.map((x, i) => '<div class="r" style="animation-delay:' + (i * .06) + 's">' + '<span class="lvic">' + (typeof x.ico === 'string' && /^<div class="cicon"/.test(x.ico) ? x.ico : '') + '</span>' + '<div><b>' + esc(x.n) + '</b><span>LV' + (+x.a) + ' → <em>LV' + (+x.b) + '</em></span></div></div>').join('') : '<p>いまはいません</p>'; $('lvov').classList.add('on'); }
-  if (d.type === 'res' && waits[d.id]) { const f = waits[d.id]; delete waits[d.id]; f(d); } });
+  if (d.type === 'res' && waits[d.id]) { const f = waits[d.id]; delete waits[d.id]; if (typeof d.undo === 'number') { undoN = d.undo; if (cat === 'work') drawPal(); } f(d); } });
 send({type: 'ready'});
 setTimeout(() => { $('hint').style.opacity = 0; }, 7000);
 setTimeout(() => { if (DATA) return;                       // 単体で開いたとき：見本
