@@ -123,6 +123,8 @@ const ANGLES = [{n: '上から', p: Math.PI / 4}, {n: 'ななめ', p: Math.PI / 
 ANGLES.push({n: '15度', p: Math.PI / 12});
 let angI = 3; let PITCH = ANGLES[angI].p;
 // 2026-12-26 本人「設置モードは真上と今の位置から見えるように。初期値は真上から。上下スワイプで角度0〜90度」
+// 2026-12-26 本人「左右に少しでもいいから動かす事はできる？」「30度」「常に」：島を左右に30度までまわせる（設置モードは左右になぞる・いつでも2本指でひねる）
+const YAW_MAX = Math.PI / 6; let YAW = 0, yawDone = 0; const setYaw = y => { YAW = Math.max(-YAW_MAX, Math.min(YAW_MAX, y)); };
 const P_TOP = Math.PI / 2 - .0005, P_MIN = 3 * Math.PI / 180; let editP = P_TOP;
 const pitchGoal = () => document.getElementById('maps') && document.getElementById('maps').classList.contains('on') ? Math.PI / 4 : (typeof edit !== 'undefined' && (edit || blist)) ? editP : ANGLES[angI].p;
 const BEND = {value: 0.0012};
@@ -243,7 +245,7 @@ const leanOf = o => { const P = PITCH; if (!(o && o.front)) return lowL(P); if (
 function billboard(url, x, z, h, opt = {}){
   const m = bend(new THREE.MeshBasicMaterial({map: tex(url, opt.kind === 'char' ? true : 'flat'), transparent: true, depthWrite: false, alphaTest: .02, side: THREE.DoubleSide}));
   const geo = new THREE.PlaneGeometry(h, h); geo.translate(0, h / 2, 0);
-  const mesh = new THREE.Mesh(geo, m); mesh.rotation.order = 'YXZ'; mesh.rotation.x = -leanOf(opt);
+  const mesh = new THREE.Mesh(geo, m); mesh.rotation.order = 'YXZ'; mesh.rotation.x = -leanOf(opt); mesh.rotation.y = YAW;
   if (SHADOW && opt.kind !== 'char') { mesh.castShadow = true; mesh.customDepthMaterial = new THREE.MeshDepthMaterial({depthPacking: THREE.RGBADepthPacking, map: m.map, alphaTest: .5, side: THREE.DoubleSide}); }   // 建物・飾りの絵の形の影（キャラは足もとの丸い影のまま）
   const grp = new THREE.Group(); let sh = null;
   if (opt.sw && opt.kind === 'char') { const sw = h * opt.sw; sh = new THREE.Mesh(new THREE.PlaneGeometry(sw, sw * .45), shadowM); sh.rotation.x = -Math.PI / 2; sh.position.y = .03; grp.add(sh); }
@@ -609,7 +611,8 @@ function loop(now){
   if (hts.size) sprites.forEach(s => { if (s.kind !== 'char') s.grp.position.y = GY + ghAt(s.grp.position.x, s.grp.position.z - .05); });   // 高台の上のものは、高台にのせる
   gridM.uniforms.on.value += ((edit || placing ? 1 : 0) - gridM.uniforms.on.value) * Math.min(1, dt * 8);
   const pt = pitchGoal(); if (Math.abs(PITCH - pt) > 1e-4) { PITCH += (pt - PITCH) * Math.min(1, dt * 5); sprites.forEach(s => s.mesh.rotation.x = -leanOf(s)); }
-  { const D = cam.dist * CAM_K; camera.position.set(cam.tx, Math.sin(PITCH) * D, cam.tz + Math.cos(PITCH) * D); camera.up.set(0, Math.cos(PITCH), -Math.sin(PITCH)); } camera.lookAt(cam.tx, 0, cam.tz); camera.updateMatrixWorld();
+  { const D = cam.dist * CAM_K, cy = Math.cos(YAW), sy = Math.sin(YAW); camera.position.set(cam.tx + Math.cos(PITCH) * D * sy, Math.sin(PITCH) * D, cam.tz + Math.cos(PITCH) * D * cy); camera.up.set(-Math.sin(PITCH) * sy, Math.cos(PITCH), -Math.sin(PITCH) * cy); }
+  if (YAW !== yawDone) { yawDone = YAW; sprites.forEach(s => s.mesh.rotation.y = YAW); }   /* 絵はいつもこちらを向く */ camera.lookAt(cam.tx, 0, cam.tz); camera.updateMatrixWorld();
   // 2026-11-28 本人「マップの地平線の位置がおかしい」：低い角度だと島のはし（まっすぐな線）が地平線に見えていた → 角度が低いほど霧を手前にして、はしを空の色にとかす
   //   → 本人「島が斜め、横から見たら宙に浮いてる」：丸く下げる量（BEND）が横からだと強すぎて、海が下に消えて島が空に浮いて見えていた
   //     角度が低いほど BEND を弱く（横から＝2割）、海を大きく・遠くまで描いて、海にも霧をかける → 水平線は海と空の境目になる
@@ -679,7 +682,7 @@ $('palrow').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) ret
   if (b.dataset.k === 'map') { openMaps(true); return; } if (b.dataset.k === 'undo') { doUndo(); return; } tool = tool === b.dataset.k ? null : b.dataset.k; if (moving) { moving.mat.opacity = 1; moving = null; } drawPal(); };   // もう一度押すと、えらぶのをやめる
 $('cat').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { const c = b.dataset.c; tool = null;
     if (c === 'bld') { cat = null; if (blist) endBuild(); else openBuild(); drawPal(); return; } if (blist) endBuild(); cat = cat === c ? null : c; drawPal(); if (cat === 'work') req('undoN', {}).then(r => { if (r && typeof r.n === 'number') { undoN = r.n; drawPal(); } }); return; }
-  if (e.target.closest('#angb')) setPitch(editP > 1.4 ? ANGLES[3].p : P_TOP); };
+  if (e.target.closest('#angb')) { setPitch(editP > 1.4 ? ANGLES[3].p : P_TOP); setYaw(0); } };   // 真上・ななめにすると、まわしたのも正面にもどす
 function setPitch(p){ editP = Math.max(P_MIN, Math.min(P_TOP, p)); PITCH = editP; sprites.forEach(s => s.mesh.rotation.x = -leanOf(s)); drawCat(); }
 const setEdit = on => { edit = on; document.body.classList.toggle('editing', on); $('ed').textContent = on ? 'おわる' : '設置'; $('hint').style.opacity = 0; if (moving) { moving.mat.opacity = 1; moving = null; } tool = null; cat = null;
   endBuild(); if (on) { editP = P_TOP; if (cam.dist > 50) cam.dist = 34; toast('上下になぞると角度・2本指で拡大・長押しでマップをつかむ'); } drawPal(); };
@@ -841,8 +844,8 @@ function tap(cx, cy){
   if (best) send({type: 'tap', i: best.plot, room: roomAll()});
 }
 el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0;
-  if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = {d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: cam.dist, my: (a[1] + b[1]) / 2, p0: editP}; if (drag && drag.road) paintRoad(0, 0, true); drag = null; }
-  else { const pr = edit && isPaint(tool) && !moving && !placing; drag = {x: e.clientX, y: e.clientY, tx: cam.tx, tz: cam.tz, road: pr, ang: edit && !pr, p0: editP, rt: new Set()};
+  if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = {d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: cam.dist, my: (a[1] + b[1]) / 2, p0: editP, a: Math.atan2(b[1] - a[1], b[0] - a[0]), y0: YAW}; if (drag && drag.road) paintRoad(0, 0, true); drag = null; }
+  else { const pr = edit && isPaint(tool) && !moving && !placing; drag = {x: e.clientX, y: e.clientY, tx: cam.tx, tz: cam.tz, road: pr, ang: edit && !pr, p0: editP, y0: YAW, rt: new Set()};
     if (pr) { drag.r0 = new Set(roads); drag.t0 = new Map(rty); drag.h0 = new Map(hts); paintRoad(e.clientX, e.clientY); }
     clearTimeout(lpT); if (!placing && !$('maps').classList.contains('on')) { const cx = e.clientX, cy = e.clientY, s = objAt(cx, cy);
       if (s) lpT = setTimeout(() => { if (pts.size === 1 && moved < 8 && drag) { if (drag.road) cancelPaint(); drag = null; lpStart(s); } }, 450);
@@ -855,11 +858,13 @@ let lpT = 0; const PSW = () => (Math.PI / 2) / (innerHeight * .55);
 el.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
   if (lp) { lpMove(e.clientX, e.clientY); return; }
   if (pinch && pts.size === 2) { moved = 99; const [a, b] = [...pts.values()]; cam.dist = Math.max(ZMIN, Math.min(ZMAX, pinch.z * pinch.d / Math.hypot(a[0] - b[0], a[1] - b[1])));
+    let da = Math.atan2(b[1] - a[1], b[0] - a[0]) - pinch.a; da = Math.atan2(Math.sin(da), Math.cos(da)); setYaw(pinch.y0 - da);   // 2本指でひねると、島がまわる
     if (edit) setPitch(pinch.p0 - ((a[1] + b[1]) / 2 - pinch.my) * PSW()); return; }   // 設置モード：2本指を上下に動かしても角度がかわる
   if (!drag) return; moved = Math.max(moved, Math.hypot(e.clientX - drag.x, e.clientY - drag.y));
   if (drag.road) { paintRoad(e.clientX, e.clientY); return; }
-  if (drag.ang) { setPitch(drag.p0 - (e.clientY - drag.y) * PSW()); return; }   // 設置モード：上になぞると真上へ、下になぞると横から
-  const k = cam.dist / innerHeight * .55, lim = M.base + 6; cam.tx = Math.max(-lim, Math.min(lim, drag.tx - (e.clientX - drag.x) * k)); cam.tz = Math.max(-lim, Math.min(lim, drag.tz - (e.clientY - drag.y) * k * 1.4 * Math.SQRT1_2 / Math.max(.2, Math.sin(PITCH)))); });   /* 2026-12-26 低い角度では、上下になぞったときの奥への動きを大きく */
+  if (drag.ang) { setPitch(drag.p0 - (e.clientY - drag.y) * PSW()); setYaw(drag.y0 - (e.clientX - drag.x) * YAW_MAX / (innerWidth * .45)); return; }   /* 左右になぞると、島がまわる */   // 設置モード：上になぞると真上へ、下になぞると横から
+  const k = cam.dist / innerHeight * .55, lim = M.base + 6, dx = (e.clientX - drag.x) * k, dy = (e.clientY - drag.y) * k * 1.4 * Math.SQRT1_2 / Math.max(.2, Math.sin(PITCH)), cy = Math.cos(YAW), sy = Math.sin(YAW);
+  cam.tx = Math.max(-lim, Math.min(lim, drag.tx - dx * cy - dy * sy)); cam.tz = Math.max(-lim, Math.min(lim, drag.tz + dx * sy - dy * cy)); });   /* まわしているときは、まわした向きに合わせて動かす */   /* 2026-12-26 低い角度では、上下になぞったときの奥への動きを大きく */
 const up = e => { clearTimeout(lpT); if (lp) { pts.delete(e.pointerId); drag = null; lpEnd(); return; }
   if (pts.size === 1 && drag) { if (drag.road) { paintRoad(0, 0, true); if (tool === 'erase' && moved < 8) editTap(e.clientX, e.clientY); } else if (moved < 8) { if ($('maps').classList.contains('on')) {} else if (placing) buildTap(e.clientX, e.clientY); else if (edit) editTap(e.clientX, e.clientY); else if (!blist) tap(e.clientX, e.clientY); } }
   pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) drag = null; };
