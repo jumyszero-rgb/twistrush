@@ -5,7 +5,7 @@
 (function(){ var L = ''; try { L = localStorage.getItem('twistrush.lang') || ''; } catch (e) {}
   if (L !== 'ja' && L !== 'en') L = /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en';
   window.TR_LANG = L; if (L === 'ja') return;
-  document.documentElement.lang = 'en'; var V = 'h34';
+  document.documentElement.lang = 'en'; var V = 'h35';
   document.write('<script src="lang/en.js?v=' + V + '"><\/script><script src="lang/tr.js?v=' + V + '"><\/script>'); })();
 </script>
 
@@ -466,10 +466,12 @@ function makeBridge(d){
   const s = {grp: g, x: d.x, z: d.z, d, kind: 'bridge', ang, L, W, mat: {opacity: 1, color: {set(){}}}}; decoS.push(s); return s; }
 const onBridge = (x, z) => decoS.some(s => { if (s.kind !== 'bridge') return false; const c = Math.cos(-s.ang + Math.PI / 2), sn = Math.sin(-s.ang + Math.PI / 2), dx = x - s.x, dz = z - s.z;
   const u = dx * c - dz * sn, w = dx * sn + dz * c; return Math.abs(u) < s.L / 2 + .3 && Math.abs(w) < s.W / 2; });
-// 飾り d = {k, x, z}：x,z は左奥のマス
+// 飾り d = {k, x, z, f}：x,z は左奥のマス。f＝左右の向き（向きのある飾りだけ）
+// 2026-12-26 本人「向きがあるベンチや街灯とかは向きを指定できるようにする」：置いたあとタップすると左右の向きがかわる（無料）
+const DIRK = {bench1: 1, lamp1: 1}, lastF = {};   // 次に置くものは、最後に向きをかえたのと同じ向き
 function addDeco(d){ if (BRIDGE[d.k]) return makeBridge(d); const [w, dd, h] = dsz(d.k);
   // 2026-12-20 本人「飾りのパーツも下に余白あるよ」：絵の足もとをマスの手前のふちにそろえる（前は .72 で、手前に草の帯が残っていた）
-  const s = billboard('img/town3d/' + d.k + '.webp', d.x + w / 2, d.z + dd * .97, h, {sw: .42, kind: 'deco', flip: d.k !== 'fence1' && ((d.x * 7 + d.z * 3) & 1) === 1});
+  const s = billboard('img/town3d/' + d.k + '.webp', d.x + w / 2, d.z + dd * .97, h, {sw: .42, kind: 'deco', flip: DIRK[d.k] ? !!d.f : d.k !== 'fence1' && ((d.x * 7 + d.z * 3) & 1) === 1});
   Object.assign(s, {d, cx: d.x, cz: d.z, w, d2: dd}); const o = {kind: 'deco', s, cx: d.x, cz: d.z, w, d: dd}; s.o = o; claim(o); decoS.push(s); return s; }
 function delDeco(s){ if (s.kind === 'bridge') world.remove(s.grp); else { unclaim(s.o); unbill(s); } decoS.splice(decoS.indexOf(s), 1); }
 
@@ -677,7 +679,7 @@ function drawPal(){
   $('palrow').innerHTML = TOOLS.filter(t => t.c === cat).map(t => '<button data-k="' + t.k + '"' + (t.k === tool ? ' class="sel"' : '') + '>' + (t.ri ? rtImg(t.ri) : t.i ? t.i : '<img alt="" src="img/town3d/' + t.k + '.webp">') + (t.k === 'undo' ? t.n + '<small>あと' + undoN + '回</small>' : t.n) +
     (szTxt(t.k) ? '<em>' + szTxt(t.k) + 'マス</em>' : '') + (RT_OF[t.k] != null ? '<small>' + IC('silver') + (PRICE.road || 0).toLocaleString() + '</small>' : PRICE[t.k] ? '<small>' + IC('silver') + PRICE[t.k].toLocaleString() + '</small>' : '') + '</button>').join('');
   const rn = RT_OF[tool] != null ? RTYPES[RT_OF[tool]].n : '';
-  $('palp').textContent = !tool ? 'つかうものをえらんでね（えらぶ前は、上下になぞると角度・2本指で拡大・長押しでマップをつかむ）' : tool === 'hup' ? '島をタップ・なぞると1段ずつ高くなる（最大' + HMAX + '段・無料）。建物・飾り・道のあるマスはかえられない' : tool === 'hdown' ? '島をタップ・なぞると1段ずつ低くなる（' + (-HMIN) + '段で池になる・無料）' : tool === 'erase' ? '木・飾り・道をタップするとなくなる（お金はもどらない）。土地はタップ・なぞると1段ずつ元の高さへもどる（無料）' : rn ? '島をタップ・なぞると' + rn + 'ができる（1マス 街コイン' + (PRICE.road || 0) + '・ほかの道の上をなぞると' + rn + 'にかわる）' : tool === 'erase' ? '木・飾り・道をタップするとなくなる（お金はもどらない）' : '置きたい場所をタップ'; }
+  $('palp').textContent = DIRK[tool] ? '置きたい場所をタップ（置いたあと、もう一度タップすると左右の向きがかわる）' : !tool ? 'つかうものをえらんでね（えらぶ前は、上下になぞると角度・2本指で拡大・長押しでマップをつかむ）' : tool === 'hup' ? '島をタップ・なぞると1段ずつ高くなる（最大' + HMAX + '段・無料）。建物・飾り・道のあるマスはかえられない' : tool === 'hdown' ? '島をタップ・なぞると1段ずつ低くなる（' + (-HMIN) + '段で池になる・無料）' : tool === 'erase' ? '木・飾り・道をタップするとなくなる（お金はもどらない）。土地はタップ・なぞると1段ずつ元の高さへもどる（無料）' : rn ? '島をタップ・なぞると' + rn + 'ができる（1マス 街コイン' + (PRICE.road || 0) + '・ほかの道の上をなぞると' + rn + 'にかわる）' : tool === 'erase' ? '木・飾り・道をタップするとなくなる（お金はもどらない）' : '置きたい場所をタップ'; }
 $('palrow').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return;
   if (b.dataset.k === 'map') { openMaps(true); return; } if (b.dataset.k === 'undo') { doUndo(); return; } tool = tool === b.dataset.k ? null : b.dataset.k; if (moving) { moving.mat.opacity = 1; moving = null; } drawPal(); };   // もう一度押すと、えらぶのをやめる
 $('cat').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { const c = b.dataset.c; tool = null;
@@ -723,6 +725,8 @@ $('askok').onclick = async () => { if (!placing || !placing.at) return; const [x
 
 async function editTap(cx, cy){
   const [x, z] = groundAt(cx, cy), ix = Math.floor(x), iz = Math.floor(z), here = occ.get(ck(ix, iz));
+  if (here && here.kind === 'deco' && DIRK[here.s.d.k] && tool !== 'erase' && !isPaint(tool)) { const s = here.s, f = s.d.f ? 0 : 1, r = await req('turn', {d: s.d, f});
+    if (!r.ok) return toast(r.msg || 'できませんでした'); s.d.f = f; lastF[s.d.k] = f; s.mesh.scale.x = f ? -1 : 1; toast('向きをかえました'); send({type: 'room', room: roomAll()}); return; }
   if (tool === 'erase') {
     const br = decoS.find(s => s.kind === 'bridge' && Math.hypot(s.x - x, s.z - z) < 1.6);
     if (br || (here && here.kind === 'deco')) { const s = br || here.s, r = await req('unplace', {d: s.d}); if (!r.ok) return toast(r.msg || 'できませんでした'); delDeco(s); send({type: 'room', room: roomAll()}); return; }
@@ -739,7 +743,7 @@ async function editTap(cx, cy){
   const [w, dd] = dsz(tool), [nx, nz] = cellFor(x, z, w, dd);
   if (!rectFree(nx, nz, w, dd)) { showGhost(nx, nz, w, dd, false); setTimeout(() => ghost.visible = false, 700); return toast('ここには置けません（川・道・ほかのものと重なる）'); }
   if (decoS.length >= 300) return toast('置けるのは300こまで');
-  const d = {k: tool, x: nx, z: nz}; const r = await req('place', {d});
+  const d = {k: tool, x: nx, z: nz}; if (DIRK[tool] && lastF[tool]) d.f = 1; const r = await req('place', {d});
   if (!r.ok) return toast(r.msg || 'お金が足りません'); addDeco(d); setCoins(r.coins); send({type: 'room', room: roomAll()});
 }
 // うごかす（2026-11-27 本人「移動はそのものを長押しして移動させるようにして」）：長押し→指でずらす→はなすと置く
@@ -782,9 +786,9 @@ function lpBack(){ if (!lp) return; lp.s.grp.position.set(lp.x0, GY, lp.z0); lp.
 async function lpEnd(){ const L = lp; lp = null; ghost.visible = false; const o = L.o, {nx, nz} = L;
   if (nx === o.cx && nz === o.cz) { lp = L; lpBack(); lp = null; return; }
   if (!rectFree(nx, nz, o.w, o.d, o)) { lp = L; lpBack(); lp = null; return toast('ここには置けません（川・道・ほかのものと重なる）'); }
-  const isB = o.kind === 'bld', isO = o.kind === 'ofc', s = L.s, r = isO ? await req(o.fk ? 'moveF' : 'moveO', {k: o.fk, x: nx, z: nz}) : isB ? await req('moveB', {i: o.i, x: nx, z: nz}) : await req('move', {d: s.d, to: {k: s.d.k, x: nx, z: nz}});
+  const isB = o.kind === 'bld', isO = o.kind === 'ofc', s = L.s, r = isO ? await req(o.fk ? 'moveF' : 'moveO', {k: o.fk, x: nx, z: nz}) : isB ? await req('moveB', {i: o.i, x: nx, z: nz}) : await req('move', {d: s.d, to: Object.assign({k: s.d.k, x: nx, z: nz}, s.d.f ? {f: 1} : {})});
   if (!r.ok) { lp = L; lpBack(); lp = null; return toast(r.msg || 'お金が足りません'); }
-  if (isO) { if (o.fk) { delFix(o.fk); addFix(o.fk, nx, nz); } else { delOffice(); addOffice(nx, nz); } } else if (isB) { const p = Object.assign({}, o.p, {x: nx, z: nz}); delBld(o); addBld(o.i, p); } else { delDeco(s); addDeco({k: s.d.k, x: nx, z: nz}); }
+  if (isO) { if (o.fk) { delFix(o.fk); addFix(o.fk, nx, nz); } else { delOffice(); addOffice(nx, nz); } } else if (isB) { const p = Object.assign({}, o.p, {x: nx, z: nz}); delBld(o); addBld(o.i, p); } else { delDeco(s); addDeco(Object.assign({k: s.d.k, x: nx, z: nz}, s.d.f ? {f: 1} : {})); }
   setCoins(r.coins); send({type: 'room', room: roomAll()}); }
 let painted = 0;
 // 2026-12-26 本人「消去はならすと同じ」：消すでなぞると、高さが元にもどる（タップした木・飾り・道はなくなる）
