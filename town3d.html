@@ -410,23 +410,26 @@ const FRONT = new Set(['home', 'castle', 'lumber', 'quarry', 'iron', 'farm', 'ra
 const isFront = b => FRONT.has(b) || b === 'ofc', zFoot = (b, s) => isFront(b) ? s - FZ : s * .78, bH = (b, s) => s * (isFront(b) ? FH : 1.5);   // 真正面の絵は、敷地のはばがマスのはばと同じになる大きさ。足もと＝マスの手前のふち（0.9.759 本人「建物のすぐ下に道が引けない無駄スペース」）
 let FZ = .02, FH = 1.52;
 // 2026-12-26 紙の切り絵の新しい絵（敷地なし・建物だけ）：建物のはば（マス）。建物は敷地のまん中に立て、足もと＝建物の手前のかべ
-const PAPER = {home: [1, 1, 2, 2, 3]};
-const zFootP = (p, s) => PAPER[p.b] ? s / 2 + PAPER[p.b][Math.max(1, Math.min(5, p.lv || 1)) - 1] / 2 : zFoot(p.b, s);
+// 2026-12-26 本人「建物行こうか」：家以外の建物も全部、紙の切り絵の絵にかえた（絵のよこはば＝マス）。PAPER_H＝背の高い絵の板の大きさ（敷地×この数。書いていなければ1.52）
+const PAPER = {"castle": [3, 3, 4, 4, 5], "house": [2, 2, 3, 3, 3], "farm": [3, 4, 5, 6, 7], "shop": [1, 2, 2, 2, 2], "tavern": [3, 3, 3, 4, 4], "lumber": [3, 4, 5, 6, 7], "quarry": [3, 4, 5, 6, 7], "iron": [3, 4, 5, 6, 7], "furnace": [2, 2, 2, 2, 2], "wind": [2, 2, 2, 2, 2], "solar": [2, 2, 2, 2, 2], "seikaku": [2, 2, 2, 2, 2], "ranch": [3, 4, 5, 6, 7], "hunter": [2, 2, 3, 3, 3], "restaurant": [2, 2, 2, 3, 3], "casino": [2, 2, 2, 3, 3], "petshop": [2, 2, 3, 3, 3], "alchemy": [2, 2, 3, 3, 3], "dojo": [3, 3, 3, 4, 4], "library": [2, 2, 2, 2, 2], "antique": [2, 2, 2, 2, 2], "trial": [3, 4, 4, 5, 5], "home": [1, 1, 2, 2, 3]};
+const PAPER_H = {"wind": [1.52, 2.003, 1.652, 1.649, 1.52], "library": [1.52, 1.52, 1.52, 1.723, 1.857]};
+const artOf = p => Math.max(1, Math.min(5, +((/_(\d)\.webp/.exec(p.img || '') || [0, p.lv || 1])[1])));   // 絵の段（図書館・骨董品屋は2レベルごとに1段）
+const zFootP = (p, s) => PAPER[p.b] ? s / 2 + PAPER[p.b][artOf(p) - 1] / 2 : zFoot(p.b, s), bHP = (p, s) => PAPER[p.b] ? s * ((PAPER_H[p.b] || [])[artOf(p) - 1] || FH) : bH(p.b, s);
 function addBld(i, p){
   const s = bsz(p.b, p.lv), o = {kind: 'bld', i, p, cx: p.x, cz: p.z, w: s, d: s};
-  o.spr = billboard(p.img, p.x + s / 2, p.z + zFootP(p, s), bH(p.b, s), {sw: .62, kind: 'bld', plot: i, front: isFront(p.b)}); o.spr.tag = p.tag; o.spr.busy = p.busy; o.spr.done = p.done || 0; o.spr.tot = p.tot || 0; o.spr.o = o;
+  o.spr = billboard(p.img, p.x + s / 2, p.z + zFootP(p, s), bHP(p, s), {sw: .62, kind: 'bld', plot: i, front: isFront(p.b) || !!PAPER[p.b]}); o.spr.tag = p.tag; o.spr.busy = p.busy; o.spr.done = p.done || 0; o.spr.tot = p.tot || 0; o.spr.o = o;
   claim(o); blds.push(o); return o; }
 // 管理事務所（2026-11-27）：3×3・島に1つ・なくせない。タップで管理人のところへ
 let office = null;
 // 2026-12-20 本人「ミケ、鍛冶屋、案内所は 2×2×1 固定」（前は 3×3）
 const FIX_S = 2;
 function addOffice(x, z){ const s = FIX_S, o = {kind: 'ofc', cx: x, cz: z, w: s, d: s};
-  o.spr = billboard('img/town3d/office.webp?v=4', x + s / 2, z + zFoot('ofc', s), bH('ofc', s), {sw: .62, kind: 'bld', plot: 'office', front: true}); o.spr.tag = '管理事務所'; o.spr.o = o;
+  o.spr = billboard('img/town3d/office.webp?v=5', x + s / 2, z + zFoot('ofc', s), bH('ofc', s), {sw: .62, kind: 'bld', plot: 'office', front: true}); o.spr.tag = '管理事務所'; o.spr.o = o;
   claim(o); office = o; return o; }
 function delOffice(){ if (!office) return; unclaim(office); unbill(office.spr); office = null; }
 // 2026-12-06 本人「ミケと鍛冶屋をマップ内に。LVなし・運営キャラなし（ミケとドワーフがいるから）。最初から建っている。初期位置は任せるが、移動できる」
 //   管理事務所と同じ：3×3・島に1つずつ・なくせない・うごかすのは無料。タップでミケの店／鍛冶屋の画面
-const FIXB = {mkt: {img: 'img/town3d/mike_shop.webp?v=4', tag: 'ミケの店'}, forge: {img: 'img/town3d/smith.webp?v=4', tag: '鍛冶屋'}};
+const FIXB = {mkt: {img: 'img/town3d/mike_shop.webp?v=5', tag: 'ミケの店'}, forge: {img: 'img/town3d/smith.webp?v=5', tag: '鍛冶屋'}};
 const fixed = {};
 function addFix(k, x, z){ const s = FIX_S, o = {kind: 'ofc', fk: k, cx: x, cz: z, w: s, d: s};
   o.spr = billboard(FIXB[k].img, x + s / 2, z + zFoot('ofc', s), bH('ofc', s), {sw: .62, kind: 'bld', plot: 'fix:' + k, front: true}); o.spr.tag = FIXB[k].tag; o.spr.o = o;
