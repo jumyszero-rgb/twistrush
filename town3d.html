@@ -5,7 +5,7 @@
 (function(){ var L = ''; try { L = localStorage.getItem('twistrush.lang') || ''; } catch (e) {}
   if (L !== 'ja' && L !== 'en') L = /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en';
   window.TR_LANG = L; if (L === 'ja') return;
-  document.documentElement.lang = 'en'; var V = 'h33';
+  document.documentElement.lang = 'en'; var V = 'h34';
   document.write('<script src="lang/en.js?v=' + V + '"><\/script><script src="lang/tr.js?v=' + V + '"><\/script>'); })();
 </script>
 
@@ -677,7 +677,7 @@ function drawPal(){
   $('palrow').innerHTML = TOOLS.filter(t => t.c === cat).map(t => '<button data-k="' + t.k + '"' + (t.k === tool ? ' class="sel"' : '') + '>' + (t.ri ? rtImg(t.ri) : t.i ? t.i : '<img alt="" src="img/town3d/' + t.k + '.webp">') + (t.k === 'undo' ? t.n + '<small>あと' + undoN + '回</small>' : t.n) +
     (szTxt(t.k) ? '<em>' + szTxt(t.k) + 'マス</em>' : '') + (RT_OF[t.k] != null ? '<small>' + IC('silver') + (PRICE.road || 0).toLocaleString() + '</small>' : PRICE[t.k] ? '<small>' + IC('silver') + PRICE[t.k].toLocaleString() + '</small>' : '') + '</button>').join('');
   const rn = RT_OF[tool] != null ? RTYPES[RT_OF[tool]].n : '';
-  $('palp').textContent = !tool ? 'つかうものをえらんでね（えらぶ前は、上下になぞると角度・2本指で拡大・長押しでマップをつかむ）' : tool === 'hup' ? '島をタップ・なぞると1段ずつ高くなる（最大' + HMAX + '段・無料）。建物・飾り・道のあるマスはかえられない' : tool === 'hdown' ? '島をタップ・なぞると1段ずつ低くなる（' + (-HMIN) + '段で池になる・無料）' : tool === 'erase' ? '木・飾り・道をタップするとなくなる（お金はもどらない）。なぞると高さが元にもどる（無料）' : rn ? '島をタップ・なぞると' + rn + 'ができる（1マス 街コイン' + (PRICE.road || 0) + '・ほかの道の上をなぞると' + rn + 'にかわる）' : tool === 'erase' ? '木・飾り・道をタップするとなくなる（お金はもどらない）' : '置きたい場所をタップ'; }
+  $('palp').textContent = !tool ? 'つかうものをえらんでね（えらぶ前は、上下になぞると角度・2本指で拡大・長押しでマップをつかむ）' : tool === 'hup' ? '島をタップ・なぞると1段ずつ高くなる（最大' + HMAX + '段・無料）。建物・飾り・道のあるマスはかえられない' : tool === 'hdown' ? '島をタップ・なぞると1段ずつ低くなる（' + (-HMIN) + '段で池になる・無料）' : tool === 'erase' ? '木・飾り・道をタップするとなくなる（お金はもどらない）。土地はタップ・なぞると1段ずつ元の高さへもどる（無料）' : rn ? '島をタップ・なぞると' + rn + 'ができる（1マス 街コイン' + (PRICE.road || 0) + '・ほかの道の上をなぞると' + rn + 'にかわる）' : tool === 'erase' ? '木・飾り・道をタップするとなくなる（お金はもどらない）' : '置きたい場所をタップ'; }
 $('palrow').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return;
   if (b.dataset.k === 'map') { openMaps(true); return; } if (b.dataset.k === 'undo') { doUndo(); return; } tool = tool === b.dataset.k ? null : b.dataset.k; if (moving) { moving.mat.opacity = 1; moving = null; } drawPal(); };   // もう一度押すと、えらぶのをやめる
 $('cat').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { const c = b.dataset.c; tool = null;
@@ -801,7 +801,7 @@ async function paintH(cx, cy, end){
   if (!end) { const [x, z] = groundAt(cx, cy), ix = Math.floor(x), iz = Math.floor(z), k = ck(ix, iz);
     if (!hPainted) hPainted = new Set(); if (hPainted.has(k)) return;   // なぞっている間、1マスは1回だけ
     if (!cellLand(ix, iz) || occ.has(k) || roads.has(k)) { hPainted.add(k); return; }
-    const h0 = hOf(ix, iz), d = HTOOL[tool], h = d === 0 ? 0 : Math.max(HMIN, Math.min(HMAX, h0 + d)); hPainted.add(k); if (h === h0) return;
+    const h0 = hOf(ix, iz), d = HTOOL[tool], h = d === 0 ? h0 - Math.sign(h0) : Math.max(HMIN, Math.min(HMAX, h0 + d));   /* 2026-12-26 本人「盛り土が積んだ分上から消せない。一括で消えてしまう」：消すは1段ずつ元へ（盛ったら上から1段、掘ったら1段うめる） */ hPainted.add(k); if (h === h0) return;
     hPainted.chg = 1; if (h) hts.set(k, h); else hts.delete(k); drawHts(); drawRoads(); return; }
   if (!hPainted) return; const chg = hPainted.chg; hPainted = null; if (!chg) return;   /* 何もかわっていなければ送らない（戻すの回数をむだにしない） */ const r = await req('hts', {map: Object.fromEntries(hts)});
   if (!r.ok) { toast(r.msg || 'できませんでした'); hts = new Map(Object.entries(DATA.htsSaved || {})); drawHts(); return; } DATA.htsSaved = Object.fromEntries(hts); send({type: 'room', room: roomAll()});
