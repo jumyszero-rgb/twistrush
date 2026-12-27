@@ -1906,8 +1906,13 @@ html:not(.is-staging) #stgTools{display:none;}
   .cutin.lo .cname{font-size:18px;}
   .cutin .cname small{display:block;font-size:12px;opacity:1;}
   .cutin.on{animation:cutin 2.8s cubic-bezier(.2,.9,.3,1) forwards;}
-  .cutin.side{overflow:hidden;border-radius:12px;} .cutin.side .cband{padding:6px 8px;gap:6px;background:rgba(10,8,20,.92);border-radius:12px;} .cutin.side.ougi .cband{background:linear-gradient(135deg,rgba(184,134,11,.96),rgba(255,215,90,.96));} .cutin.side.enemy .cband{background:linear-gradient(135deg,rgba(150,0,30,.95),rgba(210,20,60,.95));} .cutin.side.enemy.ougi .cband{background:linear-gradient(135deg,rgba(80,0,90,.96),rgba(200,30,120,.96));}
-  .cutin.side .cname{font-size:14px;} .cutin.side .cname small{font-size:10px;} .cutin.side .cfx span{font-size:10.5px;line-height:1.25;} .cutin.side .cface2 .cicon{width:44px!important;height:44px!important;} .cutin.side .cface2 canvas,.cutin.side .cface2 img{width:44px!important;height:44px!important;}
+  /* 横画面：これまでの帯の形のまま、自分の技は左から・敵の技は右から入って、盤面にかかる手前で止まり、その場で消える */
+  .cutin.side .cband{padding:5px 10px;gap:6px;} .cutin.side .cname{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .cutin.side .cname small{font-size:10px;}
+  .cutin.side .cfx span{font-size:10.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .cutin.side .cname{min-width:0;flex:1;} .cutin.side .cface2{flex:none;}
+  .cutin.side .cface2 .cicon,.cutin.side .cface2 canvas,.cutin.side .cface2 img{width:40px!important;height:40px!important;}
+  .cutin.side.on.fromR{animation:cutinR 2.8s cubic-bezier(.2,.9,.3,1) forwards;} .cutin.side.on.fromL{animation:cutinL 2.8s cubic-bezier(.2,.9,.3,1) forwards;}
+  @keyframes cutinR{0%{opacity:0;transform:translateX(100%);}12%{opacity:1;transform:translateX(0);}85%{opacity:1;transform:translateX(0);}100%{opacity:0;transform:translateX(0);}}
+  @keyframes cutinL{0%{opacity:0;transform:translateX(-100%);}12%{opacity:1;transform:translateX(0);}85%{opacity:1;transform:translateX(0);}100%{opacity:0;transform:translateX(0);}}
   @keyframes cutin{0%{opacity:0;transform:translateX(100%);}10%{opacity:1;transform:translateX(0);}86%{opacity:1;transform:translateX(-3%);}100%{opacity:0;transform:translateX(-110%);}}
   /* 結果画面：ボタンはアイコンの並び、仲間になったキャラは真ん中に大きく */
   .resbtns{display:flex;justify-content:center;gap:10px;margin-top:4px;flex-wrap:wrap;}
@@ -2236,15 +2241,16 @@ body.landscape .controls{grid-column:3;grid-row:2/6;align-self:start;min-height:
 body.landscape .controls .sysrow{position:fixed!important;left:calc(max(10px,env(safe-area-inset-left)) + 50px);right:auto;top:38px;bottom:auto;height:auto;margin:0;padding:0;z-index:30;gap:6px;}
 body.landscape .sysrow .iconbtn{width:36px;height:36px;min-width:0;} body.landscape .sysrow .runclock{font-size:13px;padding:3px 8px;}
 body.landscape .controls .hint{display:none;}
-@media (max-height:340px){ #lpad .stk-base{width:100px!important;height:100px!important;} #lpad .stk-knob{width:48px!important;height:48px!important;margin:-24px 0 0 -24px!important;} body.landscape #vsPanel .missions{zoom:.82;} body.landscape #stacks{zoom:.8;} body.landscape #app{row-gap:3px;}  #lpad .stk-base{width:92px!important;height:92px!important;} #lpad .stk-knob{width:44px!important;height:44px!important;margin:-22px 0 0 -22px!important;} #lrot button{width:62px!important;height:62px!important;} #lrot [data-rot="1"]{margin-bottom:26px!important;} }
+@media (max-height:340px){ #lpad .stk-base{width:100px!important;height:100px!important;} #lpad .stk-knob{width:48px!important;height:48px!important;margin:-24px 0 0 -24px!important;} body.landscape #vsPanel .missions{zoom:.82;} body.landscape #stacks{zoom:.8;} body.landscape #app{row-gap:3px;}  #lpad .stk-base{width:92px!important;height:92px!important;} #lpad .stk-knob{width:44px!important;height:44px!important;margin:-22px 0 0 -22px!important;} #lrot button{width:62px!important;height:62px!important;} #lrot [data-rot="1"]{margin-bottom:0!important;} }
 body.landscape #lpad{display:grid;grid-column:1;grid-row:6;justify-self:center;align-self:end;}
-body.landscape #lrot{display:flex;grid-column:3;grid-row:6;justify-self:center;align-self:end;}
+body.landscape #lrot{display:flex;grid-column:3;grid-row:6;justify-self:center;align-self:end;position:relative;z-index:15;align-items:center;}
+body.landscape #lrot [data-rot="1"]{margin-bottom:0;}
 /* 2026-12-27 本人「敵キャラの立ち位置がおかしい。もっと大きくてもよい」→ 右側の真ん中に、回転ボタンの上まで大きく立たせる */
-body.landscape .fightline{position:fixed;left:calc(75% + var(--bw,300px)/4 + 14px);right:auto;top:var(--etop,72px);bottom:auto;transform:translateX(-50%) scale(var(--ens,.42));transform-origin:50% 0;margin:0;}
+body.landscape .fightline{position:fixed;left:calc(var(--colL,560px) + var(--colW,180px)/2);right:auto;top:var(--etop,72px);bottom:auto;transform:translateX(-50%) scale(var(--ens,.42));transform-origin:50% 0;margin:0;}
 /* 2026-12-27 本人「横だったらもっと敵大きくてもいい」「下側そこまでシースルーにする必要はない」→ 横画面は大きく、下のすけをやめる */
 body.landscape .fightline .art,body.landscape .fightline .zako{-webkit-mask-image:none;mask-image:none;}
 body.landscape .fightline .say,body.landscape .fightline .fname{display:none;}
-/* 本人「バランス」→ 敵の盤面は盤面のすぐ右上、敵の絵は右側の真ん中より少し右 */ body.landscape #nbEBox{right:auto;left:calc(50% + var(--bw,300px)/2 + 12px);top:var(--etop,72px)!important;bottom:auto;width:64px;z-index:12;box-sizing:border-box;} body.landscape #nbEBox canvas{width:100%;height:auto;aspect-ratio:1;}
+/* 本人「バランス」→ 敵の盤面は盤面のすぐ右上、敵の絵は右側の真ん中より少し右 */ body.landscape #nbEBox{right:auto;left:calc(var(--colL,560px) + var(--colW,180px) - var(--nbW,60px) - 6px);top:var(--nbTop,200px)!important;bottom:auto;width:var(--nbW,60px);z-index:16;box-sizing:border-box;padding:2px;} body.landscape #nbEBox canvas{width:100%;height:auto;aspect-ratio:1;}
 body.landscape.nb.nbeb #stacks,body.landscape.nb.nbeb #vsPanel .vsrow{margin-right:0!important;}
 /* 2026-12-27 本人「敵の名前ちゃんと最後まで表示して、HPはその下」 */
 body.landscape #vsPanel .vsrow{flex-wrap:wrap;row-gap:2px;} body.landscape #vsPanel .vsrow .nm{flex:1 0 100%;max-width:100%;white-space:normal;overflow:visible;line-height:1.25;font-size:11px;} body.landscape #vsPanel .vsrow .bars{flex:1 1 auto;min-width:0;} body.landscape #vsPanel .vsrow .st:empty{display:none;}
@@ -6836,15 +6842,20 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   /* 横画面：敵の絵と敵の盤面は、敵のHP（名前が2行になることもある）＋効果の段の下から、回転ボタンの上まで */
   let landArtK = '';
   function landArt(vh){ vh = vh || landVH(); const r = ($('vsrow0') || $('vsPanel')).getBoundingClientRect(), eb = $('buffBarE'), ebr = eb && eb.style.display !== 'none' && eb.childElementCount ? eb.getBoundingClientRect() : null;
-    const et = Math.round(Math.max((r.height ? r.bottom : 42) + 30, ebr && ebr.height ? ebr.bottom + 6 : 0));
-    const enH = Math.max(90, Math.min(300, vh - et - (vh <= 340 ? 92 : 114))), k = et + '/' + enH; if (k === landArtK) return; landArtK = k;
-    const st = document.body.style; st.setProperty('--etop', et + 'px'); st.setProperty('--enH', enH + 'px'); st.setProperty('--ens', (enH / 185).toFixed(3)); }
+    /* 2026-12-27 本人「敵キャラかなりデカくてもいい。右側全部埋めるくらい」「回転ボタンを横並びにして、その上に敵の盤面（顔と被らない位置・小さくてよい）」 */
+    const br = canvas.parentElement.getBoundingClientRect(), cl = Math.round(br.right + 10), cr = Math.round(Math.min(innerWidth, r.right || innerWidth) ), cw = Math.max(60, cr - cl);
+    const et = Math.round(Math.max((r.height ? r.bottom : 42) + 6, ebr && ebr.height ? ebr.bottom + 4 : 0));
+    const fl = $('enemyRow'), nh = (fl && fl.offsetHeight) || 0, nw = (fl && fl.offsetWidth) || 0, enH = Math.max(90, vh - et - 2), sc = nh ? Math.min(enH / nh, cw / Math.max(40, nw)) : .5;
+    const lr = $('lrot') ? $('lrot').getBoundingClientRect() : null, nbw = vh <= 340 ? 54 : 62, nbTop = lr && lr.height ? Math.round(lr.top - nbw - 12) : vh - 150;
+    const k = [et, enH, cl, cw, nbTop, Math.round(sc * 1000), nh, nw].join('/'); if (k === landArtK) return; landArtK = k;
+    const st = document.body.style; st.setProperty('--etop', et + 'px'); st.setProperty('--enH', enH + 'px'); st.setProperty('--ens', sc.toFixed(3));
+    st.setProperty('--colL', cl + 'px'); st.setProperty('--colW', cw + 'px'); st.setProperty('--nbTop', nbTop + 'px'); st.setProperty('--nbW', nbw + 'px'); }
   /* 横画面のログ：ミッション（なければチームのHP）の下からスティックの上まで。入りきらない古い行は上に隠れる */
   let landLogK = '';
   function landLog(){ const ms = $('missions'), st = $('stacks'), pad = $('lpad'); if (!pad) return;
     const a = (ms && ms.offsetParent && ms.getBoundingClientRect().height ? ms : st).getBoundingClientRect(), b = pad.getBoundingClientRect(), x = st.getBoundingClientRect();
     const top = Math.round(a.bottom + 4), h = Math.max(0, Math.round(b.top - 4 - top)), k = [top, h, x.left, x.width].join('/'); if (k === landLogK) return; landLogK = k;
-    const S = document.body.style; S.setProperty('--lgy', top + 'px'); S.setProperty('--lgh', h + 'px'); S.setProperty('--lgx', Math.round(x.left) + 'px'); S.setProperty('--lgw', Math.round(x.width) + 'px'); }
+    const S = document.body.style; S.setProperty('--lgy', top + 'px'); S.setProperty('--lgh', h + 'px'); S.setProperty('--lgx', Math.round(x.left) + 'px'); S.setProperty('--lgw', Math.round(x.width) + 'px'); requestAnimationFrame(blogFit); }
   function resize(){
     const wrap = canvas.parentElement;
     if (document.body.classList.contains('landscape')) {   // 横向き：盤面は画面の高さいっぱい（横は半分まで）
@@ -9215,7 +9226,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   const EVO_FACE = ["g01_e1", "g01_e2", "g02_e1", "g02_e2", "g03_e1", "g03_e2", "g04_e1", "g04_e2", "g05_e1", "g05_e2", "g06_e1", "g06_e2", "g07_e1", "g07_e2", "g08_e1", "g08_e2", "g09_e1", "g09_e2", "g100_e1", "g100_e2", "g101_e1", "g101_e2", "g102_e1", "g102_e2", "g103_e1", "g103_e2", "g10_e1", "g10_e2", "g11_e1", "g11_e2", "g12_e1", "g12_e2", "g13_e1", "g13_e2", "g14_e1", "g14_e2", "g15_e1", "g15_e2", "g16_e1", "g16_e2", "g17_e1", "g17_e2", "g18_e1", "g18_e2", "g19_e1", "g19_e2", "g20_e1", "g20_e2", "g21_e1", "g21_e2", "g22_e1", "g22_e2", "g23_e1", "g23_e2", "g24_e1", "g24_e2", "g25_e1", "g25_e2", "g26_e1", "g26_e2", "g27_e1", "g27_e2", "g70_e1", "g70_e2", "g71_e1", "g71_e2", "g72_e1", "g72_e2", "g76_e1", "g76_e2", "g80_e1", "g80_e2", "g81_e1", "g81_e2", "g82_e1", "g82_e2", "g83_e1", "g83_e2", "g84_e1", "g84_e2", "g85_e1", "g85_e2", "g86_e1", "g86_e2", "g87_e1", "g87_e2", "g88_e1", "g88_e2", "g89_e1", "g89_e2", "g90_e1", "g90_e2", "g91_e1", "g91_e2", "g92_e1", "g92_e2", "g93_e1", "g93_e2", "g94_e1", "g94_e2", "g95_e1", "g95_e2", "g96_e1", "g96_e2", "g97_e1", "g97_e2", "g98_e1", "g98_e2", "g99_e1", "g99_e2", "gilbert_e1", "gilbert_e2", "busy_e1", "busy_e2", "camilla_e1", "camilla_e2", "chiyo_e1", "chiyo_e2", "chronoa_e1", "chronoa_e2", "ciel_e1", "ciel_e2", "ichigo_e1", "ichigo_e2", "joker_e1", "joker_e2", "kagura_e1", "kagura_e2", "mocha_e1", "mocha_e2", "nefer_e1", "nefer_e2", "rinpan_e1", "rinpan_e2", "titan_e1", "titan_e2", "windy_e1", "windy_e2"], EVO_FACE_V = '1';   // 進化の絵の顔（img/zface_evo.webp・16列）
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.878';
+  const APP_VER = '0.9.879';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   // 2026-12-18 本人「進化したら、アイコンも進化画像にした方が良い」：自分のキャラ（u）が進化していて進化の絵があれば、進化の絵の顔（img/zface_evo.webp）
   const uOfEl = el => { const w = el.dataset.u ? el : el.closest('[data-u]'); if (!w) return null; const u = unitOf(w.dataset.u); return u && ciOf(u) === +el.dataset.ci ? u : null; };
@@ -18919,7 +18930,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   function floatTxt(t){ blog(t, /^(🛡|⚔|🌀|💰)/.test(String(t)) ? 'bf' : ''); if (running && document.body.classList.contains('landscape')) return; try { pops.push({text: t, style: 'combo', r: 2.2, c: 2.5, row: 0, n: 1, t: now()}); } catch (_) {} }
   /* 戦いのログ（横画面の左に出す）。縦画面では出さない（でも中身はためておく） */
   function blog(t, cls){ try { if (!running) return; const b = $('blog'); if (!b) return; t = String(t == null ? '' : t).trim(); if (!t) return;
-    const d = document.createElement('div'); if (cls) d.className = cls; d.textContent = t; b.appendChild(d); while (b.children.length > 14) b.firstChild.remove(); } catch (_) {} }
+    const d = document.createElement('div'); if (cls) d.className = cls; d.textContent = t; b.appendChild(d); while (b.children.length > 14) b.firstChild.remove(); blogFit(); } catch (_) {} }
+  function blogFit(){ const b = $('blog'); if (!b || !b.clientHeight) return; [...b.children].forEach(x => x.style.display = ''); const k = [...b.children]; for (let i = 0; i < k.length && b.scrollHeight > b.clientHeight + 1; i++) k[i].style.display = 'none'; }   /* 欠けた行は出さない */
   function blogClear(){ const b = $('blog'); if (b) b.textContent = ''; }
   // こちらが受けたダメージの一部を相手に返す（反射）。こちらの減った割合×（こちらの体力÷敵の体力）を、敵の全色に
   function reflectBack(before, pr){
@@ -19679,7 +19691,7 @@ fxRef = null;
   function cutIn(s2, name, lines, hi){
     let el = $('cutIn');
     if (!el) { el = document.createElement('div'); el.id = 'cutIn'; document.body.appendChild(el); }
-    el.className = 'cutin ' + s2.kind + (hi ? ' hi' : ' lo') + (s2.enemy ? ' enemy' : '');
+    el.style.left = el.style.width = ''; el.className = 'cutin ' + s2.kind + (hi ? ' hi' : ' lo') + (s2.enemy ? ' enemy' : '');
     el.innerHTML = '<div class="cband">' + (hi ? '<span class="cface2"></span>' : '') + '<div class="cname"><small>' + (s2.enemy ? '敵の' : '') + (s2.kind === 'sp' ? '必殺技' : '奥義') + '</small>' + name.replace('！', '') +
       '<div class="cfx">' + lines.map(x => '<span>' + x + '</span>').join('') + '</div></div></div>';
     if (hi) el.querySelector('.cface2').appendChild(charIcon(s2.ci, 96, s2.uu ? unitOf(s2.uu) : null));
@@ -19687,8 +19699,10 @@ fxRef = null;
     el.style.top = Math.max(4, top - 4) + 'px'; el.style.left = el.style.width = el.style.right = '';
     /* 2026-12-27 本人「必殺技と奥義が真ん中に出るので邪魔」：横画面では盤面にかけず、自分の技は左、敵の技は右の列の中だけに出す */
     if (document.body.classList.contains('landscape')) { el.classList.add('side');
-      const col = (s2.enemy ? ($('vsrow0') || $('vsPanel')) : $('stacks')).getBoundingClientRect(), y = s2.enemy ? (parseFloat(getComputedStyle(document.body).getPropertyValue('--etop')) || col.bottom + 30) + 10 : (($('missions') && $('missions').getBoundingClientRect().top) || col.bottom);
-      el.style.left = Math.round(col.left - 4) + 'px'; el.style.width = Math.round(col.width + 8) + 'px'; el.style.right = 'auto'; el.style.top = Math.round(y) + 'px'; }
+      const col = (s2.enemy ? ($('vsrow0') || $('vsPanel')) : $('stacks')).getBoundingClientRect(), y = s2.enemy ? (parseFloat(getComputedStyle(document.body).getPropertyValue('--etop')) || col.bottom + 30) + 16 : (($('missions') && $('missions').getBoundingClientRect().top) || col.bottom);
+      el.classList.add(s2.enemy ? 'fromR' : 'fromL'); el.querySelectorAll('.cfx span').forEach((x, i) => { if (/^敵の(必殺技|奥義)！/.test(x.textContent) || i > 2) x.remove(); });
+      const L = s2.enemy ? (parseFloat(getComputedStyle(document.body).getPropertyValue('--colL')) || col.left) : col.left, W = s2.enemy ? (parseFloat(getComputedStyle(document.body).getPropertyValue('--colW')) || col.width) : col.width;
+      el.style.left = Math.round(L) + 'px'; el.style.width = Math.round(W) + 'px'; el.style.right = 'auto'; el.style.top = Math.round(y) + 'px'; }
     el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
     clearTimeout(el.__t); el.__t = setTimeout(() => el.classList.remove('on'), 2800);
   }
