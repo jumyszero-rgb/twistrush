@@ -2218,12 +2218,12 @@ body.landscape #vsPanel .vsrow .nm{max-width:100%;white-space:nowrap;overflow:hi
 body.landscape .missions{max-width:100%;}
 body.landscape .missions>*{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 body.landscape #app>header .title{font-size:16px;}
-#lpad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:2px;touch-action:none;user-select:none;-webkit-user-select:none;}
+#lpad{touch-action:none;user-select:none;-webkit-user-select:none;}
 #lpad button,#lrot button{border:0;border-radius:14px;background:rgba(20,12,40,.62);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),0 3px 8px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;padding:0;touch-action:none;-webkit-tap-highlight-color:transparent;}
 #lpad button svg,#lrot button svg{width:60%;height:60%;pointer-events:none;}
 #lpad button:active,#lpad button.on,#lrot button:active,#lrot button.on{background:rgba(255,211,77,.85);}
 #lpad [data-d="u"]{grid-column:2;grid-row:1;} #lpad [data-d="l"]{grid-column:1;grid-row:2;} #lpad [data-d="r"]{grid-column:3;grid-row:2;} #lpad [data-d="d"]{grid-column:2;grid-row:3;}
-#lpad i{display:none;} /* スイッチ風：丸い4つのボタンをひし形に */ #lpad button{border-radius:50%;background:#2b2b33;box-shadow:inset 0 -3px 0 rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.12),0 3px 8px rgba(0,0,0,.35);} #lpad button svg{width:34%;height:34%;opacity:.85;} #lpad button:active,#lpad button.on{background:#4a4a56;box-shadow:inset 0 2px 4px rgba(0,0,0,.5);}
+/* スイッチ風スティック（本人「スティック」） */ #lpad .stk-base{position:relative;width:132px;height:132px;border-radius:50%;background:radial-gradient(circle at 50% 45%,rgba(60,60,72,.78),rgba(20,20,28,.82));box-shadow:inset 0 3px 10px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.35),0 4px 10px rgba(0,0,0,.35);touch-action:none;} #lpad .stk-knob{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#5a5a66,#26262e 70%);box-shadow:inset 0 0 0 5px rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.18),0 5px 10px rgba(0,0,0,.5);pointer-events:none;transition:transform .12s ease-out;} #lpad .stk-base.on .stk-knob{transition:none;} #lpad .stk-mk{position:absolute;width:0;height:0;border:6px solid transparent;opacity:.55;} #lpad .stk-mk.on{opacity:1;filter:drop-shadow(0 0 4px #ffd34d);} #lpad .stk-mk.u{left:calc(50% - 6px);top:5px;border-bottom:8px solid #fff;border-top:0;} #lpad .stk-mk.d{left:calc(50% - 6px);bottom:5px;border-top:8px solid #fff;border-bottom:0;} #lpad .stk-mk.l{top:calc(50% - 6px);left:5px;border-right:8px solid #fff;border-left:0;} #lpad .stk-mk.r{top:calc(50% - 6px);right:5px;border-left:8px solid #fff;border-right:0;}
 #lrot{gap:14px;align-items:flex-end;touch-action:none;user-select:none;-webkit-user-select:none;}
 #lrot button{width:74px;height:74px;border-radius:50%;} #lrot [data-rot="1"]{margin-bottom:34px;}
 /* 縦が足りないとき（ブラウザの上下の帯が出ているときなど）：一時停止・設定を技アイコンの右に並べて、1段ぶん詰める */
@@ -3031,7 +3031,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     <div class="sysrow"><span class="runclock" id="runClock" hidden aria-label="戦っている時間">⏱ 0:00</span><button class="iconbtn autobadge" id="autoBadge" hidden aria-label="オートをやめる">AUTO ▶</button><button class="iconbtn sqbtn" id="pauseBtn" aria-label="一時停止" style="font-size:15px;letter-spacing:-2px;">❚❚</button><button class="iconbtn sqbtn" id="gearBtn" aria-label="設定">⚙</button></div>
     <div class="hint" id="hint"></div>
   </div>
-  <div id="lpad" aria-label="方向ボタン"><button data-d="u" aria-label="上"><svg viewBox="0 0 24 24"><path d="M12 5 4 16h16z" fill="#fff"/></svg></button><button data-d="l" aria-label="左"><svg viewBox="0 0 24 24"><path d="M5 12 16 4v16z" fill="#fff"/></svg></button><i></i><button data-d="r" aria-label="右"><svg viewBox="0 0 24 24"><path d="M19 12 8 4v16z" fill="#fff"/></svg></button><button data-d="d" aria-label="下"><svg viewBox="0 0 24 24"><path d="M12 19 4 8h16z" fill="#fff"/></svg></button></div>
+  <div id="lpad" aria-label="スティック"><div class="stk-base"><span class="stk-mk u"></span><span class="stk-mk d"></span><span class="stk-mk l"></span><span class="stk-mk r"></span><div class="stk-knob"></div></div></div>
   <div id="lrot" aria-label="回転"><button data-rot="-1" aria-label="左回り"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12a7 7 0 1 0 2.2-5.1"/><path d="M4 3.5v5h5"/></svg></button><button data-rot="1" aria-label="右回り"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12a7 7 0 1 1-2.2-5.1"/><path d="M20 3.5v5h-5"/></svg></button></div>
 </div>
 
@@ -9163,7 +9163,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   const EVO_FACE = ["g01_e1", "g01_e2", "g02_e1", "g02_e2", "g03_e1", "g03_e2", "g04_e1", "g04_e2", "g05_e1", "g05_e2", "g06_e1", "g06_e2", "g07_e1", "g07_e2", "g08_e1", "g08_e2", "g09_e1", "g09_e2", "g100_e1", "g100_e2", "g101_e1", "g101_e2", "g102_e1", "g102_e2", "g103_e1", "g103_e2", "g10_e1", "g10_e2", "g11_e1", "g11_e2", "g12_e1", "g12_e2", "g13_e1", "g13_e2", "g14_e1", "g14_e2", "g15_e1", "g15_e2", "g16_e1", "g16_e2", "g17_e1", "g17_e2", "g18_e1", "g18_e2", "g19_e1", "g19_e2", "g20_e1", "g20_e2", "g21_e1", "g21_e2", "g22_e1", "g22_e2", "g23_e1", "g23_e2", "g24_e1", "g24_e2", "g25_e1", "g25_e2", "g26_e1", "g26_e2", "g27_e1", "g27_e2", "g70_e1", "g70_e2", "g71_e1", "g71_e2", "g72_e1", "g72_e2", "g76_e1", "g76_e2", "g80_e1", "g80_e2", "g81_e1", "g81_e2", "g82_e1", "g82_e2", "g83_e1", "g83_e2", "g84_e1", "g84_e2", "g85_e1", "g85_e2", "g86_e1", "g86_e2", "g87_e1", "g87_e2", "g88_e1", "g88_e2", "g89_e1", "g89_e2", "g90_e1", "g90_e2", "g91_e1", "g91_e2", "g92_e1", "g92_e2", "g93_e1", "g93_e2", "g94_e1", "g94_e2", "g95_e1", "g95_e2", "g96_e1", "g96_e2", "g97_e1", "g97_e2", "g98_e1", "g98_e2", "g99_e1", "g99_e2", "gilbert_e1", "gilbert_e2", "busy_e1", "busy_e2", "camilla_e1", "camilla_e2", "chiyo_e1", "chiyo_e2", "chronoa_e1", "chronoa_e2", "ciel_e1", "ciel_e2", "ichigo_e1", "ichigo_e2", "joker_e1", "joker_e2", "kagura_e1", "kagura_e2", "mocha_e1", "mocha_e2", "nefer_e1", "nefer_e2", "rinpan_e1", "rinpan_e2", "titan_e1", "titan_e2", "windy_e1", "windy_e2"], EVO_FACE_V = '1';   // 進化の絵の顔（img/zface_evo.webp・16列）
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.865';
+  const APP_VER = '0.9.866';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   // 2026-12-18 本人「進化したら、アイコンも進化画像にした方が良い」：自分のキャラ（u）が進化していて進化の絵があれば、進化の絵の顔（img/zface_evo.webp）
   const uOfEl = el => { const w = el.dataset.u ? el : el.closest('[data-u]'); if (!w) return null; const u = unitOf(w.dataset.u); return u && ciOf(u) === +el.dataset.ci ? u : null; };
@@ -20030,14 +20030,23 @@ fxRef = null;
     }
     addEventListener('resize', check); addEventListener('orientationchange', () => setTimeout(check, 50)); check();
     window.__landscape = () => document.body.classList.contains('landscape');
-    // 十字キー：押すと1マス動く。押し続けると連続で動く（本人「する」）。回転ボタン：右回り・左回り
+    // スティック（旧：十字キー）：押し続けると連続で動く（本人「する」）。回転ボタン：右回り・左回り
     const DIRS = {u: [-1, 0], d: [1, 0], l: [0, -1], r: [0, 1]};
     let rep = 0, repT = 0;
     const step = k => { if (!running) return; const [dr, dc] = DIRS[k]; moveCursor(Math.max(0, Math.min(N - 2, cur.r + dr)), Math.max(0, Math.min(N - 2, cur.c + dc))); };
-    const stop = () => { clearTimeout(repT); clearInterval(rep); repT = rep = 0; document.querySelectorAll('#lpad .on').forEach(b => b.classList.remove('on')); };
-    $('lpad').addEventListener('pointerdown', e => { const b = e.target.closest('[data-d]'); if (!b) return; e.preventDefault(); audio(); stop(); b.classList.add('on'); step(b.dataset.d);
-      repT = setTimeout(() => { rep = setInterval(() => step(b.dataset.d), 85); }, 280); try { b.setPointerCapture(e.pointerId); } catch (_) {} });
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => $('lpad').addEventListener(ev, stop));
+    /* スティック：倒した方向へ1マス動き、倒したままなら連続で動く（速さは一定）。真ん中付近は動かない */
+    const base = $('lpad').querySelector('.stk-base'), knob = base.querySelector('.stk-knob');
+    let sDir = '', sId = null;
+    const stopRep = () => { clearTimeout(repT); clearInterval(rep); repT = rep = 0; };
+    const setDir = k => { if (k === sDir) return; sDir = k; stopRep(); base.querySelectorAll('.stk-mk').forEach(m => m.classList.toggle('on', m.classList.contains(k)));
+      if (!k) return; step(k); repT = setTimeout(() => { rep = setInterval(() => step(sDir), 85); }, 280); };
+    const sMove = e => { const r = base.getBoundingClientRect(), R = r.width / 2 - 20; let x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2);
+      const d = Math.hypot(x, y); if (d > R) { x *= R / d; y *= R / d; } knob.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+      setDir(d < R * .35 ? '' : (Math.abs(x) > Math.abs(y) ? (x > 0 ? 'r' : 'l') : (y > 0 ? 'd' : 'u'))); };
+    const stop = () => { sId = null; setDir(''); stopRep(); base.classList.remove('on'); knob.style.transform = ''; };
+    base.addEventListener('pointerdown', e => { e.preventDefault(); audio(); sId = e.pointerId; base.classList.add('on'); try { base.setPointerCapture(e.pointerId); } catch (_) {} sMove(e); });
+    base.addEventListener('pointermove', e => { if (e.pointerId === sId) sMove(e); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => base.addEventListener(ev, e => { if (e.pointerId === sId) stop(); }));
     $('lrot').addEventListener('pointerdown', e => { const b = e.target.closest('[data-rot]'); if (!b) return; e.preventDefault(); audio(); if (running) rotate(+b.dataset.rot); });
     // キーボード（パソコン）：矢印キー／WASDで動かす、X・K・スペース＝右回り、Z・J＝左回り。押しっぱなしはキーのくり返しにまかせる
     document.addEventListener('keydown', e => { if (!running || e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
