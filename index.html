@@ -6051,7 +6051,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       achvCheck();
       got = storyStars[i];
       coinNote = storyWinCoins(i, curStage.area + VAR_SHIFT[curVar], firstClear, got - bits(oldMask)) + teamExp(curStage) + zakoDrop(null, firstClear) + igtWin(curStage) + uqWin() + misRewGive(i, runMask & ~oldMask);
-      const vr = varRewards(curVar, curStage.area, curStage); coinNote += vr.txt; const nbLootTxt = nbOn() && !runAutoUsed ? nbLootGive() : '';   /* 2026-12-24 本人：アイテムブロックの報酬は手動だけ（オートで戦った回は出さない） */ coinNote += nbLootTxt;
+      const vr = varRewards(curVar, curStage.area, curStage); coinNote += vr.txt; const nbLootTxt = nbOn() && (!runAutoUsed || runAutoLoot) ? nbLootGive() : '';   /* 2026-12-30 オート回収（ゴールドパス・オート回収パス・1戦闘ゴールド10枚）ならオートでも */   /* 2026-12-24 本人：アイテムブロックの報酬は手動だけ（オートで戦った回は出さない） */ coinNote += nbLootTxt;
       { const lm = lowMul(curStage); if (lm < 0.995 || lm > 1.005) coinNote += lm < 1 ? '　格下の相手のため、経験値・シルバー ×' + lm.toFixed(2) + '。' : '　格上の相手のため、経験値・シルバー・出る率 ×' + lm.toFixed(2) + '。'; }   // 2026-12-08 本人「格下と戦う時のルール」
       if (vr.list.length) msgLog('get', '🎁 ' + curStage.label + ' クリア：' + vr.txt.trim());
       lastVarList = vr.list; lastAdx = true;      // 結果画面の「ごほうび」で広告2倍を選べる（2026-11-18 本人：ふつうのステージでも出す）
@@ -6944,6 +6944,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     lbRun = null; if (opt.lb) { delete opt.lb; if (lbPend) { lbRun = lbPend; lbPend = null; } } lbLast = !!lbRun; if (!lbRun) try { lbUnswap(); } catch (_) {}   // 骨董品屋の限定ボス（スタミナは使わない）
     if (stage && !lbRun) countPlay(opt.stage || 0, opt.autoGo ? AUTO_LV[autoLv].mult : 1);   // オートはレベルでスタミナが変わる
     autoOn = !!(stage && opt.autoGo); runAutoUsed = autoOn; if (opt) delete opt.autoGo;
+    runAutoLoot = autoOn && stage && !lbRun ? (alFree() || (alCoinOn && (gold | 0) >= AL_COIN ? 'coin' : '')) : '';   /* オート回収：この戦いで素材を拾うか */
+    if (autoOn && stage && !lbRun && alCoinOn && !alFree() && !runAutoLoot) { alCoinOn = false; save('alcoin', '0'); toast('ゴールドが足りないので、オート回収なしで続けます'); }
+    if (runAutoLoot === 'coin') spendGold(AL_COIN, 'autoloot').then(ok => { if (!ok) { runAutoLoot = ''; alCoinOn = false; save('alcoin', '0'); } }).catch(() => { runAutoLoot = ''; });
     demoOn = gameMode === 'practice' && !!opt.demo; if (demoOn) autoOn = true; demoReset();
     lastWasAuto = autoOn;                                // 2026-11-20 本人：「もう一度」は、前がオートならオート・手動なら手動
     autoNext = 0; autoPlan = null; autoT0 = 0; autoS0 = 0; autoHist = []; autoPace = 1; autoSkAt = 0; drawAutoBadge();
@@ -9123,7 +9126,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   })();
   // 設定の保存と、押されているボタンの見た目
   // クラウドに送らないもの（この端末だけの設定・ログイン情報・サーバーが持つゴールドコイン）
-  var SYNC_SKIP = /^(acct_|sync_|vol_|api$|theme$|side$|gold$|pid$|pname$|lite$|liteauto$|did$|httab$|beta_thx$|pass_(end|tier|credit|auto|srv|sub|v2)$|noads$|bk_dia2$)/;   // 2026-11-29 パス・広告なしは買った記録（サーバー）だけが正。テスト環境で無料で入れたパスが引っ越しで本番に入っていた   // var：上の方の行から save() が呼ばれても大丈夫なように
+  var SYNC_SKIP = /^(acct_|sync_|vol_|api$|theme$|side$|gold$|pid$|pname$|lite$|liteauto$|did$|httab$|beta_thx$|pass_(end|tier|credit|auto|srv|sub|v2)$|al_end$|noads$|bk_dia2$)/;   // 2026-11-29 パス・広告なしは買った記録（サーバー）だけが正。テスト環境で無料で入れたパスが引っ越しで本番に入っていた   // var：上の方の行から save() が呼ばれても大丈夫なように
   var syncDirty = false;
   function save(k, v){ if (window.__wipe) return; try { localStorage.setItem('twistrush.' + k, v); } catch(e) {} if (SYNC_SKIP && !SYNC_SKIP.test(k)) syncDirty = true; }
   function load(k, def){ try { return localStorage.getItem('twistrush.' + k) || def; } catch(e) { return def; } }
@@ -9226,7 +9229,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   const EVO_FACE = ["g01_e1", "g01_e2", "g02_e1", "g02_e2", "g03_e1", "g03_e2", "g04_e1", "g04_e2", "g05_e1", "g05_e2", "g06_e1", "g06_e2", "g07_e1", "g07_e2", "g08_e1", "g08_e2", "g09_e1", "g09_e2", "g100_e1", "g100_e2", "g101_e1", "g101_e2", "g102_e1", "g102_e2", "g103_e1", "g103_e2", "g10_e1", "g10_e2", "g11_e1", "g11_e2", "g12_e1", "g12_e2", "g13_e1", "g13_e2", "g14_e1", "g14_e2", "g15_e1", "g15_e2", "g16_e1", "g16_e2", "g17_e1", "g17_e2", "g18_e1", "g18_e2", "g19_e1", "g19_e2", "g20_e1", "g20_e2", "g21_e1", "g21_e2", "g22_e1", "g22_e2", "g23_e1", "g23_e2", "g24_e1", "g24_e2", "g25_e1", "g25_e2", "g26_e1", "g26_e2", "g27_e1", "g27_e2", "g70_e1", "g70_e2", "g71_e1", "g71_e2", "g72_e1", "g72_e2", "g76_e1", "g76_e2", "g80_e1", "g80_e2", "g81_e1", "g81_e2", "g82_e1", "g82_e2", "g83_e1", "g83_e2", "g84_e1", "g84_e2", "g85_e1", "g85_e2", "g86_e1", "g86_e2", "g87_e1", "g87_e2", "g88_e1", "g88_e2", "g89_e1", "g89_e2", "g90_e1", "g90_e2", "g91_e1", "g91_e2", "g92_e1", "g92_e2", "g93_e1", "g93_e2", "g94_e1", "g94_e2", "g95_e1", "g95_e2", "g96_e1", "g96_e2", "g97_e1", "g97_e2", "g98_e1", "g98_e2", "g99_e1", "g99_e2", "gilbert_e1", "gilbert_e2", "busy_e1", "busy_e2", "camilla_e1", "camilla_e2", "chiyo_e1", "chiyo_e2", "chronoa_e1", "chronoa_e2", "ciel_e1", "ciel_e2", "ichigo_e1", "ichigo_e2", "joker_e1", "joker_e2", "kagura_e1", "kagura_e2", "mocha_e1", "mocha_e2", "nefer_e1", "nefer_e2", "rinpan_e1", "rinpan_e2", "titan_e1", "titan_e2", "windy_e1", "windy_e2"], EVO_FACE_V = '1';   // 進化の絵の顔（img/zface_evo.webp・16列）
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.885';
+  const APP_VER = '0.9.886';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   // 2026-12-18 本人「進化したら、アイコンも進化画像にした方が良い」：自分のキャラ（u）が進化していて進化の絵があれば、進化の絵の顔（img/zface_evo.webp）
   const uOfEl = el => { const w = el.dataset.u ? el : el.closest('[data-u]'); if (!w) return null; const u = unitOf(w.dataset.u); return u && ciOf(u) === +el.dataset.ci ? u : null; };
@@ -9610,7 +9613,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // ===== オート・スキップ（どちらも、広告のコンティニューもアイテムも使わずにクリアしたステージだけ。お題は関係ない） =====
   // オート：自動で戦うのを見る。スタミナだけ使う
   // スキップ：戦わずに結果だけもらう（勝ち確定）。1回ごとにスタミナだけ使う（コインは使わない）。まとめて最大10〜40回（ハンター協会のLv）。お題（レインボーブロック）は取れない
-  let autoOn = false, autoNext = 0, autoPlan = null, runAutoUsed = false;   // runAutoUsed：この戦いでオートを使った（途中で手動にしても）
+  let autoOn = false, autoNext = 0, autoPlan = null, runAutoUsed = false, runAutoLoot = '';   // runAutoUsed：この戦いでオートを使った（途中で手動にしても）
   // オートのレベル（2026-11-13）：おまかせ＝スタミナ×1で下手め／しっかり＝×1.5でふつう／ガチ＝×2で上手い（前のオート）
   // 2026-11-13 見直し：オートが人より強かったので、まず全体を弱くし（これは基本の値）、さらに SKILL CHECK の腕前に合わせて速さを自動で調整する
   const AUTO_LV = {
@@ -9662,6 +9665,11 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // オート：回数を選んで続けて戦う（スタミナがある分だけ・最大10〜40回。ハンター協会のLvで増える）。負けたら・手動にしたら・スタミナが切れたら止まる
   // 2026-11-23 本人「負けてもオートを続ける設定のオンオフ」
   let autoRep = null, autoN = 1, autoLoseGo = load('autolosego', '0') === '1';
+  let alCoinOn = load('alcoin', '0') === '1';
+  function alOptHTML(){ const f = alFree();
+    if (f) return '<div class="alose aloot on">🎁 <b>オート回収</b>：アイテムブロックの素材も回収します<small style="display:block;opacity:1">' + (f === 'gold' ? 'ゴールドパスの特典' : 'オート回収パス（のこり' + alLeft() + '日）') + '・ゴールドは使いません</small></div>';
+    return '<label class="alose aloot"><input type="checkbox" id="aLoot"' + (alCoinOn ? ' checked' : '') + '> 🎁 アイテムブロックの素材も回収する</label><small id="aLootNote" style="display:block;opacity:1"></small>' +
+      '<small style="display:block;opacity:1">ゴールドを使わずに回収するなら：ゴールドパス／オート回収パス（30日 ¥980）。ショップで買えます。放置で回すときは回収しません</small>'; }
   $('storyAuto').addEventListener('click', () => {
     const i = pickStage;
     if (!autoOk(i)) { toast('コンティニュー・アイテムなしでクリアしたステージだけオートで戦えます'); return; }
@@ -9677,12 +9685,14 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const LVH = Object.keys(AUTO_LV).map(k => '<button data-alv="' + k + '">' + AUTO_LV[k].name + '<small>⚡' + autoCost(i, k) + '</small></button>').join('');
     const draw = () => { const mx = mxOf(); autoN = Math.max(1, Math.min(mx, autoN));
       const b = $('skipNum'), c = $('skipCost'); if (b) b.textContent = autoN; if (c) c.textContent = 'スタミナ ⚡' + autoCost(i) * autoN + '（1回 ⚡' + autoCost(i) + '・1回ずつ使います）　最大' + skipMax() + '回（ハンター協会のLvで増える）';
+      { const n = $('aLootNote'); if (n && !alFree()) n.textContent = '1戦闘ごとにゴールド' + AL_COIN + '枚（この回数なら最大 ' + (AL_COIN * autoN).toLocaleString() + '枚）・持っているゴールド ' + (gold | 0).toLocaleString() + '枚。足りなくなったら回収なしで続けます'; }
       document.querySelectorAll('#askBox [data-alv]').forEach(x => { x.classList.toggle('on', x.dataset.alv === autoLv); x.disabled = Math.floor(stamNow() / autoCost(i, x.dataset.alv)) < 1; });
       const d = $('alvDesc'); if (d) d.textContent = {omakase: 'あなたの80%くらい', shikkari: 'あなたと同じくらい（100%）', gachi: 'あなたより上手い（120%）'}[autoLv]; };
-    askYes('<b>オート</b>（自動で戦う。レインボーブロックは取れない：自分で戦ったときだけ）<small style="display:block;opacity:1">SKILL CHECK：あなたの腕前（どちらも直近' + SK_N + '回の平均・1秒あたりの点）<br>60秒アタック ' + (skList60().length ? Math.round(skList60().reduce((x, y) => x + y, 0) / skList60().length / 60).toLocaleString() : '—') + '・サバイバル ' + (skPpsE() ? Math.round(skPpsE()).toLocaleString() : '—') + ' → あなた <b>' + Math.round(skPps('avg')).toLocaleString() + '</b> 点/秒</small><div class="alv">' + LVH + '</div><small id="alvDesc" style="display:block;opacity:1"></small><div class="skipn"><button data-sn="-1">−</button><b id="skipNum">1</b><button data-sn="1">＋</button><button data-sn="99">最大</button></div><small id="skipCost"></small><label class="alose"><input type="checkbox" id="aLose"' + (autoLoseGo ? ' checked' : '') + '> 負けてもオートを続ける</label><small id="aLoseNote" style="display:block;opacity:1"></small><label class="alose aidle"><input type="checkbox" id="aIdle"> 放置で回す（アプリを閉じてもOK・1回 約' + Math.round(idleSec() / 60) + '分）</label>', () => {
+    askYes('<b>オート</b>（自動で戦う。レインボーブロックは取れない：自分で戦ったときだけ）<small style="display:block;opacity:1">SKILL CHECK：あなたの腕前（どちらも直近' + SK_N + '回の平均・1秒あたりの点）<br>60秒アタック ' + (skList60().length ? Math.round(skList60().reduce((x, y) => x + y, 0) / skList60().length / 60).toLocaleString() : '—') + '・サバイバル ' + (skPpsE() ? Math.round(skPpsE()).toLocaleString() : '—') + ' → あなた <b>' + Math.round(skPps('avg')).toLocaleString() + '</b> 点/秒</small><div class="alv">' + LVH + '</div><small id="alvDesc" style="display:block;opacity:1"></small><div class="skipn"><button data-sn="-1">−</button><b id="skipNum">1</b><button data-sn="1">＋</button><button data-sn="99">最大</button></div><small id="skipCost"></small><label class="alose"><input type="checkbox" id="aLose"' + (autoLoseGo ? ' checked' : '') + '> 負けてもオートを続ける</label><small id="aLoseNote" style="display:block;opacity:1"></small><label class="alose aidle"><input type="checkbox" id="aIdle"> 放置で回す（アプリを閉じてもOK・1回 約' + Math.round(idleSec() / 60) + '分）</label>' + alOptHTML(), () => {
       if (stamNow() < autoCost(i)) { canPlayStage(i); return; }
       save('autolv', autoLv);
       if ($('aIdle') && $('aIdle').checked) { idleStart(i, autoN); return; }
+      alCoinOn = !alFree() && !!($('aLoot') && $('aLoot').checked); save('alcoin', alCoinOn ? '1' : '0');
       autoRep = {stage: i, total: autoN, done: 0};
       $('story').classList.add('hidden'); startStory(i, true);
     });
@@ -10111,6 +10121,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     {price: '¥980', sku: 'evoset', hide: true, name: '進化素材セット', desc: '進化の結晶×10・進化の宝玉×5'},
     {price: '¥480', sku: 'bossset', hide: true, name: 'ボス攻略セット', desc: 'SR以上確定チケット×1・カラーボム×3・スピードダウン×3'},
     {price: '¥300', sku: 'stamset', hide: true, name: 'スタミナセット', desc: 'スタミナポット×4・ガチャチケット×2'},
+    // 2026-12-30 本人「オート回収でアイテムブロックまで取れる有料モード」：ゴールドパスに入れる／30日980円／1戦闘ゴールド10枚 の3通り
+    {price: '¥980', sku: 'autoloot30', name: 'オート回収パス（30日）', desc: '30日間：<b>オートで戦っても、アイテムブロックで拾った素材がもらえる</b>（自分で戦ったときと同じ量）。レインボーブロックは今まで通り自分で戦ったときだけ。自動更新なし（買い足すと30日ずつのびる）'},
     {price: '¥480', sku: 'first', name: '初回限定パック', desc: '最初の1回だけ：SR以上確定チケット×2・ガチャチケット×10・スタミナポット×3', first: true},
   ];
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -10642,6 +10654,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const passEnd = () => +load('pass_end', '0') || 0;
   const passLeft = () => Math.max(0, Math.ceil((passEnd() - Date.now()) / 86400000));
   const passOn = () => passEnd() > Date.now();
+  /* オート回収：オートで戦った回でも、アイテムブロックで拾った素材をもらえる（ゴールドパス・オート回収パス・1戦闘ゴールド10枚） */
+  const AL_COIN = 10;
+  const alEnd = () => +load('al_end', '0') || 0, alLeft = () => Math.max(0, Math.ceil((alEnd() - Date.now()) / 86400000));
+  const alFree = () => (passOn() && passTier() === 'gold') ? 'gold' : alEnd() > Date.now() ? 'pass' : '';
   const passTier = () => passOn() ? (load('pass_tier', '') === 'gold' ? 'gold' : 'silver') : '';
   function passDaily(){}   // 2026-11-19：パスの受け取りは「パス」のページで（passClaim）
   const passCanClaim = () => load('passf_day', '') !== today() || (passOn() && load('pass_day', '') !== today());
@@ -10655,6 +10671,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     ['広告なし', '—', 'ストーリー<br><small>1日' + ADFREE_SILVER + '回まで</small>', 'ストーリー・遠征<br><small>上限なし</small>'],
     ['広告の待ち時間', '1日 約12分', '<b>1日 約12分 → 0分</b><small>（20回まで）</small>', '<b>ずっと 0分</b>'],
     ['遠征の経験値・素材', '—', '+15%', '+30%'],
+    ['オート回収', '—', '—', '<b>オートでもアイテムブロックの素材</b>'],
     ['中身の価値', '—', '約1,570円ぶん', '約7,650円ぶん'],
   ];
   function passClaim(kind){
@@ -10728,6 +10745,12 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }, true);
   setTimeout(() => { passNotify(); if (passCanClaim() && passOn()) toast('🎫 パスの今日の分が受け取れます（トップの「パス」）'); }, 4000);
   const payAsk = (m, y) => { askYes(m, y); const a = $('askBox'); if (a) a.style.zIndex = 9600; };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-sku="autoloot30"]'); if (!b || payOn || IS_TWA) return; e.preventDefault(); e.stopPropagation();
+    if (!TEST_HOST) { payAsk('購入は、ただいま準備中です。'); return; }
+    payAsk('【テスト】オート回収パス（¥980・30日）を' + (alEnd() > Date.now() ? '延長' : '開始') + 'しますか？<br><small>本番では決済のあとに有効になります。</small>', () => {
+      save('al_end', String(Math.max(Date.now(), alEnd()) + 30 * 86400000)); toast('オート回収パスが有効になりました（のこり' + alLeft() + '日）'); try { drawShop(); } catch (_) {} });
+  }, true);
   // 初回限定パック（テスト：決済なしで受け取れる。決済を入れたら購入完了後に呼ぶ）
   document.addEventListener('click', e => {
     if (!e.target.closest('[data-firstpack]') || load('firstpack', '0') === '1' || payOn) return;
@@ -10748,7 +10771,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const noAds = () => passOn() || load('noads', '') === '1';
   function drawPayPacks(){
     const fb = load('first_srv', '') === '1', na = noAds(), auto = load('pass_auto', '') === '1';   // 初回パックは、サーバーの記録で判断（テストで受け取った分は数えない）
-    $('shopPacks').innerHTML = passBanner() + PACKS.filter(p => !p.hide && !(p.first && fb)).map(p => {
+    $('shopPacks').innerHTML = passBanner() + PACKS.filter(p => !p.hide && !(p.first && fb)).map(p => p.sku === 'autoloot30' && alEnd() > Date.now() ? Object.assign({}, p, {desc: p.desc + '<br><b>有効中：のこり' + alLeft() + '日</b>'}) : p).map(p => {
       const own = (p.sku === 'noads' && na), sub = p.sku === 'pass' && auto && passOn(), stop = p.sku === 'pass' && !auto && passOn() && load('pass_srv', '') === '1';
       return '<div class="shoprow' + (p.first ? ' firstpack' : '') + '"><img src="' + itemImg(p.coin ? 'coin' : 'charm') + '" alt=""><div class="tx"><div class="nm">' + (p.first ? '🎁 ' : '') + p.name + '</div>' +
         (p.desc ? '<div class="ds">' + p.desc + '</div>' : '') +
@@ -10830,7 +10853,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     try {
       const s = await api('/api/pay/status');
       save('pass_end', String((s.passUntil | 0) * 1000));   // サーバーに無ければ消す
-      save('pass_tier', s.passTier || ''); save('pass_credit', String(s.passCredit | 0));
+      save('pass_tier', s.passTier || ''); save('pass_credit', String(s.passCredit | 0)); save('al_end', String((s.autoLootUntil | 0) * 1000));
       payLim = s.limit || null; save('pass_auto', s.passAuto ? '1' : ''); save('pass_srv', s.passSub ? '1' : ''); save('pass_sub', s.passSub ? '1' : ''); save('noads', s.noads ? '1' : ''); save('first_srv', s.first ? '1' : ''); if (s.first) save('firstpack', '1');
       for (const c of s.claims || []) {
         try { const k = await api('/api/pay/claim', {method: 'POST', body: JSON.stringify({id: c.id})}); if (k && k.ok) { Object.entries(k.items || {}).forEach(([key, n]) => giveNt(key, n)); saveInv(); got = true;
@@ -10865,7 +10888,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       return '<div class="shoprow"><img src="' + itemImg(k) + '" alt=""><div class="tx"><div class="nm">' + it.name + '<small>所持 ' + own(k) + '</small></div>' +
         '<div class="ds">' + it.desc + '</div></div><button class="buybtn" data-k="' + k + '"' + (coins < it.price ? ' disabled' : '') + '>' + coinTag() + it.price + '</button></div>'; }).join('');
     if (payOn) { drawPayPacks(); refreshCoins(); return; }
-    $('shopPacks').innerHTML = passBanner() + PACKS.filter(p => !p.hide && !(p.first && load('firstpack', '0') === '1')).map(p => '<div class="shoprow' + (p.first ? ' firstpack' : '') + '"><img src="' + itemImg(p.coin ? 'coin' : 'charm') + '" alt=""><div class="tx"><div class="nm">' + (p.first ? '🎁 ' : '') + p.name + '</div>' +
+    $('shopPacks').innerHTML = passBanner() + PACKS.filter(p => !p.hide && !(p.first && load('firstpack', '0') === '1')).map(p => p.sku === 'autoloot30' && alEnd() > Date.now() ? Object.assign({}, p, {desc: p.desc + '<br><b>有効中：のこり' + alLeft() + '日</b>'}) : p).map(p => '<div class="shoprow' + (p.first ? ' firstpack' : '') + '"><img src="' + itemImg(p.coin ? 'coin' : 'charm') + '" alt=""><div class="tx"><div class="nm">' + (p.first ? '🎁 ' : '') + p.name + '</div>' +
       (p.desc ? '<div class="ds">' + p.desc + '</div>' : '') + '</div><button class="buybtn"' + (p.first ? ' data-firstpack="1"' : p.pass ? ' data-pass="1"' : ' disabled') + '>' + (p.pass && passLeft() > 0 ? 'のこり' + passLeft() + '日<small style="display:block;font-size:9px">延長（テスト）</small>' : p.price + (p.first || p.pass ? '<small style="display:block;font-size:9px">テスト</small>' : '')) + '</button></div>').join('');
     refreshCoins();
   }

@@ -1168,6 +1168,8 @@ const PAY_SKU = {
   // 2026-11-19 本人：パスは シルバー（980円）・ゴールド（4,980円）。どちらも毎月自動更新。シルバー→ゴールドはアップグレードだけ（両方は持てない）
   pass:      { name: 'シルバーパス（毎月自動更新）', en: 'Silver Pass (renews monthly)', yen: 980, sub: true, tier: 'silver' },
   gold:      { name: 'ゴールドパス（毎月自動更新）', en: 'Gold Pass (renews monthly)', yen: 4980, sub: true, tier: 'gold' },
+  // 2026-12-30 本人：オートで戦ってもアイテムブロックの素材がもらえる（30日・980円・自動更新なし。買い足すと30日ずつのびる）
+  autoloot30: { name: 'オート回収パス（30日）', en: 'Auto Loot Pass (30 days)', yen: 980, days: 30, until: 'autoloot_until' },
 };
 const PASS_RANK = { silver: 1, gold: 2 };
 const passTierOf = e => e.pass_until > nowSec() ? (e.pass_tier || 'silver') : '';
@@ -1218,7 +1220,7 @@ async function payLimit(env, id) {
 async function payStatus(env, id) {
   const e = await entsOf(env, id), lim = await payLimit(env, id);
   const claims = (await env.DB.prepare('SELECT id, sku FROM purchases WHERE account_id = ? AND claimed = 0 ORDER BY created_at').bind(id).all()).results || [];
-  return { enabled: !!env.STRIPE_SECRET_KEY, passTier: passTierOf(e), passCredit: passCredit(e), passUntil: e.pass_until, passAuto: !!e.pass_auto, passSub: !!e.pass_sub, noads: !!e.noads, first: !!e.first && env.PAY_TEST !== '1', limit: lim, portal: !!e.customer, claims: claims.map(c => ({ id: c.id, sku: c.sku, items: (PAY_SKU[c.sku] || {}).items || {} })) };
+  return { enabled: !!env.STRIPE_SECRET_KEY, passTier: passTierOf(e), passCredit: passCredit(e), passUntil: e.pass_until, passAuto: !!e.pass_auto, passSub: !!e.pass_sub, autoLootUntil: e.autoloot_until | 0, noads: !!e.noads, first: !!e.first && env.PAY_TEST !== '1', limit: lim, portal: !!e.customer, claims: claims.map(c => ({ id: c.id, sku: c.sku, items: (PAY_SKU[c.sku] || {}).items || {} })) };
 }
 async function payCheckout(env, req, me) {
   if (!env.STRIPE_SECRET_KEY) return fail(env, req, '準備中です', 503);
@@ -1291,6 +1293,7 @@ async function payFulfill(env, acc, sku, id, amount, x) {
   if (x.customer) await entsSet(env, acc, { customer: x.customer });
   if (it.gold) await addGold(env, acc, 'web', it.gold, 'buy:' + sku, id);
   if (it.once) await entsSet(env, acc, { [it.once]: 1 });
+  if (it.until) { const e = await entsOf(env, acc); await entsSet(env, acc, { [it.until]: Math.max(t, e[it.until] | 0) + it.days * 86400 }); }
   if (it.sub) {
     const e = await entsOf(env, acc), cur = passTierOf(e), up = cur && cur !== it.tier;
     // アップグレード：今日から30日（シルバーの残りは支払いから引いてある）。同じパスの更新：残りに30日足す
@@ -1343,7 +1346,7 @@ function prepared(env) {
   if (!ready) ready = (async () => {
     await env.DB.batch(SCHEMA.concat(FRIEND_SCHEMA, RENT_SCHEMA, CASINO_SCHEMA).map(q => env.DB.prepare(q)));
     // あとから足した列（すでにあればエラーになるので無視）
-    for (const q of ["ALTER TABLE accounts ADD COLUMN country TEXT NOT NULL DEFAULT ''", "ALTER TABLE ents ADD COLUMN pass_tier TEXT NOT NULL DEFAULT 'silver'"]) { try { await env.DB.prepare(q).run(); } catch (e) {} }
+    for (const q of ["ALTER TABLE accounts ADD COLUMN country TEXT NOT NULL DEFAULT ''", "ALTER TABLE ents ADD COLUMN pass_tier TEXT NOT NULL DEFAULT 'silver'", "ALTER TABLE ents ADD COLUMN autoloot_until INTEGER NOT NULL DEFAULT 0"]) { try { await env.DB.prepare(q).run(); } catch (e) {} }
     let secret = env.SESSION_SECRET;
     if (!secret) {
       await env.DB.prepare("INSERT OR IGNORE INTO meta (k, v) VALUES ('session_secret', ?)").bind(randId(48)).run();
