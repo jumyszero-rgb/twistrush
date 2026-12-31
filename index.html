@@ -7,7 +7,7 @@
 (function(){ var L = ''; try { L = localStorage.getItem('twistrush.lang') || ''; } catch (e) {}
   if (L !== 'ja' && L !== 'en') L = /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en';
   window.TR_LANG = L; if (L === 'ja') return;
-  document.documentElement.lang = 'en'; var V = 'h47';
+  document.documentElement.lang = 'en'; var V = 'h48';
   document.write('<script src="lang/en.js?v=' + V + '"><\/script><script src="lang/tr.js?v=' + V + '"><\/script>'); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9272,7 +9272,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   const EVO_FACE = ["g01_e1", "g01_e2", "g02_e1", "g02_e2", "g03_e1", "g03_e2", "g04_e1", "g04_e2", "g05_e1", "g05_e2", "g06_e1", "g06_e2", "g07_e1", "g07_e2", "g08_e1", "g08_e2", "g09_e1", "g09_e2", "g100_e1", "g100_e2", "g101_e1", "g101_e2", "g102_e1", "g102_e2", "g103_e1", "g103_e2", "g10_e1", "g10_e2", "g11_e1", "g11_e2", "g12_e1", "g12_e2", "g13_e1", "g13_e2", "g14_e1", "g14_e2", "g15_e1", "g15_e2", "g16_e1", "g16_e2", "g17_e1", "g17_e2", "g18_e1", "g18_e2", "g19_e1", "g19_e2", "g20_e1", "g20_e2", "g21_e1", "g21_e2", "g22_e1", "g22_e2", "g23_e1", "g23_e2", "g24_e1", "g24_e2", "g25_e1", "g25_e2", "g26_e1", "g26_e2", "g27_e1", "g27_e2", "g70_e1", "g70_e2", "g71_e1", "g71_e2", "g72_e1", "g72_e2", "g76_e1", "g76_e2", "g80_e1", "g80_e2", "g81_e1", "g81_e2", "g82_e1", "g82_e2", "g83_e1", "g83_e2", "g84_e1", "g84_e2", "g85_e1", "g85_e2", "g86_e1", "g86_e2", "g87_e1", "g87_e2", "g88_e1", "g88_e2", "g89_e1", "g89_e2", "g90_e1", "g90_e2", "g91_e1", "g91_e2", "g92_e1", "g92_e2", "g93_e1", "g93_e2", "g94_e1", "g94_e2", "g95_e1", "g95_e2", "g96_e1", "g96_e2", "g97_e1", "g97_e2", "g98_e1", "g98_e2", "g99_e1", "g99_e2", "gilbert_e1", "gilbert_e2", "busy_e1", "busy_e2", "camilla_e1", "camilla_e2", "chiyo_e1", "chiyo_e2", "chronoa_e1", "chronoa_e2", "ciel_e1", "ciel_e2", "ichigo_e1", "ichigo_e2", "joker_e1", "joker_e2", "kagura_e1", "kagura_e2", "mocha_e1", "mocha_e2", "nefer_e1", "nefer_e2", "rinpan_e1", "rinpan_e2", "titan_e1", "titan_e2", "windy_e1", "windy_e2"], EVO_FACE_V = '1';   // 進化の絵の顔（img/zface_evo.webp・16列）
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.922';
+  const APP_VER = '0.9.923';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   // 2026-12-18 本人「進化したら、アイコンも進化画像にした方が良い」：自分のキャラ（u）が進化していて進化の絵があれば、進化の絵の顔（img/zface_evo.webp）
   const uOfEl = el => { const w = el.dataset.u ? el : el.closest('[data-u]'); if (!w) return null; const u = unitOf(w.dataset.u); return u && ciOf(u) === +el.dataset.ci ? u : null; };
@@ -17629,6 +17629,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const potM = k => on2(potb[k]) ? potb[k][0] : 1, potIn = () => (1 / potM('def')) * (on2(potDD) ? potDD[0] : 1);                          // 敵の技で、こちらにかかったステータスダウン
   let pdots = [], pshock = [0, 0], pblind = [1, 0], pfield = [0, 0];          // こちらへの継続ダメージ／感電[始まり, 終わり]／命中ダウン／領域展開
   let enBuf = {atk: [1, 0], def: [1, 0], spd: [1, 0]}, enDeb = {atk: [1, 0], def: [1, 0]}, enRegens = [];   // 敵のバフ・デバフ・じわじわ回復
+  let skAttrUp = [0, 0], enAttrUp = [0, 0], pConf = [0, 0];   /* 2027-01-01 属性強化（あなた・敵）・敵からの混乱 */
   let eshock = 0, evade = [1, 0], defPierce = [0, 0], reflect = [0, 0], critUp = [0, 1.5, 0], flip = [0, 0], guard = [0, 0], parry = 0;
   // 本人「30秒ごとに双方の攻撃力を上げて、長くてもボス戦1〜5分で終わるように」
   const RAMP = 1.12, RAMP_MS = 30000; let fightMs = 0, rampStep = 0, zRegStep = 0;
@@ -17685,7 +17686,8 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (uq.balloon > 0) { uq.balloon--; floatTxt('🎈 受け止めた！'); uqAfterHit(); return; }
     const before = stacks.slice();
     const skBig = fx2On() && ({hp: 1.3, def: 1.6})[(CHAR_STAT[id] || {}).type] || 1;   // 防御型は1.6倍   // 試し：HP型ボスの攻撃スキル 大（1.3倍に弱めた）
-    const n2 = uqHit('s', EN_SK_DMG[e.kind] * skBig * (uq.halfnext > 0 ? (uq.halfnext--, 0.5) : 1)); if (n2 == null) { uqAfterHit(); return; }
+    const skM = (() => { try { const q = id && enSkSpec(id, e.kind); return q ? q.mul : 1; } catch (_) { return 1; } })();   /* 2027-01-01 攻撃型・属性のダメージアップ（あなたと同じ） */
+    const n2 = uqHit('s', EN_SK_DMG[e.kind] * skBig * skM * (uq.halfnext > 0 ? (uq.halfnext--, 0.5) : 1)); if (n2 == null) { uqAfterHit(); return; }
     addStackAll(n2); reflectBack(before); uqTook(before); uqAfterHit(); if (uqActive(uq.foresee)) healPct(uq.foresee[0] / 100, 'big');
     const got = Math.round(stacks.reduce((a, v, k) => a + v - before[k], 0) / TYPES * (statOn() ? unitPts() : 1)).toLocaleString();
     const efx = id ? enFxOf(id, e.kind) : null, el = efx && efx.length ? runEnemyFx(efx) : [];   // 2026-11-27 本人「回復持ちは回復もする。デバフも当然かかる」
@@ -17807,6 +17809,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   function nbTF(){ const m = nbMem(); if (!m.length) return [1, 1, 1, 1]; const S = m.map(u => unitStats(u)); return [0, 1, 2, 3].map(k => { const t = S.reduce((a, x) => a + x[k], 0); return t > 0 ? runMy[k] / t : 1; }); }
   function nbOut(){
     if (on2(pblind) && !uqActive(uq.sure) && Math.random() > pblind[0]) return {miss: 1};
+    if (on2(pConf) && Math.random() < pConf[0]) return {miss: 1};   /* 敵の混乱：攻撃が当たらない */
     if (dmg2On() && Math.random() >= dmg2Hit(runMy[3] * bm('spd'), runEn[3] * ebm())) return {miss: 1};
     const crR = (wCrit[1] && now() < wCrit[1] ? wCrit[0] : 0) + (eqT.crit || 0) / 100 + (on2(critUp) ? critUp[0] : 0) + psvCr, crit = crR > 0 && Math.random() < crR;
     const cmC = crit ? Math.max(1.5, on2(critUp) ? critUp[1] : 0) + (eqT.critDmg || 0) / 100 : 1;
@@ -17840,7 +17843,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     mem.forEach((u, k) => { const n = A.n[k]; if (n < 3) return;
       const ak = S[k][1] * (O.a || 1), dk = E[2] / 4 * (O.d || 1);
       const mx0 = A.mx[k], pw = mx0 >= 6 ? (eqT.chgOg || 0) : mx0 >= 5 ? (eqT.chgSp || 0) : 0;   /* 2026-12-30 本人「チャージ系は意味ない」→ 必殺技（5個つながり）・奥義（6個以上）の攻撃+%（数字は前のチャージ短縮と同じ） */
-      const ab = attrMul(attrOf(u.id), eAttr), af = on2(flip) ? (ab > 1.001 ? ab * flip[0] : ab < 0.999 ? 1.1 : flip[0]) : ab;   /* 属性反転を新しい戦いにも */
+      const ab = attrMul(attrOf(u.id), eAttr) * (on2(skAttrUp) && attrMul(attrOf(u.id), eAttr) > 1.001 ? 1 + skAttrUp[0] : 1), af = on2(flip) ? (ab > 1.001 ? ab * flip[0] : ab < 0.999 ? 1.1 : flip[0]) : ab;   /* 属性反転を新しい戦いにも */
       const d = O.miss ? 0 : A.w[k] * ak * nbR(ak, dk) * af * chM * (1 + nbB('atk') / 100) * (1 - nbEBf('def') / 100) * (1 - nbEBf('deb') / 100) * toU * O.m * (1 + pw / 100) * eqM * (1 + (wPierce[1] && now() < wPierce[1] ? wPierce[0] : 0));
       total += d;
       // 2026-12-22 本人「ずっと必殺技と奥義を叫んでる。ありがたみが全くない。忙しい。必殺や奥義ありきではない形にしたかった」
@@ -17926,7 +17929,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (!res.blocks) return;
     if ((CHAR_STAT[enId()] || {}).type === 'hp') { enHeal(res.blocks * (HEAL_BLK[healGrade(enId())] || 0.5) / 4); nbEPop('HP型 回復'); }   /* 2026-12-31 本人「HP型は自分のブロックを崩すと1個に対して1%回復。敵は全部同じキャラだから4分の1」 */
     const mem = nbMem(); if (!mem.length) return;
-    const E = enemyStats(curStage), eAttr = attrOf(enId() || ''), dAvg = mem.reduce((a, u) => a + unitStats(u)[2], 0) / mem.length, am = mem.reduce((a, u) => a + attrMul(eAttr, attrOf(u.id)), 0) / mem.length;
+    const E = enemyStats(curStage), eAttr = attrOf(enId() || ''), dAvg = mem.reduce((a, u) => a + unitStats(u)[2], 0) / mem.length, am = mem.reduce((a, u) => { const x = attrMul(eAttr, attrOf(u.id)); return a + x * (x > 1.001 && on2(enAttrUp) ? 1 + enAttrUp[0] : 1); }, 0) / mem.length;
     const chM = 1 + 0.1 * Math.max(0, res.chain - 1);
     const TF = nbTF(), I = nbIn(), SM = mem.map(u => unitStats(u)), myHp = SM.reduce((a, x) => a + x[0], 0) * TF[0] * NB_H * NB_KM(curStage);
     const ea = E[1] / 4 * (I.a || 1), md = dAvg * TF[2] * (I.d || 1);
@@ -18099,7 +18102,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     wdots = []; wPierce = [0, 0]; wCrit = [0, 0]; wDrain = [0, 0];
     zbuf2 = {atk: [1, 0], def: [1, 0], spd: [1, 0]}; pdeb = {atk: [1, 0], def: [1, 0], spd: [1, 0]}; pdots = []; pshock = [0, 0]; pblind = [1, 0]; pfield = [0, 0];
     enBuf = {atk: [1, 0], def: [1, 0], spd: [1, 0]}; enDeb = {atk: [1, 0], def: [1, 0]}; enRegens = [];
-    psvTeamSet(); uqReset(); eshock = 0; evade = [1, 0]; defPierce = [0, 0]; reflect = [0, 0]; critUp = [0, 1.5, 0]; flip = [0, 0]; guard = [0, 0]; parry = 0; fightMs = 0; rampStep = 0; zRegStep = 0; drawVfx();
+    psvTeamSet(); uqReset(); skAttrUp = [0, 0]; enAttrUp = [0, 0]; pConf = [0, 0]; eshock = 0; evade = [1, 0]; defPierce = [0, 0]; reflect = [0, 0]; critUp = [0, 1.5, 0]; flip = [0, 0]; guard = [0, 0]; parry = 0; fightMs = 0; rampStep = 0; zRegStep = 0; drawVfx();
     { const tu = curTeam().map(unitOf).filter(Boolean); eqT = gameMode === 'story' ? eqTeamFx(tu) : {}; if (gameMode === 'story') { const pf = petFx(); ['chgSp', 'crit'].forEach(k => { if (pf[k]) eqT[k] = (eqT[k] || 0) + pf[k]; }); }
       eqT.darkMul = eqT.darkAtk && tu.length ? 1 + eqT.darkAtk / 100 * tu.filter(u => attrOf(u.id) === 'dark').length / tu.length : 1;
     }
@@ -18929,12 +18932,54 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     let R = L.filter(f => f[0] !== 'heal' && f[0] !== 'regen').map(f => f[0] === 'hit' && f[4] ? f.slice(0, 4).concat([0], f.slice(5)) : f);
     if (mode === 'regen') R.push(['regen', v, dur]); else R.push(['heal', v]);
     return R; }
+  /* 2027-01-01 本人：スキルをタイプと属性で（Notion「タイプ・属性に伴う基本ステータス編集」）。技名・攻撃力・盤面の消し方はそのまま
+     ・タイプの効果はグレードとLRの段で（必殺技2.5〜15%・奥義5〜30%、キャラごとに±10%）。防御型の秒数はN2〜LR6秒（奥義1.5倍）。スピード型はN2・R2・SR3・MR4・LR5連撃
+     ・属性の効果は★で段を決める（★1＝1段…★5以上＝5段）。必殺技は奥義の1段下。Notionの10段階：ダメージv→攻撃+v×5%、継続v→1秒ごと最大HPのv×0.2%を5秒、
+       ステータスv→v×2%を8秒、命中v→v×2%、数字なし→段×4%、属性強化→有利な相手へ+段×5%。闇は混乱か毒のどちらか
+     ・無属性は属性の効果なし。かわりに盤面の消し方を段×10%強く。敵も同じキャラなら同じ式 */
+  const SK_GI = id => { const g = (CHAR_STAT[id] || {}).grade; return g === 'LR' ? Math.min(9, 4 + tierOf(id)) : ({N: 0, R: 1, SR: 2, MR: 3})[g] ?? 2; };
+  const SK_GIX = id => ({N: 0, R: 1, SR: 2, MR: 3, LR: 4})[(CHAR_STAT[id] || {}).grade] ?? 2;
+  const SKV = (a, t) => a[Math.max(0, Math.min(a.length - 1, t - 1))];
+  const SK_ATTR = {
+    fire: t => ({d: SKV([3, 4, 6, 8, 10], t), nm: SKV(['火炎', '爆炎', '爆発', '大爆発', '炎渦'], t), fx: [['dot', .2 * SKV([1, 3, 5, 7, 9], t), 5, '延焼'], ['attrup', 5 * t, 8]]}),
+    thunder: t => ({d: SKV([3, 4, 6, 8, 10], t), nm: SKV(['紫電', '雷撃', '轟雷', '滅雷', '天裂'], t), fx: [['shock', t], ['dot', .2 * t, 5, '雷撃'], ['attrup', 5 * t, 8]]}),
+    water: t => t % 2 ? {d: SKV([1, 1, 5, 5, 9], t), nm: SKV(['水刃', '', '激流', '', '海裂'], t), fx: [['edeb', 'def', 8, 2 * SKV([3, 3, 5, 5, 9], t)], ['stop', SKV([3, 3, 5, 5, 8], t)]]}
+      : {d: SKV([3, 3, 3, 7], t), nm: SKV(['', '氷槍', '', '零界'], t), fx: [['stop', SKV([3, 3, 3, 5], t)], ['dot', .2 * SKV([3, 3, 3, 5], t), 5, '凍傷']]},
+    wind: t => ({d: SKV([1, 3, 5, 7, 9], t), nm: SKV(['鎌鼬', '烈風', '暴嵐', '真空', '天嵐'], t), fx: [['dot', .2 * t, 5, '真空'], ['dot', .2 * SKV([1, 1, 3, 3, 5], t), 5, '出血'], ['evade', 100 - 2 * SKV([1, 3, 5, 7, 10], t), 8]]}),
+    earth: t => ({d: SKV([1, 3, 5, 7, 9], t), nm: SKV(['飛礫', '岩砕', '地割', '山崩', '星砕'], t), fx: [['edeb', 'atk', 8, 2 * SKV([1, 3, 5, 7, 9], t)], ['buf', 'def', 8, 100 + 2 * SKV([1, 3, 5, 7, 10], t)], ['reflect', 4 * t, 8], ['absorb', 4 * t, 8]]}),
+    light: t => ({d: SKV([1, 3, 5, 7, 9], t), nm: SKV(['閃光', '光弾', '裁光', '極光', '神罰'], t), fx: [['eslow', 2 * SKV([1, 3, 3, 5, 5], t), 8], ['evade', 100 - 2 * SKV([1, 3, 5, 7, 9], t), 8], ['critup', 4 * t, 200, 8]]}),
+    dark: t => ({d: SKV([1, 3, 5, 7, 9], t), nm: SKV(['影矢', '黒蝕', '深淵', '煉獄', '終焉'], t), fx: [Math.random() < .5 ? ['confuse', 10 * t, 5] : ['dot', .2 * t, 5, '毒'], ['edeb', 'atk', 8, 2 * t], ['edeb', 'def', 8, 2 * t], ['edeb', 'spd', 8, 2 * t]]})};
+  const SK_BRD = {clr: [1], octa: [1], tempest: [1], rows: [1], cols: [1], center: [1], diag: [1], lshape: [1], rect: [1, 2], octaRect: [1, 2], cross: [1]};
+  function skSpec(id, kind, star){
+    const cs = CHAR_STAT[id]; if (!cs) return null;
+    const og = kind === 'ougi', ty = cs.type, gi = SK_GI(id), gx = SK_GIX(id), t0 = Math.min(5, (star | 0) + 1), t = og ? t0 : Math.max(1, t0 - 1);
+    const X = Math.round((2.5 + 12.5 * gi / 9) * (og ? 2 : 1) * (0.9 + 0.2 * stHash(id + 'sk')) * 10) / 10;
+    const sec = Math.round([2, 3, 4, 5, 6][gx] * (og ? 1.5 : 1));
+    let mul = 1, hits = 0; const fx = [];
+    if (ty === 'atk') mul *= 1 + X / 100;
+    else if (ty === 'spd') { hits = [2, 2, 3, 4, 5][gx]; fx.push(['buf', 'spd', 8, Math.round(100 + X)]); }
+    else if (ty === 'def') fx.push(['buf', 'def', sec, Math.round(100 + X)], ['stop', sec]);
+    else if (ty === 'hp') fx.push(['heal', X]);
+    const A = SK_ATTR[attrOf(id)], a = A ? A(t) : null;
+    if (a) { mul *= 1 + a.d * 0.05; fx.push(...a.fx.map(f => f.slice())); }
+    return {mul, hits, fx, t, nm: a ? a.nm : '', none: !A, X, sec};
+  }
+  function skAdd(L, id, kind, star){
+    const S = Array.isArray(L) && skSpec(id, kind, star); if (!S) return L;
+    const R = L.map(f => { const g = fxCopy(f);
+      if (g[0] === 'hit') { g[1] = Math.round(g[1] * S.mul * 100) / 100; if (S.hits) g[3] = S.hits; g.length = Math.min(g.length, 4); }   /* 攻撃のついでの回復はなし（HP型の回復はタイプの効果） */
+      else if (S.none && SK_BRD[g[0]]) SK_BRD[g[0]].forEach(i => { if (typeof g[i] === 'number') g[i] = Math.max(g[i], Math.round(g[i] * (g[0] === 'rect' || g[0] === 'octaRect' ? Math.sqrt(1 + 0.1 * S.t) : 1 + 0.1 * S.t))); });
+      return g; });
+    const B = {}, out = [];   /* 同じステータスのアップは1つにまとめる（足し算・長いほうの秒数） */
+    S.fx.forEach(f => { if (f[0] === 'buf') { const o = B[f[1]]; if (o) { o[3] += f[3] - 100; o[2] = Math.max(o[2], f[2]); } else out.push(B[f[1]] = f.slice()); } else out.push(f); });
+    return R.concat(out);
+  }
   function fxAt(id, kind, star, smax){ return healCap(fxAt0(id, kind, star, smax), id); }
   function fxAt0(id, kind, star, smax){
     const fx0 = FX_DEF[id] && FX_DEF[id][kind]; if (!fx0) return null;
     const base = skxBase(id); star = star || 0;
-    if (star > base) { const key = id + ':' + kind + ':x' + star; if (!fxCache[key]) fxCache[key] = skxApply(fxAtBase(id, kind, base, base), id, kind, star - base); return fxCache[key]; }
-    return fxAtBase(id, kind, star, base);
+    if (star > base) { const key = id + ':' + kind + ':x' + star; if (!fxCache[key]) fxCache[key] = skxApply(fxAtBase(id, kind, base, base), id, kind, star - base); return skAdd(fxCache[key], id, kind, star); }
+    return skAdd(fxAtBase(id, kind, star, base), id, kind, star);
   }
   function fxAtBase(id, kind, star, smax){
     const fx = FX_DEF[id] && FX_DEF[id][kind]; if (!fx) return null;
@@ -18957,7 +19002,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const fxDesc0 = list => { const L = [], M = []; list.forEach(f => { const t = fxText(f); if (UQ_MOD.has(f[0]) && t[0] === '（') M.push(t.slice(1, -1)); else L.push(t); }); return L.join('。') + '。' + (M.length ? '※' + M.join('。') + '。' : ''); };   // 条件（ラッキー・仲間ボーナスなど）は最後に※で
   // 2026-12-18 本人「数字は公開しない。ダメージは10段階の評価に」：技の説明は効果の名前＋評価だけ（裏の数字はそのまま）
-  const FX_LBL = {hit: f => (f[3] ? '3連発の攻撃' : '攻撃') + (f[4] ? '＋HPを回復' : ''), heal: () => 'HPを回復', regen: () => 'じわじわ回復', rect: () => '四角く消す', clr: () => 'ランダムに消す',
+  const FX_LBL = {attrup: () => '属性強化（有利な相手へのダメージアップ）', confuse: () => '混乱（敵の攻撃が敵自身に当たる）', stop: () => '相手を止める', shock: () => '感電（相手を止める）', edeb: f => '相手の' + ZST[f[1]] + 'ダウン', eslow: () => '相手のスピードダウン', hit: f => (f[3] ? (f[3] > 1 ? f[3] : 3) + '連撃' : '攻撃') + (f[4] ? '＋HPを回復' : ''), heal: () => 'HPを回復', regen: () => 'じわじわ回復', rect: () => '四角く消す', clr: () => 'ランダムに消す',
     rows: () => '横の列を消す', cols: () => '縦の列を消す', diag: () => 'ななめに消す', xshape: () => 'X字に消す', lshape: () => 'L字に消す', center: () => 'まん中を吸いこんで消す',
     tempest: () => '盤面をかき混ぜて、そろう並びにする', octa: () => 'オクタブロックを作る', dmg: () => '相手の残りHPを直接けずる', dot: f => (f[3] || '延焼') + '（少しずつダメージ）',
     focus: () => '集中攻撃（残りHPをけずる）', pierce: () => '防御貫通（与えるダメージアップ）', critup: () => 'クリティカル率アップ', buf: f => ZST[f[1]] + 'アップ', buf2: f => ZST[f[1]] + 'がだんだん上がる',
@@ -18967,7 +19012,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     guard: f[1] * f[2], reflect: f[1] * f[2], absorb: f[1] * f[2], evade: (100 - f[1]) * f[2], critup: f[1] * f[2], pierce: f[1] * f[2], kicks: f[1] + f[3], thorn: f[1] * f[2], regen: f[1]})[f[0]] ?? (typeof f[1] === 'number' ? f[1] : 1);
   let fxRef = null;
   function fxRate(f){
-    if (!fxRef) { fxRef = {}; Object.values(FX_DEF).forEach(d => ['sp', 'ougi'].forEach(k => (d[k] || []).forEach(g => { if (!FX_LBL[g[0]]) return; const v = fxS(g); if (v > (fxRef[g[0]] || 0)) fxRef[g[0]] = v; }))); }
+    if (!fxRef) { fxRef = {}; Object.keys(FX_DEF).forEach(id => ['sp', 'ougi'].forEach(k => { let L = FX_DEF[id][k]; try { if (L && CHAR_STAT[id]) L = fxAt(id, k, skxBase(id), skxBase(id)) || L; } catch (_) {} (L || []).forEach(g => { if (!FX_LBL[g[0]]) return; const v = fxS(g); if (v > (fxRef[g[0]] || 0)) fxRef[g[0]] = v; }); })); }
     const m = fxRef[f[0]]; return m ? Math.max(1, Math.min(10, Math.round(10 * fxS(f) / m))) : 0;
   }
   const fxDesc = list => { const L = [], M = []; list.forEach(f => { const t = fxText(f); if (UQ_MOD.has(f[0]) && t[0] === '（') { M.push(t.slice(1, -1)); return; } const lb = FX_LBL[f[0]]; if (lb) { const r = fxRate(f); L.push(lb(f) + (r ? '（評価' + r + '）' : '')); } else L.push(t); }); return L.join('。') + '。' + (M.length ? '※' + M.join('。') + '。' : ''); };
@@ -19158,12 +19203,15 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       else if (f[0] === 'shock') { const sec = debSec(f[1]); pshock = [t, t + sec * 1000]; L.push('⚡感電（' + Math.round(sec) + '秒）'); }
       else if (f[0] === 'blind') { const sec = debSec(f[2]); pblind = [f[1] / 100, t + sec * 1000]; L.push('💫こちらの命中 ' + f[1] + '%（' + Math.round(sec) + '秒）'); }
       else if (f[0] === 'dmg') { hurtPct(f[1], '', 1); L.push('残りHPの' + f[1] + '%のダメージ'); }
+      else if (f[0] === 'attrup') { enAttrUp = [f[1] / 100, t + f[2] * 1000]; L.push('敵の属性強化 +' + f[1] + '%（' + f[2] + '秒）'); }
+      else if (f[0] === 'pconf') { if (uq.immune > t) L.push('🛡 状態異常を防いだ'); else { const sec = debSec(f[2]); pConf = [f[1] / 100, t + sec * 1000]; L.push('😵 混乱（' + Math.round(sec) + '秒）'); } }
     });
     drawVfx(); return L;
   }
   // 敵の技の効果。EN_FX に書いたキャラはそれを使う。ないキャラはタイプと属性で決める（ボス＞中ボス＞ザコ）
   // 2026-11-27 本人「敵のスキルもそれに合わせて。回復持ちは回復もする。デバフも当然かかるようにする」
   const EN_FX = {};
+  function enSkSpec(id, kind){ const ci = ALLC_IDX.get(id); let star = skxBase(id); try { if (curStage && ci != null) star = enStarOf(curStage, ci); } catch (_) {} return skSpec(id, kind, star); }
   function enFxOf(id, kind){ return healCap(enFxOf0(id, kind), id); }
   function enFxOf0(id, kind){
     if (EN_FX[id] && EN_FX[id][kind]) return EN_FX[id][kind];
@@ -19172,18 +19220,24 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     // 2026-12-21 本人「いちご、モカ、あたりが数値より強いので弱く」：ストーリーの序盤のエリアほど、敵の技の効き目を弱くする（エリア1 50%・2 62.5%・3 75%・4 87.5%・5から100%）
     const aw = st && gameMode === 'story' && st.area != null ? Math.min(1, .5 + .125 * st.area) : 1;
     const v = (lo, hi) => Math.max(1, Math.round((lo + (hi - lo) * (og ? 1 : .5)) * w * aw));
-    const L = [];
-    if (ty === 'hp' && fx2On()) { L.push(['heal', og ? 50 : 25], ['buf', 'atk', og ? 14 : 10, og ? 140 : 120], ['buf', 'def', og ? 14 : 10, og ? 200 : 160]); }   // 試し：HP型ボス 回復最大50%・ステータス向上 大（攻撃は1.2/1.4倍に弱めた）
-    else if (ty === 'hp') { L.push(['heal', v(5, 20)]); if (og) L.push(['regen', v(10, 30), 10]); }
-    else if (ty === 'atk') { L.push(['buf', 'atk', v(8, 14), 100 + v(20, 60)]); if (fx2On()) L.push(['heal', og ? 10 : 5]); }   // 本人「攻撃・スピードは回復10%まで、スキルはこれまでと同じ」
-    else if (ty === 'def' && fx2On()) { L.push(['heal', og ? 30 : 15], ['buf', 'atk', og ? 14 : 10, og ? 140 : 120], ['buf', 'def', og ? 14 : 10, og ? 200 : 160]); if (og) L.push(['pdeb', 'atk', v(6, 10), v(15, 30)]); }   // 試し：防御型ボス 回復最大30%・守りスキル 大
-    else if (ty === 'def') { L.push(['buf', 'def', v(8, 14), 100 + v(30, 100)]); if (og) L.push(['pdeb', 'atk', v(6, 10), v(15, 30)]); }
-    else if (ty === 'spd') { L.push(['pdeb', 'spd', v(6, 10), v(20, 40)]); if (og) L.push(['buf', 'spd', v(8, 12), 100 + v(20, 50)]); if (fx2On()) L.push(['heal', og ? 10 : 5]); }
-    const A = {fire: ['dot', v(1, 3), v(5, 8), '延焼'], thunder: og ? ['shock', v(6, 10)] : ['dot', v(1, 3), v(4, 6), '雷撃'],
-      water: ['pdeb', 'spd', v(6, 10), v(20, 40)], earth: ['buf', 'def', v(6, 10), 100 + v(20, 50)], wind: ['pdeb', 'spd', v(5, 8), v(15, 30)],
-      light: ['blind', 100 - v(20, 40), v(6, 10)], dark: og ? ['dot', v(1, 3), v(6, 10), '毒'] : ['pdeb', 'def', v(6, 10), v(15, 30)]}[a];
-    if (A && !L.some(x => x[0] === A[0] && x[1] === A[1])) L.push(A);
-    if (aw < 1) L.forEach(f => { if (f[0] === 'heal') f[1] = Math.max(1, Math.round(f[1] * aw)); else if (f[0] === 'buf' && f[3] > 100) f[3] = Math.round(100 + (f[3] - 100) * aw); });   // 決まった数字（回復・強化の倍率）も弱める
+    /* 2027-01-01 本人：敵も同じキャラなら同じスキル（skSpec）。こちらへの効果に読みかえる（止める→感電、相手ダウン→こちらのダウン、回避→こちらの命中ダウン、
+       クリティカル率→攻撃アップ、反射・吸収→防御アップ、混乱→こちらの攻撃が外れる）。序盤エリア・ザコの弱め（w・aw）はそのまま */
+    const S = enSkSpec(id, kind), wa = w * aw, L = [], B = {}; if (!S) return L;
+    const r1 = x => Math.max(0.1, Math.round(x * wa * 10) / 10), addB = (k, inc, sec) => { const o = B[k] || (B[k] = [0, 0]); o[0] += inc; o[1] = Math.max(o[1], sec); };
+    S.fx.forEach(f => { switch (f[0]) {
+      case 'buf': addB(f[1], f[3] - 100, f[2]); break;
+      case 'critup': addB('atk', f[1], f[3]); break;
+      case 'reflect': case 'absorb': addB('def', f[1], f[2]); break;
+      case 'stop': case 'shock': L.push(['shock', f[1]]); break;
+      case 'dot': L.push(['dot', r1(f[1]), f[2], f[3]]); break;
+      case 'edeb': L.push(['pdeb', f[1], f[2], r1(f[3])]); break;
+      case 'eslow': L.push(['pdeb', 'spd', f[2], r1(f[1])]); break;
+      case 'evade': L.push(['blind', Math.round(100 - (100 - f[1]) * wa), f[2]]); break;
+      case 'heal': L.push(['heal', r1(f[1])]); break;
+      case 'confuse': L.push(['pconf', r1(f[1]), f[2]]); break;
+      case 'attrup': L.push(['attrup', r1(f[1]), f[2]]); break;
+    } });
+    Object.keys(B).forEach(k => L.push(['buf', k, B[k][1], Math.round(100 + B[k][0] * wa)]));
     return L;
   }
   function critDmg(pct){
@@ -19530,7 +19584,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   function runZakoFx(fx){
     uqCells = [];
-    fx = uqPre(fx); if (!fx) return; fx = fx.filter(f => f[0] !== 'hit' || (skHit(f), false)); fx = fx.filter(f => !uqRun(f) && !uqRun2(f));
+    fx = uqPre(fx); if (!fx) return; fx = fx.filter(f => f[0] !== 'hit' || (skHit(f), false)); fx = fx.filter(f => f[0] !== 'attrup' || (skAttrUp = [f[1] / 100, now() + f[2] * 1000], fxExtra.push('✨ 属性強化 +' + f[1] + '%（' + f[2] + '秒）'), false)); fx = fx.filter(f => !uqRun(f) && !uqRun2(f));
     let clr = 0, doom = null; const msg = [], shape = uqCells.slice();
     fx.forEach(f => {                                // 形で消す効果（十字・四角・ひっかき・横列）
       if (f[0] === 'cross') shape.push(...cross(f[1]));
@@ -19653,9 +19707,9 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 中攻撃：攻撃力×倍率のダメージ（ふつうの攻撃と同じ計算。3連発は3回に分けて当てる）
   //   2026-12-18 本人「ザコがほぼその攻撃で死んでる」：倍率のぶんは合計ダメージ。5色に分けて当てる（1色あたり1/5）。表示も合計
   const HIT_K = 14;
-  UQ_TXT.hit = f => (f[3] ? '3連発の攻撃' : '攻撃') + '：攻撃力×' + f[1] + 'のダメージ' + (f[4] ? '＋HPを' + f[4] + '%回復' : '');
+  UQ_TXT.hit = f => (f[3] ? (f[3] > 1 ? f[3] : 3) + '連撃' : '攻撃') + '：攻撃力×' + f[1] + 'のダメージ' + (f[4] ? '＋HPを' + f[4] + '%回復' : '');
   function skHit(f){
-    const n = f[3] ? 3 : 1, per = HIT_K * f[1] / n;
+    const n = f[3] > 1 ? f[3] : f[3] ? 3 : 1, per = HIT_K * f[1] / n;   // 2027-01-01 スピード型は2〜5連撃（合計は同じ）
     const go = () => {
       if (!vsOn) return;
       if (gameMode === 'online') { onlAttack(Array(TYPES).fill(outgoing(per) / TYPES), true); return; }
@@ -19702,6 +19756,19 @@ Object.keys(FX_DEF).forEach(id => {
   if (SKILLS[id] && SKILLS[id].sp) SKILLS[id] = Object.assign({}, SKILLS[id], {sp: s2 => runZakoFx(s2 ? fxAt(id, 'sp', s2.star, s2.smax) : nd.sp)});
   if (nd.ougi && SKILLS[id] && SKILLS[id].ougi) SKILLS[id].ougi = s2 => runZakoFx(s2 ? fxAt(id, 'ougi', s2.star, s2.smax) : nd.ougi);
 });
+/* 2027-01-01 本人：スキルはタイプと属性の効果に入れかえ（skAdd）。今の技からは攻撃（技名・攻撃力）と盤面の消し方だけ残す */
+const SK_KEEP = new Set(['hit', 'rect', 'clr', 'rows', 'cols', 'diag', 'xshape', 'lshape', 'center', 'tempest', 'octa', 'octaRect', 'rects', 'cross', 'octaCol', 'octaDrop', 'colorx', 'claws']);
+Object.keys(FX_DEF).forEach(id => {
+  const d = FX_DEF[id]; if (!d || !CHAR_STAT[id]) return; const src = SKILL4[id] || d, nd = {};
+  ['sp', 'ougi'].forEach(k => { if (!d[k]) return; nd[k] = (src[k] || d[k]).filter(f => SK_KEEP.has(f[0])).map(f => f.slice()); });
+  if (!FX_POW0[id]) FX_POW0[id] = d;
+  FX_DEF[id] = nd;
+  if (SKILLS[id] && SKILLS[id].sp) SKILLS[id] = Object.assign({}, SKILLS[id], {sp: s2 => runZakoFx(s2 ? fxAt(id, 'sp', s2.star, s2.smax) : fxAt(id, 'sp', 0, 0))});
+  if (nd.ougi && SKILLS[id] && SKILLS[id].ougi) SKILLS[id].ougi = s2 => runZakoFx(s2 ? fxAt(id, 'ougi', s2.star, s2.smax) : fxAt(id, 'ougi', 0, 0));
+});
+fxRef = null; Object.keys(fxCache).forEach(k => delete fxCache[k]); Object.keys(healModeC).forEach(k => delete healModeC[k]);   /* 前の技で作った表を捨てる */
+Object.keys(FX_DEF).forEach(id => { const nd = FX_DEF[id]; if (!nd || !CHAR_STAT[id]) return; const b = skxBase(id);
+  SKILL_DESC[id] = Object.assign({}, SKILL_DESC[id], {sp: fxDesc(fxAt(id, 'sp', b, b) || nd.sp)}); if (nd.ougi && SKILL_DESC[id].ougi) SKILL_DESC[id].ougi = fxDesc(fxAt(id, 'ougi', b, b) || nd.ougi); });
 fxRef = null;
   const canMainId = id => !!(SKILLS[id] && SKILLS[id].ougi);
   // 2026-12-21 本人「キャラのビジュアルや属性に合わせた攻撃方法」：技を使うと、武器に合った攻撃が属性の色で相手へ飛ぶ（絵なし・その場で描く）
