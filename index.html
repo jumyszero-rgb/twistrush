@@ -9272,7 +9272,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   const EVO_FACE = ["g01_e1", "g01_e2", "g02_e1", "g02_e2", "g03_e1", "g03_e2", "g04_e1", "g04_e2", "g05_e1", "g05_e2", "g06_e1", "g06_e2", "g07_e1", "g07_e2", "g08_e1", "g08_e2", "g09_e1", "g09_e2", "g100_e1", "g100_e2", "g101_e1", "g101_e2", "g102_e1", "g102_e2", "g103_e1", "g103_e2", "g10_e1", "g10_e2", "g11_e1", "g11_e2", "g12_e1", "g12_e2", "g13_e1", "g13_e2", "g14_e1", "g14_e2", "g15_e1", "g15_e2", "g16_e1", "g16_e2", "g17_e1", "g17_e2", "g18_e1", "g18_e2", "g19_e1", "g19_e2", "g20_e1", "g20_e2", "g21_e1", "g21_e2", "g22_e1", "g22_e2", "g23_e1", "g23_e2", "g24_e1", "g24_e2", "g25_e1", "g25_e2", "g26_e1", "g26_e2", "g27_e1", "g27_e2", "g70_e1", "g70_e2", "g71_e1", "g71_e2", "g72_e1", "g72_e2", "g76_e1", "g76_e2", "g80_e1", "g80_e2", "g81_e1", "g81_e2", "g82_e1", "g82_e2", "g83_e1", "g83_e2", "g84_e1", "g84_e2", "g85_e1", "g85_e2", "g86_e1", "g86_e2", "g87_e1", "g87_e2", "g88_e1", "g88_e2", "g89_e1", "g89_e2", "g90_e1", "g90_e2", "g91_e1", "g91_e2", "g92_e1", "g92_e2", "g93_e1", "g93_e2", "g94_e1", "g94_e2", "g95_e1", "g95_e2", "g96_e1", "g96_e2", "g97_e1", "g97_e2", "g98_e1", "g98_e2", "g99_e1", "g99_e2", "gilbert_e1", "gilbert_e2", "busy_e1", "busy_e2", "camilla_e1", "camilla_e2", "chiyo_e1", "chiyo_e2", "chronoa_e1", "chronoa_e2", "ciel_e1", "ciel_e2", "ichigo_e1", "ichigo_e2", "joker_e1", "joker_e2", "kagura_e1", "kagura_e2", "mocha_e1", "mocha_e2", "nefer_e1", "nefer_e2", "rinpan_e1", "rinpan_e2", "titan_e1", "titan_e2", "windy_e1", "windy_e2"], EVO_FACE_V = '1';   // 進化の絵の顔（img/zface_evo.webp・16列）
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.925';
+  const APP_VER = '0.9.926';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   // 2026-12-18 本人「進化したら、アイコンも進化画像にした方が良い」：自分のキャラ（u）が進化していて進化の絵があれば、進化の絵の顔（img/zface_evo.webp）
   const uOfEl = el => { const w = el.dataset.u ? el : el.closest('[data-u]'); if (!w) return null; const u = unitOf(w.dataset.u); return u && ciOf(u) === +el.dataset.ci ? u : null; };
@@ -11953,15 +11953,25 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const ci = enCiOf(st), key = STORY.indexOf(st) + ':' + v + ':' + ci;
     if (enLvCache[key]) return enLvCache[key];
     const need = needTarget(st, v), fx = bossFixLv(st, v); let L = fx || 1;
-    if (ci != null && !fx) for (; L < 999; L++) if (powOf(statsOf(ci, L).map(x => x * 4)) >= need) break;
+    if (ci != null && !fx) for (; L < 999; L++) if (powOf(enTeamStats(st, L, ci).map(x => x * 4)) >= need) break;
     return (enLvCache[key] = {ci, lv: L, star: ci != null ? enStarOf(st, ci) : 0});
   }
+  /* 2027-01-01 本人「ザコ一人、ボス一人ってのやめる」：敵は4人チーム。ザコ戦＝そのステージのキャラ（メイン）＋同じエリアの3人、ボス戦＝ボス＋同じエリアのザコ3人。
+     ステータスの占有：ザコ戦 メイン60%・残り3人で40%／ボス戦 ボス70%・ザコ10%×3。敵の盤面の4種類＝4人（あなたと同じ） */
+  const enTeamC = {};
+  function enTeam(st){ if (!st || lbRun) return []; const key = STORY.indexOf(st); if (key >= 0 && enTeamC[key]) return enTeamC[key];
+    const main = enCiOf(st); if (main == null || !ALLC[main]) return [];
+    const pool = (ZAKO_CREW[st.area] || []).map(z => ALLC_IDX.get('z_' + z.k)).filter(ci => ci != null && ci !== main && ALLC[ci] && CHAR_STAT[ALLC[ci].id]);
+    const sub = pool.map((ci, i) => [stHash('et' + key + ':' + ALLC[ci].id), ci]).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 3); while (sub.length < 3) sub.push(main);
+    const w = st.kind === 'boss' ? [.7, .1, .1, .1] : [.6, .4 / 3, .4 / 3, .4 / 3];
+    const T = [main, ...sub].map((ci, i) => ({ci, id: ALLC[ci].id, w: w[i]})); if (key >= 0) enTeamC[key] = T; return T; }
+  function enTeamStats(st, L, ci){ const T = enTeam(st); if (!T.length) return statsOf(ci, L); const o = [0, 0, 0, 0]; T.forEach(m => statsOf(m.ci, L).forEach((x, k) => o[k] += x * m.w)); return o; }
   function enemyStats(st, v){
     if (!st) return [100, 100, 100, 100];
     if (v == null) v = varOf(st);
     const e = enemyLv(st, v);
     if (e.ci == null) { const n = needTarget(st, v) / 15; return [n, n, n, n].map(Math.round); }
-    return statsOf(e.ci, e.lv).map(x => x * 4);
+    return enTeamStats(st, e.lv, e.ci).map(x => x * 4);
   }
   const needAt = (st, v) => powOf(enemyStats(st, v));
   const stagePow = st => Math.round((bossFixLv(st, varOf(st)) ? powOf(enemyStats(st)) : needAt(st, varOf(st))) * (POW_NOSK ? enSkMul2(st) : enPowMul(st)));   // 決め打ちのボスは実際のステータスから
@@ -17672,7 +17682,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   const EN_SK_DMG = {sp: 6, ougi: 10};                   // 全色のカラーHPに入る量（ステータスの比べ合いで増減）
   function enemyCast(e){
-    const id = enId(), ci = ALLC_IDX.get(id);
+    const id = e.id || enId(), ci = ALLC_IDX.get(id);
     const nid = (lbRun && SPECIAL_NAME[LB_BOSS[lbRun.b].id]) ? LB_BOSS[lbRun.b].id : id;   // 限定ボスは自分の技名と声
     let name = e.kind === 'sp' ? SPECIAL_NAME[nid] : OUGI_NAME[nid];
     if (Array.isArray(name)) name = name[0];
@@ -17691,7 +17701,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     const n2 = uqHit('s', EN_SK_DMG[e.kind] * skBig * skM * (uq.halfnext > 0 ? (uq.halfnext--, 0.5) : 1)); if (n2 == null) { uqAfterHit(); return; }
     addStackAll(n2); reflectBack(before); uqTook(before); uqAfterHit(); if (uqActive(uq.foresee)) healPct(uq.foresee[0] / 100, 'big');
     const got = Math.round(stacks.reduce((a, v, k) => a + v - before[k], 0) / TYPES * (statOn() ? unitPts() : 1)).toLocaleString();
-    const efx = id ? enFxOf(id, e.kind) : null, el = efx && efx.length ? runEnemyFx(efx) : [];   // 2026-11-27 本人「回復持ちは回復もする。デバフも当然かかる」
+    const efx = id ? enFxOf(id, e.kind) : null, el = efx && efx.length ? runEnemyFx(skRoll(efx, id, 1)) : [];   // 2026-11-27 本人「回復持ちは回復もする。デバフも当然かかる」
     if (nbOn()) { const g2 = Math.round(stacks.reduce((a, v, k) => a + v - before[k], 0) / TYPES / CFG.STACK_MAX * nbMyHp()); if (g2 > 0) blog(name + ' −' + g2.toLocaleString(), 'en'); }
     if (ci != null) cutIn({kind: e.kind, ci, enemy: true}, name, (nbOn() ? [] : ['敵の' + (e.kind === 'sp' ? '必殺技' : '奥義') + '！ 全色のカラーHP +' + got]).concat(el), true);
     try { e.kind === 'ougi' ? sndPenalty() : sndPenalty(); } catch(_) {}
@@ -17764,6 +17774,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     return Math.round(b * (0.85 + 0.02 * (v * 5 + Math.min(4, i))) / 10) * 10;
   }
   function nbReset(){
+    skCd = {}; skImm = {en: 0, me: 0};
     nbAnn = {}; nbRun = nbStartN; nbAcc = {n: [0, 0, 0, 0, 0], c: [0, 0, 0, 0], w: [0, 0, 0, 0], mx: [0, 0, 0, 0], ic: [0, 0, 0, 0], ch: 0}; nbBuf = {atk: [0, 0], def: [0, 0], slow: [0, 0]}; nbLoot = 0; nbNext = now() + 4500; nbERush = 0; nbELast = 0; nbCd = {}; nbAllow = new Set(); nbPend = []; nbEB = null; nbEM = 2; nbESc = 0; nbEW = 0; nbEBuf = {atk: [0, 0], def: [0, 0], deb: [0, 0]};
     nbImg = nbMem().map(u => nbImgOf(ciOf(u)));
     nbEB = ebNew(); nbEM = 2; nbESc = 0; nbET0 = now(); nbEW = 0;   // 敵の盤面は最初（3・2・1の前）から作って出す
@@ -17850,7 +17861,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       // 2026-12-22 本人「ずっと必殺技と奥義を叫んでる。ありがたみが全くない。忙しい。必殺や奥義ありきではない形にしたかった」
       //   → 技が出るのは「つながった5個（必殺技）・6個以上（奥義）」だけ。さらに同じキャラは必殺技20秒・奥義40秒あける。小・中の攻撃は文字を出さない
       const mx = A.mx[k], kind = mx >= 6 ? 'ougi' : mx >= 5 ? 'sp' : '', t = now();
-      if (kind) { casts.push([u, kind]); floatTxt(fullName(ALLC[ciOf(u)]) + (kind === 'ougi' ? ' 奥義！' : ' 必殺技！')); } });
+      if (kind && skCdOk('p' + u.u, kind)) { casts.push([u, kind]); floatTxt(fullName(ALLC[ciOf(u)]) + (kind === 'ougi' ? ' 奥義！' : ' 必殺技！')); } });
     if (total > 0) { try { playAnim('me', 'atk'); } catch (_) {}
       let dealt = 0; cpus.forEach(c => { if (!c.alive) return; const was = cpuDone(c); c.stacks = c.stacks.map(v => Math.min(enemyHP, v + total)); dealt = Math.max(dealt, cpuDone(c) - was); checkCpuOut(c); });
       floatDmg(dealt * enDispPts(), chM > 1 || O.crit ? 'direct' : '', (O.crit ? 'CRITICAL ' : '') + (O.pAtk ? '攻撃UP ' : '') + (chM > 1 ? A.ch + '連鎖 ' : ''));
@@ -17928,15 +17939,19 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (did) { nbEItems(res.ic); nbEDraw(); if (res.chain >= 2) nbEPop(res.chain + '連鎖！', res.chain >= 4); }
     if (res.heal) { cpus.forEach(c => { if (c.alive) c.stacks = c.stacks.map(v => Math.max(0, v - res.heal / NB_KM(curStage) / CFG.STACK_MAX * enemyHP)); }); nbEPop('オクタ 回復'); }   // 敵もオクタで回復（あなたと同じ量）
     if (!res.blocks) return;
-    if ((CHAR_STAT[enId()] || {}).type === 'hp') { enHeal(res.blocks * (HEAL_BLK[healGrade(enId())] || 0.5) / 4); nbEPop('HP型 回復'); }   /* 2026-12-31 本人「HP型は自分のブロックを崩すと1個に対して1%回復。敵は全部同じキャラだから4分の1」 */
+    const eT = enTeam(curStage); if (eT.length) { let hh = 0; eT.forEach((m, k) => { if ((CHAR_STAT[m.id] || {}).type === 'hp' && res.nT[k]) hh += res.nT[k] * (HEAL_BLK[healGrade(m.id)] || 0.5); }); if (hh > 0) { enHeal(hh); nbEPop('HP型 回復'); } }   /* 4人チームになったので、HP型のキャラのブロック1個ごとに（あなたと同じ量） */
+    else if ((CHAR_STAT[enId()] || {}).type === 'hp') { enHeal(res.blocks * (HEAL_BLK[healGrade(enId())] || 0.5) / 4); nbEPop('HP型 回復'); }   /* 2026-12-31 本人「HP型は自分のブロックを崩すと1個に対して1%回復。敵は全部同じキャラだから4分の1」 */
     const mem = nbMem(); if (!mem.length) return;
-    const E = enemyStats(curStage), eAttr = attrOf(enId() || ''), dAvg = mem.reduce((a, u) => a + unitStats(u)[2], 0) / mem.length, am = mem.reduce((a, u) => { const x = attrMul(eAttr, attrOf(u.id)); return a + x * (x > 1.001 && on2(enAttrUp) ? 1 + enAttrUp[0] : 1); }, 0) / mem.length;
+    const E = enemyStats(curStage), eAttr = attrOf(enId() || ''), dAvg = mem.reduce((a, u) => a + unitStats(u)[2], 0) / mem.length, am = (() => { const one = ea0 => mem.reduce((a, u) => { const x = attrMul(ea0, attrOf(u.id)); return a + x * (x > 1.001 && on2(enAttrUp) ? 1 + enAttrUp[0] : 1); }, 0) / mem.length; const eT2 = enTeam(curStage), nn = res.nT.reduce((a, b) => a + b, 0); return eT2.length && nn ? eT2.reduce((a, m, k) => a + one(attrOf(m.id)) * res.nT[k] / nn, 0) : one(eAttr); })();   /* 4人それぞれの属性（消した数で重み） */
     const chM = 1 + 0.1 * Math.max(0, res.chain - 1);
     const TF = nbTF(), I = nbIn(), SM = mem.map(u => unitStats(u)), myHp = SM.reduce((a, x) => a + x[0], 0) * TF[0] * NB_H * NB_KM(curStage);
     const ea = E[1] / 4 * (I.a || 1), md = dAvg * TF[2] * (I.d || 1);
     const d = I.miss ? 0 : res.w * ea * nbR(ea, md) * am * chM * (1 - nbB('def') / 100) * (1 + nbEBf('atk') / 100) / Math.max(1, myHp) * CFG.STACK_MAX * I.f;
     if (I.miss) { enemySay('ミス！'); if (I.miss !== 'ミス！') floatTxt(I.miss); } else if (I.tx) floatTxt(I.tx);
-    const kind = res.mx >= 6 ? 'ougi' : res.mx >= 5 ? 'sp' : '';
+    const eT3 = enTeam(curStage), eCasts = [];
+    if (eT3.length) eT3.forEach((m, k) => { const mk = res.mxT[k] >= 6 ? 'ougi' : res.mxT[k] >= 5 ? 'sp' : ''; if (mk && skCdOk('e' + m.id, mk)) eCasts.push({kind: mk === 'ougi' && OUGI_NAME[m.id] ? 'ougi' : 'sp', id: m.id}); });
+    else { const mk = res.mx >= 6 ? 'ougi' : res.mx >= 5 ? 'sp' : ''; if (mk && skCdOk('e' + enId(), mk)) eCasts.push({kind: mk === 'ougi' && OUGI_NAME[enId()] ? 'ougi' : 'sp', id: enId()}); }
+    const kind = eCasts.length ? eCasts[0].kind : '';
     try { playAnim('en', 'atk'); } catch (_) {}
     nbQuietBolt = !!kind; try { spawnBolt(Math.min(res.blocks, 8)); } finally { nbQuietBolt = false; }   // 技の手は、このあと技の声が鳴るので攻撃の声は出さない
     if (kind) { enemySay(kind === 'ougi' ? '奥義！' : '必殺技！'); nbEPop(kind === 'ougi' ? '奥義！' : '必殺技！', true); }
@@ -17951,7 +17966,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (d2 > 0) { reflectBack(before); uqTook(before); } uqAfterHit(); if (d2 > 0 && kind && uqActive(uq.foresee)) healPct(uq.foresee[0] / 100, 'big');
     if (stacks.some(v => v >= CFG.STACK_MAX)) { finish(); return; }
     if (kind && enId() && !sealed) { const keep = EN_SK_DMG.sp, keep2 = EN_SK_DMG.ougi; EN_SK_DMG.sp = keep * NB_ESKD; EN_SK_DMG.ougi = keep2 * NB_ESKD;   /* 2026-12-30 本人「もちろん」：敵の技もダメージあり（0.06＝敵の攻撃全体の2割 → 本人「敵も治してんだよね？」：こちらと同じく2〜4%に合わせて0.01） */
-      try { enemyCast({kind: kind === 'ougi' && OUGI_NAME[enId()] ? 'ougi' : 'sp'}); } finally { EN_SK_DMG.sp = keep; EN_SK_DMG.ougi = keep2; } }
+      try { eCasts.forEach(ec => enemyCast(ec)); } finally { EN_SK_DMG.sp = keep; EN_SK_DMG.ougi = keep2; } }
   }
   // ===== 敵の裏の盤面（あなたと同じ6×6・5種類・2×2を回す・縦横3個以上で消える・落ちて連鎖） =====
   var nbEW = 0, nbEB = null, nbEM = 2, nbESc = 0, nbET0 = 0;
@@ -17971,7 +17986,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   function ebVal(g){ return ebGroups(g).reduce((a, G) => a + G.cells.length * G.cells.length, 0); }
   function ebTurn(g, m){   // 1回の確定まで：最初の1手でそろえ、確定までの2秒に最大 m−1 手、列を足す（よくなる手だけ）
-    const mv = ebPick(g); if (!mv) return {chain: 0, pts: 0, blocks: 0, w: 0, mx: 0, ic: [0, 0, 0, 0], heal: 0};
+    const mv = ebPick(g); if (!mv) return {chain: 0, pts: 0, blocks: 0, w: 0, mx: 0, ic: [0, 0, 0, 0], heal: 0, mxT: [0, 0, 0, 0], nT: [0, 0, 0, 0]};
     ebRot(g, mv[0], mv[1], mv[2]);
     for (let j = 1; j < m; j++) { let best = null, bv = ebVal(g);
       for (let r = 0; r < N - 1; r++) for (let c = 0; c < N - 1; c++) for (const dir of [1, -1]) { ebRot(g, r, c, dir); const v = ebVal(g) + Math.random() * 0.5; ebRot(g, r, c, -dir); if (v > bv + 0.5) { bv = v; best = [r, c, dir]; } }
@@ -17980,7 +17995,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   }
   function ebPlay(g, mv, sim){   // 1手打って、消えなくなるまで落として連鎖。あなたと同じ点数・数え方を返す
     if (mv) ebRot(g, mv[0], mv[1], mv[2]);
-    let chain = 0, pts = 0, blocks = 0, w = 0, mx = 0, heal = 0; const ic = [0, 0, 0, 0];
+    let chain = 0, pts = 0, blocks = 0, w = 0, mx = 0, heal = 0; const ic = [0, 0, 0, 0], mxT = [0, 0, 0, 0], nT = [0, 0, 0, 0];
     for (;;) {
       const gs = ebGroups(g); if (!gs.length) break;
       chain++;
@@ -17991,14 +18006,14 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       // 種類ごとの同時に消えた数（倍率）と、つながったかたまりの大きさ（技）
       gs.forEach(G => { if (G.t === GOLD) heal += CFG.STAR_BONUS[Math.min(6, G.cells.length)] || 0; });
       const byT = [0, 0, 0, 0, 0, 0]; seen.forEach(k => { const v = g[Math.floor(k / N)][k % N]; byT[kt(v)]++; if (v >= 8) ic[v - 8]++; });
-      byT.forEach((n, ty) => { if (n && ty < 4) { w += n * NB_TIER(n); blocks += n; } });   // アイテムブロックは攻撃しない
+      byT.forEach((n, ty) => { if (n && ty < 4) { w += n * NB_TIER(n); blocks += n; nT[ty] += n; } });   // アイテムブロックは攻撃しない
       const vis = new Set(); seen.forEach(k0 => { if (vis.has(k0)) return; const t0 = g[Math.floor(k0 / N)][k0 % N]; if (t0 >= 8 || t0 === GOLD) { vis.add(k0); return; } let n = 0; const q = [k0]; vis.add(k0);
         while (q.length) { const k = q.pop(); n++; const r = Math.floor(k / N), c = k % N; [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].forEach(([y, x]) => { if (y < 0 || x < 0 || y >= N || x >= N) return; const kk = y * N + x; if (!vis.has(kk) && seen.has(kk) && g[y][x] === t0) { vis.add(kk); q.push(kk); } }); }
-        mx = Math.max(mx, n); });
+        mx = Math.max(mx, n); const tk = kt(t0); if (tk < 4) mxT[tk] = Math.max(mxT[tk], n); });
       seen.forEach(k => { g[Math.floor(k / N)][k % N] = null; });
       for (let c = 0; c < N; c++) { const col = []; for (let r = N - 1; r >= 0; r--) if (g[r][c] !== null) col.push(g[r][c]); for (let r = N - 1, i = 0; r >= 0; r--, i++) g[r][c] = i < col.length ? col[i] : ebRand(); }
     }
-    return {chain, pts, blocks, w, mx, ic, heal};
+    return {chain, pts, blocks, w, mx, ic, heal, mxT, nT};
   }
   function ebPick(g){   // 打てる手（25か所×2方向）を全部ためして、点がいちばん高い手。消せる手がなければ、適当に1回回す（次の準備）
     let best = null, bp = 0;
@@ -18965,6 +18980,19 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (a) { mul *= 1 + a.d * 0.05; fx.push(...a.fx.map(f => f.slice())); }
     return {mul, hits, fx, t, nm: a ? a.nm : '', none: !A, X, sec};
   }
+  /* 2027-01-01 本人 12/22「同じキャラは必殺技20秒・奥義40秒あける」が動いていなかった → あなたも敵も、キャラごとに必殺技20秒・奥義40秒 */
+  let skCd = {};
+  const skCdOk = (key, kind) => { const t = now(), o = skCd[key] || (skCd[key] = {sp: -1e9, ougi: -1e9}), cd = kind === 'ougi' ? 40000 : 20000; if (t - o[kind] < cd) return false; o[kind] = t; return true; };
+  /* 2027-01-01 本人「100%って普通考えたらねーだろ」：止める効果と状態異常に発生率。止める（スタン・窒息・氷結・感電）＝N15・R20・SR25・MR30・LR35%、最大3秒、止まりおわってから5秒は止まらない。
+     状態異常（継続ダメージ・ステータスダウン・混乱）＝N30・R35・SR40・MR45・LR50%。自分を強くする効果はそのまま。あなたも敵も同じ */
+  const SK_P_STOP = {N: 15, R: 20, SR: 25, MR: 30, LR: 35}, SK_P_DEB = {N: 30, R: 35, SR: 40, MR: 45, LR: 50}, SK_STOP_MAX = 3, SK_STOP_IMM = 5000;
+  let skImm = {en: 0, me: 0};
+  function skRoll(L, id, toMe){ if (!Array.isArray(L)) return L; const g = (CHAR_STAT[id] || {}).grade || 'SR', t = now(), side = toMe ? 'me' : 'en';
+    const isStop = f => toMe ? f[0] === 'shock' : (f[0] === 'stop' || f[0] === 'shock'), isDeb = f => toMe ? ['dot', 'pdeb', 'pconf'].includes(f[0]) : ['dot', 'edeb', 'eslow', 'confuse'].includes(f[0]);
+    let stopped = false;
+    return L.filter(f => { if (isStop(f)) { if (stopped || t < skImm[side] || Math.random() * 100 >= (SK_P_STOP[g] || 25)) return false; stopped = true; return true; }
+      if (isDeb(f)) return Math.random() * 100 < (SK_P_DEB[g] || 40); return true; })
+      .map(f => { if (!isStop(f)) return f; const h = fxCopy(f); h[1] = Math.min(SK_STOP_MAX, h[1]); skImm[side] = t + h[1] * 1000 + SK_STOP_IMM; return h; }); }
   function skAdd(L, id, kind, star){
     const S = Array.isArray(L) && skSpec(id, kind, star); if (!S) return L;
     const R = L.map(f => { const g = fxCopy(f);
@@ -19764,8 +19792,8 @@ Object.keys(FX_DEF).forEach(id => {
   ['sp', 'ougi'].forEach(k => { if (!d[k]) return; nd[k] = (src[k] || d[k]).filter(f => SK_KEEP.has(f[0])).map(f => f.slice()); });
   if (!FX_POW0[id]) FX_POW0[id] = d;
   FX_DEF[id] = nd;
-  if (SKILLS[id] && SKILLS[id].sp) SKILLS[id] = Object.assign({}, SKILLS[id], {sp: s2 => runZakoFx(s2 ? fxAt(id, 'sp', s2.star, s2.smax) : fxAt(id, 'sp', 0, 0))});
-  if (nd.ougi && SKILLS[id] && SKILLS[id].ougi) SKILLS[id].ougi = s2 => runZakoFx(s2 ? fxAt(id, 'ougi', s2.star, s2.smax) : fxAt(id, 'ougi', 0, 0));
+  if (SKILLS[id] && SKILLS[id].sp) SKILLS[id] = Object.assign({}, SKILLS[id], {sp: s2 => runZakoFx(skRoll(s2 ? fxAt(id, 'sp', s2.star, s2.smax) : fxAt(id, 'sp', 0, 0), id, 0))});
+  if (nd.ougi && SKILLS[id] && SKILLS[id].ougi) SKILLS[id].ougi = s2 => runZakoFx(skRoll(s2 ? fxAt(id, 'ougi', s2.star, s2.smax) : fxAt(id, 'ougi', 0, 0), id, 0));
 });
 fxRef = null; Object.keys(fxCache).forEach(k => delete fxCache[k]); Object.keys(healModeC).forEach(k => delete healModeC[k]);   /* 前の技で作った表を捨てる */
 Object.keys(FX_DEF).forEach(id => { const nd = FX_DEF[id]; if (!nd || !CHAR_STAT[id]) return; const b = skxBase(id);
