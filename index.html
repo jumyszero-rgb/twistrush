@@ -7,7 +7,7 @@
 (function(){ var L = ''; try { L = localStorage.getItem('twistrush.lang') || ''; } catch (e) {}
   if (L !== 'ja' && L !== 'en') L = /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en';
   window.TR_LANG = L; if (L === 'ja') return;
-  document.documentElement.lang = 'en'; var V = 'h49';
+  document.documentElement.lang = 'en'; var V = 'h50';
   document.write('<script src="lang/en.js?v=' + V + '"><\/script><script src="lang/tr.js?v=' + V + '"><\/script>'); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9284,7 +9284,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   const EVO_FACE = ["g01_e1", "g01_e2", "g02_e1", "g02_e2", "g03_e1", "g03_e2", "g04_e1", "g04_e2", "g05_e1", "g05_e2", "g06_e1", "g06_e2", "g07_e1", "g07_e2", "g08_e1", "g08_e2", "g09_e1", "g09_e2", "g100_e1", "g100_e2", "g101_e1", "g101_e2", "g102_e1", "g102_e2", "g103_e1", "g103_e2", "g10_e1", "g10_e2", "g11_e1", "g11_e2", "g12_e1", "g12_e2", "g13_e1", "g13_e2", "g14_e1", "g14_e2", "g15_e1", "g15_e2", "g16_e1", "g16_e2", "g17_e1", "g17_e2", "g18_e1", "g18_e2", "g19_e1", "g19_e2", "g20_e1", "g20_e2", "g21_e1", "g21_e2", "g22_e1", "g22_e2", "g23_e1", "g23_e2", "g24_e1", "g24_e2", "g25_e1", "g25_e2", "g26_e1", "g26_e2", "g27_e1", "g27_e2", "g70_e1", "g70_e2", "g71_e1", "g71_e2", "g72_e1", "g72_e2", "g76_e1", "g76_e2", "g80_e1", "g80_e2", "g81_e1", "g81_e2", "g82_e1", "g82_e2", "g83_e1", "g83_e2", "g84_e1", "g84_e2", "g85_e1", "g85_e2", "g86_e1", "g86_e2", "g87_e1", "g87_e2", "g88_e1", "g88_e2", "g89_e1", "g89_e2", "g90_e1", "g90_e2", "g91_e1", "g91_e2", "g92_e1", "g92_e2", "g93_e1", "g93_e2", "g94_e1", "g94_e2", "g95_e1", "g95_e2", "g96_e1", "g96_e2", "g97_e1", "g97_e2", "g98_e1", "g98_e2", "g99_e1", "g99_e2", "gilbert_e1", "gilbert_e2", "busy_e1", "busy_e2", "camilla_e1", "camilla_e2", "chiyo_e1", "chiyo_e2", "chronoa_e1", "chronoa_e2", "ciel_e1", "ciel_e2", "ichigo_e1", "ichigo_e2", "joker_e1", "joker_e2", "kagura_e1", "kagura_e2", "mocha_e1", "mocha_e2", "nefer_e1", "nefer_e2", "rinpan_e1", "rinpan_e2", "titan_e1", "titan_e2", "windy_e1", "windy_e2"], EVO_FACE_V = '1';   // 進化の絵の顔（img/zface_evo.webp・16列）
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.938';
+  const APP_VER = '0.9.939';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   // 2026-12-18 本人「進化したら、アイコンも進化画像にした方が良い」：自分のキャラ（u）が進化していて進化の絵があれば、進化の絵の顔（img/zface_evo.webp）
   const uOfEl = el => { const w = el.dataset.u ? el : el.closest('[data-u]'); if (!w) return null; const u = unitOf(w.dataset.u); return u && ciOf(u) === +el.dataset.ci ? u : null; };
@@ -18780,13 +18780,13 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     fire70: f => '次の仲間の技を、待たずに今すぐ発動（' + f[1] + '%の強さ）',
     early: f => '（バトル開始' + f[1] + '秒以内に使うと効果×' + f[2] + '）',
     zap: f => '感電：' + f[2] + '秒間、1秒ごとに相手の最大HPの' + +(f[1] * DOT_K).toFixed(1) + '%のダメージ。そのたびに相手の動きが止まる',
-    freeze: f => '凍結：相手を' + f[1] + '秒間止めて、残りHPの' + f[2] + '%のダメージ',
+    freeze: f => '凍結：相手を' + f[1] + '秒間止めて、最大HPの' + +(f[2] * REM_K).toFixed(1) + '%のダメージ',
   };
   const fxText = f => UQ_TXT[f[0]] ? UQ_TXT[f[0]](f) : f[0] === 'diag' ? 'ななめに' + f[1] + '個消す' : f[0] === 'octaCol' ? '縦1列（最大' + f[1] + '個）をオクタブロックに変える' : f[0] === 'clr' ? 'ランダムで' + f[1] + '個消す' : f[0] === 'octa' ? 'ランダムで' + f[1] + '個をオクタブロックに変える'
     : f[0] === 'heart' ? 'ブロンズハート（HP10%回復）を' + f[1] + '個ためる' : f[0] === 'sheart' ? 'シルバーハート（HP30%回復）を' + f[1] + '個ためる' : f[0] === 'buf' ? f[2] + '秒間 ' + ZST[f[1]] + 'が' + f[3] + '%になる'
     : f[0] === 'shuf' ? (f[1] ? '盤面をシャッフルして、' + f[1] + '%くらいをそろう並びにする' : '盤面をシャッフルする') : f[0] === 'cut' ? '減ったHPの' + f[1] + '%を回復する'
-    : f[0] === 'dmg' ? (f[2] ? f[2] + '：' : '') + '相手の残りHPの' + f[1] + '%を直接けずる'
-    : f[0] === 'focus' ? (f[2] ? f[2] + '：' : '') + '相手に集中攻撃：残りHPの' + f[1] + '%のダメージ'
+    : f[0] === 'dmg' ? (f[2] ? f[2] + '：' : '') + '相手の最大HPの' + +(f[1] * REM_K).toFixed(1) + '%を直接けずる'
+    : f[0] === 'focus' ? (f[2] ? f[2] + '：' : '') + '相手に集中攻撃：最大HPの' + +(f[1] * REM_K).toFixed(1) + '%のダメージ'
     : f[0] === 'dot' ? (f[3] || '延焼') + '：' + f[2] + '秒間、1秒ごとに相手の最大HPの' + +(f[1] * DOT_K).toFixed(1) + '%のダメージ'
     : f[0] === 'shock' ? '感電：' + f[1] + '秒間、相手の動きを止める'
     : f[0] === 'edeb' ? f[2] + '秒間 相手の' + ZST[f[1]] + 'を' + f[3] + '%下げる'
@@ -18804,7 +18804,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     : f[0] === 'parry' ? '見切り：相手のふつうの攻撃を' + f[1] + '回よける'
     : f[0] === 'erew' ? '石化：相手を' + f[1] + '秒止める'
     : f[0] === 'cols' ? '縦' + f[1] + '列を消す'
-    : f[0] === 'drain' ? '相手の残りHPの' + f[1] + '%を直接けずる。与えたダメージの' + f[2] + '%を吸血して回復する'
+    : f[0] === 'drain' ? '相手の最大HPの' + +(f[1] * REM_K).toFixed(1) + '%を直接けずる。与えたダメージの' + f[2] + '%を吸血して回復する'
     : f[0] === 'cross' ? 'ランダムな場所に十字の形で、合わせて' + f[1] + '個消す'
     : f[0] === 'rect' ? 'ランダムな場所の' + f[1] + '×' + f[2] + 'を消す'
     : f[0] === 'rects' ? f[1] + '×' + f[2] + 'を' + f[3] + 'か所消す'
@@ -18832,12 +18832,14 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     stacks[i] -= d; updateGauges(); popMinus(i, d); bump(i);
   }
   // 相手のHPに直接ダメージ（防御力に関係なく、全色を p ぶん削る）
+  /* 2027-01-01 本人「残りHP○％ダメージのキャラは全て最大HPに変更し、%を下げる」：直接けずる・集中攻撃・吸血・敵の直接ダメージは最大HP基準、%は×0.7（継続ダメージと同じ）。あなたも敵も同じ */
+  const REM_K = 0.7;
   function directDmg(p){
     if (gameMode === 'story' && uqActive(uq.twin) && !directDmg.__in) { directDmg.__in = 1; try { directDmg(p); } finally { directDmg.__in = 0; } }
     if (gameMode === 'online') { onlAttack(Array(TYPES).fill(CFG.STACK_MAX * p), true); return; }
     if (!vsOn) return;
     let dealt = 0; const nAl = Math.max(1, cpus.filter(c => c.alive).length);
-    cpus.forEach(c => { if (!c.alive) return; const was = c.stacks.slice(); c.stacks = c.stacks.map(v => Math.min(enemyHP, v + (enemyHP - v) * p)); c.stacks.forEach((v, i) => { dealt += v - was[i]; }); checkCpuOut(c); });   // 2026-12-16 本人「最大HPから今のHPにするだけで効きが悪くなる」→ 残りHPの p
+    cpus.forEach(c => { if (!c.alive) return; const was = c.stacks.slice(); c.stacks = c.stacks.map(v => Math.min(enemyHP, v + enemyHP * p * REM_K)); c.stacks.forEach((v, i) => { dealt += v - was[i]; }); checkCpuOut(c); });   // 2026-12-16 本人「最大HPから今のHPにするだけで効きが悪くなる」→ 残りHPの p
     if (dealt > 0) floatDmg(dealt / TYPES / nAl * enDispPts(), 'direct', '');
     playAnim('me', 'atk'); if (isZako()) zakoFx('hit'); drawVsPanel();
   }
@@ -19062,10 +19064,10 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   // 2026-12-18 本人「数字は公開しない。ダメージは10段階の評価に」：技の説明は効果の名前＋評価だけ（裏の数字はそのまま）
   const FX_LBL = {attrup: () => '属性強化（有利な相手へのダメージアップ）', confuse: () => '混乱（敵の攻撃が敵自身に当たる）', stop: f => f[2] ? f[2] + '（相手を止める）' : '相手を止める', shock: () => '感電（相手を止める）', edeb: f => '相手の' + ZST[f[1]] + 'ダウン', eslow: () => '相手のスピードダウン', hit: f => (f[3] ? (f[3] > 1 ? f[3] : 3) + '連撃' : '攻撃') + (f[4] ? '＋HPを回復' : ''), heal: () => 'HPを回復', regen: () => 'じわじわ回復', rect: () => '四角く消す', clr: () => 'ランダムに消す',
     rows: () => '横の列を消す', cols: () => '縦の列を消す', diag: () => 'ななめに消す', xshape: () => 'X字に消す', lshape: () => 'L字に消す', center: () => 'まん中を吸いこんで消す',
-    tempest: () => '盤面をかき混ぜて、そろう並びにする', octa: () => 'オクタブロックを作る', dmg: () => '相手の残りHPを直接けずる', dot: f => (f[3] || '延焼') + '（少しずつダメージ）',
-    focus: () => '集中攻撃（残りHPをけずる）', pierce: () => '防御貫通（与えるダメージアップ）', critup: () => 'クリティカル率アップ', buf: f => ZST[f[1]] + 'アップ', buf2: f => ZST[f[1]] + 'がだんだん上がる',
+    tempest: () => '盤面をかき混ぜて、そろう並びにする', octa: () => 'オクタブロックを作る', dmg: () => '相手の最大HPを直接けずる', dot: f => (f[3] || '延焼') + '（少しずつダメージ）',
+    focus: () => '集中攻撃（最大HPをけずる）', pierce: () => '防御貫通（与えるダメージアップ）', critup: () => 'クリティカル率アップ', buf: f => ZST[f[1]] + 'アップ', buf2: f => ZST[f[1]] + 'がだんだん上がる',
     guard: () => '受けるダメージを減らす', reflect: () => '受けたダメージを相手に返す', absorb: () => 'ダメージを吸収して、あとで反射', shield: () => '身代わりの城を作る', parry: () => '見切り（ふつうの攻撃をよける）',
-    evade: () => '相手の命中率ダウン', twin: () => '技のダメージが2回当たる', chg: () => 'ほかの技を早める', kicks: () => '連続キック', drain: () => '残りHPをけずって吸血', thorn: () => '攻撃してきた敵にトゲ'};
+    evade: () => '相手の命中率ダウン', twin: () => '技のダメージが2回当たる', chg: () => 'ほかの技を早める', kicks: () => '連続キック', drain: () => '最大HPをけずって吸血', thorn: () => '攻撃してきた敵にトゲ'};
   const fxS = f => ({hit: f[1], rect: f[1] * f[2], rows: f[1], cols: f[1], center: f[1] * f[1], lshape: f[1], xshape: 1, dot: f[1] * f[2], buf: (f[3] - 100) * f[2], buf2: (f[3] - 100) * f[2],
     guard: f[1] * f[2], reflect: f[1] * f[2], absorb: f[1] * f[2], evade: (100 - f[1]) * f[2], critup: f[1] * f[2], pierce: f[1] * f[2], kicks: f[1] + f[3], thorn: f[1] * f[2], regen: f[1]})[f[0]] ?? (typeof f[1] === 'number' ? f[1] : 1);
   let fxRef = null;
@@ -19186,7 +19188,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   function hurtPct(p, nm, rem){   /* rem：残りHPの p%（2026-12-30 本人「最大HPってところがダメ」→ 延焼など継続ダメージと敵の直接ダメージは、こちらの技（0.9.720〜）と同じく残りHP基準） */
     if (!running) return;
     const before = stacks.slice(), u = CFG.STACK_MAX * p / 100;
-    stacks = stacks.map(v => Math.min(CFG.STACK_MAX, v + (rem ? (CFG.STACK_MAX - v) * p / 100 : u))); updateGauges();
+    stacks = stacks.map(v => Math.min(CFG.STACK_MAX, v + (rem ? u * REM_K : u))); updateGauges();
     reflectBack(before);
     if (stacks.some(v => v >= CFG.STACK_MAX)) finish();
   }
@@ -19202,7 +19204,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     if (!vsOn) return;
     let tot = 0;
     cpus.forEach(c => { if (!c.alive) return; let i = 0; for (let j = 1; j < c.stacks.length; j++) if (c.stacks[j] < c.stacks[i]) i = j;
-      const was = c.stacks[i]; c.stacks[i] = Math.min(enemyHP, c.stacks[i] + (enemyHP - c.stacks[i]) * p / 100); tot += c.stacks[i] - was; checkCpuOut(c); });   // 残りHPの p%
+      const was = c.stacks[i]; c.stacks[i] = Math.min(enemyHP, c.stacks[i] + enemyHP * p / 100 * REM_K); tot += c.stacks[i] - was; checkCpuOut(c); });   // 最大HPの p%×REM_K
     if (tot > 0) floatDmg(tot * enDispPts(), 'direct', (nm || '一点集中') + ' ');   // 2026-12-16 本人「290000が表示されるのがおかしい」：ここだけ1/10の表示になっていなかった
     playAnim('me', 'atk'); if (isZako()) zakoFx('hit'); drawVsPanel();
   }
@@ -19261,7 +19263,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       else if (f[0] === 'dot') { const sec = debSec(f[2]); pdots.push({per: f[1] * (uqActive(uq.debhalf) ? .5 : 1), end: t + sec * 1000, next: t + 1000, nm: f[3] || '延焼'}); L.push((DOT_IC[f[3]] || '🔥') + (f[3] || '延焼') + '（' + Math.round(sec) + '秒）'); }
       else if (f[0] === 'shock') { const sec = debSec(f[1]); pshock = [t, t + sec * 1000]; pshockNm = f[2] || '感電'; L.push((SHOCK_IC[pshockNm] || '⚡') + pshockNm + '（' + Math.round(sec) + '秒）'); }
       else if (f[0] === 'blind') { const sec = debSec(f[2]); pblind = [f[1] / 100, t + sec * 1000]; L.push('💫こちらの命中 ' + f[1] + '%（' + Math.round(sec) + '秒）'); }
-      else if (f[0] === 'dmg') { hurtPct(f[1], '', 1); L.push('残りHPの' + f[1] + '%のダメージ'); }
+      else if (f[0] === 'dmg') { hurtPct(f[1], '', 1); L.push('最大HPの' + +(f[1] * REM_K).toFixed(1) + '%のダメージ'); }
       else if (f[0] === 'attrup') { enAttrUp = [f[1] / 100, t + f[2] * 1000]; L.push('敵の属性強化 +' + f[1] + '%（' + f[2] + '秒）'); }
       else if (f[0] === 'pconf') { if (uq.immune > t) L.push('🛡 状態異常を防いだ'); else { const sec = debSec(f[2]); pConf = [f[1] / 100, t + sec * 1000]; L.push('😵 混乱（' + Math.round(sec) + '秒）'); } }
     });
@@ -19354,7 +19356,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const uqEnHigh = () => { const c = cpus.find(x => x.alive); if (!c) return 0; let i = 0; c.stacks.forEach((v, k) => { if (v < c.stacks[i]) i = k; }); return i; };  // 敵のいちばん元気な色
   function uqHitCol(i, p, nm){                                                // 敵の1色に、最大HPの p% のダメージ
     if (!vsOn) return 0; let tot = 0;
-    cpus.forEach(c => { if (!c.alive) return; const was = c.stacks[i]; c.stacks[i] = Math.min(enemyHP, c.stacks[i] + (enemyHP - c.stacks[i]) * p / 100); tot += c.stacks[i] - was; checkCpuOut(c); });   // 残りHPの p%
+    cpus.forEach(c => { if (!c.alive) return; const was = c.stacks[i]; c.stacks[i] = Math.min(enemyHP, c.stacks[i] + enemyHP * p / 100 * REM_K); tot += c.stacks[i] - was; checkCpuOut(c); });   // 残りHPの p%
     if (tot > 0) floatDmg(tot * enDispPts(), 'direct', (nm || '') + ' ');
     playAnim('me', 'atk'); if (isZako()) zakoFx('hit'); drawVsPanel(); return tot;
   }
