@@ -1883,7 +1883,13 @@ html:not(.is-staging) #stgTools{display:none;}
   @keyframes vfxPulse{50%{opacity:.5;}} @keyframes vfxZap{0%{opacity:1;}50%{opacity:.55;}}
   #shockTxt{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:61;font-size:30px;font-weight:900;color:#fff36a;text-shadow:0 0 14px #ffd000,0 3px 0 #7a5a00;pointer-events:none;display:none;letter-spacing:2px;}
   #shockTxt.on{display:block;} #shockTxt small{display:block;text-align:center;font-size:13px;color:#fff;text-shadow:0 1px 3px #000;letter-spacing:0;}
-  body.pshock canvas#game{animation:zapShake .1s steps(2) infinite;} body.pshockLock canvas#game{filter:brightness(1.3) saturate(.5) contrast(1.2);}
+  body.pshock.pk-shock canvas#game{animation:zapShake .1s steps(2) infinite;} body.pshockLock.pk-shock canvas#game{filter:brightness(1.3) saturate(.5) contrast(1.2);}
+  /* 2027-01-01 本人「氷結中は青、黄色じゃない。他もちゃんと適正のビジュアルに」：止める効果ごとに色と動き */
+  body.pshock.pk-ice canvas#game{filter:saturate(.35) brightness(1.15) hue-rotate(180deg) contrast(1.05);} body.pshock.pk-suffo canvas#game{filter:saturate(.6) brightness(.85) sepia(.2) hue-rotate(170deg);animation:suffoWave 1.6s ease-in-out infinite;} body.pshock.pk-stun canvas#game{filter:brightness(.8) saturate(.7);animation:stunSway 1.2s ease-in-out infinite;}
+  @keyframes suffoWave{50%{transform:translateY(3px) scale(.995);}} @keyframes stunSway{25%{transform:rotate(.6deg);}75%{transform:rotate(-.6deg);}}
+  #vfxEdge.suffo{--vc:rgba(30,110,255,.85);} #vfxEdge.stun{--vc:rgba(200,170,255,.85);}
+  #shockTxt.k-ice{color:#d9f6ff;text-shadow:0 0 14px #39b6ff,0 3px 0 #0b4f7a;} #shockTxt.k-suffo{color:#bfe3ff;text-shadow:0 0 14px #1e6cff,0 3px 0 #0a2a6e;} #shockTxt.k-stun{color:#fff;text-shadow:0 0 14px #b48cff,0 3px 0 #4a2a7a;}
+  #enArt.eb-suffo{filter:drop-shadow(0 0 10px #1e6cff) saturate(.7) brightness(.9);animation:suffoWave 1.6s ease-in-out infinite;} #enArt.eb-stun{filter:drop-shadow(0 0 10px #c8aaff) brightness(.85);animation:stunSway 1.2s ease-in-out infinite;}
   @keyframes zapShake{0%{transform:translate(2px,-1px);}50%{transform:translate(-2px,1px);}}
   #enArt.eb-burn{filter:drop-shadow(0 0 10px #ff3a2a) saturate(1.5);animation:ebPulse .9s ease-in-out infinite;} #enArt.eb-poison{filter:drop-shadow(0 0 10px #a03cff) hue-rotate(40deg) saturate(1.3);animation:ebPulse 1.2s ease-in-out infinite;}
   #enArt.eb-ice{filter:drop-shadow(0 0 10px #9fe3ff) saturate(.4) brightness(1.15);} #enArt.eb-shock{filter:drop-shadow(0 0 12px #ffe23c) brightness(1.3);animation:zapShake .1s steps(2) infinite;} #enArt.eb-weak{filter:brightness(.75) saturate(.7);}
@@ -9272,7 +9278,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const ZFACE_KEYS = 'a1_01,a1_02,a1_03,a1_04,a1_05,a1_06,a1_07,a1_08,a1_09,a1_10,a2_01,a2_02,a2_03,a2_04,a2_05,a2_06,a2_07,a2_08,a2_09,a2_10,a3_01,a3_02,a3_03,a3_04,a3_05,a3_06,a3_07,a3_08,a3_09,a3_10,a4_01,a4_02,a4_03,a4_04,a4_05,a4_06,a4_07,a4_08,a4_09,a4_10,a5_01,a5_02,a5_03,a5_04,a5_05,a5_06,a5_07,a5_08,a5_09,a5_10,a6_01,a6_02,a6_03,a6_04,a6_05,a6_06,a6_07,a6_08,a6_09,a6_10,a7_01,a7_02,a7_03,a7_04,a7_05,a7_06,a7_07,a7_08,a7_09,a7_10,a8_01,a8_02,a8_03,a8_04,a8_05,a8_06,a8_07,a8_08,a8_09,a8_10,a9_01,a9_02,a9_03,a9_04,a9_05,a9_06,a9_07,a9_08,a9_09,a9_10,black,blue,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,g13,g14,g15,g16,g17,g18,g19,g20,g21,g22,g23,g24,g25,g26,g27,g28,g29,g30,g31,g32,g33,g34,g35,g36,g37,g38,g39,g40,g41,g42,g43,g44,g45,g46,g47,g48,g49,g50,g51,g52,g53,g54,g55,g56,g57,g58,g59,g60,g61,g62,g63,g64,g65,g66,g67,green,orange,pink,purple,red,sky,white,yellow,g68,g69,g70,g71,g72,g73,g74,g75,g76,g77,g78,g79,g80,g81,g82,g83,g84,g85,g86,g87,g88,g89,g90,g91,g92,g93,g94,g95,g96,g97,g98,g99,g100,g101,g102'.split(','), ZFACE_ROWS = Math.ceil(ZFACE_KEYS.length / 16);
   const EVO_FACE = ["g01_e1", "g01_e2", "g02_e1", "g02_e2", "g03_e1", "g03_e2", "g04_e1", "g04_e2", "g05_e1", "g05_e2", "g06_e1", "g06_e2", "g07_e1", "g07_e2", "g08_e1", "g08_e2", "g09_e1", "g09_e2", "g100_e1", "g100_e2", "g101_e1", "g101_e2", "g102_e1", "g102_e2", "g103_e1", "g103_e2", "g10_e1", "g10_e2", "g11_e1", "g11_e2", "g12_e1", "g12_e2", "g13_e1", "g13_e2", "g14_e1", "g14_e2", "g15_e1", "g15_e2", "g16_e1", "g16_e2", "g17_e1", "g17_e2", "g18_e1", "g18_e2", "g19_e1", "g19_e2", "g20_e1", "g20_e2", "g21_e1", "g21_e2", "g22_e1", "g22_e2", "g23_e1", "g23_e2", "g24_e1", "g24_e2", "g25_e1", "g25_e2", "g26_e1", "g26_e2", "g27_e1", "g27_e2", "g70_e1", "g70_e2", "g71_e1", "g71_e2", "g72_e1", "g72_e2", "g76_e1", "g76_e2", "g80_e1", "g80_e2", "g81_e1", "g81_e2", "g82_e1", "g82_e2", "g83_e1", "g83_e2", "g84_e1", "g84_e2", "g85_e1", "g85_e2", "g86_e1", "g86_e2", "g87_e1", "g87_e2", "g88_e1", "g88_e2", "g89_e1", "g89_e2", "g90_e1", "g90_e2", "g91_e1", "g91_e2", "g92_e1", "g92_e2", "g93_e1", "g93_e2", "g94_e1", "g94_e2", "g95_e1", "g95_e2", "g96_e1", "g96_e2", "g97_e1", "g97_e2", "g98_e1", "g98_e2", "g99_e1", "g99_e2", "gilbert_e1", "gilbert_e2", "busy_e1", "busy_e2", "camilla_e1", "camilla_e2", "chiyo_e1", "chiyo_e2", "chronoa_e1", "chronoa_e2", "ciel_e1", "ciel_e2", "ichigo_e1", "ichigo_e2", "joker_e1", "joker_e2", "kagura_e1", "kagura_e2", "mocha_e1", "mocha_e2", "nefer_e1", "nefer_e2", "rinpan_e1", "rinpan_e2", "titan_e1", "titan_e2", "windy_e1", "windy_e2"], EVO_FACE_V = '1';   // 進化の絵の顔（img/zface_evo.webp・16列）
   // ===== アプリのバージョン（更新して公開するたびに上げる）=====
-  const APP_VER = '0.9.930';
+  const APP_VER = '0.9.931';
   document.querySelectorAll('[data-ver]').forEach(e => e.textContent = 'v' + APP_VER);
   // 2026-12-18 本人「進化したら、アイコンも進化画像にした方が良い」：自分のキャラ（u）が進化していて進化の絵があれば、進化の絵の顔（img/zface_evo.webp）
   const uOfEl = el => { const w = el.dataset.u ? el : el.closest('[data-u]'); if (!w) return null; const u = unitOf(w.dataset.u); return u && ciOf(u) === +el.dataset.ci ? u : null; };
@@ -17643,7 +17649,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   let pdeb = {atk: [1, 0], def: [1, 0], spd: [1, 0]};
   let potb = {atk: [1, 0], def: [1, 0], spd: [1, 0]}, potDD = [1, 0];   // 骨董品屋のポッド（10秒・上限をこえるオーバー性能）
   const potM = k => on2(potb[k]) ? potb[k][0] : 1, potIn = () => (1 / potM('def')) * (on2(potDD) ? potDD[0] : 1);                          // 敵の技で、こちらにかかったステータスダウン
-  let pshockNm = '感電'; const SHOCK_IC = {'感電': '⚡', '窒息': '🫧', '氷結': '🧊', 'スタン': '💫'};   /* 2027-01-01 本人「シエルが雷になってる」：止める効果の名前を分ける */
+  let pshockNm = '感電', enStopNm = ''; const SHOCK_IC = {'感電': '⚡', '窒息': '🫧', '氷結': '🧊', 'スタン': '💫'};   /* 2027-01-01 本人「シエルが雷になってる」：止める効果の名前を分ける */
   let pdots = [], pshock = [0, 0], pblind = [1, 0], pfield = [0, 0];          // こちらへの継続ダメージ／感電[始まり, 終わり]／命中ダウン／領域展開
   let enBuf = {atk: [1, 0], def: [1, 0], spd: [1, 0]}, enDeb = {atk: [1, 0], def: [1, 0]}, enRegens = [];   // 敵のバフ・デバフ・じわじわ回復
   let skAttrUp = [0, 0], enAttrUp = [0, 0], pConf = [0, 0];   /* 2027-01-01 属性強化（あなた・敵）・敵からの混乱 */
@@ -17653,7 +17659,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   const on2 = a => !!(a && a[a.length - 1] && now() < a[a.length - 1]);
   const rampMul = () => storyV3() && !(DMG2_NORAMP && dmg2On()) ? Math.pow(RAMP, rampStep) : 1;   // 試し：新しい式で時間の倍率をなくす
   const enK = k => (on2(enBuf[k]) ? enBuf[k][0] : 1) * (enDeb[k] && on2(enDeb[k]) ? enDeb[k][0] : 1);
-  const pshockLock = () => { const t = now(); return pshock[1] > t && Math.floor((t - pshock[0]) / 2000) % 2 === 0; };   // 感電：2秒止まる→2秒動ける→…
+  const pshockLock = () => { const t = now(); return pshock[1] > t && (pshockNm !== '感電' || Math.floor((t - pshock[0]) / 2000) % 2 === 0); };   /* 感電は2秒止まる→2秒動ける。窒息・氷結・スタンはそのあいだずっと止まる（最大3秒） */   // 感電：2秒止まる→2秒動ける→…
   const debSec = s => s * (on2(pfield) ? 1 - pfield[0] : 1);                    // 領域展開中は、新しくかかるデバフの時間が短い
   // 属性反転（本人「有利なら重ねがけ。不利の場合は110%相当」）
   const attrOut = () => { const b = runAttr.out; if (!on2(flip)) return b; return b > 1.001 ? b * flip[0] : b < 0.999 ? 1.1 : flip[0]; };
@@ -18157,7 +18163,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     Object.keys(zbuf).forEach(k => { if (zbuf[k][1] && t >= zbuf[k][1]) { zbuf[k] = [1, 0]; toast(ZST[k] + 'アップおわり'); } });
     if (ebuf[1] && t >= ebuf[1]) { ebuf = [1, 0]; toast('敵のスピードダウンおわり'); }
     if (tslow[1] && t >= tslow[1]) { tslow = [0, 0]; toast('時間のスロウおわり'); }
-    if (tstop && t >= tstop) { tstop = 0; document.body.classList.remove('tstop'); toast('時が動き出した'); }
+    if (tstop && t >= tstop) { tstop = 0; document.body.classList.remove('tstop'); if (!enStopNm) toast('時が動き出した'); enStopNm = ''; try { drawVfx(); } catch (_) {} }
     if (running && !pausedAt && storyV3()) {
       fightMs += dt; const st = Math.floor(fightMs / RAMP_MS);
       if (st > rampStep) { rampStep = st; const m = Math.round(Math.pow(RAMP, st) * 100) / 100;
@@ -18225,7 +18231,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
   $('skillBar').addEventListener('pointerdown', e => {
     const b = e.target.closest('.skbtn'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
-    if (pshockLock()) { toast('⚡ 感電でしびれて動けない'); return; }
+    if (pshockLock()) { toast(pshockNm === '感電' ? '⚡ 感電でしびれて動けない' : (SHOCK_IC[pshockNm] || '') + ' ' + pshockNm + 'で動けない'); return; }
     if (autoOn && !demoOn) { toast('オート中は技も自動で使います（AUTOを押すと手動にできます）'); return; }   // 2026-12-06 本人「オートなのにスキルボタン押せる」
     useSkill(+b.dataset.i);
   });
@@ -18798,7 +18804,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     : f[0] === 'octaDrop' ? '次に消したとき、オクタブロックが' + f[1] + '個降ってくる'
     : f[0] === 'eslow' ? f[2] + '秒間 敵のスピードを' + f[1] + '%下げる'
     : f[0] === 'mslow' ? f[2] + '秒間 時間の流れ（ストーリーでは敵の動き）を' + f[1] + '%遅くする'
-    : f[0] === 'stop' ? f[1] + '秒間 敵の時を止める'
+    : f[0] === 'stop' ? (f[2] ? f[2] + '：' + f[1] + '秒間 相手を止める' : f[1] + '秒間 敵の時を止める')
     : f[0] === 'chg' ? 'ほかの技のチャージを' + f[1] + '秒進める'
     : f[0] === 'score' ? '点数 +' + f[1].toLocaleString()
     : f[0] === 'doom' ? (f[1] === 'all' ? '破滅の時：盤面のブロックを全部消す' : '破滅の時：盤面のブロックを半分消す') : '';
@@ -19204,22 +19210,23 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
     vfxKey = '';
     const ed = $('vfxEdge'); if (ed) ed.className = '';
     const st = $('shockTxt'); if (st) { st.classList.remove('on'); st.innerHTML = ''; }
-    document.body.classList.remove('pshock', 'pshockLock');
-    const ea = $('enArt'); if (ea) ['eb-shock', 'eb-burn', 'eb-poison', 'eb-ice', 'eb-weak'].forEach(c => ea.classList.remove(c));
+    document.body.classList.remove('pshock', 'pshockLock', 'pk-shock', 'pk-ice', 'pk-suffo', 'pk-stun'); enStopNm = '';
+    const ea = $('enArt'); if (ea) ['eb-shock', 'eb-burn', 'eb-poison', 'eb-ice', 'eb-weak', 'eb-suffo', 'eb-stun'].forEach(c => ea.classList.remove(c));
   }
   function drawVfx(){
     let ed = $('vfxEdge'); if (!ed) { ed = document.createElement('div'); ed.id = 'vfxEdge'; document.body.appendChild(ed); const st = document.createElement('div'); st.id = 'shockTxt'; document.body.appendChild(st); }
     const t = now(), live = running && gameMode === 'story';
     const sh = live && pshock[1] > t, lock = sh && pshockLock();
-    const me = !live ? '' : sh ? (pshockNm === '感電' ? 'shock' : pshockNm === '氷結' ? 'ice' : 'stun') : pdots.some(g => g.end > t && DOT_VFX[g.nm] === 'burn') ? 'burn' : pdots.some(g => g.end > t && DOT_VFX[g.nm] === 'poison') || on2(pdeb.atk) || on2(pdeb.def) ? 'poison'
+    const me = !live ? '' : sh ? ({'感電': 'shock', '氷結': 'ice', '窒息': 'suffo', 'スタン': 'stun'})[pshockNm] || 'shock' : pdots.some(g => g.end > t && DOT_VFX[g.nm] === 'burn') ? 'burn' : pdots.some(g => g.end > t && DOT_VFX[g.nm] === 'poison') || on2(pdeb.atk) || on2(pdeb.def) ? 'poison'
       : pdots.some(g => g.end > t) ? 'shock' : on2(pdeb.spd) ? 'ice' : '';
-    const en = !live ? '' : eshock > t || wdots.some(g => g.end > t && g.nm === '雷撃') ? 'eb-shock' : wdots.some(g => g.end > t && DOT_VFX[g.nm] === 'burn') ? 'eb-burn' : wdots.some(g => g.end > t && DOT_VFX[g.nm] === 'poison') ? 'eb-poison'
+    const en = !live ? '' : (tstop && t < tstop && enStopNm) ? (({'氷結': 'eb-ice', '窒息': 'eb-suffo', 'スタン': 'eb-stun'})[enStopNm] || '') : eshock > t || wdots.some(g => g.end > t && g.nm === '雷撃') ? 'eb-shock' : wdots.some(g => g.end > t && DOT_VFX[g.nm] === 'burn') ? 'eb-burn' : wdots.some(g => g.end > t && DOT_VFX[g.nm] === 'poison') ? 'eb-poison'
       : (ebuf[1] && t < ebuf[1]) ? 'eb-ice' : on2(enDeb.atk) || on2(enDeb.def) ? 'eb-weak' : '';
     const key = me + '|' + en + '|' + sh + lock + (sh ? Math.ceil((pshock[1] - t) / 1000) : ''); if (key === vfxKey) return; vfxKey = key;
     ed.className = me ? 'on ' + me : '';
-    document.body.classList.toggle('pshock', sh); document.body.classList.toggle('pshockLock', lock);
+    document.body.classList.toggle('pshock', sh); document.body.classList.toggle('pshockLock', lock); ['shock', 'ice', 'suffo', 'stun'].forEach(k => document.body.classList.toggle('pk-' + k, sh && (({'感電': 'shock', '氷結': 'ice', '窒息': 'suffo', 'スタン': 'stun'})[pshockNm] || 'shock') === k));
+    { const st0 = $('shockTxt'); if (st0) ['ice', 'suffo', 'stun'].forEach(k => st0.classList.toggle('k-' + k, sh && (({'氷結': 'ice', '窒息': 'suffo', 'スタン': 'stun'})[pshockNm]) === k)); }
     const st = $('shockTxt'); st.classList.toggle('on', sh); if (sh) st.innerHTML = (pshockNm === '感電' ? '⚡感電中⚡' : (SHOCK_IC[pshockNm] || '') + pshockNm + '中') + '<small>' + (lock ? (pshockNm === '感電' ? 'しびれて動けない…' : '動けない…') : '今なら動かせる！') + '（あと' + Math.ceil((pshock[1] - t) / 1000) + '秒）</small>';
-    const ea = $('enArt'); if (ea) { ['eb-shock', 'eb-burn', 'eb-poison', 'eb-ice', 'eb-weak'].forEach(c => ea.classList.toggle(c, c === en)); }
+    const ea = $('enArt'); if (ea) { ['eb-shock', 'eb-burn', 'eb-poison', 'eb-ice', 'eb-weak', 'eb-suffo', 'eb-stun'].forEach(c => ea.classList.toggle(c, c === en)); }
   }
   // 敵の技の効果（こちらにかかる／敵が強くなる）。出したことの説明を返す
   // 形：['heal', %] ['regen', 合計%, 秒] ['buf', 'atk|def|spd', 秒, %] ['pdeb', 'atk|def|spd', 秒, 下げる%] ['dot', 1秒の%, 秒, 名前] ['shock', 秒] ['blind', 命中%, 秒] ['dmg', %]
@@ -19673,7 +19680,7 @@ body.tight .controls:has(> .itembar:not(.hidden)) .botrow .skbtn{width:min(52px,
       else if (f[0] === 'eslow' && gameMode === 'online') { onlSend({t: 'fx', k: 'eslow', v: f[1] * 1000 + f[2]}); fxExtra.push('🐢 相手の技のたまり −' + f[1] + '%（' + f[2] + '秒）'); }
       else if (f[0] === 'eslow') { ebuf = [1 - f[1] / 100, now() + f[2] * 1000]; fxExtra.push('🐢 敵のスピード −' + f[1] + '%（' + f[2] + '秒）'); }
       else if (f[0] === 'mslow') { tslow = [f[1] / 100, now() + f[2] * 1000]; fxExtra.push('⏳ 時間の流れ −' + f[1] + '%（' + f[2] + '秒）'); }
-      else if (f[0] === 'stop') { tstop = Math.max(tstop, now() + f[1] * 1000); document.body.classList.add('tstop'); fxExtra.push(f[2] ? (SHOCK_IC[f[2]] || '⏸') + ' ' + f[2] + '：敵が止まった（' + f[1] + '秒）' : '⏸ 敵の時を止めた（' + f[1] + '秒）'); }
+      else if (f[0] === 'stop') { tstop = Math.max(tstop, now() + f[1] * 1000); enStopNm = f[2] || ''; if (!f[2]) document.body.classList.add('tstop'); drawVfx(); fxExtra.push(f[2] ? (SHOCK_IC[f[2]] || '⏸') + ' ' + f[2] + '：敵が止まった（' + f[1] + '秒）' : '⏸ 敵の時を止めた（' + f[1] + '秒）'); }
       else if (f[0] === 'chg') { let k = 0; skList.forEach(o => { if (o === skUsing || o.ready) return; o.charge = Math.min(skMs(o), o.charge + f[1] * 1000); k++; }); fxExtra.push('⚡ ほかの技のチャージ +' + f[1] + '秒'); }
       else if (f[0] === 'score') { score += f[1]; updateHUD(); fxExtra.push('⭐ 点数 +' + f[1].toLocaleString()); }
       else if (f[0] === 'doom') doom = f[1];
