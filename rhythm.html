@@ -2,7 +2,7 @@
 <html lang="ja"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>TWIST RUSH リズム（試作）</title>
+<title>リズム（試作）</title>
 <style>
   :root{--bg:#160a2c;--card:rgba(40,18,72,.92);--gold:#ffcf4a;--txt:#fff}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -43,11 +43,11 @@
 <canvas id="cv"></canvas>
 
 <div id="menu" class="scr on">
-  <h1>TWIST RUSH リズム</h1>
+  <h1>リズム</h1>
   <p class="sub">上から降りてくるバーが、線に重なったらタップ！（試作）</p>
   <div class="box"><h2>曲をえらぶ</h2><div class="songs" id="songs"></div></div>
   <div class="box"><h2>むずかしさ</h2><div class="row" id="diff"></div>
-    <div class="set"><b>見え方</b></div><div class="row" id="viewR" style="margin-bottom:6px"></div>
+    <div id="viewR" style="display:none"></div>
     <div class="set"><b>落ちる速さ</b><span class="row"><button class="sm" data-sp="-1">−</button><span class="v" id="spV"></span><button class="sm" data-sp="1">＋</button></span></div>
     <div class="set"><b>タイミング調整</b><span class="row"><button class="sm" data-of="-1">−</button><span class="v" id="ofV"></span><button class="sm" data-of="1">＋</button></span></div>
     <button class="opt" id="calBtn" style="width:100%">タップのずれを自動で測る</button>
@@ -63,23 +63,22 @@
 <div id="res" class="scr"><div style="flex:1"></div><div class="box"><h2 id="rsT">結果</h2><div class="rank" id="rsR">S</div><p class="rs" id="rsS">0</p><p class="new" id="rsN"></p><div class="res" id="rsL"></div></div>
   <button class="big" id="again">もう一度</button><button class="big gray" id="back">曲をえらぶ</button><div style="flex:1"></div></div>
 
-<div id="hud"><div><div class="sc" id="hS">0</div><div class="ti" id="hT"></div></div><div style="display:flex;gap:8px"><button id="vwb" class="pzb">3D</button><button id="pz">Ⅱ</button></div></div>
+<div id="hud"><div><div class="sc" id="hS">0</div><div class="ti" id="hT"></div></div><div style="display:flex;gap:8px"><button id="vwb" class="pzb" style="display:none">3D</button><button id="pz">Ⅱ</button></div></div>
 
 <script>
 // 2026-12-12 本人「いまのアップしてる曲に合わせてうえからバーが降りてきてタップするゲームってつくれるの？」「作ってみて」→ 試作
 //   曲（Suno のタイトル曲）を読み込み、音の強いところを拾って、BPMの拍に合わせてバー（ノーツ）を自動で並べる。4レーン・PERFECT/GREAT/GOOD/MISS
 'use strict';
 const $ = id => document.getElementById(id);
-const SONGS = [
-  [1, 'One More Time'], [2, 'Just Five Minutes'], [3, 'Twist My Luck'], [4, 'Combo Heart'], [5, 'Rainbow Again'], [6, 'Spin It Up!'], [7, 'Next Try, Next Me'], [8, "Can't Stop Now"],
-  [9, 'High Score Night'], [10, 'So Close!'], [11, 'Lucky Spin'], [12, 'This Time for Sure'], [13, 'Rivals & Friends'], [14, "Don't Wanna Lose"], [15, 'Level Up Days'], [16, 'Login Only!']];
+const SONGS = [[1, 'One More Time']];
 // 2026-12-12 Suno のステム（ボーカル）から作った「歌に合わせた譜面」がある曲。曲もステムを合わせた音源を使う（ずれないように）
 const VOX = {1: 1};
 const DIFF = [{k: 'easy', n: 'かんたん', grid: 1, keep: .55, dbl: 0}, {k: 'normal', n: 'ふつう', grid: 2, keep: .5, dbl: .04}, {k: 'hard', n: 'むずかしい', grid: 4, keep: .5, dbl: .1}];
 const JUD = [['PERFECT', .045, 1, '#ffe27a'], ['GREAT', .09, .7, '#7be0ff'], ['GOOD', .135, .3, '#9cff8a']];
 const LANE_C = ['#ff5d8f', '#ffb13d', '#4fd6ff', '#a77bff'];
 const ls = {get(k, d){ try { const v = localStorage.getItem('twistrush.rhy.' + k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } }, set(k, v){ try { localStorage.setItem('twistrush.rhy.' + k, JSON.stringify(v)); } catch (_) {} }};
-let view = ls.get('view', '3d'), song = ls.get('song', 1), diff = ls.get('diff', 1), speed = ls.get('speed', 5), offset = ls.get('offset', 0);
+/* 2027-01-01 本人「3Dはいいや。本作とは関係のない息抜きゲームの位置どりで。まずは音声を抜いた曲だけ」：2Dだけ・曲はステム（歌）から譜面を作った One More Time だけ */
+let view = '2d', song = 1, diff = ls.get('diff', 1), speed = ls.get('speed', 5), offset = ls.get('offset', 0);
 
 // ---- メニュー
 function drawMenu(){
@@ -104,7 +103,7 @@ let ac = null;
 const audio = () => { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; };
 function click(f = 1200, v = .08, d = .05){ try { const a = audio(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime; o.frequency.value = f; o.type = 'triangle'; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02); } catch (_) {} }
 const bufCache = {};
-async function loadSong(i){ if (bufCache[i]) return bufCache[i]; const r = await fetch(VOX[i] ? 'rhythm/song' + i + '.mp3' : 'bgm/title_song' + i + '.mp3'); if (!r.ok) throw new Error('曲を読みこめませんでした'); const ab = await r.arrayBuffer();
+async function loadSong(i){ if (bufCache[i]) return bufCache[i]; const r = await fetch('rhythm/song' + i + '.mp3'); if (!r.ok) throw new Error('曲を読みこめませんでした'); const ab = await r.arrayBuffer();
   const b = await new Promise((ok, ng) => { const p = audio().decodeAudioData(ab, ok, ng); if (p && p.then) p.then(ok, ng); }); bufCache[i] = b; return b; }
 
 // ---- 譜面を作る：音の強さの変化（オンセット）→ BPM と拍の位置 → 拍に合わせてバーを置く
